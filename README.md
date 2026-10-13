@@ -1,4 +1,4 @@
-# Expense Manager — CI/CD Design
+# FinMate — CI/CD Design
 
 ## 1. Project Overview
 
