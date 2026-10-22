@@ -2,12 +2,45 @@
 
 namespace App\Services;
 
+use App\Exceptions\TransactionConflict;
 use App\Models\Account;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class AccountBalanceService
 {
+    public function assertNonNegativeTimeline(int $userId): void
+    {
+        $balances = DB::table('accounts')->where('user_id', $userId)
+            ->pluck('initial_balance', 'account_id')->map(fn ($value) => (string) $value)->all();
+
+        $transactions = DB::table('transactions as t')
+            ->join('accounts as a', 'a.account_id', '=', 't.account_id')
+            ->where('a.user_id', $userId)->where('t.status', 'COMPLETED')
+            ->orderBy('t.transaction_date')->orderBy('t.transaction_id')
+            ->get(['t.transaction_type', 't.amount', 't.account_id', 't.destination_account_id']);
+
+        foreach ($transactions as $transaction) {
+            $source = (int) $transaction->account_id;
+            $amount = (string) $transaction->amount;
+
+            if ($transaction->transaction_type === 'INCOME') {
+                $balances[$source] = bcadd($balances[$source], $amount, 2);
+            } else {
+                $balances[$source] = bcsub($balances[$source], $amount, 2);
+            }
+
+            if (bccomp($balances[$source], '0', 2) < 0) {
+                throw new TransactionConflict('Giao dịch làm số dư tài khoản âm theo dòng thời gian.');
+            }
+
+            if ($transaction->transaction_type === 'TRANSFER') {
+                $destination = (int) $transaction->destination_account_id;
+                $balances[$destination] = bcadd($balances[$destination], $amount, 2);
+            }
+        }
+    }
+
     /**
      * Attach the computed current_balance attribute to each account.
      *

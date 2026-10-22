@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\TransactionController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,4 +37,12 @@ Route::middleware('auth:sanctum')->prefix('categories')->group(function (): void
     Route::get('{category}', [CategoryController::class, 'show'])->whereNumber('category');
     Route::patch('{category}', [CategoryController::class, 'update'])->whereNumber('category');
     Route::delete('{category}', [CategoryController::class, 'destroy'])->whereNumber('category');
+});
+
+Route::middleware('auth:sanctum')->prefix('transactions')->group(function (): void {
+    Route::get('/', [TransactionController::class, 'index']);
+    Route::post('/', [TransactionController::class, 'store']);
+    Route::get('{transaction}', [TransactionController::class, 'show'])->whereNumber('transaction');
+    Route::patch('{transaction}', [TransactionController::class, 'update'])->whereNumber('transaction');
+    Route::delete('{transaction}', [TransactionController::class, 'destroy'])->whereNumber('transaction');
 });

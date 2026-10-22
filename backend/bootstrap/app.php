@@ -4,6 +4,7 @@ use App\Exceptions\AccountConflict;
 use App\Exceptions\GoogleAccountConflict;
 use App\Exceptions\InvalidCredentials;
 use App\Exceptions\InvalidGoogleToken;
+use App\Exceptions\TransactionConflict;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -61,6 +62,12 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (AccountConflict $exception, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['success' => false, 'message' => $exception->getMessage()], 409);
+            }
+        });
+
+        $exceptions->render(function (TransactionConflict $exception, Request $request) {
             if ($request->is('api/*')) {
                 return response()->json(['success' => false, 'message' => $exception->getMessage()], 409);
             }
