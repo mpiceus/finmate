@@ -1,0 +1,39 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AccountController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\UserController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('auth')->middleware('throttle:auth')->group(function (): void {
+    Route::post('register', [AuthController::class, 'register']);
+    Route::post('login', [AuthController::class, 'login']);
+    Route::post('google', [AuthController::class, 'google']);
+});
+
+Route::middleware('auth:sanctum')->prefix('auth')->group(function (): void {
+    Route::post('logout', [AuthController::class, 'logout']);
+    Route::get('me', [UserController::class, 'show']);
+});
+
+Route::middleware('auth:sanctum')->prefix('users')->group(function (): void {
+    Route::get('me', [UserController::class, 'show']);
+    Route::patch('me', [UserController::class, 'update']);
+});
+
+Route::middleware('auth:sanctum')->prefix('accounts')->group(function (): void {
+    Route::get('/', [AccountController::class, 'index']);
+    Route::post('/', [AccountController::class, 'store']);
+    Route::get('summary', [AccountController::class, 'summary']);
+    Route::get('{account}', [AccountController::class, 'show'])->whereNumber('account');
+    Route::patch('{account}', [AccountController::class, 'update'])->whereNumber('account');
+});
+
+Route::middleware('auth:sanctum')->prefix('categories')->group(function (): void {
+    Route::get('/', [CategoryController::class, 'index']);
+    Route::post('/', [CategoryController::class, 'store']);
+    Route::get('{category}', [CategoryController::class, 'show'])->whereNumber('category');
+    Route::patch('{category}', [CategoryController::class, 'update'])->whereNumber('category');
+    Route::delete('{category}', [CategoryController::class, 'destroy'])->whereNumber('category');
+});

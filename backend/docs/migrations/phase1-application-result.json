@@ -1,0 +1,35 @@
+{
+    "verified_at_utc": "2026-10-22T04:32:27+00:00",
+    "transaction": "REPEATABLE READ READ ONLY",
+    "migration_history": {
+        "2026_10_22_000000_create_finmate_v1_baseline": 1,
+        "2026_10_22_000100_add_google_identity_to_users": 2,
+        "2026_10_22_000200_expand_category_need_type": 2,
+        "2026_10_22_000300_enforce_one_cash_account_per_user": 2,
+        "2026_10_22_000400_create_personal_access_tokens_table": 2
+    },
+    "public_tables": 10,
+    "users_columns": 7,
+    "personal_access_tokens_columns": 10,
+    "google_id_unique": true,
+    "password_hash_nullable": true,
+    "need_type_values": [
+        "REQUIRED",
+        "ESSENTIAL",
+        "WANT",
+        null
+    ],
+    "one_cash_partial_unique_index": true,
+    "business_row_counts": {
+        "accounts": 0,
+        "budgets": 0,
+        "categories": 0,
+        "goal_contributions": 0,
+        "recurring_schedules": 0,
+        "saving_goals": 0,
+        "transactions": 0,
+        "users": 0
+    },
+    "personal_access_tokens_rows": 0,
+    "users_with_duplicate_cash": 0
+}
