@@ -22,7 +22,7 @@ class UpdateTransactionRequest extends FormRequest
             'location' => ['sometimes', 'nullable', 'string', 'max:255'],
             'image' => ['sometimes', 'nullable', 'string', 'max:2048'],
             'destination_account_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
-            'transaction_type' => ['prohibited'], 'status' => ['prohibited'], 'schedule_id' => ['prohibited'],
+            'transaction_type' => ['prohibited'], 'status' => ['prohibited'], 'schedule_id' => ['prohibited'], 'saving_goal_id' => ['prohibited'],
             'user_id' => ['prohibited'], 'transaction_id' => ['prohibited'], 'current_balance' => ['prohibited'],
         ];
     }

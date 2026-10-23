@@ -73,6 +73,9 @@ class TransactionService
         return DB::transaction(function () use ($user, $transaction, $data): Transaction {
             $this->locks->lockUserAndAccounts($user->user_id);
             $transaction = Transaction::query()->whereKey($transaction->transaction_id)->lockForUpdate()->firstOrFail();
+            if ($transaction->saving_goal_id !== null) {
+                throw new TransactionConflict('Giao dịch hoàn thành mục tiêu không thể sửa riêng lẻ.');
+            }
             if ($transaction->status === 'CANCELLED') {
                 throw new TransactionConflict('Giao dịch đã hủy không thể chỉnh sửa.');
             }
@@ -102,6 +105,9 @@ class TransactionService
                 $occurrence = RecurringOccurrence::query()->whereKey($candidate->occurrence_id)->lockForUpdate()->firstOrFail();
             }
             $transaction = Transaction::query()->whereKey($transaction->transaction_id)->lockForUpdate()->firstOrFail();
+            if ($transaction->saving_goal_id !== null) {
+                throw new TransactionConflict('Giao dịch hoàn thành mục tiêu không thể hủy riêng lẻ.');
+            }
             if ($transaction->status === 'CANCELLED') {
                 throw new TransactionConflict('Giao dịch đã được hủy.');
             }

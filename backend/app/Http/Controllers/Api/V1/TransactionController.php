@@ -8,6 +8,7 @@ use App\Http\Requests\Transaction\StoreTransactionRequest;
 use App\Http\Requests\Transaction\UpdateTransactionRequest;
 use App\Http\Resources\TransactionResource;
 use App\Models\Transaction;
+use App\Services\GoalBalanceService;
 use App\Services\TransactionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,9 +36,9 @@ class TransactionController extends Controller
         ], 'message' => 'Lấy danh sách giao dịch thành công']);
     }
 
-    public function store(StoreTransactionRequest $request, TransactionService $service): JsonResponse
+    public function store(StoreTransactionRequest $request, TransactionService $service, GoalBalanceService $goals): JsonResponse
     {
-        return $this->response($service->create($request->user(), $request->validated()), 'Tạo giao dịch thành công', Response::HTTP_CREATED);
+        return $this->response($service->create($request->user(), $request->validated()), 'Tạo giao dịch thành công', Response::HTTP_CREATED, $goals->shortfalls($request->user()->user_id)->all());
     }
 
     public function show(Request $request, int $transaction): JsonResponse
@@ -45,9 +46,9 @@ class TransactionController extends Controller
         return $this->response($this->owned($request, $transaction), 'Lấy giao dịch thành công');
     }
 
-    public function update(UpdateTransactionRequest $request, int $transaction, TransactionService $service): JsonResponse
+    public function update(UpdateTransactionRequest $request, int $transaction, TransactionService $service, GoalBalanceService $goals): JsonResponse
     {
-        return $this->response($service->update($request->user(), $this->owned($request, $transaction), $request->validated()), 'Cập nhật giao dịch thành công');
+        return $this->response($service->update($request->user(), $this->owned($request, $transaction), $request->validated()), 'Cập nhật giao dịch thành công', 200, $goals->shortfalls($request->user()->user_id)->all());
     }
 
     public function destroy(Request $request, int $transaction, TransactionService $service): Response
@@ -62,8 +63,8 @@ class TransactionController extends Controller
         return Transaction::query()->whereIn('account_id', $request->user()->accounts()->select('account_id'))->whereKey($id)->firstOrFail();
     }
 
-    private function response(Transaction $transaction, string $message, int $status = 200): JsonResponse
+    private function response(Transaction $transaction, string $message, int $status = 200, array $reservationWarnings = []): JsonResponse
     {
-        return response()->json(['success' => true, 'data' => ['transaction' => TransactionResource::make($transaction)->resolve()], 'message' => $message], $status);
+        return response()->json(['success' => true, 'data' => ['transaction' => TransactionResource::make($transaction)->resolve(), 'reservation_warnings' => $reservationWarnings], 'message' => $message], $status);
     }
 }

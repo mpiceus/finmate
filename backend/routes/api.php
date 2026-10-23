@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\RecurringForecastController;
 use App\Http\Controllers\Api\V1\RecurringOccurrenceController;
 use App\Http\Controllers\Api\V1\RecurringScheduleController;
+use App\Http\Controllers\Api\V1\SavingGoalController;
 use App\Http\Controllers\Api\V1\TransactionController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
@@ -78,4 +79,19 @@ Route::middleware('auth:sanctum')->prefix('budgets')->group(function (): void {
     Route::get('{budget}', [BudgetController::class, 'show'])->whereNumber('budget');
     Route::patch('{budget}', [BudgetController::class, 'update'])->whereNumber('budget');
     Route::delete('{budget}', [BudgetController::class, 'destroy'])->whereNumber('budget');
+});
+
+Route::middleware('auth:sanctum')->prefix('saving-goals')->group(function (): void {
+    Route::get('/', [SavingGoalController::class, 'index']);
+    Route::post('/', [SavingGoalController::class, 'store']);
+    Route::get('reservations', [SavingGoalController::class, 'reservations']);
+    Route::get('{goal}/summary', [SavingGoalController::class, 'summary'])->whereNumber('goal');
+    Route::get('{goal}/forecast', [SavingGoalController::class, 'forecast'])->whereNumber('goal');
+    Route::get('{goal}/contributions', [SavingGoalController::class, 'contributions'])->whereNumber('goal');
+    Route::post('{goal}/contributions', [SavingGoalController::class, 'contribute'])->whereNumber('goal');
+    Route::post('{goal}/contributions/{contribution}/releases', [SavingGoalController::class, 'release'])->whereNumber(['goal', 'contribution']);
+    Route::post('{goal}/completion', [SavingGoalController::class, 'complete'])->whereNumber('goal');
+    Route::get('{goal}', [SavingGoalController::class, 'show'])->whereNumber('goal');
+    Route::patch('{goal}', [SavingGoalController::class, 'update'])->whereNumber('goal');
+    Route::delete('{goal}', [SavingGoalController::class, 'destroy'])->whereNumber('goal');
 });

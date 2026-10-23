@@ -12,7 +12,7 @@ class Transaction extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'account_id', 'category_id', 'schedule_id', 'recurring_occurrence_id', 'transaction_type', 'amount',
+        'account_id', 'category_id', 'schedule_id', 'recurring_occurrence_id', 'saving_goal_id', 'transaction_type', 'amount',
         'transaction_date', 'note', 'location', 'image', 'destination_account_id', 'status',
     ];
 
