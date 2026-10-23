@@ -3,6 +3,9 @@
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\RecurringForecastController;
+use App\Http\Controllers\Api\V1\RecurringOccurrenceController;
+use App\Http\Controllers\Api\V1\RecurringScheduleController;
 use App\Http\Controllers\Api\V1\TransactionController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
@@ -46,3 +49,23 @@ Route::middleware('auth:sanctum')->prefix('transactions')->group(function (): vo
     Route::patch('{transaction}', [TransactionController::class, 'update'])->whereNumber('transaction');
     Route::delete('{transaction}', [TransactionController::class, 'destroy'])->whereNumber('transaction');
 });
+
+Route::middleware('auth:sanctum')->prefix('recurring-schedules')->group(function (): void {
+    Route::get('/', [RecurringScheduleController::class, 'index']);
+    Route::post('/', [RecurringScheduleController::class, 'store']);
+    Route::get('{schedule}', [RecurringScheduleController::class, 'show'])->whereNumber('schedule');
+    Route::patch('{schedule}', [RecurringScheduleController::class, 'update'])->whereNumber('schedule');
+    Route::post('{schedule}/pause', [RecurringScheduleController::class, 'pause'])->whereNumber('schedule');
+    Route::post('{schedule}/resume', [RecurringScheduleController::class, 'resume'])->whereNumber('schedule');
+});
+
+Route::middleware('auth:sanctum')->prefix('recurring-occurrences')->group(function (): void {
+    Route::get('/', [RecurringOccurrenceController::class, 'index']);
+    Route::post('materialization', [RecurringOccurrenceController::class, 'materialize']);
+    Route::get('{occurrence}', [RecurringOccurrenceController::class, 'show'])->whereNumber('occurrence');
+    Route::post('{occurrence}/confirmation', [RecurringOccurrenceController::class, 'confirm'])->whereNumber('occurrence');
+    Route::post('{occurrence}/skip', [RecurringOccurrenceController::class, 'skip'])->whereNumber('occurrence');
+    Route::post('{occurrence}/reopen', [RecurringOccurrenceController::class, 'reopen'])->whereNumber('occurrence');
+});
+
+Route::middleware('auth:sanctum')->get('recurring-forecasts', [RecurringForecastController::class, 'show']);

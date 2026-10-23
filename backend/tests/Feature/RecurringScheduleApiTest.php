@@ -1,0 +1,410 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Account;
+use App\Models\Category;
+use App\Models\RecurringOccurrence;
+use App\Models\RecurringSchedule;
+use App\Models\Transaction;
+use App\Models\User;
+use App\Services\RecurrenceCalculator;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class RecurringScheduleApiTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    protected function tearDown(): void
+    {
+        CarbonImmutable::setTestNow();
+        parent::tearDown();
+    }
+
+    public function test_create_list_show_update_and_ownership(): void
+    {
+        $this->travelToLocal('2026-11-01');
+        [$user, $token] = $this->userWithToken();
+        [, $otherToken] = $this->userWithToken();
+        $account = $this->account($user, '10000000.00');
+        $category = $this->category($user, 'EXPENSE');
+
+        $created = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $this->schedulePayload($account, $category))
+            ->assertCreated()->assertJsonPath('data.schedule.status', 'ACTIVE');
+        $id = $created->json('data.schedule.schedule_id');
+        $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => '2026-11-15', 'status' => 'PENDING']);
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/v1/recurring-schedules?type=EXPENSE')->assertOk()->assertJsonPath('data.schedules.0.schedule_id', $id);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->patchJson("/api/v1/recurring-schedules/{$id}", ['name' => ' Tiền nhà mới ', 'amount' => '5500000.00'])
+            ->assertOk()->assertJsonPath('data.schedule.name', 'Tiền nhà mới')->assertJsonPath('data.schedule.revision', 2);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($otherToken)->getJson("/api/v1/recurring-schedules/{$id}")->assertNotFound();
+    }
+
+    public function test_schedule_validation_rejects_invalid_types_references_and_protected_fields(): void
+    {
+        [$user, $token] = $this->userWithToken();
+        [$other] = $this->userWithToken();
+        $account = $this->account($user, '100.00');
+        $foreign = $this->account($other, '100.00');
+        $expense = $this->category($user, 'EXPENSE');
+
+        $this->withToken($token)->postJson('/api/v1/recurring-schedules', [
+            ...$this->schedulePayload($account, $expense),
+            'account_id' => $foreign->account_id,
+            'transaction_type' => 'TRANSFER',
+            'frequency' => 'HOURLY',
+            'amount' => '0',
+            'status' => 'ACTIVE',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['transaction_type', 'frequency', 'amount', 'status']);
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson('/api/v1/recurring-schedules', [
+            ...$this->schedulePayload($account, $expense), 'account_id' => $foreign->account_id,
+        ])->assertUnprocessable()->assertJsonValidationErrors(['account_id']);
+    }
+
+    public function test_monthly_and_yearly_recurrence_clamp_without_drift(): void
+    {
+        $calculator = app(RecurrenceCalculator::class);
+        $tz = config('finmate.business_timezone');
+        $dates = $calculator->datesBetween(
+            CarbonImmutable::parse('2026-01-31', $tz), 'MONTHLY',
+            CarbonImmutable::parse('2026-01-01', $tz), CarbonImmutable::parse('2026-04-30', $tz),
+        );
+        $this->assertSame(['2026-01-31', '2026-02-28', '2026-03-31', '2026-04-30'], array_map(fn ($date) => $date->toDateString(), $dates));
+
+        $yearly = $calculator->datesBetween(
+            CarbonImmutable::parse('2028-02-29', $tz), 'YEARLY',
+            CarbonImmutable::parse('2028-01-01', $tz), CarbonImmutable::parse('2032-12-31', $tz),
+        );
+        $this->assertSame(['2028-02-29', '2029-02-28', '2030-02-28', '2031-02-28', '2032-02-29'], array_map(fn ($date) => $date->toDateString(), $yearly));
+    }
+
+    public function test_pause_suppresses_future_pending_and_resume_does_not_backfill_pause_gap(): void
+    {
+        $this->travelToLocal('2026-11-01');
+        config(['finmate.recurring_forecast_days' => 30]);
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '1000.00');
+        $category = $this->category($user, 'EXPENSE');
+        $payload = $this->schedulePayload($account, $category, ['frequency' => 'DAILY', 'start_date' => '2026-11-01']);
+        $id = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $payload)->json('data.schedule.schedule_id');
+
+        $this->travelToLocal('2026-11-05');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-schedules/{$id}/pause")->assertOk()->assertJsonPath('data.schedule.status', 'PAUSED');
+        $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => '2026-11-06', 'status' => 'SUPPRESSED', 'suppression_reason' => 'PAUSE']);
+        $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => '2026-11-05', 'status' => 'PENDING']);
+
+        $this->travelToLocal('2026-11-20');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-schedules/{$id}/resume")->assertOk()->assertJsonPath('data.schedule.status', 'ACTIVE');
+        $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => '2026-11-19', 'status' => 'SUPPRESSED']);
+        $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => '2026-11-20', 'status' => 'PENDING']);
+    }
+
+    public function test_materialization_catches_overdue_backlog_outside_forecast_window(): void
+    {
+        $this->travelToLocal('2026-11-01');
+        config(['finmate.recurring_forecast_days' => 1]);
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '1000.00');
+        $category = $this->category($user, 'EXPENSE');
+        $id = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $this->schedulePayload($account, $category, [
+            'frequency' => 'DAILY', 'start_date' => '2026-11-01',
+        ]))->json('data.schedule.schedule_id');
+
+        $this->travelToLocal('2026-11-10');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson('/api/v1/recurring-occurrences/materialization')->assertOk();
+        $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => '2026-11-03', 'status' => 'PENDING']);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/v1/recurring-occurrences?state=OVERDUE&per_page=100')
+            ->assertOk()->assertJsonFragment(['occurrence_date' => '2026-11-03', 'display_state' => 'OVERDUE']);
+    }
+
+    public function test_edit_preserves_due_history_and_reconciles_only_future_pending(): void
+    {
+        $this->travelToLocal('2026-11-01');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '1000.00');
+        $category = $this->category($user, 'EXPENSE');
+        $id = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $this->schedulePayload($account, $category, [
+            'frequency' => 'WEEKLY', 'start_date' => '2026-11-01', 'amount' => '100.00',
+        ]))->json('data.schedule.schedule_id');
+
+        $this->travelToLocal('2026-11-08');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->patchJson("/api/v1/recurring-schedules/{$id}", ['amount' => '200.00', 'frequency' => 'MONTHLY'])->assertOk();
+        $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => '2026-11-08', 'snapshot_amount' => '100.00']);
+        $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => '2026-11-15', 'status' => 'SUPPRESSED', 'suppression_reason' => 'SCHEDULE_EDIT']);
+        $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => '2026-12-01', 'snapshot_amount' => '200.00', 'status' => 'PENDING']);
+    }
+
+    public function test_confirmation_is_atomic_idempotent_and_rejects_different_retry(): void
+    {
+        $this->travelToLocal('2026-11-01');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '1000.00');
+        $category = $this->category($user, 'EXPENSE');
+        $occurrence = $this->createOccurrence($token, $account, $category, ['amount' => '100.00']);
+
+        $queries = [];
+        DB::listen(function (QueryExecuted $query) use (&$queries): void {
+            $queries[] = strtolower($query->sql);
+        });
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation", [
+            'recurring_occurrence_id' => $occurrence,
+            'category_id' => $category->category_id,
+            'image' => 'receipt.jpg',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['recurring_occurrence_id', 'category_id', 'image']);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation")
+            ->assertCreated()->assertJsonPath('data.transaction.amount', '100.00');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation")
+            ->assertOk();
+        $this->assertSame(1, Transaction::query()->where('recurring_occurrence_id', $occurrence)->where('status', 'COMPLETED')->count());
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation", ['amount' => '120.00'])->assertConflict();
+        $this->assertTrue(collect($queries)->contains(fn ($sql) => str_contains($sql, 'pg_advisory_xact_lock')));
+        $this->assertTrue(collect($queries)->contains(fn ($sql) => str_contains($sql, 'for update')));
+    }
+
+    public function test_confirmation_overrides_and_insufficient_balance_roll_back(): void
+    {
+        $this->travelToLocal('2026-11-01');
+        [$user, $token] = $this->userWithToken();
+        $a = $this->account($user, '50.00');
+        $b = $this->account($user, '200.00', 'SAVINGS');
+        $category = $this->category($user, 'EXPENSE');
+        $occurrence = $this->createOccurrence($token, $a, $category, ['amount' => '100.00']);
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation")
+            ->assertConflict();
+        $this->assertDatabaseHas('recurring_occurrences', ['occurrence_id' => $occurrence, 'status' => 'PENDING']);
+        $this->assertDatabaseMissing('transactions', ['recurring_occurrence_id' => $occurrence]);
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation", [
+            'account_id' => $b->account_id, 'amount' => '150.00', 'transaction_date' => '2026-11-15 09:00:00', 'note' => 'Đã trả',
+        ])->assertCreated()->assertJsonPath('data.transaction.account_id', $b->account_id)->assertJsonPath('data.transaction.note', 'Đã trả');
+    }
+
+    public function test_skip_reopen_and_cross_user_protection(): void
+    {
+        $this->travelToLocal('2026-11-01');
+        [$user, $token] = $this->userWithToken();
+        [, $otherToken] = $this->userWithToken();
+        $occurrence = $this->createOccurrence($token, $this->account($user, '100.00'), $this->category($user, 'EXPENSE'));
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($otherToken)->postJson("/api/v1/recurring-occurrences/{$occurrence}/skip")->assertNotFound();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/skip")->assertOk()->assertJsonPath('data.occurrence.status', 'SKIPPED');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/reopen")->assertOk()->assertJsonPath('data.occurrence.status', 'PENDING');
+    }
+
+    public function test_cancel_preserves_history_and_allows_reconfirmation(): void
+    {
+        $this->travelToLocal('2026-11-01');
+        [$user, $token] = $this->userWithToken();
+        $occurrence = $this->createOccurrence($token, $this->account($user, '500.00'), $this->category($user, 'EXPENSE'), ['amount' => '100.00']);
+        $this->app['auth']->forgetGuards();
+        $first = $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation")->json('data.transaction.transaction_id');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->deleteJson("/api/v1/transactions/{$first}")->assertNoContent();
+        $this->assertDatabaseHas('transactions', ['transaction_id' => $first, 'status' => 'CANCELLED', 'recurring_occurrence_id' => $occurrence]);
+        $this->assertDatabaseHas('recurring_occurrences', ['occurrence_id' => $occurrence, 'status' => 'PENDING']);
+
+        $this->app['auth']->forgetGuards();
+        $second = $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation")->assertCreated()->json('data.transaction.transaction_id');
+        $this->assertNotSame($first, $second);
+        $this->assertSame(1, Transaction::query()->where('recurring_occurrence_id', $occurrence)->where('status', 'COMPLETED')->count());
+        $this->assertSame(2, Transaction::query()->where('recurring_occurrence_id', $occurrence)->count());
+    }
+
+    public function test_cancelling_confirmed_income_rolls_back_occurrence_when_later_expense_needs_it(): void
+    {
+        $this->travelToLocal('2026-11-01');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '0.00');
+        $income = $this->category($user, 'INCOME');
+        $expense = $this->category($user, 'EXPENSE');
+        $occurrence = $this->createOccurrence($token, $account, $income, ['amount' => '100.00', 'start_date' => '2026-11-01']);
+        $this->app['auth']->forgetGuards();
+        $incomeTransaction = $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation")->assertCreated()->json('data.transaction.transaction_id');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson('/api/v1/transactions', [
+            'account_id' => $account->account_id, 'category_id' => $expense->category_id, 'transaction_type' => 'EXPENSE',
+            'amount' => '100.00', 'transaction_date' => '2026-11-02 00:00:00',
+        ])->assertCreated();
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->deleteJson("/api/v1/transactions/{$incomeTransaction}")->assertConflict();
+        $this->assertDatabaseHas('transactions', ['transaction_id' => $incomeTransaction, 'status' => 'COMPLETED']);
+        $this->assertDatabaseHas('recurring_occurrences', ['occurrence_id' => $occurrence, 'status' => 'CONFIRMED']);
+    }
+
+    public function test_confirmation_rejects_inactive_or_foreign_references(): void
+    {
+        $this->travelToLocal('2026-11-01');
+        [$user, $token] = $this->userWithToken();
+        [$other] = $this->userWithToken();
+        $account = $this->account($user, '100.00');
+        $foreign = $this->account($other, '100.00');
+        $category = $this->category($user, 'EXPENSE');
+        $occurrence = $this->createOccurrence($token, $account, $category);
+
+        $category->update(['status' => 'INACTIVE']);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation")->assertUnprocessable();
+        $category->update(['status' => 'ACTIVE']);
+        $account->update(['status' => 'INACTIVE']);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation")->assertUnprocessable();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation", ['account_id' => $foreign->account_id])->assertUnprocessable();
+        $this->assertDatabaseHas('recurring_occurrences', ['occurrence_id' => $occurrence, 'status' => 'PENDING']);
+    }
+
+    public function test_end_date_limits_occurrences_and_database_enforces_one_active_transaction(): void
+    {
+        $this->travelToLocal('2026-11-01');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '500.00');
+        $category = $this->category($user, 'EXPENSE');
+        $schedule = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $this->schedulePayload($account, $category, [
+            'frequency' => 'DAILY', 'start_date' => '2026-11-01', 'end_date' => '2026-11-03',
+        ]))->assertCreated()->json('data.schedule.schedule_id');
+        $this->assertSame(3, RecurringOccurrence::query()->where('schedule_id', $schedule)->count());
+        $this->assertSame('COMPLETED', RecurringSchedule::query()->findOrFail($schedule)->status);
+
+        $index = DB::selectOne("SELECT indexdef FROM pg_indexes WHERE schemaname='public' AND indexname='transactions_one_completed_per_occurrence'");
+        $this->assertNotNull($index);
+        $this->assertStringContainsString("'COMPLETED'", $index->indexdef);
+    }
+
+    public function test_forecast_is_read_only_deduplicated_and_does_not_block_real_expense(): void
+    {
+        $this->travelToLocal('2026-11-12');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '10000000.00');
+        $expense = $this->category($user, 'EXPENSE');
+        $this->createOccurrence($token, $account, $expense, ['amount' => '5000000.00', 'start_date' => '2026-11-15']);
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson('/api/v1/transactions', [
+            'account_id' => $account->account_id, 'category_id' => $expense->category_id, 'transaction_type' => 'EXPENSE',
+            'amount' => '8000000.00', 'transaction_date' => '2026-11-12 10:00:00',
+        ])->assertCreated();
+        $rows = RecurringOccurrence::query()->count();
+        $transactions = Transaction::query()->count();
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/v1/recurring-forecasts')
+            ->assertOk()->assertJsonPath('data.warnings.0.expected_date', '2026-11-15')
+            ->assertJsonPath('data.warnings.0.deficit_amount', '3000000.00');
+        $this->assertSame($rows, RecurringOccurrence::query()->count());
+        $this->assertSame($transactions, Transaction::query()->count());
+    }
+
+    public function test_forecast_computes_virtual_occurrences_and_orders_same_day_income_before_expenses(): void
+    {
+        $this->travelToLocal('2026-11-12');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '100.00');
+        $income = $this->category($user, 'INCOME');
+        $expense = $this->category($user, 'EXPENSE');
+        $incomeOccurrence = $this->createOccurrence($token, $account, $income, ['amount' => '50.00', 'start_date' => '2026-11-15']);
+        $this->createOccurrence($token, $account, $expense, ['amount' => '80.00', 'start_date' => '2026-11-15']);
+        $this->createOccurrence($token, $account, $expense, ['amount' => '80.00', 'start_date' => '2026-11-15']);
+
+        RecurringOccurrence::query()->whereKey($incomeOccurrence)->delete();
+        $before = RecurringOccurrence::query()->count();
+        $this->app['auth']->forgetGuards();
+        $response = $this->withToken($token)->getJson('/api/v1/recurring-forecasts')->assertOk()
+            ->assertJsonPath('data.warnings.0.deficit_amount', '10.00');
+        $events = collect($response->json('data.events'))->where('date', '2026-11-15')->values();
+        $this->assertSame('INCOME', $events->first()['type']);
+        $this->assertFalse($events->first()['materialized']);
+        $this->assertSame($before, RecurringOccurrence::query()->count());
+    }
+
+    public function test_forecast_excludes_skipped_and_deduplicates_confirmed_occurrence(): void
+    {
+        $this->travelToLocal('2026-11-12');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '1000.00');
+        $expense = $this->category($user, 'EXPENSE');
+        $skipped = $this->createOccurrence($token, $account, $expense, ['amount' => '100.00', 'start_date' => '2026-11-15']);
+        $confirmed = $this->createOccurrence($token, $account, $expense, ['amount' => '200.00', 'start_date' => '2026-11-16']);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$skipped}/skip")->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$confirmed}/confirmation")->assertCreated();
+
+        $this->app['auth']->forgetGuards();
+        $events = collect($this->withToken($token)->getJson('/api/v1/recurring-forecasts')->assertOk()->json('data.events'));
+        $this->assertFalse($events->contains(fn ($event) => $event['occurrence_id'] === $skipped));
+        $this->assertSame(1, $events->where('occurrence_id', $confirmed)->count());
+        $this->assertSame('ACTUAL', $events->firstWhere('occurrence_id', $confirmed)['kind']);
+    }
+
+    public function test_routes_require_authentication_and_reject_unsupported_methods(): void
+    {
+        $this->getJson('/api/v1/recurring-schedules')->assertUnauthorized();
+        $this->deleteJson('/api/v1/recurring-schedules/1')->assertMethodNotAllowed();
+        $this->postJson('/api/v1/recurring-forecasts')->assertMethodNotAllowed();
+    }
+
+    private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
+    {
+        $this->app['auth']->forgetGuards();
+        $schedule = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $this->schedulePayload($account, $category, $overrides))->assertCreated();
+
+        return RecurringOccurrence::query()->where('schedule_id', $schedule->json('data.schedule.schedule_id'))->where('status', 'PENDING')->orderBy('occurrence_date')->value('occurrence_id');
+    }
+
+    private function schedulePayload(Account $account, Category $category, array $overrides = []): array
+    {
+        return array_merge([
+            'account_id' => $account->account_id, 'category_id' => $category->category_id,
+            'name' => 'Tiền nhà', 'transaction_type' => $category->category_type,
+            'amount' => '50.00', 'frequency' => 'MONTHLY', 'start_date' => '2026-11-15',
+        ], $overrides);
+    }
+
+    private function travelToLocal(string $date): void
+    {
+        CarbonImmutable::setTestNow(CarbonImmutable::parse($date.' 12:00:00', config('finmate.business_timezone')));
+    }
+
+    private function userWithToken(): array
+    {
+        $user = User::factory()->create();
+
+        return [$user, $user->createToken('test')->plainTextToken];
+    }
+
+    private function account(User $user, string $balance, string $type = 'REGULAR'): Account
+    {
+        return Account::query()->create(['user_id' => $user->user_id, 'account_name' => fake()->unique()->word(), 'account_type' => $type, 'bank_name' => 'Bank', 'bank_account_number' => fake()->unique()->numerify('########'), 'initial_balance' => $balance, 'status' => 'ACTIVE']);
+    }
+
+    private function category(User $user, string $type): Category
+    {
+        return Category::query()->create(['user_id' => $user->user_id, 'category_name' => fake()->unique()->word(), 'category_type' => $type, 'status' => 'ACTIVE']);
+    }
+}

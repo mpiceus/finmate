@@ -147,7 +147,53 @@ Danh mục cha/con là các hàng `categories` riêng; mọi hàng đều gắn 
 
 **FR-03-05:** ba mức `REQUIRED` (bắt buộc), `ESSENTIAL` (cần thiết), `WANT` (mong muốn). Cần migration thay CHECK của `categories.need_type` trước khi API chấp nhận `REQUIRED`.
 
-## 7. Kiểm thử chấp nhận tối thiểu để giao Codex
+## 7. Recurring Schedules, Budget và Saving Goals
+
+### 7.1 Recurring Schedules — IMPLEMENTED
+
+Thiết kế chi tiết nằm tại `backend/docs/recurring-schedules-confirmation-design.md`; hợp đồng API tại `backend/docs/api/recurring-schedules-api-design.md`.
+
+- Recurring Schedule chỉ là dự báo/nhắc việc. Backend **không tự sinh transaction**, không giữ trước tiền và không trừ số dư khi user chưa xác nhận.
+- Hỗ trợ `INCOME`, `EXPENSE` với tần suất `DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY`. Phép lặp dùng ngày neo ban đầu; ngày 29/30/31 được kẹp vào ngày cuối tháng mà không làm trôi các kỳ sau.
+- Mỗi kỳ được lưu trong `recurring_occurrences` với snapshot của schedule. Trạng thái lưu là `PENDING`, `CONFIRMED`, `SKIPPED` hoặc trạng thái nội bộ `SUPPRESSED`; `UPCOMING`, `DUE`, `OVERDUE` được suy ra theo `Asia/Ho_Chi_Minh`.
+- Việc materialize có kiểm soát bắt kịp toàn bộ backlog quá hạn và tạo trước 30 ngày. `GET /recurring-forecasts` chỉ đọc; các kỳ chưa lưu được tính tạm trong bộ nhớ.
+- Khi user xác nhận một kỳ, backend tạo transaction thực tế qua `TransactionService` trong cùng database transaction. Thiếu số dư trả `409`, không tạo transaction và kỳ vẫn chờ.
+- Xác nhận lại cùng payload là idempotent và trả `200`; payload khác với transaction đã xác nhận trả `409`. Partial unique index bảo đảm tối đa một transaction `COMPLETED` cho mỗi occurrence.
+- `SKIPPED` không ảnh hưởng ledger và có thể mở lại. Transaction xác nhận bị hủy khiến occurrence trở lại `PENDING`, giữ transaction `CANCELLED` để audit và cho phép xác nhận lại.
+- Pause giữ các kỳ đã đến hạn và lịch sử; các kỳ `PENDING` tương lai trong khoảng pause chuyển thành `SUPPRESSED`. Resume không backfill khoảng pause.
+- Các kỳ chưa xác nhận không tham gia `current_balance` hoặc `assertNonNegativeTimeline()`. Forecast bắt đầu từ current balance, cộng/trừ transaction `COMPLETED` trong tương lai và occurrence `PENDING`, đồng thời loại `CONFIRMED`, `SKIPPED`, `SUPPRESSED` để tránh tính trùng.
+
+Các endpoint dưới `/api/v1`, đều dùng Sanctum:
+
+| Method | Endpoint | Chức năng |
+|---|---|---|
+| GET, POST | `/recurring-schedules` | Danh sách/tạo lịch |
+| GET, PATCH | `/recurring-schedules/{id}` | Chi tiết/cập nhật lịch |
+| POST | `/recurring-schedules/{id}/pause` | Tạm dừng |
+| POST | `/recurring-schedules/{id}/resume` | Tiếp tục |
+| GET | `/recurring-occurrences` | Danh sách kỳ, gồm backlog quá hạn |
+| POST | `/recurring-occurrences/materialization` | Materialize backlog và cửa sổ 30 ngày |
+| GET | `/recurring-occurrences/{id}` | Chi tiết kỳ |
+| POST | `/recurring-occurrences/{id}/confirmation` | Xác nhận và tạo transaction |
+| POST | `/recurring-occurrences/{id}/skip` | Bỏ qua một kỳ |
+| POST | `/recurring-occurrences/{id}/reopen` | Mở lại kỳ đã bỏ qua |
+| GET | `/recurring-forecasts` | Dự báo dòng tiền 30 ngày, read-only |
+
+Migration bổ sung `recurring_occurrences`, `recurring_schedule_pauses`, `recurring_schedules.revision` và `transactions.recurring_occurrence_id`. Migration này chỉ được chạy trên PostgreSQL test trong quá trình triển khai; chưa chạy trên Neon.
+
+### 7.2 Budget và Saving Goals — quyết định thiết kế
+
+- Mỗi user có một Budget tổng cho mỗi tháng; Phase 1 không có Budget theo category. Chỉ `EXPENSE COMPLETED` tính vào actual spent; vượt Budget chỉ cảnh báo.
+- Saving Goal không tự tạo EXPENSE và không tự trừ account.
+
+Các công thức sản phẩm cần được giữ nhưng còn cần chốt định nghĩa đầu vào chi tiết:
+
+- `Flexible Budget = Total Budget - Fixed Expenses`.
+- `Daily Budget Limit = Flexible Budget / số ngày tương ứng`.
+- `Daily Goal Rate = số tiền mục tiêu còn thiếu / số ngày còn lại`.
+- Daily Capacity kết hợp thu nhập dự kiến/ngày, fixed expenses/ngày, budget/ngày và nghĩa vụ tiết kiệm của các goal khác; không được trừ lặp fixed expense hoặc saving obligation.
+
+## 8. Kiểm thử chấp nhận tối thiểu để giao Codex
 
 - AUTH-01: register hợp lệ tạo users.password_hash bằng Bcrypt, không lưu password thô.
 - AUTH-02: email trùng => 422; login sai => 401; logout token cũ => 401.
@@ -164,7 +210,7 @@ Danh mục cha/con là các hàng `categories` riêng; mọi hàng đều gắn 
 
 **Môi trường test:** dùng PostgreSQL test DB riêng hoặc ephemeral database; tuyệt đối không chạy `migrate:fresh`/test reset trên Neon đang chứa schema của dự án.
 
-## 8. Các quyết định phải chốt trước khi Codex triển khai đầy đủ
+## 9. Các quyết định phải chốt trước khi Codex triển khai đầy đủ
 
 1. **ĐÃ CHỐT:** CASH tạo khi đăng ký/Google sign-in lần đầu, mặc định 0; không tạo CASH thủ công.
 2. **ĐÃ CHỐT:** email/password + Google; bỏ Facebook/Apple. Cần migration Google ID và nullable password hash; luồng liên kết tài khoản trùng email vẫn cần thiết kế riêng.
@@ -175,7 +221,7 @@ Danh mục cha/con là các hàng `categories` riêng; mọi hàng đều gắn 
 
 **Nguyên tắc:** các câu hỏi trên không ngăn Codex xây dựng skeleton, model, controller, routes và các endpoint không phụ thuộc quyết định. Không được tự đổi schema để “giải quyết” những điểm này.
 
-## 9. Hướng dẫn triển khai Laravel cho Codex
+## 10. Hướng dẫn triển khai Laravel cho Codex
 
 - Xây dựng theo thứ tự: `User` + Sanctum → `AuthController` → `UserController` → `Account` + service số dư → `Category` + service cây danh mục.
 - Định nghĩa Eloquent primary key đúng: `user_id`, `account_id`, `category_id`; bảng SQL v1 dùng `GENERATED ALWAYS AS IDENTITY` và không phải mọi bảng đều có `updated_at`.
@@ -185,7 +231,7 @@ Danh mục cha/con là các hàng `categories` riêng; mọi hàng đều gắn 
 - Tách request validation khỏi controllers; viết Feature Tests trước khi nối Flutter; giữ business logic tính số dư trong service dùng chung cho Transactions tương lai.
 - Ghi rõ mọi `NEEDS DECISION` thành TODO, không âm thầm tự quyết.
 
-## 10. Kế hoạch migration an toàn (bổ sung sau quyết định 2026-10-22)
+## 11. Kế hoạch migration an toàn (bổ sung sau quyết định 2026-10-22)
 
 - Migration 1: thêm `users.google_id VARCHAR(255) NULL UNIQUE`; đổi `users.password_hash` thành nullable. Không sửa hoặc xóa người dùng hiện có.
 - Migration 2: `ALTER TABLE categories DROP CONSTRAINT categories_need_type_check;` rồi tạo lại CHECK chấp nhận `REQUIRED`, `ESSENTIAL`, `WANT` (hoặc NULL). Kiểm tra tên constraint thực tế trên Neon trước khi chạy.
