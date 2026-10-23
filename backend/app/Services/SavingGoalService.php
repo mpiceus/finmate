@@ -20,19 +20,28 @@ class SavingGoalService
         private readonly FinancialLockService $locks,
         private readonly GoalBalanceService $balances,
         private readonly TransactionService $transactions,
+        private readonly BudgetGoalAllocationSnapshotService $budgetSnapshots,
     ) {}
 
     public function create(User $user, array $data): SavingGoal
     {
         $this->assertDates($data['start_date'], $data['deadline'] ?? null);
 
-        return SavingGoal::query()->create([...Arr::only($data, ['name', 'target_amount', 'start_date', 'deadline', 'description']), 'user_id' => $user->user_id, 'deadline' => $data['deadline'] ?? null, 'description' => $data['description'] ?? null, 'status' => 'IN_PROGRESS']);
+        return DB::transaction(function () use ($user, $data): SavingGoal {
+            $this->locks->lockUser($user->user_id);
+            $this->budgetSnapshots->finalizeEndedForUser($user->user_id);
+            $goal = SavingGoal::query()->create([...Arr::only($data, ['name', 'target_amount', 'start_date', 'deadline', 'description']), 'user_id' => $user->user_id, 'deadline' => $data['deadline'] ?? null, 'description' => $data['description'] ?? null, 'status' => 'IN_PROGRESS']);
+            $this->budgetSnapshots->refreshUser($user->user_id);
+
+            return $goal;
+        });
     }
 
     public function update(User $user, SavingGoal $goal, array $data): SavingGoal
     {
         return DB::transaction(function () use ($user, $goal, $data): SavingGoal {
             $this->locks->lockUser($user->user_id);
+            $this->budgetSnapshots->finalizeEndedForUser($user->user_id);
             $goal = SavingGoal::query()->where('user_id', $user->user_id)->whereKey($goal->goal_id)->lockForUpdate()->firstOrFail();
             if ($goal->status !== 'IN_PROGRESS') {
                 throw new SavingGoalConflict('Chỉ mục tiêu đang thực hiện mới có thể chỉnh sửa.');
@@ -45,6 +54,7 @@ class SavingGoalService
                 throw new SavingGoalConflict('Số tiền mục tiêu không thể thấp hơn số tiền đang dành riêng.');
             }
             $goal->update(Arr::only($data, ['name', 'target_amount', 'start_date', 'deadline', 'description']));
+            $this->budgetSnapshots->refreshUser($user->user_id);
 
             return $goal->fresh();
         });
@@ -54,6 +64,7 @@ class SavingGoalService
     {
         return DB::transaction(function () use ($user, $goal, $data): GoalContribution {
             $this->locks->lockUserAndAccounts($user->user_id);
+            $this->budgetSnapshots->finalizeEndedForUser($user->user_id);
             $goal = $this->lockedGoal($user, $goal->goal_id);
             if ($goal->status !== 'IN_PROGRESS') {
                 throw new SavingGoalConflict('Không thể đóng góp vào mục tiêu đã hoàn thành hoặc hủy.');
@@ -71,11 +82,14 @@ class SavingGoalService
                 throw new SavingGoalConflict('Khoản đóng góp làm số tiền dành riêng vượt mục tiêu.');
             }
 
-            return GoalContribution::query()->create([
+            $contribution = GoalContribution::query()->create([
                 'goal_id' => $goal->goal_id, 'account_id' => $account->account_id, 'amount' => $data['amount'],
                 'contribution_date' => $data['contribution_date'] ?? CarbonImmutable::now(config('finmate.business_timezone'))->toDateString(),
                 'note' => $data['note'] ?? null, 'entry_type' => 'CONTRIBUTION', 'source_contribution_id' => null,
             ]);
+            $this->budgetSnapshots->refreshUser($user->user_id);
+
+            return $contribution;
         });
     }
 
@@ -83,6 +97,7 @@ class SavingGoalService
     {
         return DB::transaction(function () use ($user, $goal, $contribution, $data): GoalContribution {
             $this->locks->lockUserAndAccounts($user->user_id);
+            $this->budgetSnapshots->finalizeEndedForUser($user->user_id);
             $goal = $this->lockedGoal($user, $goal->goal_id);
             $contribution = GoalContribution::query()->where('goal_id', $goal->goal_id)->whereKey($contribution->contribution_id)
                 ->where('entry_type', 'CONTRIBUTION')->lockForUpdate()->firstOrFail();
@@ -93,7 +108,10 @@ class SavingGoalService
                 throw new SavingGoalConflict('Số tiền giải phóng vượt phần còn dành riêng của contribution.');
             }
 
-            return $this->createRelease($contribution, (string) $data['amount'], $data['contribution_date'] ?? null, $data['note'] ?? null);
+            $release = $this->createRelease($contribution, (string) $data['amount'], $data['contribution_date'] ?? null, $data['note'] ?? null);
+            $this->budgetSnapshots->refreshUser($user->user_id);
+
+            return $release;
         });
     }
 
@@ -102,6 +120,7 @@ class SavingGoalService
     {
         return DB::transaction(function () use ($user, $goal, $data): array {
             $this->locks->lockUserAndAccounts($user->user_id);
+            $this->budgetSnapshots->finalizeEndedForUser($user->user_id);
             $goal = $this->lockedGoal($user, $goal->goal_id);
             if ($goal->status === 'COMPLETED') {
                 return ['transactions' => Transaction::query()->where('saving_goal_id', $goal->goal_id)->orderBy('transaction_id')->get(), 'created' => false];
@@ -138,6 +157,7 @@ class SavingGoalService
             }
             $this->releaseAll($goal, 'Giải phóng khi hoàn thành mục tiêu');
             $goal->update(['status' => 'COMPLETED']);
+            $this->budgetSnapshots->refreshUser($user->user_id);
 
             return ['transactions' => $created, 'created' => true];
         });
@@ -147,6 +167,7 @@ class SavingGoalService
     {
         DB::transaction(function () use ($user, $goal): void {
             $this->locks->lockUserAndAccounts($user->user_id);
+            $this->budgetSnapshots->finalizeEndedForUser($user->user_id);
             $goal = $this->lockedGoal($user, $goal->goal_id);
             if ($goal->status === 'COMPLETED') {
                 throw new SavingGoalConflict('Mục tiêu đã hoàn thành không thể hủy.');
@@ -156,6 +177,7 @@ class SavingGoalService
             }
             $this->releaseAll($goal, 'Giải phóng khi hủy mục tiêu');
             $goal->update(['status' => 'CANCELLED']);
+            $this->budgetSnapshots->refreshUser($user->user_id);
         });
     }
 

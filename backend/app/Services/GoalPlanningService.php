@@ -12,6 +12,7 @@ class GoalPlanningService
     public function __construct(
         private readonly GoalBalanceService $balances,
         private readonly BudgetSummaryService $budgets,
+        private readonly GoalAllocationService $allocations,
     ) {}
 
     /** @return array<string, mixed> */
@@ -82,29 +83,17 @@ class GoalPlanningService
         if ($deadline->lessThan($start)) {
             return collect();
         }
-        $days = (int) $start->diffInDays($deadline) + 1;
-        $cents = (int) bcmul($remaining, '100', 0);
-        $base = intdiv($cents, $days);
-        $remainder = $cents % $days;
 
         return Budget::query()->where('user_id', $goal->user_id)->where('status', 'ACTIVE')
             ->whereDate('end_date', '>=', $start)->whereDate('start_date', '<=', $deadline)
-            ->orderBy('start_date')->get()->map(function (Budget $budget) use ($goal, $start, $deadline, $base, $remainder): array {
-                $from = CarbonImmutable::parse($budget->start_date->toDateString(), config('finmate.business_timezone'))->startOfDay()->max($start);
-                $to = CarbonImmutable::parse($budget->end_date->toDateString(), config('finmate.business_timezone'))->startOfDay()->min($deadline);
-                $allocationCents = 0;
-                for ($day = $from; $day->lessThanOrEqualTo($to); $day = $day->addDay()) {
-                    $index = (int) $start->diffInDays($day);
-                    $allocationCents += $base + ($index < $remainder ? 1 : 0);
-                }
-                $allocation = bcdiv((string) $allocationCents, '100', 2);
-                $allGoals = $this->totalGoalAllocationForBudget($budget, $goal, $allocation);
+            ->orderBy('start_date')->get()->map(function (Budget $budget) use ($goal, $today): array {
+                $allocation = $this->allocations->forGoalAndBudget($goal, $budget, $today);
                 $summary = $this->budgets->summarize($budget);
-                $effective = bcsub((string) $budget->limit_amount, $allGoals, 2);
-                $remainingEffective = bcsub($effective, $summary['spent_amount'], 2);
-                $today = CarbonImmutable::now(config('finmate.business_timezone'))->startOfDay();
-                $remainingDays = $today->greaterThan($budget->end_date) ? 0 : (int) $today->max($budget->start_date)->diffInDays($budget->end_date) + 1;
-                $capacity = $remainingDays > 0 ? bcdiv($remainingEffective, (string) $remainingDays, 2) : null;
+                $allGoals = $summary['total_goal_allocation'];
+                $effective = $summary['effective_budget'];
+                $remainingEffective = $summary['remaining_effective_budget'];
+                $remainingDays = $summary['remaining_budget_days'];
+                $capacity = $summary['daily_spending_capacity'];
 
                 return [
                     'budget_id' => $budget->budget_id,
@@ -118,46 +107,5 @@ class GoalPlanningService
                     'feasibility' => bccomp($allGoals, (string) $budget->limit_amount, 2) > 0 ? 'NOT_FEASIBLE' : (bccomp($remainingEffective, '0', 2) < 0 ? 'AT_RISK' : 'ON_TRACK'),
                 ];
             });
-    }
-
-    private function totalGoalAllocationForBudget(Budget $budget, SavingGoal $current, string $currentAllocation): string
-    {
-        $total = $currentAllocation;
-        $others = SavingGoal::query()->where('user_id', $current->user_id)->where('status', 'IN_PROGRESS')->whereKeyNot($current->goal_id)->get();
-        foreach ($others as $goal) {
-            $projection = $this->goalProjectionWithoutFeasibility($goal, $budget);
-            $total = bcadd($total, $projection, 2);
-        }
-
-        return $total;
-    }
-
-    private function goalProjectionWithoutFeasibility(SavingGoal $goal, Budget $budget): string
-    {
-        if ($goal->deadline === null) {
-            return '0.00';
-        }
-        $today = CarbonImmutable::now(config('finmate.business_timezone'))->startOfDay();
-        $start = CarbonImmutable::parse($goal->start_date->toDateString(), config('finmate.business_timezone'))->startOfDay()->max($today);
-        $deadline = CarbonImmutable::parse($goal->deadline->toDateString(), config('finmate.business_timezone'))->startOfDay();
-        $from = CarbonImmutable::parse($budget->start_date->toDateString(), config('finmate.business_timezone'))->startOfDay()->max($start);
-        $to = CarbonImmutable::parse($budget->end_date->toDateString(), config('finmate.business_timezone'))->startOfDay()->min($deadline);
-        if ($to->lessThan($from) || $deadline->lessThan($start)) {
-            return '0.00';
-        }
-        $remaining = bcsub((string) $goal->target_amount, $this->balances->savedAmount($goal), 2);
-        if (bccomp($remaining, '0', 2) <= 0) {
-            return '0.00';
-        }
-        $allDays = (int) $start->diffInDays($deadline) + 1;
-        $cents = (int) bcmul($remaining, '100', 0);
-        $base = intdiv($cents, $allDays);
-        $remainder = $cents % $allDays;
-        $sum = 0;
-        for ($day = $from; $day->lessThanOrEqualTo($to); $day = $day->addDay()) {
-            $sum += $base + ((int) $start->diffInDays($day) < $remainder ? 1 : 0);
-        }
-
-        return bcdiv((string) $sum, '100', 2);
     }
 }

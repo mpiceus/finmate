@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\DB;
 
 class BudgetSummaryService
 {
-    /** @return array<string, string> */
+    public function __construct(private readonly BudgetGoalAllocationSnapshotService $goalAllocations) {}
+
+    /** @return array<string, mixed> */
     public function summarize(Budget $budget): array
     {
         $timezone = config('finmate.business_timezone', 'Asia/Ho_Chi_Minh');
@@ -31,6 +33,24 @@ class BudgetSummaryService
         $warning = bccomp($usage, '100', 2) >= 0
             ? 'EXCEEDED'
             : (bccomp($usage, (string) $budget->alert_threshold, 2) >= 0 ? 'WARNING' : 'NORMAL');
+        $allocation = $this->goalAllocations->projection($budget);
+        $effective = bcsub($limit, $allocation['total_goal_allocation'], 2);
+        $remainingEffective = bcsub($effective, $spent, 2);
+        $today = CarbonImmutable::now($timezone)->startOfDay();
+        $remainingDays = $today->greaterThan($budget->end_date)
+            ? 0
+            : (int) $today->max($budget->start_date)->diffInDays($budget->end_date) + 1;
+        $capacity = $remainingDays > 0 ? $this->divideMoney($remainingEffective, $remainingDays) : null;
+        $warnings = [];
+        if (bccomp($allocation['total_goal_allocation'], $limit, 2) > 0) {
+            $warnings[] = ['code' => 'GOAL_ALLOCATION_EXCEEDS_BUDGET', 'message' => 'Tổng phân bổ mục tiêu vượt hạn mức Budget.', 'suggestion' => 'Điều chỉnh Goal Allocation, deadline hoặc hạn mức Budget.'];
+        }
+        if (bccomp($remainingEffective, '0', 2) < 0) {
+            $warnings[] = ['code' => 'EFFECTIVE_BUDGET_EXCEEDED', 'message' => 'Chi tiêu và phân bổ mục tiêu đã vượt Effective Budget.', 'suggestion' => 'Xem lại chi tiêu hoặc điều chỉnh kế hoạch Goal; hệ thống không tự giải phóng Contribution.'];
+        }
+        if ($capacity !== null && bccomp($capacity, '0', 2) < 0) {
+            $warnings[] = ['code' => 'NEGATIVE_DAILY_SPENDING_CAPACITY', 'message' => 'Daily Spending Capacity đang âm.', 'suggestion' => 'Điều chỉnh kế hoạch chi tiêu hoặc Saving Goals.'];
+        }
 
         return [
             'limit_amount' => $limit,
@@ -38,6 +58,27 @@ class BudgetSummaryService
             'remaining_amount' => $remaining,
             'usage_percentage' => $usage,
             'warning_status' => $warning,
+            'total_goal_allocation' => $allocation['total_goal_allocation'],
+            'effective_budget' => $effective,
+            'remaining_effective_budget' => $remainingEffective,
+            'remaining_budget_days' => $remainingDays,
+            'daily_spending_capacity' => $capacity,
+            'goal_allocations' => $allocation['goals'],
+            'goal_allocation_historical_snapshot' => $allocation['historical_snapshot'],
+            'planning_warnings' => $warnings,
         ];
+    }
+
+    private function divideMoney(string $amount, int $divisor): string
+    {
+        $cents = (int) bcmul($amount, '100', 0);
+        $sign = $cents < 0 ? -1 : 1;
+        $absolute = abs($cents);
+        $quotient = intdiv($absolute, $divisor);
+        if (($absolute % $divisor) * 2 >= $divisor) {
+            $quotient++;
+        }
+
+        return bcdiv((string) ($quotient * $sign), '100', 2);
     }
 }

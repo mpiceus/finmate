@@ -11,7 +11,10 @@ use Illuminate\Validation\ValidationException;
 
 class BudgetService
 {
-    public function __construct(private readonly FinancialLockService $locks) {}
+    public function __construct(
+        private readonly FinancialLockService $locks,
+        private readonly BudgetGoalAllocationSnapshotService $goalSnapshots,
+    ) {}
 
     public function create(User $user, array $data): Budget
     {
@@ -20,12 +23,15 @@ class BudgetService
             $this->assertDates($data['start_date'], $data['end_date']);
             $this->assertNoActiveOverlap($user->user_id, $data['start_date'], $data['end_date']);
 
-            return Budget::query()->create([
+            $budget = Budget::query()->create([
                 ...Arr::only($data, ['name', 'limit_amount', 'start_date', 'end_date', 'alert_threshold']),
                 'user_id' => $user->user_id,
                 'alert_threshold' => $data['alert_threshold'] ?? '80.00',
                 'status' => 'ACTIVE',
             ]);
+            $this->goalSnapshots->refreshUser($user->user_id);
+
+            return $budget;
         });
     }
 
@@ -43,6 +49,7 @@ class BudgetService
                 $this->assertNoActiveOverlap($user->user_id, $start, $end, $budget->budget_id);
             }
             $budget->update(Arr::only($data, ['name', 'limit_amount', 'start_date', 'end_date', 'alert_threshold', 'status']));
+            $this->goalSnapshots->refreshUser($user->user_id);
 
             return $budget->fresh();
         });
@@ -54,6 +61,7 @@ class BudgetService
             $this->locks->lockUser($user->user_id);
             Budget::query()->where('user_id', $user->user_id)->whereKey($budget->budget_id)
                 ->lockForUpdate()->firstOrFail()->update(['status' => 'INACTIVE']);
+            $this->goalSnapshots->refreshUser($user->user_id);
         });
     }
 

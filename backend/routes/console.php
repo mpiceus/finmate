@@ -12,3 +12,8 @@ Schedule::command('finmate:materialize-recurring')
     ->dailyAt('00:05')
     ->timezone('Asia/Ho_Chi_Minh')
     ->withoutOverlapping();
+
+Schedule::command('finmate:snapshot-budget-goals')
+    ->dailyAt('00:10')
+    ->timezone('Asia/Ho_Chi_Minh')
+    ->withoutOverlapping();
