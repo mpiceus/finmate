@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BudgetController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\RecurringForecastController;
 use App\Http\Controllers\Api\V1\RecurringOccurrenceController;
@@ -69,3 +70,12 @@ Route::middleware('auth:sanctum')->prefix('recurring-occurrences')->group(functi
 });
 
 Route::middleware('auth:sanctum')->get('recurring-forecasts', [RecurringForecastController::class, 'show']);
+
+Route::middleware('auth:sanctum')->prefix('budgets')->group(function (): void {
+    Route::get('/', [BudgetController::class, 'index']);
+    Route::post('/', [BudgetController::class, 'store']);
+    Route::get('{budget}/summary', [BudgetController::class, 'summary'])->whereNumber('budget');
+    Route::get('{budget}', [BudgetController::class, 'show'])->whereNumber('budget');
+    Route::patch('{budget}', [BudgetController::class, 'update'])->whereNumber('budget');
+    Route::delete('{budget}', [BudgetController::class, 'destroy'])->whereNumber('budget');
+});

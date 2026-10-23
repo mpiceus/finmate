@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\AccountConflict;
+use App\Exceptions\BudgetConflict;
 use App\Exceptions\GoogleAccountConflict;
 use App\Exceptions\InvalidCredentials;
 use App\Exceptions\InvalidGoogleToken;
@@ -75,6 +76,12 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (RecurringConflict $exception, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['success' => false, 'message' => $exception->getMessage()], 409);
+            }
+        });
+
+        $exceptions->render(function (BudgetConflict $exception, Request $request) {
             if ($request->is('api/*')) {
                 return response()->json(['success' => false, 'message' => $exception->getMessage()], 409);
             }
