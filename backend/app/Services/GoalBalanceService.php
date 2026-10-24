@@ -46,8 +46,26 @@ class GoalBalanceService
     /** @return Collection<int, array<string, string|int>> */
     public function userAccountSummaries(int $userId): Collection
     {
-        return Account::query()->where('user_id', $userId)->orderBy('account_id')->get()
-            ->map(fn (Account $account) => $this->accountSummary($account));
+        $accounts = Account::query()->where('user_id', $userId)->orderBy('account_id')->get();
+        $this->balances->attach($accounts);
+        $reserved = DB::table('goal_contributions')->whereIn('account_id', $accounts->modelKeys())
+            ->groupBy('account_id')
+            ->selectRaw("account_id, COALESCE(SUM(CASE WHEN entry_type = 'CONTRIBUTION' THEN amount ELSE -amount END), 0)::numeric(15,2) AS reserved")
+            ->pluck('reserved', 'account_id');
+
+        return $accounts->map(function (Account $account) use ($reserved): array {
+            $current = (string) $account->current_balance;
+            $amount = (string) ($reserved[$account->account_id] ?? '0.00');
+            $available = bcsub($current, $amount, 2);
+
+            return [
+                'account_id' => $account->account_id,
+                'current_balance' => $current,
+                'reserved_balance' => $amount,
+                'available_balance' => $available,
+                'reservation_shortfall' => bccomp($available, '0', 2) < 0 ? bcsub('0', $available, 2) : '0.00',
+            ];
+        });
     }
 
     /** @return Collection<int, array<string, string|int>> */

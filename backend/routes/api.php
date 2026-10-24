@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\RecurringForecastController;
 use App\Http\Controllers\Api\V1\RecurringOccurrenceController;
 use App\Http\Controllers\Api\V1\RecurringScheduleController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SavingGoalController;
 use App\Http\Controllers\Api\V1\TransactionController;
 use App\Http\Controllers\Api\V1\UserController;
@@ -94,4 +95,14 @@ Route::middleware('auth:sanctum')->prefix('saving-goals')->group(function (): vo
     Route::get('{goal}', [SavingGoalController::class, 'show'])->whereNumber('goal');
     Route::patch('{goal}', [SavingGoalController::class, 'update'])->whereNumber('goal');
     Route::delete('{goal}', [SavingGoalController::class, 'destroy'])->whereNumber('goal');
+});
+
+Route::middleware('auth:sanctum')->prefix('reports')->group(function (): void {
+    Route::get('overview', [ReportController::class, 'overview']);
+    Route::get('cash-flow', [ReportController::class, 'cashFlow']);
+    Route::get('categories', [ReportController::class, 'categories']);
+    Route::get('accounts', [ReportController::class, 'accounts']);
+    Route::get('budgets', [ReportController::class, 'budgets']);
+    Route::get('saving-goals', [ReportController::class, 'savingGoals']);
+    Route::get('recurring', [ReportController::class, 'recurring']);
 });

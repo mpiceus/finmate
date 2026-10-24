@@ -4,11 +4,13 @@ namespace App\Services;
 
 use App\Models\Budget;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 
 class BudgetSummaryService
 {
-    public function __construct(private readonly BudgetGoalAllocationSnapshotService $goalAllocations) {}
+    public function __construct(
+        private readonly BudgetGoalAllocationSnapshotService $goalAllocations,
+        private readonly ActualTransactionReportService $actualTransactions,
+    ) {}
 
     /** @return array<string, mixed> */
     public function summarize(Budget $budget): array
@@ -17,15 +19,7 @@ class BudgetSummaryService
         $from = CarbonImmutable::parse($budget->start_date->toDateString(), $timezone)->startOfDay()->utc();
         $until = CarbonImmutable::parse($budget->end_date->toDateString(), $timezone)->addDay()->startOfDay()->utc();
 
-        $spent = (string) DB::table('transactions as t')
-            ->join('accounts as a', 'a.account_id', '=', 't.account_id')
-            ->where('a.user_id', $budget->user_id)
-            ->where('t.transaction_type', 'EXPENSE')
-            ->where('t.status', 'COMPLETED')
-            ->where('t.transaction_date', '>=', $from)
-            ->where('t.transaction_date', '<', $until)
-            ->selectRaw('COALESCE(SUM(t.amount), 0)::numeric(15,2) AS spent_amount')
-            ->value('spent_amount');
+        $spent = $this->actualTransactions->expenseTotal($budget->user_id, $from, $until->subMicrosecond());
 
         $limit = (string) $budget->limit_amount;
         $remaining = bcsub($limit, $spent, 2);
