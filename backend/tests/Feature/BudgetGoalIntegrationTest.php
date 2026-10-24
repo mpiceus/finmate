@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Account;
 use App\Models\Budget;
+use App\Models\BudgetGoalAllocationSnapshot;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 class BudgetGoalIntegrationTest extends TestCase
@@ -103,6 +105,21 @@ class BudgetGoalIntegrationTest extends TestCase
         $this->createGoal($token, ['name' => 'Overdue', 'start_date' => '2026-01-01', 'deadline' => '2026-11-09']);
         $this->summary($token, $budget)->assertJsonPath('data.summary.total_goal_allocation', '0.00')
             ->assertJsonPath('data.summary.goal_allocations', []);
+    }
+
+    public function test_budget_goal_snapshot_command_is_executable_and_idempotent(): void
+    {
+        $this->travelToLocal('2026-11-01');
+        [$user, $token] = $this->userWithToken();
+        $budget = $this->budget($user, 'November', '5000.00', '2026-11-01', '2026-11-30');
+        $this->createGoal($token, ['target_amount' => '3000.00']);
+
+        $this->assertSame(0, Artisan::call('finmate:snapshot-budget-goals'));
+        $first = BudgetGoalAllocationSnapshot::query()->findOrFail($budget->budget_id);
+        $this->assertSame('3000.00', (string) $first->total_goal_allocation);
+        $this->assertSame(0, Artisan::call('finmate:snapshot-budget-goals'));
+        $this->assertDatabaseCount('budget_goal_allocation_snapshots', 1);
+        $this->assertSame('3000.00', (string) BudgetGoalAllocationSnapshot::query()->findOrFail($budget->budget_id)->total_goal_allocation);
     }
 
     private function summary(string $token, Budget $budget)

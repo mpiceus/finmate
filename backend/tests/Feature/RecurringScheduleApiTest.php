@@ -12,6 +12,7 @@ use App\Services\RecurrenceCalculator;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -367,6 +368,26 @@ class RecurringScheduleApiTest extends TestCase
         $this->getJson('/api/v1/recurring-schedules')->assertUnauthorized();
         $this->deleteJson('/api/v1/recurring-schedules/1')->assertMethodNotAllowed();
         $this->postJson('/api/v1/recurring-forecasts')->assertMethodNotAllowed();
+    }
+
+    public function test_materialization_command_is_executable_and_idempotent(): void
+    {
+        $this->travelToLocal('2026-11-01');
+        [$user] = $this->userWithToken();
+        $account = $this->account($user, '1000.00');
+        $category = $this->category($user, 'EXPENSE');
+        $schedule = RecurringSchedule::query()->create([
+            ...$this->schedulePayload($account, $category),
+            'next_occurrence' => '2026-11-15',
+            'status' => 'ACTIVE',
+            'revision' => 1,
+        ]);
+
+        $this->assertSame(0, Artisan::call('finmate:materialize-recurring'));
+        $count = RecurringOccurrence::query()->where('schedule_id', $schedule->schedule_id)->count();
+        $this->assertGreaterThan(0, $count);
+        $this->assertSame(0, Artisan::call('finmate:materialize-recurring'));
+        $this->assertSame($count, RecurringOccurrence::query()->where('schedule_id', $schedule->schedule_id)->count());
     }
 
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
