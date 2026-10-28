@@ -1,6 +1,6 @@
 # FinMate Design System (Figma audit)
 
-> Nguồn: Figma file `rFriWJzSwOdfRggDaLhfP2`, đọc ở chế độ chỉ đọc ngày 2026-10-27. File vẫn dùng tên sản phẩm cũ **FinWise** trong nhiều layer/copy; tài liệu gọi sản phẩm là **FinMate**. Không có node nào được chỉnh sửa.
+> Nguồn audit ban đầu: Figma file `rFriWJzSwOdfRggDaLhfP2`. Các quy tắc Android tại mục 8 được xác minh trực tiếp ngày 2026-10-27 trên bản Education `mWnNjQcl4UbhDgQl2RmLQ9`, dùng Home và Transactions trong trang Light Mode làm nguồn tham chiếu chính.
 
 ## 1. Cấu trúc file
 
@@ -88,4 +88,46 @@ Các form/card hiện thiên về happy path. Cần bổ sung bằng variant/com
 - warning states cho budget, goal, reservation và recurring forecast;
 - inactive/cancelled/completed/paused/suppressed/future states;
 - lookup fallback khi account/category ID không còn trong cache.
+
+## 8. Quy tắc Android đã xác minh trực tiếp trong Figma
+
+Các quy tắc dưới đây là nguồn sự thật cho các màn hình Flutter/Android mới. Chúng được lấy từ cấu trúc layer thực tế, không chỉ từ ảnh chụp.
+
+### 8.1 Viewport và chrome hệ thống
+
+- Viewport chuẩn của Home và Transactions là **412 × 917 px**. Không dùng khung 430 × 932 của các bản nháp Accounts cũ.
+- Status bar Android tham chiếu là frame `7064:2474`, kích thước **430 × 32 px**, đặt tại `(0, 0)`. Nó chứa time, mobile signal, Wi-Fi và battery dưới dạng text/vector; không dùng status bar hoặc home indicator của iOS.
+- Thời gian trên status bar dùng League Spartan Medium, 13 px.
+- Screen title dùng frame căn giữa theo mẫu Transactions (`7033:2608`), đặt quanh `y = 64`; text dùng local text style `Titlle` (Poppins SemiBold 20/22).
+- Back action phải dùng instance `bring back`, main component `7043:3014`, kích thước **19 × 16 px**, vị trí tham chiếu quanh `(38, 69)`.
+- Notification action dùng instance `Icon-Notification`, main component `7043:3066`, kích thước **30 × 30 px**, vị trí tham chiếu quanh `(346, 54)`.
+
+### 8.2 Navigation
+
+- Bottom navigation Light Mode phải là instance của main component `Bottom Navigation - Light Mode` (`7041:1264`), không dựng lại bằng icon/text rời.
+- Kích thước component là **430 × 108 px**; trên viewport 412 × 917, vị trí tham chiếu là `x = -9`, `y = 809` (một số frame gốc dùng `y = 808`).
+- Padding nội bộ đã xác minh: top 36, right 60, bottom 41, left 60; khoảng cách giữa các mục là 43 px.
+- Component chứa các instance Home, Analysis, Transactions, Category và Profile. Accounts hiện không có tab riêng; vì vậy màn hình danh sách Accounts tái sử dụng navigation hiện có, còn detail/form dùng back navigation.
+
+### 8.3 Surface, style và biến
+
+- Nền màn hình Light Mode dùng local paint style `Main Baby Blue` (`S:c0a6d2cb8581f323261ea1b7d3c807676e5b0ae6`).
+- Content surface sáng dùng local paint style `Background Blue White and Letters` khi màu/semantic tương ứng; các action dùng `Light Blue button`, `Blue Button` hoặc `Ocean Blue Button` theo component gốc.
+- File hiện **không có Figma Variables/Variable Collections**. Vì vậy không được tuyên bố node đã bind variable; hiện chỉ có thể liên kết `fillStyleId`/`textStyleId` tới local styles.
+- File có 10 local paint styles và 4 local text styles. Không tạo token mới nếu một local style hiện có đã biểu đạt đúng vai trò.
+
+### 8.4 Component và layout
+
+- Primary action tái sử dụng instance của component button `7033:729`; label được override trong instance, không detach component.
+- Design System hiện không có component input/form-field tổng quát phù hợp cho Accounts. Input Accounts có thể là editable frame/auto-layout riêng, nhưng phải dùng local paint/text styles, spacing và radius đã kiểm chứng; không được báo cáo là component tái sử dụng.
+- Khối content chính của các màn hình tham chiếu bắt đầu khoảng `y = 112`, rộng 430 px và thường đặt `x = -9`, với top radius lớn khoảng 58 px.
+- Auto-layout được dùng cho card, form, nhóm action và danh sách để giữ padding/gap ổn định. Root screen vẫn có thể dùng absolute positioning để khớp status bar, app bar, content surface và bottom navigation của các frame gốc.
+
+### 8.5 Typography áp dụng
+
+- `Titlle`: screen title.
+- `Subtitle`: section label, field label và label button khi component gốc dùng style này.
+- `Paragraph`: body/copy chính.
+- `Subtext`: metadata và helper text.
+- Không đưa font hoặc weight mang phong cách iOS vào Accounts. Chỉ dùng Poppins và League Spartan theo vai trò hiện hữu trong file.
 
