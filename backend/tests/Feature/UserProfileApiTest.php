@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class UserProfileApiTest extends TestCase
@@ -89,6 +90,55 @@ class UserProfileApiTest extends TestCase
 
         $this->withToken('invalid-token')->getJson('/api/v1/users/me')
             ->assertUnauthorized();
+    }
+
+    public function test_user_can_change_password_and_other_sessions_are_revoked(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'OldPassword123!']);
+        $current = $user->createToken('current');
+        $other = $user->createToken('other');
+
+        $this->withToken($current->plainTextToken)->patchJson('/api/v1/users/me/password', [
+            'current_password' => 'OldPassword123!',
+            'password' => 'NewPassword456!',
+            'password_confirmation' => 'NewPassword456!',
+        ])->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.user.user_id', $user->user_id)
+            ->assertJsonMissingPath('data.user.password_hash');
+
+        $this->assertTrue(Hash::check('NewPassword456!', $user->fresh()->password_hash));
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $current->accessToken->getKey()]);
+        $this->assertDatabaseMissing('personal_access_tokens', ['id' => $other->accessToken->getKey()]);
+    }
+
+    public function test_password_change_rejects_wrong_current_password_and_invalid_confirmation(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'OldPassword123!']);
+        $token = $user->createToken('test')->plainTextToken;
+
+        $this->withToken($token)->patchJson('/api/v1/users/me/password', [
+            'current_password' => 'WrongPassword123!',
+            'password' => 'NewPassword456!',
+            'password_confirmation' => 'NewPassword456!',
+        ])->assertUnprocessable()->assertJsonValidationErrors('current_password');
+
+        $this->withToken($token)->patchJson('/api/v1/users/me/password', [
+            'current_password' => 'OldPassword123!',
+            'password' => 'short',
+            'password_confirmation' => 'different',
+        ])->assertUnprocessable()->assertJsonValidationErrors('password');
+
+        $this->assertTrue(Hash::check('OldPassword123!', $user->fresh()->password_hash));
+    }
+
+    public function test_password_change_requires_authentication(): void
+    {
+        $this->patchJson('/api/v1/users/me/password', [
+            'current_password' => 'OldPassword123!',
+            'password' => 'NewPassword456!',
+            'password_confirmation' => 'NewPassword456!',
+        ])->assertUnauthorized();
     }
 
     public function test_profile_rejects_unsupported_http_methods(): void

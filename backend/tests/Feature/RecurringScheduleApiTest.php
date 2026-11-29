@@ -8,6 +8,7 @@ use App\Models\RecurringOccurrence;
 use App\Models\RecurringSchedule;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\AccountBalanceService;
 use App\Services\RecurrenceCalculator;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Events\QueryExecuted;
@@ -388,6 +389,73 @@ class RecurringScheduleApiTest extends TestCase
         $this->assertGreaterThan(0, $count);
         $this->assertSame(0, Artisan::call('finmate:materialize-recurring'));
         $this->assertSame($count, RecurringOccurrence::query()->where('schedule_id', $schedule->schedule_id)->count());
+    }
+
+    public function test_internal_scheduler_endpoint_fails_closed_and_rejects_invalid_secret(): void
+    {
+        config(['services.scheduler.secret' => null]);
+        $this->postJson('/api/v1/internal/scheduler/recurring-materialization')
+            ->assertServiceUnavailable()
+            ->assertJsonPath('success', false);
+
+        config(['services.scheduler.secret' => 'test-scheduler-secret-that-is-long']);
+        $this->postJson('/api/v1/internal/scheduler/recurring-materialization')
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'Unauthorized.');
+        $this->withHeader('X-Scheduler-Secret', 'wrong-secret')
+            ->postJson('/api/v1/internal/scheduler/recurring-materialization')
+            ->assertUnauthorized();
+    }
+
+    public function test_internal_scheduler_materializes_delayed_backlog_idempotently_without_financial_side_effects(): void
+    {
+        config([
+            'services.scheduler.secret' => 'test-scheduler-secret-that-is-long',
+            'finmate.recurring_forecast_days' => 1,
+        ]);
+        $this->travelToLocal('2026-11-01');
+        [$user] = $this->userWithToken();
+        $account = $this->account($user, '1000.00');
+        $category = $this->category($user, 'EXPENSE');
+        $schedule = RecurringSchedule::query()->create([
+            ...$this->schedulePayload($account, $category, [
+                'frequency' => 'DAILY',
+                'start_date' => '2026-11-01',
+            ]),
+            'next_occurrence' => '2026-11-01',
+            'status' => 'ACTIVE',
+            'revision' => 1,
+        ]);
+        $initialBalance = $account->initial_balance;
+        $initialCurrentBalance = app(AccountBalanceService::class)
+            ->attachOne($account->fresh())->current_balance;
+
+        // Simulate a missed deployment invocation and recover on a later day.
+        $this->travelToLocal('2026-11-10');
+        $first = $this->withHeader('X-Scheduler-Secret', 'test-scheduler-secret-that-is-long')
+            ->postJson('/api/v1/internal/scheduler/recurring-materialization')
+            ->assertOk()
+            ->assertJsonPath('success', true);
+        $this->assertGreaterThan(0, $first->json('data.created_count'));
+        $count = RecurringOccurrence::query()->where('schedule_id', $schedule->schedule_id)->count();
+        $this->assertGreaterThan(0, $count);
+        $this->assertDatabaseHas('recurring_occurrences', [
+            'schedule_id' => $schedule->schedule_id,
+            'occurrence_date' => '2026-11-02',
+            'status' => 'PENDING',
+        ]);
+
+        $this->withHeader('X-Scheduler-Secret', 'test-scheduler-secret-that-is-long')
+            ->postJson('/api/v1/internal/scheduler/recurring-materialization')
+            ->assertOk()
+            ->assertJsonPath('data.created_count', 0);
+        $this->assertSame($count, RecurringOccurrence::query()->where('schedule_id', $schedule->schedule_id)->count());
+        $this->assertDatabaseCount('transactions', 0);
+        $this->assertSame($initialBalance, $account->fresh()->initial_balance);
+        $this->assertSame(
+            $initialCurrentBalance,
+            app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance,
+        );
     }
 
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int

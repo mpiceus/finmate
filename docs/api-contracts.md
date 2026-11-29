@@ -133,6 +133,25 @@ GoalContribution: `contribution_id:int`, `goal_id:int`, `account_id:int`, `amoun
 - Prohibited: `email,user_id,google_id,password_hash,created_at,updated_at`.
 - `200 data={user:User}`; payload rỗng hợp lệ và trả profile hiện tại.
 
+### PATCH `/users/me/password`
+
+- Bearer required. Payload: `current_password`, `password`, `password_confirmation`.
+- `password` dùng cùng `Password::min(8)` và confirmation convention với đăng ký, đồng thời phải khác mật khẩu hiện tại được nhập.
+- Sai mật khẩu hiện tại hoặc validation lỗi trả `422` theo Laravel validation envelope.
+- Thành công trả `200 data={user:User}`. Password hash không bao giờ được serialize.
+- Chính sách session: token hiện tại được giữ để thiết bị đang thao tác không bị logout; tất cả personal access token khác của user bị revoke.
+- Endpoint mới đang chờ GitHub Actions verification và production deployment; Flutter mặc định khóa action bằng `ENABLE_PASSWORD_CHANGE=false`.
+
+### POST `/internal/scheduler/recurring-materialization`
+
+- Internal deployment endpoint; không thuộc Flutter/user-facing API. Không gửi Bearer token.
+- Required header: `X-Scheduler-Secret`, so sánh constant-time với server-only `SCHEDULER_SECRET`.
+- Server secret thiếu hoặc ngắn hơn 32 ký tự: `503`; credential thiếu/sai: `401` generic.
+- `200 data={created_count:int}`. Gọi cùng `OccurrenceMaterializationService::materializeAll()` với Artisan command.
+- Chỉ tạo occurrence snapshot `PENDING`; không confirm, không tạo Transaction và không thay đổi Account balance.
+- Idempotency/concurrency dựa trên per-user advisory transaction lock, schedule row lock và unique `(schedule_id,occurrence_date)`.
+- Route/workflow đang chờ GitHub Actions CI, Render deploy và manual dispatch verification; chưa được phân loại VERIFIED RUNNING.
+
 ## 4. Accounts
 
 ### GET `/accounts`

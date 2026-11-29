@@ -11,7 +11,11 @@ use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SavingGoalController;
 use App\Http\Controllers\Api\V1\TransactionController;
 use App\Http\Controllers\Api\V1\UserController;
+use App\Http\Controllers\Internal\RecurringMaterializationController;
 use Illuminate\Support\Facades\Route;
+
+Route::post('internal/scheduler/recurring-materialization', RecurringMaterializationController::class)
+    ->middleware('throttle:6,1');
 
 Route::prefix('auth')->middleware('throttle:auth')->group(function (): void {
     Route::post('register', [AuthController::class, 'register']);
@@ -27,6 +31,7 @@ Route::middleware('auth:sanctum')->prefix('auth')->group(function (): void {
 Route::middleware('auth:sanctum')->prefix('users')->group(function (): void {
     Route::get('me', [UserController::class, 'show']);
     Route::patch('me', [UserController::class, 'update']);
+    Route::patch('me/password', [UserController::class, 'updatePassword']);
 });
 
 Route::middleware('auth:sanctum')->prefix('accounts')->group(function (): void {

@@ -1,0 +1,40 @@
+# IDE and local editor state
+.idea/
+**/.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Runtime evidence can contain personal and financial information
+frontend/artifacts/
+frontend/quality-reports/*.png
+
+# Generated build/cache output
+frontend/build/
+frontend/.dart_tool/
+frontend/.gradle/
+frontend/android/local.properties
+frontend/android/key.properties
+**/node_modules/
+backend/vendor/
+
+# Secrets and local environment files; templates remain tracked
+**/.env
+**/.env.*
+!**/.env.example
+*.jks
+*.keystore
+*.pem
+*.p12
+*.pfx
+auth.json
+credentials*.json
+service-account*.json
+service_account*.json
+
+# OS/local caches
+.DS_Store
+Thumbs.db
+*.log
+*.swp
