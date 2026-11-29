@@ -1,0 +1,181 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Account;
+use App\Models\Budget;
+use App\Models\Category;
+use App\Models\GoalContribution;
+use App\Models\RecurringOccurrence;
+use App\Models\RecurringSchedule;
+use App\Models\SavingGoal;
+use App\Models\Transaction;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Tests\TestCase;
+
+class ReportsAnalyticsApiTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    protected function tearDown(): void
+    {
+        CarbonImmutable::setTestNow();
+        parent::tearDown();
+    }
+
+    public function test_cash_flow_is_zero_filled_and_excludes_transfer_cancelled_future_and_other_users(): void
+    {
+        $this->travelToLocal('2026-11-03');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '1000.00');
+        $other = User::factory()->create();
+        $otherAccount = $this->account($other, '1000.00');
+        $this->transaction($account, 'INCOME', '2000.00', '2026-11-01 03:00:00');
+        $this->transaction($account, 'EXPENSE', '500.00', '2026-11-01 04:00:00');
+        $this->transaction($account, 'TRANSFER', '300.00', '2026-11-02 03:00:00', ['destination_account_id' => $this->account($user, '0.00')->account_id]);
+        $this->transaction($account, 'EXPENSE', '90.00', '2026-11-02 03:00:00', ['status' => 'CANCELLED']);
+        $this->transaction($account, 'INCOME', '9000.00', '2026-11-04 03:00:00');
+        $this->transaction($otherAccount, 'INCOME', '7000.00', '2026-11-01 03:00:00');
+
+        $response = $this->withToken($token)->getJson('/api/v1/reports/cash-flow?date_from=2026-11-01&date_to=2026-11-04&group_by=day')
+            ->assertOk()->assertJsonPath('data.total_income', '2000.00')->assertJsonPath('data.total_expense', '500.00')
+            ->assertJsonPath('data.net_cash_flow', '1500.00')->assertJsonPath('data.future_dated_transactions', 1)
+            ->assertJsonCount(4, 'data.time_series');
+        $this->assertSame('0.00', $response->json('data.time_series.1.net_cash_flow'));
+        $this->assertSame('0.00', $response->json('data.time_series.3.income'));
+    }
+
+    public function test_category_hierarchy_reports_direct_and_aggregate_amount_without_double_counting(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '5000.00');
+        $parent = $this->category($user, 'EXPENSE', 'Ăn uống');
+        $child = $this->category($user, 'EXPENSE', 'Ăn ngoài', $parent->category_id);
+        $this->transaction($account, 'EXPENSE', '1000.00', '2026-11-02 03:00:00', ['category_id' => $child->category_id]);
+        $this->transaction($account, 'EXPENSE', '200.00', '2026-11-03 03:00:00', ['category_id' => $parent->category_id]);
+
+        $response = $this->withToken($token)->getJson('/api/v1/reports/categories?date_from=2026-11-01&date_to=2026-11-10&type=EXPENSE')
+            ->assertOk()->assertJsonPath('data.total_amount', '1200.00')
+            ->assertJsonPath('data.hierarchy.0.direct_amount', '200.00')
+            ->assertJsonPath('data.hierarchy.0.aggregate_amount', '1200.00')
+            ->assertJsonPath('data.hierarchy.0.children.0.direct_amount', '1000.00');
+        $this->assertSame('100.00', $response->json('data.hierarchy.0.percentage'));
+    }
+
+    public function test_account_report_separates_transfers_and_reuses_reservation_balances(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $source = $this->account($user, '5000.00');
+        $destination = $this->account($user, '0.00');
+        $goal = SavingGoal::query()->create(['user_id' => $user->user_id, 'name' => 'Laptop', 'target_amount' => '2000.00', 'start_date' => '2026-11-01', 'deadline' => '2026-12-01', 'status' => 'IN_PROGRESS']);
+        GoalContribution::query()->create(['goal_id' => $goal->goal_id, 'account_id' => $source->account_id, 'amount' => '1000.00', 'contribution_date' => '2026-11-02', 'entry_type' => 'CONTRIBUTION']);
+        $this->transaction($source, 'INCOME', '1000.00', '2026-11-01 03:00:00');
+        $this->transaction($source, 'EXPENSE', '500.00', '2026-11-02 03:00:00');
+        $this->transaction($source, 'TRANSFER', '2000.00', '2026-11-03 03:00:00', ['destination_account_id' => $destination->account_id]);
+
+        $response = $this->withToken($token)->getJson('/api/v1/reports/accounts?date_from=2026-11-01&date_to=2026-11-10')->assertOk();
+        $sourceRow = collect($response->json('data.accounts'))->firstWhere('account_id', $source->account_id);
+        $destinationRow = collect($response->json('data.accounts'))->firstWhere('account_id', $destination->account_id);
+        $this->assertSame('500.00', $sourceRow['net_cash_flow']);
+        $this->assertSame('2000.00', $sourceRow['transfer_out']);
+        $this->assertSame('1000.00', $sourceRow['reserved_balance']);
+        $this->assertSame('3500.00', $sourceRow['current_balance']);
+        $this->assertSame('2000.00', $destinationRow['transfer_in']);
+    }
+
+    public function test_budget_and_goal_reports_reuse_existing_summaries_and_actual_history(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '5000.00');
+        $expense = $this->category($user, 'EXPENSE', 'Chi tiêu');
+        Budget::query()->create(['user_id' => $user->user_id, 'name' => 'November', 'limit_amount' => '5000.00', 'start_date' => '2026-11-01', 'end_date' => '2026-11-30', 'alert_threshold' => '80.00', 'status' => 'ACTIVE']);
+        $goal = SavingGoal::query()->create(['user_id' => $user->user_id, 'name' => 'Laptop', 'target_amount' => '3000.00', 'start_date' => '2026-11-01', 'deadline' => '2026-11-30', 'status' => 'IN_PROGRESS']);
+        $contribution = GoalContribution::query()->create(['goal_id' => $goal->goal_id, 'account_id' => $account->account_id, 'amount' => '1000.00', 'contribution_date' => '2026-11-02', 'entry_type' => 'CONTRIBUTION']);
+        GoalContribution::query()->create(['goal_id' => $goal->goal_id, 'account_id' => $account->account_id, 'amount' => '200.00', 'contribution_date' => '2026-11-05', 'entry_type' => 'RELEASE', 'source_contribution_id' => $contribution->contribution_id]);
+        $this->transaction($account, 'EXPENSE', '500.00', '2026-11-03 03:00:00', ['category_id' => $expense->category_id]);
+        $this->transaction($account, 'EXPENSE', '900.00', '2026-11-20 03:00:00', ['category_id' => $expense->category_id]);
+
+        $this->withToken($token)->getJson('/api/v1/reports/budgets?date_from=2026-11-01&date_to=2026-11-30')
+            ->assertOk()->assertJsonPath('data.budgets.0.summary.spent_amount', '500.00')
+            ->assertJsonPath('data.budgets.0.summary.total_goal_allocation', '2200.00');
+        $goalResponse = $this->withToken($token)->getJson('/api/v1/reports/saving-goals?date_from=2026-11-01&date_to=2026-11-10&group_by=day')
+            ->assertOk()->assertJsonPath('data.goals.0.saved_amount', '800.00')
+            ->assertJsonPath('data.goals.0.progress_time_series.9.actual_saved', '800.00');
+        $this->assertNull($goalResponse->json('data.goals.0.progress_time_series.0.planned_saved'));
+    }
+
+    public function test_recurring_report_separates_confirmed_actual_from_pending_forecast(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '5000.00');
+        $category = $this->category($user, 'EXPENSE', 'Rent');
+        $schedule = RecurringSchedule::query()->create(['account_id' => $account->account_id, 'category_id' => $category->category_id, 'name' => 'Rent', 'transaction_type' => 'EXPENSE', 'amount' => '500.00', 'frequency' => 'MONTHLY', 'start_date' => '2026-11-01', 'next_occurrence' => '2026-11-01', 'status' => 'ACTIVE', 'revision' => 1]);
+        $confirmed = $this->occurrence($schedule, '2026-11-01', 'CONFIRMED');
+        $this->occurrence($schedule, '2026-11-10', 'PENDING');
+        $this->occurrence($schedule, '2026-11-05', 'PENDING');
+        $this->occurrence($schedule, '2026-11-20', 'PENDING');
+        $this->transaction($account, 'EXPENSE', '500.00', '2026-11-01 03:00:00', ['category_id' => $category->category_id, 'recurring_occurrence_id' => $confirmed->occurrence_id]);
+
+        $this->withToken($token)->getJson('/api/v1/reports/recurring?date_from=2026-11-01&date_to=2026-11-30')
+            ->assertOk()->assertJsonPath('data.actual.confirmed_expense', '500.00')
+            ->assertJsonPath('data.actual.transaction_count', 1)
+            ->assertJsonPath('data.occurrences.due_count', 1)
+            ->assertJsonPath('data.occurrences.overdue_count', 1);
+    }
+
+    public function test_overview_validation_authentication_and_methods_are_consistent(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $this->account($user, '1000.00');
+        $this->withToken($token)->getJson('/api/v1/reports/overview?date_from=2026-11-01&date_to=2026-11-10')
+            ->assertOk()->assertJsonPath('data.period_metrics.total_income', '0.00')
+            ->assertJsonPath('data.current_snapshot.total_current_balance', '1000.00');
+        $this->app['auth']->forgetGuards();
+        $this->withHeader('Authorization', '')->getJson('/api/v1/reports/overview')->assertUnauthorized();
+        $this->withToken($token)->getJson('/api/v1/reports/cash-flow?group_by=week')->assertUnprocessable();
+        $this->withToken($token)->getJson('/api/v1/reports/cash-flow?date_from=2026-11-10&date_to=2026-11-01')->assertUnprocessable();
+        $this->withToken($token)->getJson('/api/v1/reports/cash-flow?date_from=not-a-date&date_to=2026-11-01')->assertUnprocessable();
+        $this->withToken($token)->postJson('/api/v1/reports/overview')->assertStatus(405);
+    }
+
+    private function userWithToken(): array
+    {
+        $user = User::factory()->create();
+
+        return [$user, $user->createToken('test')->plainTextToken];
+    }
+
+    private function account(User $user, string $balance): Account
+    {
+        return Account::query()->create(['user_id' => $user->user_id, 'account_name' => fake()->unique()->word(), 'account_type' => 'REGULAR', 'bank_name' => 'Bank', 'bank_account_number' => fake()->unique()->numerify('########'), 'initial_balance' => $balance, 'status' => 'ACTIVE']);
+    }
+
+    private function category(User $user, string $type, string $name, ?int $parent = null): Category
+    {
+        return Category::query()->create(['user_id' => $user->user_id, 'category_name' => $name, 'category_type' => $type, 'status' => 'ACTIVE', 'parent_category_id' => $parent]);
+    }
+
+    private function transaction(Account $account, string $type, string $amount, string $date, array $overrides = []): Transaction
+    {
+        return Transaction::query()->create(array_merge(['account_id' => $account->account_id, 'transaction_type' => $type, 'amount' => $amount, 'transaction_date' => $date, 'status' => 'COMPLETED'], $overrides));
+    }
+
+    private function occurrence(RecurringSchedule $schedule, string $date, string $status): RecurringOccurrence
+    {
+        return RecurringOccurrence::query()->create(['schedule_id' => $schedule->schedule_id, 'occurrence_date' => $date, 'status' => $status, 'schedule_revision' => 1,
+            'snapshot_name' => $schedule->name, 'snapshot_type' => $schedule->transaction_type, 'snapshot_amount' => $schedule->amount,
+            'snapshot_account_id' => $schedule->account_id, 'snapshot_category_id' => $schedule->category_id]);
+    }
+
+    private function travelToLocal(string $date): void
+    {
+        CarbonImmutable::setTestNow(CarbonImmutable::parse($date.' 12:00:00', config('finmate.business_timezone')));
+    }
+}
