@@ -25,3 +25,100 @@ jobs:
 
       - name: Print success message
         run: echo "CI is running successfully!"
+
+  backend-tests:
+    name: Laravel 12 / PHP 8.2 / PostgreSQL
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 55432
+      DB_DATABASE: finmate_auth_test
+      DB_USERNAME: finmate_test
+      DB_PASSWORD: ""
+      DB_SSLMODE: disable
+      DB_URL: ""
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: array
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: finmate_auth_test
+          POSTGRES_USER: finmate_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U finmate_test -d finmate_auth_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: bcmath, curl, fileinfo, intl, mbstring, openssl, pdo_pgsql, pgsql, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Read Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-php-8.2-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: ${{ runner.os }}-php-8.2-
+
+      - name: Validate Composer configuration
+        run: composer validate --no-check-publish --strict
+
+      - name: Install backend dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare Laravel environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+
+      - name: Run migrations on CI PostgreSQL
+        run: php artisan migrate --force --no-interaction
+
+      - name: Run Laravel tests
+        run: php artisan test
+
+      - name: Check code style
+        run: vendor/bin/pint --test
+
+  docker-build:
+    name: Docker build validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: false
+          tags: finmate-backend:ci
