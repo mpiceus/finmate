@@ -1,0 +1,452 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:finmate_app/core/network/api_client.dart';
+import 'package:finmate_app/core/network/api_exception.dart';
+import 'package:finmate_app/core/theme/finmate_theme.dart';
+import 'package:finmate_app/features/accounts/data/models/account.dart';
+import 'package:finmate_app/features/accounts/presentation/providers/accounts_controller.dart';
+import 'package:finmate_app/features/budgets/presentation/screens/financial_planning_screen.dart';
+import 'package:finmate_app/features/saving_goals/data/models/saving_goal.dart';
+import 'package:finmate_app/features/saving_goals/data/models/saving_goal_page.dart';
+import 'package:finmate_app/features/saving_goals/data/saving_goals_repository.dart';
+import 'package:finmate_app/features/saving_goals/presentation/providers/saving_goals_controller.dart';
+import 'package:finmate_app/features/saving_goals/presentation/screens/goal_contribution_screen.dart';
+import 'package:finmate_app/features/saving_goals/presentation/widgets/saving_goal_widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('Saving Goals API contracts', () {
+    test(
+      'strictly unwraps list detail projection reservations and history',
+      () async {
+        final repo = ApiSavingGoalsRepository(
+          _client((o) {
+            if (o.path.endsWith('/summary') || o.path.endsWith('/forecast')) {
+              return {
+                'data': {'goal_id': 1, ..._projection()},
+              };
+            }
+            if (o.path.endsWith('/reservations')) {
+              return {
+                'data': {
+                  'accounts': [_reservation()],
+                },
+              };
+            }
+            if (o.path.endsWith('/contributions')) {
+              return {
+                'data': {
+                  'contributions': [_contribution()],
+                },
+              };
+            }
+            if (o.path == '/saving-goals/1') {
+              return {
+                'data': {'goal': _goalJson()},
+              };
+            }
+            return {
+              'data': {
+                'goals': [_goalJson()],
+                'pagination': _pagination(),
+              },
+            };
+          }),
+        );
+        expect((await repo.getGoals()).items.single.id, 1);
+        expect((await repo.getGoal(1)).name, 'New Home');
+        expect((await repo.getSummary(1)).savedAmount, '250.00');
+        expect(
+          (await repo.getForecast(1)).planningStatus,
+          GoalPlanningStatus.onTrack,
+        );
+        expect(
+          (await repo.getReservations()).single.availableBalance,
+          '800.00',
+        );
+        expect(
+          (await repo.getContributions(1)).single.entryType,
+          'CONTRIBUTION',
+        );
+      },
+    );
+    test('strictly unwraps contribution release and completion', () async {
+      final repo = ApiSavingGoalsRepository(
+        _client((o) {
+          if (o.path.endsWith('/completion')) {
+            return {
+              'data': {
+                'goal': _goalJson(status: 'COMPLETED'),
+                'transactions': [
+                  {'transaction_id': 9},
+                ],
+              },
+            };
+          }
+          if (o.path.endsWith('/releases')) {
+            return {
+              'data': {
+                'release': _contribution(type: 'RELEASE', source: 2),
+                'goal_summary': _projection(),
+              },
+            };
+          }
+          return {
+            'data': {
+              'contribution': _contribution(),
+              'goal_summary': _projection(),
+            },
+          };
+        }),
+      );
+      expect((await repo.contribute(1, {})).contribution?.id, 2);
+      expect((await repo.release(1, 2, {})).release?.isRelease, isTrue);
+      expect(
+        (await repo.complete(1, {})).transactions.single['transaction_id'],
+        9,
+      );
+    });
+    test('rejects malformed HTTP 200 envelopes', () async {
+      final repo = ApiSavingGoalsRepository(
+        _client((_) => <String, dynamic>{'data': {}}),
+      );
+      await expectLater(repo.getGoals(), throwsFormatException);
+      await expectLater(repo.getGoal(1), throwsFormatException);
+      await expectLater(repo.getSummary(1), throwsFormatException);
+      await expectLater(repo.getReservations(), throwsFormatException);
+      await expectLater(repo.getContributions(1), throwsFormatException);
+      await expectLater(repo.complete(1, {}), throwsFormatException);
+    });
+    test('parses nullable dates exact decimals and lifecycle states', () {
+      final goal = SavingGoal.fromJson(_goalJson(deadline: null));
+      expect(goal.deadline, isNull);
+      expect(goal.targetAmount, '1000.00');
+      expect(goal.summary.progressPercentage, '25.00');
+      expect(SavingGoalStatus.parse('CANCELLED'), SavingGoalStatus.cancelled);
+      expect(() => SavingGoalStatus.parse('ACTIVE'), throwsFormatException);
+    });
+    test('draft payloads omit prohibited fields and PATCH changed only', () {
+      final original = SavingGoal.fromJson(_goalJson());
+      final draft = SavingGoalDraft.fromGoal(original)
+          .copyWith(name: 'Updated');
+      expect(
+        draft.createPayload(),
+        isNot(
+          anyOf(
+            contains('status'),
+            contains('goal_id'),
+            contains('saved_amount'),
+          ),
+        ),
+      );
+      expect(draft.changedPayload(original), {'name': 'Updated'});
+      expect(ContributionDraft(accountId: 2, amount: '10.00').payload(), {
+        'account_id': 2,
+        'amount': '10.00',
+      });
+      expect(ReleaseDraft(amount: '5.00').payload(), {'amount': '5.00'});
+      expect(
+        CompletionAllocation(
+          accountId: 2,
+          categoryId: 3,
+          amount: '50.00',
+        ).payload(),
+        {'account_id': 2, 'category_id': 3, 'amount': '50.00'},
+      );
+    });
+  });
+  group('Saving Goals controller safety', () {
+    test('pagination deduplicates goal IDs', () async {
+      final repo = _FakeRepo(
+        pages: {
+          1: _page([_goal(1)], 1, 2),
+          2: _page([_goal(1), _goal(2)], 2, 2),
+        },
+      );
+      final c = ProviderContainer(
+        overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(c.dispose);
+      await c.read(savingGoalsControllerProvider.notifier).load();
+      await c.read(savingGoalsControllerProvider.notifier).loadMore();
+      expect(c.read(savingGoalsControllerProvider).items.map((e) => e.id), [
+        1,
+        2,
+      ]);
+    });
+    test('filter race ignores stale response', () async {
+      final a = Completer<SavingGoalPage>(), b = Completer<SavingGoalPage>();
+      final repo = _DeferredRepo(a, b);
+      final c = ProviderContainer(
+        overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(c.dispose);
+      final controller = c.read(savingGoalsControllerProvider.notifier);
+      final old = controller.load();
+      final changed = controller.changeFilter(SavingGoalStatus.completed);
+      b.complete(_page([_goal(2, status: 'COMPLETED')], 1, 1));
+      await changed;
+      a.complete(_page([_goal(1)], 1, 1));
+      await old;
+      expect(c.read(savingGoalsControllerProvider).items.single.id, 2);
+    });
+    test(
+      'validation conflict and timeout preserve drafts without retry',
+      () async {
+        for (final error in <Object>[
+          const ValidationApiException('Invalid', {
+            'name': ['Required'],
+          }),
+          const ConflictApiException('Conflict'),
+          const NetworkApiException(),
+        ]) {
+          final repo = _FakeRepo(error: error);
+          final c = ProviderContainer(
+            overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)],
+          );
+          addTearDown(c.dispose);
+          final draft = SavingGoalDraft(
+            name: 'Keep me',
+            targetAmount: '100.00',
+            startDate: DateTime(2026, 11, 12),
+          );
+          c.read(goalMutationProvider.notifier).setGoalDraft(draft);
+          await c.read(goalMutationProvider.notifier).create();
+          expect(c.read(goalMutationProvider).goalDraft.name, 'Keep me');
+          expect(repo.createCalls, 1);
+        }
+      },
+    );
+  });
+  testWidgets('contribution joins reservation balances with account identity', (
+    tester,
+  ) async {
+    final account = Account.fromJson({
+      'account_id': 4,
+      'account_name': 'NGUYEN GIA LINH',
+      'account_type': 'REGULAR',
+      'bank_name': 'BIDV',
+      'bank_account_number': '123456789',
+      'initial_balance': '0.00',
+      'current_balance': '999999.00',
+      'status': 'ACTIVE',
+      'created_at': null,
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          savingGoalsRepositoryProvider.overrideWithValue(_FakeRepo()),
+          goalReservationsProvider.overrideWith(
+            (_) async => [ReservationAccount.fromJson(_reservation())],
+          ),
+          accountLookupProvider.overrideWith((_) async => {4: account}),
+        ],
+        child: MaterialApp(
+          theme: FinMateTheme.light(),
+          home: const GoalContributionScreen(goalId: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('goal-contribution-account-selector')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('BIDV · NGUYEN GIA LINH'), findsOneWidget);
+    expect(find.text('Regular Account · ••••6789'), findsOneWidget);
+    await tester.tap(find.text('BIDV · NGUYEN GIA LINH'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1,000'), findsWidgets);
+    expect(find.textContaining('200'), findsWidgets);
+    expect(find.textContaining('800'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+  for (final size in const [Size(360, 800), Size(393, 852), Size(412, 917)]) {
+    testWidgets(
+      'planning entry and goal card fit ${size.width}x${size.height}',
+      (tester) async {
+        await tester.binding.setSurfaceSize(size);
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: FinMateTheme.light(),
+            home: const FinancialPlanningScreen(),
+          ),
+        );
+        expect(find.byKey(const Key('saving-goals-entry')), findsOneWidget);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: FinMateTheme.light(),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: SavingGoalCard(goal: _goal(1), onTap: () {}),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('25.00% saved'), findsOneWidget);
+      },
+    );
+  }
+}
+
+ApiClient _client(Map<String, dynamic> Function(RequestOptions) response) {
+  final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+  dio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (o, h) => h.resolve(
+        Response(requestOptions: o, statusCode: 200, data: response(o)),
+      ),
+    ),
+  );
+  return ApiClient(dio);
+}
+
+Map<String, dynamic> _projection() => {
+  'saved_amount': '250.00',
+  'remaining_amount': '750.00',
+  'progress_percentage': '25.00',
+  'target_reached': false,
+  'remaining_days': 30,
+  'required_daily_saving': '25.00',
+  'planning_status': 'ON_TRACK',
+  'forecast_basis': 'Planning only',
+  'budget_allocations': <Object>[],
+};
+Map<String, dynamic> _goalJson({
+  int id = 1,
+  String status = 'IN_PROGRESS',
+  Object? deadline = '2027-01-01',
+}) => {
+  'goal_id': id,
+  'name': 'New Home',
+  'target_amount': '1000.00',
+  'start_date': '2026-01-01',
+  'deadline': deadline,
+  'description': null,
+  'status': status,
+  'summary': {
+    ..._projection(),
+    'planning_status': status == 'COMPLETED' ? 'COMPLETED' : 'ON_TRACK',
+  },
+};
+Map<String, dynamic> _contribution({
+  String type = 'CONTRIBUTION',
+  int? source,
+}) => {
+  'contribution_id': 2,
+  'goal_id': 1,
+  'account_id': 4,
+  'amount': '250.00',
+  'contribution_date': '2026-11-12',
+  'note': null,
+  'entry_type': type,
+  'source_contribution_id': source,
+};
+Map<String, dynamic> _reservation() => {
+  'account_id': 4,
+  'account_name': 'Cash',
+  'current_balance': '1000.00',
+  'reserved_balance': '200.00',
+  'available_balance': '800.00',
+  'reservation_shortfall': '0.00',
+};
+Map<String, dynamic> _pagination() => {
+  'current_page': 1,
+  'per_page': 15,
+  'total': 1,
+  'last_page': 1,
+};
+SavingGoal _goal(int id, {String status = 'IN_PROGRESS'}) =>
+    SavingGoal.fromJson(_goalJson(id: id, status: status));
+SavingGoalPage _page(List<SavingGoal> items, int page, int last) =>
+    SavingGoalPage(
+      items: items,
+      pagination: SavingGoalPagination(
+        currentPage: page,
+        perPage: 15,
+        total: items.length,
+        lastPage: last,
+      ),
+    );
+
+class _FakeRepo implements SavingGoalsRepository {
+  _FakeRepo({this.pages = const {}, this.error});
+  final Map<int, SavingGoalPage> pages;
+  final Object? error;
+  int createCalls = 0;
+  Never _throw() => throw error!;
+  @override
+  Future<void> cancelGoal(int id) async {
+    if (error != null) _throw();
+  }
+
+  @override
+  Future<GoalCompletionResult> complete(
+    int id,
+    Map<String, dynamic> payload,
+  ) async => GoalCompletionResult(
+    goal: _goal(id, status: 'COMPLETED'),
+    transactions: const [],
+  );
+  @override
+  Future<GoalMutationResult> contribute(
+    int id,
+    Map<String, dynamic> payload,
+  ) async => GoalMutationResult(
+    contribution: GoalContribution.fromJson(_contribution()),
+    summary: GoalProjection.fromJson(_projection()),
+  );
+  @override
+  Future<SavingGoal> createGoal(Map<String, dynamic> payload) async {
+    createCalls++;
+    return error == null ? _goal(1) : _throw();
+  }
+
+  @override
+  Future<List<GoalContribution>> getContributions(int id) async => [];
+  @override
+  Future<GoalProjection> getForecast(int id) async => _goal(id).summary;
+  @override
+  Future<SavingGoal> getGoal(int id) async => _goal(id);
+  @override
+  Future<SavingGoalPage> getGoals({
+    SavingGoalStatus? status,
+    int page = 1,
+    int perPage = 15,
+  }) async => pages[page] ?? _page([], 1, 1);
+  @override
+  Future<List<ReservationAccount>> getReservations() async => [];
+  @override
+  Future<GoalProjection> getSummary(int id) async => _goal(id).summary;
+  @override
+  Future<GoalMutationResult> release(
+    int id,
+    int contributionId,
+    Map<String, dynamic> payload,
+  ) async => GoalMutationResult(
+    release: GoalContribution.fromJson(
+      _contribution(type: 'RELEASE', source: contributionId),
+    ),
+    summary: _goal(id).summary,
+  );
+  @override
+  Future<SavingGoal> updateGoal(int id, Map<String, dynamic> payload) async =>
+      error == null ? _goal(id) : _throw();
+}
+
+class _DeferredRepo extends _FakeRepo {
+  _DeferredRepo(this.first, this.second);
+  final Completer<SavingGoalPage> first, second;
+  int calls = 0;
+  @override
+  Future<SavingGoalPage> getGoals({
+    SavingGoalStatus? status,
+    int page = 1,
+    int perPage = 15,
+  }) => calls++ == 0 ? first.future : second.future;
+}

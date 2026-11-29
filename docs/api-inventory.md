@@ -21,6 +21,7 @@
 | GET | `/api/v1/auth/me` | Alias lấy profile | Bearer | `200` user | T |
 | GET | `/api/v1/users/me` | Lấy profile chuẩn | Bearer | `200` user | T |
 | PATCH | `/api/v1/users/me` | Đổi `full_name` | Bearer | `200` user | T |
+| PATCH | `/api/v1/users/me/password` | Đổi mật khẩu, giữ token hiện tại và revoke các token khác | Bearer | `200` user | T — chờ deploy/CI |
 
 ## Accounts
 
@@ -66,6 +67,7 @@ Không có API xóa account. Inactivate qua PATCH; CASH không được inactiva
 | POST | `/api/v1/recurring-schedules/{schedule}/resume` | Resume lịch | Bearer | `200` schedule | T |
 | GET | `/api/v1/recurring-occurrences` | List kỳ đã materialize theo state/date | Bearer | `200` occurrences + pagination | T |
 | POST | `/api/v1/recurring-occurrences/materialization` | Materialize lịch của user đến forecast horizon | Bearer | `200` `created_count` | T |
+| POST | `/api/v1/internal/scheduler/recurring-materialization` | Global recurring materialization for GitHub Actions | `X-Scheduler-Secret`, internal only | `200` `created_count`; `401` invalid; `503` unconfigured | T — chờ CI/deploy |
 | GET | `/api/v1/recurring-occurrences/{occurrence}` | Chi tiết kỳ, có transaction confirmed | Bearer | `200` occurrence | T |
 | POST | `/api/v1/recurring-occurrences/{occurrence}/confirmation` | Xác nhận kỳ thành transaction | Bearer | `201` lần đầu, `200` idempotent | T |
 | POST | `/api/v1/recurring-occurrences/{occurrence}/skip` | Bỏ qua kỳ pending | Bearer | `200` occurrence | T |

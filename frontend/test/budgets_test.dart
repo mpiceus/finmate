@@ -1,0 +1,415 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:finmate_app/core/network/api_client.dart';
+import 'package:finmate_app/core/network/api_exception.dart';
+import 'package:finmate_app/core/theme/finmate_theme.dart';
+import 'package:finmate_app/features/budgets/data/budgets_repository.dart';
+import 'package:finmate_app/features/budgets/data/models/budget.dart';
+import 'package:finmate_app/features/budgets/data/models/budget_page.dart';
+import 'package:finmate_app/features/budgets/presentation/providers/budgets_controller.dart';
+import 'package:finmate_app/features/budgets/presentation/screens/financial_planning_screen.dart';
+import 'package:finmate_app/features/budgets/presentation/widgets/budget_widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('Budget API contracts', () {
+    test('strictly unwraps list, detail and summary envelopes', () async {
+      final repository = ApiBudgetsRepository(
+        _client((options) {
+          if (options.path.endsWith('/summary')) {
+            return {
+              'data': {'budget_id': 1, 'summary': _summary()},
+            };
+          }
+          if (options.path == '/budgets/1') {
+            return {
+              'data': {'budget': _budgetJson()},
+            };
+          }
+          return {
+            'data': {
+              'budgets': [_budgetJson()],
+              'pagination': _pagination(),
+            },
+          };
+        }),
+      );
+      expect((await repository.getBudgets()).items.single.id, 1);
+      expect((await repository.getBudget(1)).name, 'November Plan');
+      expect((await repository.getSummary(1)).remainingAmount, '-250.00');
+    });
+
+    test('rejects malformed successful envelopes', () async {
+      final repository = ApiBudgetsRepository(
+        _client((_) => {'data': <String, dynamic>{}}),
+      );
+      await expectLater(repository.getBudget(1), throwsFormatException);
+      await expectLater(repository.getBudgets(), throwsFormatException);
+      await expectLater(repository.getSummary(1), throwsFormatException);
+    });
+
+    test('parses nullable capacity, negative money and over 100 percent', () {
+      final summary = BudgetSummary.fromJson(_summary());
+      expect(summary.dailySpendingCapacity, isNull);
+      expect(summary.remainingAmount, '-250.00');
+      expect(summary.usagePercentage, '125.00');
+      expect(summary.warningStatus, BudgetWarningStatus.exceeded);
+    });
+
+    test('DATE serialization and changed payload are exact', () {
+      final original = Budget.fromJson(_budgetJson());
+      final draft = BudgetDraft.fromBudget(original).copyWith(name: 'Updated');
+      expect(serializeBudgetDate(DateTime(2027, 1, 2)), '2027-01-02');
+      expect(draft.changedPayload(original), {'name': 'Updated'});
+      expect(draft.createPayload(), isNot(contains('status')));
+    });
+  });
+
+  group('Budget controller safety', () {
+    test('paginates with deduplication', () async {
+      final repo = _FakeRepository(
+        pages: {
+          1: _page([_budget(1)], 1, 2),
+          2: _page([_budget(1), _budget(2)], 2, 2),
+        },
+      );
+      final container = ProviderContainer(
+        overrides: [budgetsRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+      await container.read(budgetsControllerProvider.notifier).load();
+      await container.read(budgetsControllerProvider.notifier).loadMore();
+      expect(container.read(budgetsControllerProvider).items.map((e) => e.id), [
+        1,
+        2,
+      ]);
+    });
+
+    test('filter change rejects stale response', () async {
+      final first = Completer<BudgetPage>();
+      final second = Completer<BudgetPage>();
+      final repo = _DeferredRepository(first, second);
+      final container = ProviderContainer(
+        overrides: [budgetsRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+      final controller = container.read(budgetsControllerProvider.notifier);
+      final old = controller.load();
+      final changed = controller.changeFilter(BudgetStatus.inactive);
+      second.complete(_page([_budget(2, BudgetStatus.inactive)], 1, 1));
+      await changed;
+      first.complete(_page([_budget(1)], 1, 1));
+      await old;
+      expect(container.read(budgetsControllerProvider).items.single.id, 2);
+    });
+
+    test('409, 422 and timeout preserve mutation draft', () async {
+      for (final error in <Object>[
+        const ConflictApiException('Conflict'),
+        const ValidationApiException('Invalid', {
+          'name': ['Required'],
+        }),
+        const NetworkApiException(),
+      ]) {
+        final repo = _FakeRepository(error: error);
+        final container = ProviderContainer(
+          overrides: [budgetsRepositoryProvider.overrideWithValue(repo)],
+        );
+        addTearDown(container.dispose);
+        const draft = BudgetDraft(
+          name: 'Keep me',
+          limitAmount: '100.00',
+          startDate: null,
+          endDate: null,
+        );
+        container.read(budgetMutationProvider.notifier).setDraft(draft);
+        await container
+            .read(budgetMutationProvider.notifier)
+            .reactivate(_budget(1, BudgetStatus.inactive));
+        expect(container.read(budgetMutationProvider).draft.name, 'Keep me');
+      }
+    });
+  });
+
+  group('Budget allocation visualization', () {
+    test('normal allocation uses exact scaled integer proportions', () {
+      final summary = BudgetSummary.fromJson(
+        _summary(
+          limit: '3000000.00',
+          spent: '65000.00',
+          allocation: '1640288.00',
+          effectiveRemaining: '1294712.00',
+          usage: '2.17',
+        ),
+      );
+      final segments = BudgetBarSegments.fromSummary(summary);
+      expect(segments.spentWeight, 216);
+      expect(segments.goalWeight, 5467);
+      expect(segments.remainingWeight, 4317);
+      expect(segments.isOverAllocated, isFalse);
+      expect(summary.spentAmount, '65000.00');
+      expect(summary.totalGoalAllocation, '1640288.00');
+      expect(summary.remainingEffectiveBudget, '1294712.00');
+    });
+
+    test('zero allocation and zero spending remain valid segments', () {
+      final noAllocation = BudgetBarSegments.fromSummary(
+        BudgetSummary.fromJson(
+          _summary(
+            spent: '100.00',
+            allocation: '0.00',
+            effectiveRemaining: '900.00',
+          ),
+        ),
+      );
+      expect(noAllocation.goalWeight, 0);
+      expect(noAllocation.remainingWeight, 9000);
+
+      final noSpending = BudgetBarSegments.fromSummary(
+        BudgetSummary.fromJson(
+          _summary(
+            spent: '0.00',
+            allocation: '400.00',
+            effectiveRemaining: '600.00',
+          ),
+        ),
+      );
+      expect(noSpending.spentWeight, 0);
+      expect(noSpending.goalWeight, 4000);
+      expect(noSpending.remainingWeight, 6000);
+    });
+
+    test('negative remaining and over-allocation never overflow weights', () {
+      for (final summary in [
+        _summary(
+          spent: '700.00',
+          allocation: '500.00',
+          effectiveRemaining: '-200.00',
+        ),
+        _summary(
+          spent: '0.00',
+          allocation: '1500.00',
+          effectiveRemaining: '-500.00',
+        ),
+      ]) {
+        final segments = BudgetBarSegments.fromSummary(
+          BudgetSummary.fromJson(summary),
+        );
+        expect(segments.remainingWeight, 0);
+        expect(segments.spentWeight + segments.goalWeight, 10000);
+        expect(segments.isOverAllocated, isTrue);
+      }
+    });
+
+    test('large decimal values are parsed without floating point loss', () {
+      expect(
+        parseBudgetMoney('9999999999999.99'),
+        BigInt.parse('999999999999999'),
+      );
+      final segments = BudgetBarSegments.fromSummary(
+        BudgetSummary.fromJson(
+          _summary(
+            limit: '9999999999999.99',
+            spent: '1.00',
+            allocation: '9999999999998.99',
+            effectiveRemaining: '0.00',
+          ),
+        ),
+      );
+      expect(segments.spentWeight + segments.goalWeight, 10000);
+    });
+
+    testWidgets('list and detail bar share colors, labels and never overflow', (
+      tester,
+    ) async {
+      final summary = BudgetSummary.fromJson(
+        _summary(
+          spent: '700.00',
+          allocation: '500.00',
+          effectiveRemaining: '-200.00',
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: FinMateTheme.light(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  BudgetCard(
+                    budget: Budget.fromJson(
+                      _budgetJson()
+                        ..['summary'] = _summary(
+                          spent: '700.00',
+                          allocation: '500.00',
+                          effectiveRemaining: '-200.00',
+                        ),
+                    ),
+                    onTap: () {},
+                  ),
+                  BudgetAllocationBar(summary: summary),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(const Key('budget-allocation-bar')), findsNWidgets(2));
+      expect(find.text('Actual Spending'), findsNWidgets(2));
+      expect(find.text('Goal Allocation'), findsAtLeastNWidgets(2));
+      expect(find.text('Effective Remaining'), findsNWidgets(2));
+      expect(find.textContaining('₫ -200'), findsNWidgets(2));
+      final spentHeight = tester
+          .getSize(find.byKey(const Key('budget-spent-segment')).first)
+          .height;
+      final goalHeight = tester
+          .getSize(find.byKey(const Key('budget-goal-segment')).first)
+          .height;
+      expect(spentHeight, greaterThan(0));
+      expect(goalHeight, spentHeight);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  for (final size in const [Size(360, 800), Size(393, 852), Size(412, 917)]) {
+    testWidgets(
+      'planning entry and budget card fit ${size.width}x${size.height}',
+      (tester) async {
+        await tester.binding.setSurfaceSize(size);
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: FinMateTheme.light(),
+            home: const FinancialPlanningScreen(),
+          ),
+        );
+        expect(find.byKey(const Key('budgets-entry')), findsOneWidget);
+        expect(find.text('Saving Goals'), findsOneWidget);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: FinMateTheme.light(),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: BudgetCard(budget: _budget(1), onTap: () {}),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('125.00% spent'), findsOneWidget);
+        expect(find.text('Actual Spending'), findsOneWidget);
+        expect(find.text('Goal Allocation'), findsAtLeastNWidgets(2));
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+}
+
+ApiClient _client(Map<String, dynamic> Function(RequestOptions) response) {
+  final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+  dio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (options, handler) => handler.resolve(
+        Response(
+          requestOptions: options,
+          statusCode: 200,
+          data: response(options),
+        ),
+      ),
+    ),
+  );
+  return ApiClient(dio);
+}
+
+Map<String, dynamic> _budgetJson({int id = 1}) => {
+  'budget_id': id,
+  'name': 'November Plan',
+  'limit_amount': '1000.00',
+  'start_date': '2026-11-01',
+  'end_date': '2026-11-30',
+  'alert_threshold': '80.00',
+  'status': 'ACTIVE',
+  'summary': _summary(),
+};
+Map<String, dynamic> _summary({
+  String limit = '1000.00',
+  String spent = '1250.00',
+  String allocation = '100.00',
+  String effectiveRemaining = '-350.00',
+  String usage = '125.00',
+}) => {
+  'limit_amount': limit,
+  'spent_amount': spent,
+  'remaining_amount': '-250.00',
+  'usage_percentage': usage,
+  'warning_status': 'EXCEEDED',
+  'total_goal_allocation': allocation,
+  'effective_budget': '900.00',
+  'remaining_effective_budget': effectiveRemaining,
+  'remaining_budget_days': 0,
+  'daily_spending_capacity': null,
+  'goal_allocations': <Object>[],
+  'goal_allocation_historical_snapshot': null,
+  'planning_warnings': <Object>[],
+};
+Map<String, dynamic> _pagination() => {
+  'current_page': 1,
+  'per_page': 15,
+  'total': 1,
+  'last_page': 1,
+};
+Budget _budget(int id, [BudgetStatus status = BudgetStatus.active]) =>
+    Budget.fromJson(_budgetJson(id: id)..['status'] = status.wireValue);
+BudgetPage _page(List<Budget> items, int page, int last) => BudgetPage(
+  items: items,
+  pagination: BudgetPagination(
+    currentPage: page,
+    perPage: 15,
+    total: items.length,
+    lastPage: last,
+  ),
+);
+
+class _FakeRepository implements BudgetsRepository {
+  _FakeRepository({this.pages = const {}, this.error});
+  final Map<int, BudgetPage> pages;
+  final Object? error;
+  Never _throw() => throw error!;
+  @override
+  Future<Budget> createBudget(Map<String, dynamic> payload) async =>
+      error == null ? _budget(1) : _throw();
+  @override
+  Future<void> deactivateBudget(int id) async {
+    if (error != null) _throw();
+  }
+
+  @override
+  Future<Budget> getBudget(int id) async => _budget(id);
+  @override
+  Future<BudgetPage> getBudgets({
+    BudgetStatus? status,
+    int page = 1,
+    int perPage = 15,
+  }) async => pages[page] ?? _page([], 1, 1);
+  @override
+  Future<BudgetSummary> getSummary(int id) async => _budget(id).summary!;
+  @override
+  Future<Budget> updateBudget(int id, Map<String, dynamic> payload) async =>
+      error == null ? _budget(id) : _throw();
+}
+
+class _DeferredRepository extends _FakeRepository {
+  _DeferredRepository(this.first, this.second);
+  final Completer<BudgetPage> first;
+  final Completer<BudgetPage> second;
+  int calls = 0;
+  @override
+  Future<BudgetPage> getBudgets({
+    BudgetStatus? status,
+    int page = 1,
+    int perPage = 15,
+  }) => calls++ == 0 ? first.future : second.future;
+}

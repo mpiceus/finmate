@@ -28,6 +28,23 @@ class OccurrenceMaterializationService
         });
     }
 
+    public function materializeAll(?CarbonImmutable $through = null): int
+    {
+        $created = 0;
+        $userIds = RecurringSchedule::query()
+            ->where('recurring_schedules.status', 'ACTIVE')
+            ->join('accounts', 'accounts.account_id', '=', 'recurring_schedules.account_id')
+            ->distinct()
+            ->orderBy('accounts.user_id')
+            ->pluck('accounts.user_id');
+
+        foreach ($userIds as $userId) {
+            $created += $this->materializeForUser((int) $userId, $through);
+        }
+
+        return $created;
+    }
+
     public function materializeLocked(RecurringSchedule $schedule, CarbonImmutable $through): int
     {
         if ($schedule->status !== 'ACTIVE') {

@@ -1,0 +1,64 @@
+name: Recurring occurrence materialization
+
+on:
+  schedule:
+    # 00:05 Asia/Ho_Chi_Minh (UTC+7) = 17:05 UTC on the previous date.
+    - cron: "5 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recurring-materialization-production
+  cancel-in-progress: false
+
+jobs:
+  materialize:
+    name: Invoke protected Render scheduler endpoint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SCHEDULER_ENDPOINT_URL: ${{ secrets.SCHEDULER_ENDPOINT_URL }}
+      SCHEDULER_SECRET: ${{ secrets.SCHEDULER_SECRET }}
+
+    steps:
+      - name: Validate required secrets
+        shell: bash
+        run: |
+          if [[ -z "$SCHEDULER_ENDPOINT_URL" || -z "$SCHEDULER_SECRET" ]]; then
+            echo "Required scheduler secrets are not configured." >&2
+            exit 1
+          fi
+
+      - name: Materialize recurring occurrences
+        shell: bash
+        run: |
+          response_file="$(mktemp)"
+          trap 'rm -f "$response_file"' EXIT
+          if ! http_status="$(curl \
+            --silent \
+            --show-error \
+            --request POST \
+            --header "Accept: application/json" \
+            --header "X-Scheduler-Secret: ${SCHEDULER_SECRET}" \
+            --connect-timeout 30 \
+            --max-time 300 \
+            --retry 2 \
+            --retry-delay 20 \
+            --retry-all-errors \
+            --output "$response_file" \
+            --write-out "%{http_code}" \
+            "$SCHEDULER_ENDPOINT_URL")"; then
+              echo "Scheduler endpoint request failed before a successful HTTP response." >&2
+              exit 1
+          fi
+          if [[ ! "$http_status" =~ ^2[0-9][0-9]$ ]]; then
+            echo "Scheduler endpoint returned HTTP ${http_status}." >&2
+            exit 1
+          fi
+          if ! grep -q '"success"[[:space:]]*:[[:space:]]*true' "$response_file"; then
+            echo "Scheduler endpoint returned an unexpected success envelope." >&2
+            exit 1
+          fi
+          echo "Recurring materialization completed successfully (HTTP ${http_status})."

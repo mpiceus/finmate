@@ -2,6 +2,10 @@
 
 return [
 
+    'scheduler' => [
+        'secret' => env('SCHEDULER_SECRET'),
+    ],
+
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
     ],
