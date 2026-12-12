@@ -38,3 +38,6 @@ service_account*.json
 Thumbs.db
 *.log
 *.swp
+
+/finmate_OCR_LLM.ipynb
+/.ipynb_checkpoints/
