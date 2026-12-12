@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\RecurringScheduleController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SavingGoalController;
 use App\Http\Controllers\Api\V1\TransactionController;
+use App\Http\Controllers\Api\V1\TransactionScanController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Internal\RecurringMaterializationController;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +54,7 @@ Route::middleware('auth:sanctum')->prefix('categories')->group(function (): void
 Route::middleware('auth:sanctum')->prefix('transactions')->group(function (): void {
     Route::get('/', [TransactionController::class, 'index']);
     Route::post('/', [TransactionController::class, 'store']);
+    Route::post('scan', TransactionScanController::class)->name('transactions.scan');
     Route::get('{transaction}', [TransactionController::class, 'show'])->whereNumber('transaction');
     Route::patch('{transaction}', [TransactionController::class, 'update'])->whereNumber('transaction');
     Route::delete('{transaction}', [TransactionController::class, 'destroy'])->whereNumber('transaction');
