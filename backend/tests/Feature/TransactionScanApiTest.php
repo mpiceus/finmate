@@ -483,6 +483,32 @@ final class TransactionScanApiTest extends TestCase
         }
     }
 
+    public function test_mapping_logs_are_safe_and_keep_the_selected_child_id(): void
+    {
+        $this->login();
+        $this->rows = [
+            $this->category(10, 'Ăn uống'), $this->category(11, 'Khác', 10),
+            $this->category(20, 'Giải trí'), $this->category(21, 'Khác', 20),
+        ];
+        Log::spy();
+        Http::fake([self::UPSTREAM => function (ClientRequest $request) {
+            $context = $this->sentContext($request);
+
+            return Http::response($this->body($request, $context['categories'][1]['key']));
+        }]);
+        $response = $this->scan($this->image())->assertOk()
+            ->assertJsonPath('data.classification.category_id', 11)
+            ->assertJsonPath('data.requires_confirmation', true);
+        $requestId = $response->json('data.request_id');
+        Log::shouldHaveReceived('info')->with('transaction.scan.context', [
+            'request_id' => $requestId, 'category_count' => 4, 'limited' => false,
+        ])->once();
+        Log::shouldHaveReceived('info')->with('transaction.scan.mapping', [
+            'request_id' => $requestId, 'key_present' => true, 'key_known' => true,
+            'mapped' => true, 'reason' => 'accepted',
+        ])->once();
+    }
+
     public function test_logs_contain_only_safe_metadata(): void
     {
         $this->login();

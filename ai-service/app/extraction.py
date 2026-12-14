@@ -60,8 +60,8 @@ PROMOTION_HEADING = re.compile(
     r"^(?:quảng cáo|ưu đãi đầu tư|khuyến m[ạã]i dành riêng|advertisement)(?=\s|:|$)", re.I
 )
 DATE_TEXT = re.compile(
-    r"(?P<day>[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{1,2}(?P<sep>[/\-])[0-9]{1,2}(?P=sep)[0-9]{4})"
-    r"(?:[ T]+(?P<clock>[0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:\.[0-9]{1,6})?)?)"
+    r"(?<![0-9])(?P<day>[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{1,2}(?P<sep>[/\.\-])[0-9]{1,2}(?P=sep)[0-9]{4})"
+    r"(?:[ T]*(?P<clock>[0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:\.[0-9]{1,6})?)?)"
     r" *(?P<offset>Z|[+-][0-9]{2}:[0-9]{2})?)?"
 )
 
@@ -253,10 +253,11 @@ def extract_candidates(text: str, context: ScanContext) -> Candidates:
             continue
         source = value_index + 1
         if role in (None, "date"):
-            parsed, ambiguous = parse_date(value, context)
-            result.uncertain_date |= ambiguous
-            if parsed:
-                result.dates.append(DateCandidate(parsed, role == "date", source))
+            for match in DATE_TEXT.finditer(value):
+                parsed, ambiguous = parse_date(match.group(0), context)
+                result.uncertain_date |= ambiguous
+                if parsed:
+                    result.dates.append(DateCandidate(parsed, role == "date", source))
         if role != "date":
             money = parse_money(value)
             if money and (role or money.currency):

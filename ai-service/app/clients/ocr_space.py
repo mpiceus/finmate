@@ -44,7 +44,7 @@ class OCRSpaceClient:
                 OCR_URL,
                 headers={"apikey": self._api_key},
                 files={"file": (f"scan.{suffix}", image.content, image.media_type)},
-                data={"OCREngine": str(self.engine)},
+                data={"OCREngine": str(self.engine), "language": "auto" if self.engine in (2, 3) else "eng"},
                 timeout=timeout,
             )
         except httpx.TimeoutException:

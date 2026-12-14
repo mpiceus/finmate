@@ -33,6 +33,10 @@ final class TransactionScanController extends Controller
             $this->applyRateLimit($user);
             [$image, $mime] = ScanImage::fromRequest($request);
             $context = $categories->build($user);
+            Log::info('transaction.scan.context', [
+                'request_id' => $requestId, 'category_count' => count($context['keys']),
+                'limited' => $context['limited'],
+            ]);
             $result = $client->scan($config, $image, $mime, $context['json'], $requestId);
             $draft = AiScanDraft::validate($result, $requestId);
             $data = $this->mapDraft($draft, $context, $user, $categories);
@@ -107,6 +111,11 @@ final class TransactionScanController extends Controller
         $type = $draft['transaction_type'];
         $entry = $key === null ? null : ($context['keys'][$key] ?? null);
         $category = $entry === null ? null : $categories->resolve($user, $entry, $type);
+        Log::info('transaction.scan.mapping', [
+            'request_id' => $draft['request_id'], 'key_present' => $key !== null,
+            'key_known' => $entry !== null, 'mapped' => $category !== null,
+            'reason' => $category !== null ? 'accepted' : ($entry === null ? 'missing_or_unknown_key' : 'ownership_status_or_type_rejected'),
+        ]);
         $warnings = $draft['warnings'];
         if ($context['limited']) {
             $warnings[] = 'CATEGORY_CONTEXT_LIMITED';

@@ -137,11 +137,11 @@ Nội dung chuyển tiền: Thanh toán gói tập thử nghiệm
     "text, proposal, amount, timestamp, note, sensitive",
     [
         (BIDV_LAYOUT, draft(amount="174540", amount_line=3, date_line=4, category_key="synthetic-shopping",
-                            note=None), "174540", "2026-10-04T10:12:58Z", None,
+                            note=None, classification_evidence_lines=[2, 6, 7]), "174540", "2026-10-04T10:12:58Z", None,
          ("111000222333", "SAMPLE-BIDV-000010")),
         (COOP_LAYOUT, draft(amount="4275720", amount_line=3, date_line=4, note_line=8,
                             transaction_date="2026-10-19T16:31:00+07:00", category_key="synthetic-health",
-                            note="Thanh toán gói tập thử nghiệm"), "4275720", "2026-10-19T09:31:00Z",
+                            note="Thanh toán gói tập thử nghiệm", classification_evidence_lines=[2, 5, 8]), "4275720", "2026-10-19T09:31:00Z",
          "Thanh toán gói tập thử nghiệm", ("222000333444", "SAMPLE-COOP-000020")),
     ],
     ids=["BIDV-layout", "Co-opBank-layout"],
@@ -152,9 +152,9 @@ def test_mocked_bank_layout(settings, authorization, text, proposal, amount, tim
     assert scan.extracted.currency == "VND"
     assert scan.extracted.transaction_date == datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
     assert scan.extracted.note == note
-    # These receipts lack explicit account-relative direction even though a category looks plausible.
-    assert scan.classification.transaction_type == "UNKNOWN"
-    assert scan.classification.category_key is None
+    # Semantic evidence supports the model without a regex direction candidate.
+    assert scan.classification.transaction_type == "EXPENSE"
+    assert scan.classification.category_key == proposal["category_key"]
 
 
 def offline(text, proposal=None, context=CONTEXT):

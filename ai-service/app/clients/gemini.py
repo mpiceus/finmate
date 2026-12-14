@@ -29,6 +29,10 @@ class GeminiDraft(BaseModel):
     amount_line: StrictInt | None = Field(default=None, ge=1)
     date_line: StrictInt | None = Field(default=None, ge=1)
     note_line: StrictInt | None = Field(default=None, ge=1)
+    classification_evidence_lines: list[StrictInt] = Field(default_factory=list, max_length=12)
+    note_evidence_lines: list[StrictInt] = Field(default_factory=list, max_length=12)
+    date_evidence: StrictStr | None = Field(default=None, max_length=160)
+    time_evidence: StrictStr | None = Field(default=None, max_length=32)
 
 
 class GeminiClient:

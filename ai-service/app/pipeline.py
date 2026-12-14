@@ -72,6 +72,9 @@ class ExtractionPipeline:
             _stage_log("ocr", started, ocr_budget, error.kind)
             raise _mapped_error("ocr", error.kind) from None
         _stage_log("ocr", started, ocr_budget)
+        logger.info("request_id=%s stage=ocr_metadata raw_chars=%d raw_lines=%d sanitized_chars=%d sanitized_lines=%d partial=%s category_count=%d",
+                    request_id.get(), len(ocr_result.text), len(ocr_result.text.splitlines()), len(text),
+                    len(text.splitlines()), ocr_result.partial, len(context.categories))
 
         candidates = extract_candidates(text, context)
         started = monotonic()
@@ -89,6 +92,9 @@ class ExtractionPipeline:
             except ApiError:
                 raise _mapped_error("gemini", error.kind) from None
         _stage_log("gemini", started, gemini_budget)
+        logger.info("request_id=%s stage=gemini_fields amount=%s date=%s observed_date=%s note=%s category=%s",
+                    request_id.get(), draft.amount is not None, draft.transaction_date is not None,
+                    draft.observed_date is not None, draft.note is not None, draft.category_key is not None)
 
         result = reconcile(text, candidates, draft, context, ocr_partial=ocr_result.partial)
         if monotonic() >= total:
