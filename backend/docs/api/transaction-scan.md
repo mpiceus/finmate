@@ -1,5 +1,19 @@
 # Quét ảnh giao dịch qua Laravel — CP3
 
+## Trạng thái tổng thể — 14/12/2026
+
+Backend AI Transaction Scan Giai đoạn B đã được nghiệm thu chính thức:
+**PASS WITH ACCEPTED SEMANTIC VARIANCE**. Runtime đang deploy trên Laravel và Python:
+`bd33c4b6ea085eb8fd4a87829e2187b8a7b2a893` (SHA do người vận hành xác nhận trên Render).
+Offline đạt 201 test Python, 70 test Laravel / 687 assertions; local smoke và production smoke đều đạt
+cả hai ảnh. Production khớp local về amount, category, date, note; mapping danh mục đạt,
+`requires_confirmation=true`, `missing_fields=[]`, `warnings=[]`.
+
+Xem [tổng kết Giai đoạn B](transaction-scan-phase-b.md) và
+[báo cáo nghiệm thu production](transaction-scan-phase-b-production-report.md).
+Checkpoint duy nhất còn lại: kiểm thử autofill Flutter qua production API khi có máy frontend.
+Commit chốt tài liệu không thay đổi runtime và không yêu cầu deploy lại.
+
 ## Luồng xử lý
 
 Flutter gửi ảnh tới Laravel bằng token Sanctum. Laravel kiểm tra upload, xây ngữ cảnh danh mục cho người đã xác thực, rồi gọi Python FastAPI tại `POST /internal/v1/transactions/scan`. Python trả đề xuất trích xuất. Laravel kiểm tra response, đối chiếu danh mục với quyền hiện tại và trả bản nháp. Tạo giao dịch vẫn là thao tác riêng qua `POST /api/v1/transactions`. Người dùng phải xác nhận và tự chọn tài khoản, ngày giờ hoặc danh mục còn thiếu. Luồng scan chỉ đọc danh mục, không tạo giao dịch, không ghi số dư và không lưu lịch sử.

@@ -1,4 +1,27 @@
-# Phase B release proposal — awaiting commit/push/deploy approval
+# Phase B release — PASS WITH ACCEPTED SEMANTIC VARIANCE
+
+## Current release status (2026-12-14)
+
+Commit `bd33c4b6ea085eb8fd4a87829e2187b8a7b2a893` was committed and pushed to `origin/feature` without
+force push; the remote SHA was verified. The operator reported both Render services manually deployed at
+that SHA with auto-deploy disabled. Python and Laravel public health checks each returned HTTP 200 and
+their expected status/service JSON; health does not independently verify the deployed SHA.
+
+The operator subsequently ran the approved production smoke once per image. Review of all three sanitized
+artifacts confirms HTTP 200, matching local amount/date/note/category, valid reported category mapping,
+empty missing_fields/warnings and requires_confirmation=true for both images. Release acceptance:
+**PASS WITH ACCEPTED SEMANTIC VARIANCE**, retaining the previously accepted Fitness → Sở thích choice.
+See [production acceptance evidence](transaction-scan-phase-b-production-report.md).
+
+The owner officially accepted backend AI Transaction Scan Phase B on 2026-12-14. The only remaining
+checkpoint is Flutter autofill testing against the production API when the frontend machine is available.
+Finalization is documentation-only: runtime remains at the SHA above; do not redeploy for the docs commit.
+Recorded verification: 201 focused Python tests, 70 Laravel tests / 687 assertions, two successful local
+real-provider scans and two successful production scans. Both production responses have no missing_fields
+or warnings and require confirmation. No further suite run or provider call is part of finalization.
+
+The preparation proposal and approval gates below are retained as historical release documentation.
+This acceptance does not authorize further scans, provider calls, commits, pushes or deployments.
 
 Acceptance: **PASS WITH ACCEPTED SEMANTIC VARIANCE**; see [smoke evidence](transaction-scan-phase-b-smoke-report.md).
 No additional AI tuning, frontend work, provider calls or full-suite testing is part of this preparation.

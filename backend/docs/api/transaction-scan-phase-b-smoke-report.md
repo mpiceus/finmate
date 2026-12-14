@@ -1,5 +1,9 @@
 # Phase B smoke: PASS WITH ACCEPTED SEMANTIC VARIANCE
 
+This is the local smoke record. The subsequent production smoke also passed with the same business fields;
+see [the production acceptance report](transaction-scan-phase-b-production-report.md) for separate request IDs,
+artifact comparisons and evidence limits.
+
 Accepted by the product owner on 2026-12-14. AEON → Đi chợ and Fitness → Sở thích are accepted semantic
 classifications. Fitness may not be optimal; further tuning is explicitly outside this release scope.
 The original expected categories are preserved below rather than rewritten to match the actual output.

@@ -1,5 +1,22 @@
 # Phase B: category, date and note
 
+## Final checkpoint status — 2026-12-14
+
+Backend AI Transaction Scan Phase B is officially accepted: **PASS WITH ACCEPTED SEMANTIC VARIANCE**.
+Runtime deployed on both Render services: `bd33c4b6ea085eb8fd4a87829e2187b8a7b2a893` (operator-confirmed SHA).
+Offline verification passed 201 Python tests and 70 Laravel tests / 687 assertions. The real local smoke
+passed for both receipts with four measured provider calls. The subsequent production smoke also passed
+amount, category, date, note, API-level category mapping and requires_confirmation for both images, with
+empty missing_fields and warnings. Production business fields exactly match the accepted local results.
+
+See [local evidence](transaction-scan-phase-b-smoke-report.md),
+[production acceptance](transaction-scan-phase-b-production-report.md), and
+[release record](transaction-scan-phase-b-release.md). The final documentation commit does not change or
+redeploy runtime; production provider attempts were not measured from server logs.
+
+**Only remaining checkpoint:** test Flutter autofill against the production API when the frontend machine
+is available. This is pending end-to-end UI verification, not an outstanding backend Phase B acceptance issue.
+
 Public scan contract, category ownership/status checks, confirmation and amount reconciliation are unchanged.
 Gemini classifies by purpose using the supplied opaque keys and parent paths. Its supported INCOME/EXPENSE
 result is no longer vetoed solely because the direction regex found nothing. Classification citations establish
