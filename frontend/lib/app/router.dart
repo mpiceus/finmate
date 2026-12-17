@@ -51,10 +51,26 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, _) => const RegistrationScreen()),
       GoRoute(
-        path: '/accounts/new',
-        builder: (_, _) => const AccountFormScreen(),
+        path: '/accounts',
+        builder: (_, _) => const AccountsScreen(),
+        routes: [
+          GoRoute(path: 'new', builder: (_, _) => const AccountFormScreen()),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) => AccountDetailScreen(
+              accountId: int.parse(state.pathParameters['id']!),
+            ),
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (_, state) => EditAccountScreen(
+                  accountId: int.parse(state.pathParameters['id']!),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
-      GoRoute(path: '/accounts', builder: (_, _) => const AccountsScreen()),
       GoRoute(
         path: '/profile/edit',
         builder: (_, _) => const EditProfileScreen(),
@@ -66,20 +82,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile/password',
         builder: (_, _) => const ChangePasswordScreen(),
-      ),
-      GoRoute(
-        path: '/accounts/:id',
-        builder: (_, state) => AccountDetailScreen(
-          accountId: int.parse(state.pathParameters['id']!),
-        ),
-        routes: [
-          GoRoute(
-            path: 'edit',
-            builder: (_, state) => EditAccountScreen(
-              accountId: int.parse(state.pathParameters['id']!),
-            ),
-          ),
-        ],
       ),
       GoRoute(
         path: '/categories/new',

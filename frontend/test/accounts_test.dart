@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:finmate_app/core/formatting/formatters.dart';
+import 'package:finmate_app/core/auth/app_session.dart';
+import 'package:finmate_app/core/auth/token_storage.dart';
+import 'package:finmate_app/app/router.dart';
 import 'package:finmate_app/core/network/api_client.dart';
 import 'package:finmate_app/core/network/api_exception.dart';
 import 'package:finmate_app/features/accounts/data/accounts_repository.dart';
@@ -11,11 +14,13 @@ import 'package:finmate_app/features/accounts/presentation/providers/accounts_co
 import 'package:finmate_app/features/accounts/presentation/screens/account_detail_screen.dart';
 import 'package:finmate_app/features/accounts/presentation/screens/account_form_screen.dart';
 import 'package:finmate_app/features/accounts/presentation/screens/accounts_screen.dart';
+import 'package:finmate_app/features/accounts/presentation/widgets/account_widgets.dart';
 import 'package:finmate_app/core/theme/finmate_theme.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 void main() {
   group('Account contracts', () {
@@ -550,6 +555,116 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('Account navigation', () {
+    testWidgets('direct Add Account route supports UI and system Back', (
+      tester,
+    ) async {
+      final repository = _FakeRepository();
+      final router = await _pumpAccountRoute(
+        tester,
+        repository,
+        '/accounts/new',
+      );
+      expect(find.text('Add Account'), findsWidgets);
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, '/accounts');
+      expect(repository.createdPayloads, isEmpty);
+
+      router.go('/accounts/new');
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, '/accounts');
+      expect(repository.createdPayloads, isEmpty);
+    });
+
+    testWidgets('Add Account opened from list returns to list', (tester) async {
+      final repository = _FakeRepository();
+      final router = await _pumpAccountRoute(tester, repository, '/accounts');
+      await tester.tap(find.text('+ Add Account'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AccountFormScreen), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, '/accounts');
+      expect(find.byType(AccountsScreen), findsOneWidget);
+      expect(repository.createdPayloads, isEmpty);
+    });
+
+    testWidgets('successful create opens one detail above Accounts', (
+      tester,
+    ) async {
+      final repository = _FakeRepository();
+      final router = await _pumpAccountRoute(
+        tester,
+        repository,
+        '/accounts/new',
+      );
+      await tester.enterText(find.byType(TextFormField).at(0), 'Savings');
+      await tester.enterText(find.byType(TextFormField).at(1), 'Bank');
+      await tester.enterText(find.byType(TextFormField).at(2), '1234');
+      await tester.enterText(find.byType(TextFormField).at(3), '10');
+      tester.testTextInput.hide();
+      await tester.drag(find.byType(ListView), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      final submit = find.widgetWithText(FinMateActionButton, 'Add Account');
+      expect(submit, findsOneWidget);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+
+      expect(repository.createdPayloads, hasLength(1));
+      expect(router.routeInformationProvider.value.uri.path, '/accounts/99');
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, '/accounts');
+      expect(find.byType(AccountsScreen), findsOneWidget);
+    });
+  });
+}
+
+Future<GoRouter> _pumpAccountRoute(
+  WidgetTester tester,
+  _FakeRepository repository,
+  String location,
+) async {
+  final session = AppSession(_MemoryTokenStorage());
+  await session.establish('test-token');
+  final container = ProviderContainer(
+    overrides: [
+      appSessionProvider.overrideWithValue(session),
+      accountsRepositoryProvider.overrideWithValue(repository),
+    ],
+  );
+  final router = container.read(routerProvider);
+  router.go(location);
+  addTearDown(() {
+    container.dispose();
+    session.dispose();
+  });
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(
+        theme: FinMateTheme.light(),
+        routerConfig: router,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return router;
+}
+
+class _MemoryTokenStorage implements TokenStorage {
+  @override
+  Future<String?> read() async => null;
+  @override
+  Future<void> write(String token) async {}
+  @override
+  Future<void> clear() async {}
 }
 
 Future<void> _pumpAccountForm(WidgetTester tester, {Account? account}) async {
