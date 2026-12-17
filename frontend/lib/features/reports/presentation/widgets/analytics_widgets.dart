@@ -233,22 +233,77 @@ class _SummaryTile extends StatelessWidget {
   );
 }
 
-class IncomeExpenseChart extends StatelessWidget {
+class IncomeExpenseChart extends StatefulWidget {
   const IncomeExpenseChart({required this.points, super.key});
   final List<CashFlowPoint> points;
+
+  @override
+  State<IncomeExpenseChart> createState() => _IncomeExpenseChartState();
+}
+
+class _IncomeExpenseChartState extends State<IncomeExpenseChart> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _revealLatestDataBucket();
+  }
+
+  @override
+  void didUpdateWidget(covariant IncomeExpenseChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.points != widget.points) {
+      _revealLatestDataBucket();
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _revealLatestDataBucket() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients || widget.points.isEmpty) {
+        return;
+      }
+      final index = widget.points.lastIndexWhere(
+        (point) =>
+            parseMoneyMinorUnits(point.income) != BigInt.zero ||
+            parseMoneyMinorUnits(point.expense) != BigInt.zero,
+      );
+      if (index < 0) return;
+      final position = _scrollController.position;
+      final contentWidth = math.max(
+        MediaQuery.sizeOf(context).width - 92,
+        widget.points.length * 38.0,
+      );
+      final bucketCenter = contentWidth / widget.points.length * (index + .5);
+      final target = (bucketCenter - position.viewportDimension / 2).clamp(
+        0.0,
+        position.maxScrollExtent,
+      );
+      if ((position.pixels - target).abs() > .5) {
+        position.jumpTo(target);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (points.isEmpty) {
+    if (widget.points.isEmpty) {
       return const ReportEmpty(
         message: 'No cash-flow buckets are available for this period.',
       );
     }
     final width = math.max(
       MediaQuery.sizeOf(context).width - 92,
-      points.length * 38.0,
+      widget.points.length * 38.0,
     );
     return Semantics(
-      label: points
+      label: widget.points
           .map(
             (p) =>
                 '${p.period}: income ${FinMateFormatters.money(p.income)}, expense ${FinMateFormatters.money(p.expense)}',
@@ -270,10 +325,11 @@ class IncomeExpenseChart extends StatelessWidget {
             const SizedBox(height: 10),
             SingleChildScrollView(
               key: const Key('cash-flow-chart-scroll'),
+              controller: _scrollController,
               scrollDirection: Axis.horizontal,
               child: CustomPaint(
                 size: Size(width, 190),
-                painter: IncomeExpenseChartPainter(points),
+                painter: IncomeExpenseChartPainter(widget.points),
               ),
             ),
             const SizedBox(height: 8),

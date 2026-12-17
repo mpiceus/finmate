@@ -51,6 +51,39 @@ class ApiClient {
   }) => _request(() => _dio.get<Object?>(path, queryParameters: query));
   Future<Map<String, dynamic>> post(String path, {Object? data}) =>
       _request(() => _dio.post<Object?>(path, data: data));
+  Future<Map<String, dynamic>> postMultipart(
+    String path, {
+    required FormData data,
+    required CancelToken cancelToken,
+    required Duration timeout,
+  }) async {
+    try {
+      final response = await _dio.post<Object?>(
+        path,
+        data: data,
+        cancelToken: cancelToken,
+        options: Options(receiveTimeout: timeout, sendTimeout: timeout),
+      );
+      if (response.data is Map<String, dynamic>) {
+        return response.data! as Map<String, dynamic>;
+      }
+      throw const FormatException('Invalid scan response');
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      if (status == 502 || status == 503 || status == 504) {
+        throw ScanApiException(statusCode: status);
+      }
+      if ({
+        DioExceptionType.connectionTimeout,
+        DioExceptionType.sendTimeout,
+        DioExceptionType.receiveTimeout,
+      }.contains(error.type)) {
+        throw const ScanApiException(timeout: true);
+      }
+      throw _map(error);
+    }
+  }
+
   Future<Map<String, dynamic>> patch(String path, {Object? data}) =>
       _request(() => _dio.patch<Object?>(path, data: data));
   Future<void> delete(String path, {Object? data}) async {

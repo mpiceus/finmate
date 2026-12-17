@@ -143,6 +143,10 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                                   item.categoryId!,
                                                 ) ??
                                                 'Category #${item.categoryId}',
+                                      category: item.categoryId == null
+                                          ? null
+                                          : lookups?.categories[item
+                                                .categoryId],
                                       onTap: () => context.push(
                                         '/transactions/${item.id}',
                                       ),

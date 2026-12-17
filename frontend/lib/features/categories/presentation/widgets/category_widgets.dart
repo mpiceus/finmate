@@ -5,6 +5,117 @@ import '../../../../core/theme/finmate_tokens.dart';
 import '../../data/models/category.dart';
 
 abstract final class CategoryIconResolver {
+  // Names in DefaultCategoryService on origin/feature. The API provisions these
+  // with icon=null, so their normalized names are the stable frontend lookup.
+  static const _defaultMaterial = <String, IconData>{
+    'an uong': Icons.restaurant,
+    'di cho': Icons.shopping_cart,
+    'an ngoai': Icons.restaurant,
+    'ca phe do uong': Icons.local_cafe,
+    'mua sam': Icons.shopping_bag,
+    'quan ao': Icons.checkroom,
+    'do gia dung': Icons.kitchen,
+    'my pham': Icons.spa,
+    'khac': Icons.category,
+    'nha o': Icons.home,
+    'tien thue nha': Icons.house,
+    'dien': Icons.bolt,
+    'nuoc': Icons.water_drop,
+    'phi dich vu': Icons.receipt_long,
+    'di lai': Icons.directions_bus,
+    'taxi grab': Icons.local_taxi,
+    'xe buyt': Icons.directions_bus,
+    'tau xe': Icons.train,
+    'phuong tien giao thong': Icons.directions_car,
+    'xang xe': Icons.local_gas_station,
+    'sua chua bao duong': Icons.build,
+    'gui xe': Icons.local_parking,
+    'dang kiem bao hiem xe': Icons.verified_user,
+    'giai tri': Icons.sports_esports,
+    'xem phim': Icons.movie,
+    'du lich': Icons.flight,
+    'tro choi': Icons.sports_esports,
+    'so thich': Icons.palette,
+    'lien lac may tinh': Icons.devices,
+    'dien thoai': Icons.smartphone,
+    'internet': Icons.wifi,
+    'phan mem dich vu so': Icons.apps,
+    'thiet bi': Icons.devices_other,
+    'suc khoe': Icons.medical_services,
+    'kham chua benh': Icons.local_hospital,
+    'thuoc': Icons.medication,
+    'cham soc suc khoe': Icons.health_and_safety,
+    'giao duc': Icons.school,
+    'hoc phi': Icons.menu_book,
+    'sach tai lieu': Icons.auto_stories,
+    'khoa hoc': Icons.cast_for_education,
+    'tai chinh': Icons.account_balance,
+    'phi ngan hang': Icons.account_balance,
+    'lai vay': Icons.percent,
+    'bao hiem': Icons.shield,
+    'dau tu dong tien ra': Icons.trending_up,
+    'chi phi khac': Icons.category,
+    'thu nhap': Icons.payments,
+    'luong': Icons.payments,
+    'thuong': Icons.emoji_events,
+    'lam them': Icons.work,
+    'kinh doanh': Icons.storefront,
+    'qua tang': Icons.card_giftcard,
+    'lai tiet kiem': Icons.savings,
+    'loi nhuan dau tu': Icons.trending_up,
+    'thu nhap khac': Icons.payments,
+  };
+  // API `icon` is a nullable string. Known legacy keys retain their SVG artwork;
+  // all other categories use semantic Material icons based on key or name.
+  static IconData materialFor(Category category) =>
+      (category.icon == null
+          ? null
+          : _materialForKey(_normalize(category.icon!))) ??
+      _materialForKey(_normalize(category.name)) ??
+      Icons.sell_outlined;
+
+  static IconData? _materialForKey(String key) {
+    if (_defaultMaterial[key] case final icon?) return icon;
+    if (_matches(key, ['food', 'an uong', 'restaurant', 'dining'])) {
+      return Icons.restaurant;
+    }
+    if (_matches(key, ['shopping', 'mua sam', 'groceries', 'tap hoa'])) {
+      return Icons.shopping_bag;
+    }
+    if (_matches(key, ['transport', 'di chuyen', 'xe', 'car'])) {
+      return Icons.directions_car;
+    }
+    if (_matches(key, ['housing', 'rent', 'nha', 'home'])) return Icons.home;
+    if (_matches(key, ['education', 'giao duc', 'hoc'])) return Icons.school;
+    if (_matches(key, ['health', 'medicine', 'y te', 'suc khoe'])) {
+      return Icons.medical_services;
+    }
+    if (_matches(key, ['entertainment', 'giai tri', 'movie'])) {
+      return Icons.movie;
+    }
+    if (_matches(key, ['income', 'thu nhap', 'salary', 'luong'])) {
+      return Icons.payments;
+    }
+    if (_matches(key, ['saving', 'savings', 'tiet kiem'])) return Icons.savings;
+    if (_matches(key, ['utilities', 'dien', 'nuoc', 'bill'])) return Icons.bolt;
+    return null;
+  }
+
+  static bool _matches(String key, List<String> values) =>
+      values.any((value) => key == value || key.startsWith('$value '));
+
+  static String _normalize(String value) {
+    const accented =
+        'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
+    const plain =
+        'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd';
+    var normalized = value.toLowerCase().trim();
+    for (var i = 0; i < accented.length; i++) {
+      normalized = normalized.replaceAll(accented[i], plain[i]);
+    }
+    return normalized.replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim();
+  }
+
   static const _assets = <String, String>{
     'food': 'assets/images/category_food.svg',
     'transport': 'assets/images/category_transport.svg',
@@ -59,11 +170,11 @@ class CategoryIconTile extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: asset == null
-          ? const Icon(
-              Icons.sell_outlined,
+          ? Icon(
+              CategoryIconResolver.materialFor(category),
               key: ValueKey('category-icon-fallback'),
               color: Colors.white,
-              size: 34,
+              size: (size ?? 92) * .37,
             )
           : SvgPicture.asset(asset, fit: BoxFit.contain),
     );
