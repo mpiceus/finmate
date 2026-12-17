@@ -452,6 +452,8 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                             ),
                           ),
                         ),
+                        const SizedBox(height: 9),
+                        const _SocialRow(),
                       ],
                     ),
                   ),
@@ -685,28 +687,43 @@ class _UnsupportedText extends StatelessWidget {
   );
 }
 
-class _SocialRow extends StatelessWidget {
+class _SocialRow extends ConsumerWidget {
   const _SocialRow();
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      _SocialButton(asset: _facebook, label: 'Facebook'),
-      const SizedBox(width: 17),
-      _SocialButton(asset: _google, label: 'Google'),
-    ],
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLoading = ref.watch(authControllerProvider).isLoading;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _SocialButton(asset: _facebook, label: 'Facebook'),
+        const SizedBox(width: 17),
+        _SocialButton(
+          asset: _google,
+          label: 'Google',
+          onTap: isLoading
+              ? null
+              : () =>
+                    ref.read(authControllerProvider.notifier).loginWithGoogle(),
+        ),
+      ],
+    );
+  }
 }
 
 class _SocialButton extends StatelessWidget {
-  const _SocialButton({required this.asset, required this.label});
+  const _SocialButton({required this.asset, required this.label, this.onTap});
   final String asset;
   final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => InkWell(
-    onTap: () => _info(context, '$label Sign-In chưa được cấu hình.'),
+    onTap:
+        onTap ??
+        (label == 'Google'
+            ? null
+            : () => _info(context, '$label Sign-In chưa được cấu hình.')),
     borderRadius: BorderRadius.circular(20),
     child: Padding(
       padding: const EdgeInsets.all(4),
