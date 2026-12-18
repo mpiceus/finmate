@@ -1,0 +1,23 @@
+# FinMate — Đặc tả nghiệp vụ và kiểm thử
+
+Trạng thái: bản khởi tạo, chưa phê duyệt. Baseline: `fbc7c9410be9c78f96c80bd42381ffb5c97ef0e3` (feature).
+
+| Tài liệu | Mục đích |
+|---|---|
+| [Danh sách nghiệp vụ](01-business-list.md) | B |
+| [Danh sách chức năng](02-function-list.md) | F |
+| [Quy tắc nghiệp vụ](03-business-rules.md) | BR |
+| [Ràng buộc dữ liệu](04-data-constraints.md) | DR |
+| [Yêu cầu](05-requirements.md) | REQ, NFR |
+| [Kiến trúc](06-architecture.md) | Thành phần |
+| [Database](07-database.md) | Schema |
+| [API](08-api-specification.md) | API |
+| [Quyết định](09-decisions.md) | ADR |
+| [Kế hoạch kiểm thử](10-test-plan.md) | ENV |
+| [Ca kiểm thử](11-test-cases.md) | TC |
+| [Ma trận truy vết](12-traceability-matrix.md) | Liên kết |
+
+## Quy ước
+ID ổn định theo nhóm-phân hệ-số thứ tự. Phân biệt yêu cầu đã phê duyệt, đề xuất và hành vi quan sát từ code. Mỗi yêu cầu có ưu tiên, tiêu chí chấp nhận, căn cứ. Không coi code là chuẩn nghiệp vụ khi có mâu thuẫn. Một TC có thể có nhiều lần chạy theo ENV và phiên bản. Không ghi PASS khi chưa chạy.
+
+Tài liệu hiện có: [API contracts](../api-contracts.md), [screen inventory](../screen-inventory.md), [handover](../project-handover.md), [design system](../design-system.md).
