@@ -1,8 +1,8 @@
-# FinMate — ĐẶC TẢ YÊU CẦU NGHIỆP VỤ (BRS) v0.04
+# FinMate — ĐẶC TẢ YÊU CẦU NGHIỆP VỤ (BRS) v0.05
 
 **Dự án:** FinMate – Ứng dụng quản lý chi tiêu và lập kế hoạch tài chính cá nhân  
 **Loại tài liệu:** Business Requirements Specification  
-**Phiên bản:** v0.04 — dự thảo để nhóm rà soát và thống nhất  
+**Phiên bản:** v0.05 — dự thảo để nhóm rà soát và thống nhất  
 **Ngày cập nhật:** 18/12/2026
 
 ## 1. Giới thiệu
@@ -27,7 +27,6 @@ BRS là cơ sở thống nhất yêu cầu nghiệp vụ của FinMate và làm 
 
 - Tài liệu báo cáo dự án `Nhóm 1_J05_App quản lý chi tiêu.docx`: mục tiêu sản phẩm, các nhóm nghiệp vụ và giới hạn phạm vi.
 - Business List v0.05 đã xây dựng trong dự án: 37 nghiệp vụ thuộc 8 nhóm, được dùng để **đối chiếu tính đầy đủ**, không thay thế yêu cầu nghiệp vụ cấp cao.
-- Định hướng của nhóm về việc **chưa đồng bộ tài khoản ngân hàng trong phiên bản hiện tại** và xem đây là hướng mở rộng.
 
 Phạm vi và các yêu cầu cấp cao được trình bày thống nhất trong tài liệu này. Những đặc tả chi tiết thuộc các tài liệu phân tích và thiết kế tiếp theo.
 
