@@ -1,8 +1,8 @@
-# FinMate — ĐẶC TẢ YÊU CẦU NGHIỆP VỤ (BRS) v0.03
+# FinMate — ĐẶC TẢ YÊU CẦU NGHIỆP VỤ (BRS) v0.04
 
 **Dự án:** FinMate – Ứng dụng quản lý chi tiêu và lập kế hoạch tài chính cá nhân  
 **Loại tài liệu:** Business Requirements Specification  
-**Phiên bản:** v0.03 — dự thảo để nhóm rà soát và thống nhất  
+**Phiên bản:** v0.04 — dự thảo để nhóm rà soát và thống nhất  
 **Ngày cập nhật:** 18/12/2026
 
 ## 1. Giới thiệu
@@ -21,7 +21,7 @@ Tài liệu xác định:
 - Những nhu cầu được ghi nhận cho định hướng phát triển sau này.
 - Các bên liên quan, giá trị mong đợi và nguyên tắc nghiệp vụ chung.
 
-BRS là căn cứ để xây dựng/đối chiếu **Business List**, sau đó đặc tả **Requirements/SRS** và **Function List**. BRS không quy định chi tiết phương thức đăng nhập, thành phần giao diện, API, thiết kế cơ sở dữ liệu hay kịch bản kiểm thử.
+BRS là cơ sở thống nhất yêu cầu nghiệp vụ của FinMate và làm căn cứ đối chiếu với các tài liệu đặc tả nghiệp vụ, yêu cầu phần mềm ở những bước tiếp theo.
 
 ### 1.3. Căn cứ xây dựng
 
@@ -30,6 +30,22 @@ BRS là căn cứ để xây dựng/đối chiếu **Business List**, sau đó �
 - Định hướng của nhóm về việc **chưa đồng bộ tài khoản ngân hàng trong phiên bản hiện tại** và xem đây là hướng mở rộng.
 
 Phạm vi và các yêu cầu cấp cao được trình bày thống nhất trong tài liệu này. Những đặc tả chi tiết thuộc các tài liệu phân tích và thiết kế tiếp theo.
+
+### 1.4. Quy ước định danh
+
+Để nhận diện và truy vết thống nhất các nội dung trong tài liệu, mỗi mục được gán mã theo cấu trúc `[TIỀN TỐ]-[SỐ THỨ TỰ]`. Tiền tố biểu thị loại thông tin, số thứ tự gồm hai chữ số bắt đầu từ `01` và tăng dần trong từng loại.
+
+| Tiền tố | Diễn giải | Phạm vi áp dụng | Ví dụ |
+|---|---|---|---|
+| `BG` | Business Goal – Mục tiêu nghiệp vụ | Mục tiêu và giá trị kinh doanh mong đợi | `BG-03` – Kiểm soát chi tiêu theo kế hoạch |
+| `SC` | Scope – Phạm vi triển khai | Nhóm nghiệp vụ thuộc phiên bản hiện tại | `SC-04` – Quản lý giao dịch |
+| `EX` | Exclusion / Extension – Loại trừ hoặc mở rộng | Nội dung ngoài phạm vi hiện tại, bao gồm định hướng phát triển tiếp theo | `EX-01` – Đồng bộ số dư ngân hàng |
+| `BR` | Business Requirement – Yêu cầu nghiệp vụ | Yêu cầu nghiệp vụ cấp cao | `BR-07` – Lập kế hoạch chi tiêu |
+| `BQ` | Business Quality – Chất lượng nghiệp vụ | Nguyên tắc chất lượng liên quan đến nghiệp vụ | `BQ-02` – Tính chính xác và nhất quán |
+
+Mỗi mã chỉ được sử dụng cho một nội dung trong cùng loại. Khi cập nhật diễn đạt mà không thay đổi bản chất, mã được giữ nguyên; mã đã ngừng sử dụng không được gán lại cho nội dung khác. Các nhóm mã có số thứ tự độc lập, vì vậy `BG-01` và `BR-01` là hai định danh khác nhau.
+
+Mã yêu cầu nghiệp vụ của BRS được phân biệt với mã nghiệp vụ trong Business List. Chẳng hạn, `BR-02` mô tả nhu cầu quản lý tập trung nguồn tiền; nhu cầu này có thể được cụ thể hóa thành `B-ACC-01` (Tạo nguồn tiền), `B-ACC-02` (Theo dõi số dư nguồn tiền) và các nghiệp vụ liên quan khác. Việc liên kết giữa các yêu cầu và nghiệp vụ không bắt buộc là quan hệ một-một.
 
 ## 2. Bài toán và nhu cầu nghiệp vụ
 
@@ -61,7 +77,7 @@ Người dùng cần một không gian quản lý tài chính riêng, có khả 
 | BG-07 | Bảo vệ thông tin tài chính cá nhân | Mỗi người dùng kiểm soát dữ liệu riêng và có sự tin tưởng khi sử dụng sản phẩm. |
 | BG-08 | Giảm công sức ghi nhận dữ liệu | Người dùng có thể ghi nhận và bổ sung thông tin tài chính thuận tiện, hạn chế thao tác không cần thiết. |
 
-Các mục tiêu là **kết quả nghiệp vụ mong muốn**, chưa phải các chỉ số chấp nhận kỹ thuật hoặc cam kết đã đạt được.
+
 
 ## 3. Các bên liên quan
 
@@ -87,7 +103,7 @@ Các mục tiêu là **kết quả nghiệp vụ mong muốn**, chưa phải cá
 | SC-07 | Quản lý mục tiêu tiết kiệm | Lập kế hoạch tích lũy và theo dõi tiến độ đạt mục tiêu tài chính. |
 | SC-08 | Thống kê, báo cáo tài chính | Tổng hợp tình hình thu chi, nguồn tiền, dòng tiền và tiến độ thực hiện kế hoạch tài chính. |
 
-Những nhóm trên mô tả **phạm vi nghiệp vụ**, không phải một danh sách thao tác hay màn hình. Các công việc cụ thể như tạo, sửa, xem, ngừng sử dụng được xác định trong Business List.
+Các nhóm nghiệp vụ thuộc phạm vi hiện tại được cụ thể hóa trong Business List.
 
 ### 4.2. Ngoài phạm vi phiên bản hiện tại và định hướng mở rộng
 
@@ -100,7 +116,7 @@ Những nhóm trên mô tả **phạm vi nghiệp vụ**, không phải một da
 
 **Phân biệt quan trọng:** Việc người dùng tự tạo một nguồn tiền mang tên ngân hàng trong FinMate **không đồng nghĩa** sản phẩm có tích hợp hoặc đồng bộ với ngân hàng.
 
-Các khả năng chỉ xuất hiện trong thiết kế tham khảo, nhưng chưa được nhóm xác định là nhu cầu nghiệp vụ, **không tự động trở thành phạm vi BRS**.
+
 
 ### 4.3. Giả định và phụ thuộc nghiệp vụ
 
@@ -110,8 +126,6 @@ Các khả năng chỉ xuất hiện trong thiết kế tham khảo, nhưng chư
 - Khi cân nhắc mở rộng sang kết nối ngân hàng, dự án cần làm rõ nguồn cung cấp dữ liệu, quyền truy cập, bảo mật và tính khả thi trước khi đưa vào phạm vi triển khai.
 
 ## 5. Yêu cầu nghiệp vụ cấp cao
-
-Các yêu cầu dưới đây diễn đạt **nhu cầu và kết quả cần đạt**, tránh mô tả nút bấm, cách xác thực, kỹ thuật xử lý hoặc quy trình giao diện.
 
 | ID | Yêu cầu nghiệp vụ | Giá trị nghiệp vụ | Phạm vi |
 |---|---|---|---|
@@ -155,43 +169,9 @@ Ngưỡng hiệu năng, quy tắc xác thực, định dạng dữ liệu, xử 
 | Chủ động với khoản định kỳ | Người dùng nhận biết những khoản dự kiến phát sinh và có thể chuẩn bị trước. |
 | Hỗ trợ ra quyết định | Người dùng có thông tin tổng hợp dễ hiểu về tình hình tài chính và xu hướng thu chi. |
 
-Bảng trên là tiêu chí nghiệp vụ định tính. Nhóm chưa chốt chỉ tiêu định lượng về hiệu quả sử dụng; không tự đặt số liệu để trình bày như một cam kết của dự án.
+Các tiêu chí được xác định ở mức định tính và là cơ sở để xác lập các chỉ số đánh giá chi tiết trong quá trình triển khai dự án.
 
-## 8. Quy ước định danh và đánh mã
-
-### 8.1. Nguyên tắc chung
-
-- Mỗi mục tiêu, nhóm phạm vi, yêu cầu hoặc nguyên tắc chất lượng có **một mã định danh duy nhất** trong phạm vi BRS.
-- Mã gồm **tiền tố thể hiện loại thông tin** và **số thứ tự hai chữ số**, ngăn cách bằng dấu gạch nối, ví dụ `BR-03`.
-- Số thứ tự bắt đầu từ `01`, tăng dần và **không phụ thuộc số thứ tự của đề mục** trong tài liệu.
-- Khi chỉnh sửa nội dung mà bản chất yêu cầu không thay đổi, giữ nguyên mã để duy trì truy vết. Khi loại bỏ, không dùng lại mã cũ cho yêu cầu mới.
-- Những mã thuộc các loại khác nhau là các không gian định danh độc lập: `BG-01` khác `BR-01`; `SC-01` khác `EX-01`.
-
-### 8.2. Ý nghĩa các tiền tố
-
-| Tiền tố | Tên đầy đủ | Đối tượng được đánh mã | Ví dụ |
-|---|---|---|---|
-| `BG` | Business Goal | Mục tiêu nghiệp vụ và giá trị mong đợi của dự án | `BG-03`: Kiểm soát chi tiêu theo kế hoạch |
-| `SC` | Scope | Nhóm nghiệp vụ **trong phạm vi triển khai hiện tại** | `SC-04`: Quản lý giao dịch |
-| `EX` | Exclusion / Extension | Nội dung **ngoài phạm vi hiện tại**, gồm định hướng mở rộng hoặc loại trừ | `EX-01`: Đồng bộ số dư ngân hàng |
-| `BR` | Business Requirement | Nhu cầu/yêu cầu nghiệp vụ cấp cao | `BR-07`: Lập kế hoạch và đánh giá việc chi tiêu |
-| `BQ` | Business Quality | Nguyên tắc chất lượng ở góc độ nghiệp vụ | `BQ-02`: Tính chính xác và nhất quán |
-
-**Cách đọc ví dụ:** `BR-07` = yêu cầu nghiệp vụ (BR), số thứ tự 07. `EX-02` = mục phạm vi loại trừ/định hướng mở rộng (EX), số thứ tự 02.
-
-### 8.3. Phân biệt với mã của các tài liệu tiếp theo
-
-Mã trong BRS **không phải mã nghiệp vụ của Business List**. Ví dụ:
-
-- `BR-02` — nhu cầu quản lý tập trung các nguồn tiền ở cấp BRS.
-- `B-ACC-01` — nghiệp vụ **Tạo nguồn tiền** ở Business List.
-- `B-ACC-02` — nghiệp vụ **Theo dõi số dư nguồn tiền** ở Business List.
-
-Quy tắc `B-[NHÓM]-[STT]` của Business List dùng mã nhóm như `AUT`, `ACC`, `CAT`, `TXN`, `REC`, `BUD`, `SAV`, `RPT`. Một yêu cầu `BR` có thể liên quan nhiều nghiệp vụ `B-...`, và một nghiệp vụ có thể góp phần đáp ứng nhiều yêu cầu cấp cao. Việc ánh xạ chi tiết được thực hiện trong Business List/Requirements và tài liệu truy vết, **không đổi mã để ép thành quan hệ một-một**.
-
-Quy ước của BRS chỉ áp dụng cho **các mục hiện có trong phiên bản tài liệu này**; không tự khẳng định mọi tài liệu dự án đều đã áp dụng cùng bộ mã.
-
-## 9. Quan hệ với các tài liệu tiếp theo
+## 8. Quan hệ với các tài liệu tiếp theo
 
 - **Business List:** Cụ thể hóa các nhóm nghiệp vụ thuộc phạm vi và xác định những nghiệp vụ người dùng/hệ thống thực hiện.
 - **Requirements/SRS:** Chuyển nhu cầu nghiệp vụ thành yêu cầu phần mềm rõ ràng, có thể kiểm chứng.
