@@ -1,8 +1,8 @@
-# FinMate — ĐẶC TẢ YÊU CẦU NGHIỆP VỤ (BRS) v0.02
+# FinMate — ĐẶC TẢ YÊU CẦU NGHIỆP VỤ (BRS) v0.03
 
 **Dự án:** FinMate – Ứng dụng quản lý chi tiêu và lập kế hoạch tài chính cá nhân  
 **Loại tài liệu:** Business Requirements Specification  
-**Phiên bản:** v0.02 — dự thảo để nhóm rà soát và thống nhất  
+**Phiên bản:** v0.03 — dự thảo để nhóm rà soát và thống nhất  
 **Ngày cập nhật:** 18/12/2026
 
 ## 1. Giới thiệu
@@ -29,7 +29,7 @@ BRS là căn cứ để xây dựng/đối chiếu **Business List**, sau đó �
 - Business List v0.05 đã xây dựng trong dự án: 37 nghiệp vụ thuộc 8 nhóm, được dùng để **đối chiếu tính đầy đủ**, không thay thế yêu cầu nghiệp vụ cấp cao.
 - Định hướng của nhóm về việc **chưa đồng bộ tài khoản ngân hàng trong phiên bản hiện tại** và xem đây là hướng mở rộng.
 
-Những nội dung cần quyết định thêm được trình bày tại mục 8, không mặc nhiên coi là yêu cầu đã được phê duyệt.
+Phạm vi và các yêu cầu cấp cao được trình bày thống nhất trong tài liệu này. Những đặc tả chi tiết thuộc các tài liệu phân tích và thiết kế tiếp theo.
 
 ## 2. Bài toán và nhu cầu nghiệp vụ
 
@@ -59,7 +59,7 @@ Người dùng cần một không gian quản lý tài chính riêng, có khả 
 | BG-05 | Chủ động với dòng tiền tương lai | Người dùng nhận biết các khoản dự kiến hoặc có tính định kỳ để chuẩn bị nguồn lực. |
 | BG-06 | Hỗ trợ đánh giá tình hình tài chính | Thông tin tổng hợp giúp người dùng nhận diện xu hướng thu chi và đưa ra quyết định. |
 | BG-07 | Bảo vệ thông tin tài chính cá nhân | Mỗi người dùng kiểm soát dữ liệu riêng và có sự tin tưởng khi sử dụng sản phẩm. |
-| BG-08 | Giảm công sức ghi nhận dữ liệu | Người dùng có thể nhập và bổ sung thông tin tài chính theo cách thuận tiện, hạn chế thao tác không cần thiết. |
+| BG-08 | Giảm công sức ghi nhận dữ liệu | Người dùng có thể ghi nhận và bổ sung thông tin tài chính thuận tiện, hạn chế thao tác không cần thiết. |
 
 Các mục tiêu là **kết quả nghiệp vụ mong muốn**, chưa phải các chỉ số chấp nhận kỹ thuật hoặc cam kết đã đạt được.
 
@@ -157,14 +157,39 @@ Ngưỡng hiệu năng, quy tắc xác thực, định dạng dữ liệu, xử 
 
 Bảng trên là tiêu chí nghiệp vụ định tính. Nhóm chưa chốt chỉ tiêu định lượng về hiệu quả sử dụng; không tự đặt số liệu để trình bày như một cam kết của dự án.
 
-## 8. Nội dung cần nhóm xác nhận khi chốt BRS
+## 8. Quy ước định danh và đánh mã
 
-1. Phạm vi triển khai hiện tại có thống nhất với **8 nhóm nghiệp vụ** đã thể hiện trong Business List v0.05 không?
-2. Hỗ trợ giảm thao tác nhập liệu bằng **phân tích ảnh chứng từ** có được đưa thành một nhu cầu nghiệp vụ độc lập của phiên bản hiện tại không, hay chỉ là giải pháp hỗ trợ cho nhu cầu ghi nhận giao dịch? BRS hiện ghi nhận ở mục tiêu BG-08 và yêu cầu BR-10, **chưa áp đặt giải pháp kỹ thuật**.
-3. Những giá trị mong đợi nào cần có chỉ tiêu đo lường cụ thể để đánh giá kết quả dự án?
-4. Định hướng kết nối ngân hàng chỉ giới hạn ở đồng bộ số dư và lịch sử giao dịch hay còn có yêu cầu nghiệp vụ bổ sung? Không tự mở rộng khi chưa có quyết định.
+### 8.1. Nguyên tắc chung
 
-Các quyết định về **phương thức đăng nhập, chi tiết AI, giao diện, API, kỹ thuật triển khai và tình trạng mã nguồn** được chuyển sang tài liệu yêu cầu phần mềm hoặc tài liệu quản lý phát triển phù hợp, không đưa vào BRS.
+- Mỗi mục tiêu, nhóm phạm vi, yêu cầu hoặc nguyên tắc chất lượng có **một mã định danh duy nhất** trong phạm vi BRS.
+- Mã gồm **tiền tố thể hiện loại thông tin** và **số thứ tự hai chữ số**, ngăn cách bằng dấu gạch nối, ví dụ `BR-03`.
+- Số thứ tự bắt đầu từ `01`, tăng dần và **không phụ thuộc số thứ tự của đề mục** trong tài liệu.
+- Khi chỉnh sửa nội dung mà bản chất yêu cầu không thay đổi, giữ nguyên mã để duy trì truy vết. Khi loại bỏ, không dùng lại mã cũ cho yêu cầu mới.
+- Những mã thuộc các loại khác nhau là các không gian định danh độc lập: `BG-01` khác `BR-01`; `SC-01` khác `EX-01`.
+
+### 8.2. Ý nghĩa các tiền tố
+
+| Tiền tố | Tên đầy đủ | Đối tượng được đánh mã | Ví dụ |
+|---|---|---|---|
+| `BG` | Business Goal | Mục tiêu nghiệp vụ và giá trị mong đợi của dự án | `BG-03`: Kiểm soát chi tiêu theo kế hoạch |
+| `SC` | Scope | Nhóm nghiệp vụ **trong phạm vi triển khai hiện tại** | `SC-04`: Quản lý giao dịch |
+| `EX` | Exclusion / Extension | Nội dung **ngoài phạm vi hiện tại**, gồm định hướng mở rộng hoặc loại trừ | `EX-01`: Đồng bộ số dư ngân hàng |
+| `BR` | Business Requirement | Nhu cầu/yêu cầu nghiệp vụ cấp cao | `BR-07`: Lập kế hoạch và đánh giá việc chi tiêu |
+| `BQ` | Business Quality | Nguyên tắc chất lượng ở góc độ nghiệp vụ | `BQ-02`: Tính chính xác và nhất quán |
+
+**Cách đọc ví dụ:** `BR-07` = yêu cầu nghiệp vụ (BR), số thứ tự 07. `EX-02` = mục phạm vi loại trừ/định hướng mở rộng (EX), số thứ tự 02.
+
+### 8.3. Phân biệt với mã của các tài liệu tiếp theo
+
+Mã trong BRS **không phải mã nghiệp vụ của Business List**. Ví dụ:
+
+- `BR-02` — nhu cầu quản lý tập trung các nguồn tiền ở cấp BRS.
+- `B-ACC-01` — nghiệp vụ **Tạo nguồn tiền** ở Business List.
+- `B-ACC-02` — nghiệp vụ **Theo dõi số dư nguồn tiền** ở Business List.
+
+Quy tắc `B-[NHÓM]-[STT]` của Business List dùng mã nhóm như `AUT`, `ACC`, `CAT`, `TXN`, `REC`, `BUD`, `SAV`, `RPT`. Một yêu cầu `BR` có thể liên quan nhiều nghiệp vụ `B-...`, và một nghiệp vụ có thể góp phần đáp ứng nhiều yêu cầu cấp cao. Việc ánh xạ chi tiết được thực hiện trong Business List/Requirements và tài liệu truy vết, **không đổi mã để ép thành quan hệ một-một**.
+
+Quy ước của BRS chỉ áp dụng cho **các mục hiện có trong phiên bản tài liệu này**; không tự khẳng định mọi tài liệu dự án đều đã áp dụng cùng bộ mã.
 
 ## 9. Quan hệ với các tài liệu tiếp theo
 
@@ -176,4 +201,4 @@ Các quyết định về **phương thức đăng nhập, chi tiết AI, giao d
 
 ---
 
-**Kết luận:** BRS xác định nhu cầu cốt lõi của FinMate là hỗ trợ cá nhân quản lý nguồn tiền, theo dõi thu chi, lập ngân sách, tiết kiệm và ra quyết định trên cơ sở dữ liệu tài chính. **Tự động đồng bộ tài khoản ngân hàng là định hướng mở rộng, chưa thuộc phạm vi phiên bản hiện tại.** Tài liệu là bản đặc tả nghiệp vụ cấp cao để nhóm rà soát trước khi hoàn thiện yêu cầu phần mềm và kế hoạch kiểm thử.
+**Kết luận:** BRS xác định nhu cầu cốt lõi của FinMate là hỗ trợ cá nhân quản lý nguồn tiền, theo dõi thu chi, lập ngân sách, tiết kiệm và ra quyết định trên cơ sở dữ liệu tài chính. **Tự động đồng bộ tài khoản ngân hàng là định hướng mở rộng, chưa thuộc phạm vi phiên bản hiện tại.** Tài liệu ghi nhận phạm vi và yêu cầu nghiệp vụ cấp cao, làm căn cứ đối chiếu Business List và phát triển yêu cầu phần mềm.
