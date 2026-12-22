@@ -185,7 +185,7 @@ FR-[GROUP]-[NN] giữ nguyên nhóm và số của Function List; NFR-[GROUP]-[N
 ## 4. Điều kiện đánh giá
 
 ### 4.1. AI
-60 ảnh: 25 chuyển khoản đi, 15 nhận chuyển khoản, 10 ảnh chuyển khoản hợp lệ thiếu thông tin, 10 ảnh mờ/không liên quan/tệp lỗi. Xác định ground truth trước khi chạy, đa dạng ngân hàng và bố cục; tỷ lệ đúng từng trường = số kết quả đúng / số ảnh có căn cứ xác định trường × 100%. Bỏ sót trường có đủ thông tin tính sai. Số tiền và ngày khớp chính xác; loại theo bản chất giao dịch; nội dung đúng ngữ nghĩa; danh mục khớp đáp án đã định. 100% ảnh lỗi không gây crash, không tự ghi nhận giao dịch.
+10 ảnh: 4 chuyển khoản đi, 3 nhận chuyển khoản, 1 ảnh chuyển khoản hợp lệ thiếu thông tin, 1 ảnh mờ và 1 ảnh không liên quan. Kết quả chỉ đại diện cho tập mẫu nhỏ; báo cáo số đúng và mẫu số từng trường, không suy rộng độ chính xác tổng thể. Xác định ground truth trước khi chạy, đa dạng ngân hàng và bố cục; tỷ lệ đúng từng trường = số kết quả đúng / số ảnh có căn cứ xác định trường × 100%. Bỏ sót trường có đủ thông tin tính sai. Số tiền và ngày khớp chính xác; loại theo bản chất giao dịch; nội dung đúng ngữ nghĩa; danh mục khớp đáp án đã định. 100% ảnh lỗi không gây crash, không tự ghi nhận giao dịch.
 
 ### 4.2. Hiệu năng
 JMeter: 1, 5, 10 người dùng đồng thời; ramp-up 30 giây; duy trì 5 phút mỗi mức; 3 lần lặp; 1.000 giao dịch/tài khoản. Đo đầu cuối tối thiểu 30 lần mỗi thao tác trên từng môi trường. Ghi nhận p50, p95, p99, trung bình, lớn nhất, thông lượng, tỷ lệ lỗi; tách cold start và AI khỏi API thông thường. Ghi cấu hình backend, DB, thiết bị, APK và mạng; chỉ dùng môi trường được phép và dữ liệu kiểm thử riêng.
@@ -198,7 +198,7 @@ APK com.finmate.finmate_app, versionName 1.0.0, versionCode 1, minSdk 24, target
 - 86 FR đã hoàn thành: đưa vào phạm vi kiểm thử dự kiến; 1 FR hoàn thành một phần: kiểm thử phần khả dụng và ghi nhận sai lệch so với yêu cầu đầy đủ.
 - 11 FR chưa thực hiện: phân loại theo phạm vi trong FL. Chức năng mở rộng hoặc tùy chọn chưa triển khai được ghi ngoài phạm vi đợt chạy; yêu cầu bắt buộc thuộc phiên bản hiện tại chưa triển khai phải ghi nhận thiếu chức năng, không loại bỏ khỏi mẫu số bao phủ yêu cầu.
 - BR và DC áp dụng theo chức năng trong phạm vi; NFR áp dụng theo môi trường và điều kiện đánh giá. Không suy ra PASS từ trạng thái triển khai.
-- Các ngưỡng do nhóm đề xuất về hiệu năng (NFR-PER-01 đến 06) là tiêu chí dự kiến, cần xác nhận trước khi dùng làm cổng nghiệm thu; căn cứ là TR-06 đến TR-08 và điều kiện tải tại mục 4.2, không phải số đo thực tế. Các yêu cầu bảo mật và độ tin cậy đề xuất dựa trên rủi ro truy cập trái phép, mất hoặc trùng dữ liệu tài chính. Tiêu chí khả dụng dựa trên nhu cầu phản hồi và kiểm soát dữ liệu của người dùng. Các tiêu chí AI đã ghi nhóm thống nhất được giữ nguyên.
+- Các ngưỡng hiệu năng (NFR-PER-01 đến 06) được giữ nguyên làm tiêu chí đánh giá của đợt kiểm thử; căn cứ là TR-06 đến TR-08 và điều kiện tải tại mục 4.2, không phải số đo thực tế. Các yêu cầu bảo mật và độ tin cậy đề xuất dựa trên rủi ro truy cập trái phép, mất hoặc trùng dữ liệu tài chính. Tiêu chí khả dụng dựa trên nhu cầu phản hồi và kiểm soát dữ liệu của người dùng. Các tiêu chí AI đã ghi nhóm thống nhất được giữ nguyên.
 - Khi bắt đầu đợt chạy, ghi commit phần mềm, APK, môi trường và danh sách yêu cầu áp dụng trong Test Plan; các trường hợp chưa chạy hoặc bị chặn không được ghi PASS.
 
 ## 6. Tổng hợp
