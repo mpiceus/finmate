@@ -1,14 +1,15 @@
 # FinMate — Đặc tả nghiệp vụ và kiểm thử
 
-Trạng thái: bản khởi tạo, chưa phê duyệt. Baseline: `fbc7c9410be9c78f96c80bd42381ffb5c97ef0e3` (feature).
+Trạng thái: bộ đặc tả v0.06, rà soát ngày 22/12/2026; chưa xác nhận phê duyệt chính thức. Baseline: `fbc7c9410be9c78f96c80bd42381ffb5c97ef0e3` (feature).
 
 | Tài liệu | Mục đích |
 |---|---|
+| [Đặc tả yêu cầu nghiệp vụ](00-brs.md) | BRS |
 | [Danh sách nghiệp vụ](01-business-list.md) | B |
 | [Danh sách chức năng](02-function-list.md) | F |
 | [Quy tắc nghiệp vụ](03-business-rules.md) | BR |
-| [Ràng buộc dữ liệu](04-data-constraints.md) | DR |
-| [Yêu cầu](05-requirements.md) | REQ, NFR |
+| [Ràng buộc dữ liệu](04-data-constraints.md) | DC |
+| [Yêu cầu](05-requirements.md) | FR, NFR |
 | [Kiến trúc](06-architecture.md) | Thành phần |
 | [Database](07-database.md) | Schema |
 | [API](08-api-specification.md) | API |
