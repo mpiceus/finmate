@@ -82,7 +82,7 @@ Tiêu chí chấp nhận là kết quả mong đợi có thể kiểm chứng, k
 | BR-CAT-06 | Điều kiện sử dụng danh mục | Chỉ danh mục khả dụng và phù hợp loại giao dịch được dùng để ghi nhận giao dịch mới. | B-CAT-03, B-TXN-01, B-TXN-02 | F-CAT-05, F-TXN-01, F-TXN-02 | Bắt buộc | Từ chối giao dịch mới dùng danh mục không khả dụng hoặc sai loại. |
 | BR-CAT-07 | Bảo toàn lịch sử danh mục | Ngừng sử dụng danh mục không làm mất thông tin phân loại giao dịch đã ghi nhận. | B-CAT-03 | F-CAT-05 | Bắt buộc | Lịch sử phân loại vẫn được bảo toàn sau khi ngừng danh mục. |
 | BR-CAT-08 | Thay đổi loại danh mục | Không thay đổi loại danh mục sau khi tạo. | B-CAT-02 | F-CAT-04 | Bắt buộc | Từ chối thay đổi loại danh mục đã tạo. |
-| BR-CAT-09 | Giới hạn cấu trúc phân cấp danh mục | Cấu trúc danh mục gồm tối đa hai cấp: danh mục cha và danh mục con. Danh mục con không được làm danh mục cha của danh mục khác. | B-CAT-01, B-CAT-02 | F-CAT-03, F-CAT-04 | Bắt buộc | Từ chối tạo hoặc cập nhật danh mục làm phát sinh cấu trúc vượt quá hai cấp. |
+| BR-CAT-09 | Phân cấp danh mục nhiều cấp | Danh mục được tổ chức theo cấu trúc phân cấp nhiều cấp. Danh mục con có thể làm danh mục cha của danh mục khác nếu thỏa mãn BR-CAT-03 và BR-CAT-04. | B-CAT-01, B-CAT-02 | F-CAT-03, F-CAT-04 | Bắt buộc | Chấp nhận tạo hoặc cập nhật danh mục ở nhiều cấp nếu quan hệ phân cấp hợp lệ. |
 
 ### 3.4. Quản lý giao dịch (TXN)
 
