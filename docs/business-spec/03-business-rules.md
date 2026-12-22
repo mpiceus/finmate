@@ -108,6 +108,7 @@ Tiêu chí chấp nhận là kết quả mong đợi có thể kiểm chứng, k
 | BR-TXN-19 | Tính hợp lệ của danh mục đề xuất | Danh mục đề xuất phải thuộc tập danh mục khả dụng của người dùng và phù hợp loại giao dịch được xác nhận. | B-TXN-08 | F-TXN-08, F-TXN-09 | Bắt buộc | Danh mục đề xuất thuộc người dùng, khả dụng và đúng loại; không ghi nhận danh mục sai. |
 | BR-TXN-20 | Giao dịch hoàn thành mục tiêu tiết kiệm | Giao dịch phát sinh khi hoàn thành mục tiêu không được chỉnh sửa hoặc hủy riêng lẻ. | B-TXN-04, B-TXN-07, B-SAV-07 | F-TXN-10, F-TXN-17, F-SAV-14 | Bắt buộc | Từ chối sửa hoặc hủy riêng giao dịch hoàn thành mục tiêu. |
 | BR-TXN-23 | Thay đổi loại giao dịch | Không thay đổi loại giao dịch sau khi ghi nhận. | B-TXN-04 | F-TXN-10 | Bắt buộc | Từ chối thay đổi loại giao dịch đã ghi nhận. |
+| BR-TXN-24 | Giới hạn số dư chuyển tiền | Số tiền chuyển nội bộ không vượt số dư nguồn đi tại thời điểm có hiệu lực. | B-TXN-03 | F-TXN-03, F-TXN-10, F-TXN-16 | Bắt buộc | Từ chối chuyển vượt số dư; không tạo giao dịch có hiệu lực và không thay đổi số dư hai nguồn. |
 
 ### 3.5. Quản lý giao dịch định kỳ (REC)
 
@@ -145,7 +146,7 @@ Tiêu chí chấp nhận là kết quả mong đợi có thể kiểm chứng, k
 | BR-BUD-09 | Cập nhật mức sử dụng ngân sách | Mức sử dụng phản ánh thay đổi khi giao dịch chi tiêu liên quan được tạo, sửa hoặc hủy. | B-BUD-02 | F-BUD-06 | Bắt buộc | Số liệu phản ánh đúng khi tạo, sửa hoặc hủy chi tiêu. |
 | BR-BUD-10 | Hạn mức chi tiêu khả dụng | Hạn mức khả dụng bằng hạn mức ngân sách trừ phân bổ kế hoạch tiết kiệm trong kỳ. | B-BUD-05 | F-BUD-12 | Quan trọng | Hạn mức khả dụng bằng hạn mức trừ phân bổ tiết kiệm trong kỳ. |
 | BR-BUD-11 | Ngân sách khả dụng còn lại | Ngân sách khả dụng còn lại bằng hạn mức khả dụng trừ chi tiêu thực tế. | B-BUD-05 | F-BUD-12 | Quan trọng | Khả dụng còn lại bằng hạn mức khả dụng trừ chi tiêu thực tế. |
-| BR-BUD-12 | Khả năng chi tiêu mỗi ngày | Mức chi tiêu khả dụng mỗi ngày dựa trên ngân sách khả dụng còn lại và số ngày còn lại trong kỳ. | B-BUD-05 | F-BUD-13 | Quan trọng | Mức chi mỗi ngày phản ánh ngân sách khả dụng còn lại và số ngày còn lại. |
+| BR-BUD-12 | Khả năng chi tiêu mỗi ngày | Khả năng chi mỗi ngày = (hạn mức − phân bổ tiết kiệm − chi thực tế) / số ngày còn lại, tính cả ngày cuối kỳ và từ ngày lớn hơn giữa hôm nay và ngày bắt đầu (Asia/Ho_Chi_Minh). Hết kỳ không tính; giữ giá trị âm; làm tròn 2 chữ số thập phân, nửa đơn vị làm tròn ra xa 0. | B-BUD-05 | F-BUD-13 | Quan trọng | Kết quả đúng công thức; trước kỳ tính toàn kỳ, ngày cuối tính 1 ngày, sau kỳ trả null; ngân sách âm cho kết quả âm và cảnh báo. |
 | BR-BUD-13 | Cảnh báo mất cân đối ngân sách | Cảnh báo khi phân bổ tiết kiệm vượt hạn mức hoặc ngân sách khả dụng còn lại không đủ đáp ứng kế hoạch chi tiêu. | B-BUD-05 | F-BUD-14 | Quan trọng | Hiển thị cảnh báo khi phân bổ vượt hạn mức hoặc khả dụng thiếu hụt. |
 | BR-BUD-14 | Ngừng sử dụng ngân sách | Loại bỏ ngân sách không làm mất hoặc thay đổi giao dịch tài chính đã phát sinh. | B-BUD-04 | F-BUD-11 | Bắt buộc | Ngừng ngân sách không làm mất giao dịch hay đổi số dư. |
 
@@ -170,9 +171,9 @@ Tiêu chí chấp nhận là kết quả mong đợi có thể kiểm chứng, k
 | BR-SAV-15 | Xác định tỷ lệ hoàn thành | Tỷ lệ mục tiêu đang thực hiện bằng tiền tích lũy trên số tiền mục tiêu; mục tiêu hoàn thành có tỷ lệ 100%. | B-SAV-03 | F-SAV-05 | Bắt buộc | Tiến độ bằng tích lũy trên mục tiêu; hoàn thành hiển thị 100%. |
 | BR-SAV-16 | Điều kiện cập nhật mục tiêu | Chỉ mục tiêu đang thực hiện được cập nhật. | B-SAV-04 | F-SAV-08 | Bắt buộc | Từ chối sửa mục tiêu đã hoàn thành hoặc hủy. |
 | BR-SAV-17 | Giới hạn điều chỉnh số tiền mục tiêu | Số tiền mục tiêu mới không thấp hơn tiền đang dành riêng. | B-SAV-04 | F-SAV-08 | Bắt buộc | Từ chối giảm mục tiêu dưới tiền dành riêng. |
-| BR-SAV-18 | Xác định mức tiết kiệm cần thiết | Với mục tiêu có thời hạn, mức tích lũy cần thiết dựa trên tiền còn thiếu và thời gian còn lại. | B-SAV-06 | F-SAV-10 | Quan trọng | Mức cần tiết kiệm phản ánh tiền thiếu và thời gian còn lại. |
-| BR-SAV-19 | Đánh giá tính khả thi | Đánh giá dựa trên tiến độ, thời hạn và khả năng phân bổ ngân sách liên quan. | B-SAV-06 | F-SAV-11 | Quan trọng | Đánh giá phản ánh tiến độ, thời hạn và phân bổ ngân sách. |
-| BR-SAV-20 | Cảnh báo rủi ro mục tiêu | Nhận diện nguy cơ không đạt, không khả thi theo ngân sách hoặc quá hạn để cảnh báo. | B-SAV-06 | F-SAV-12 | Quan trọng | Hiển thị cảnh báo nguy cơ không đạt, không khả thi hoặc quá hạn. |
+| BR-SAV-18 | Xác định mức tiết kiệm cần thiết | Tiền thiếu = max(mục tiêu − tích lũy, 0). Mức tiết kiệm ngày = tiền thiếu / số ngày từ hôm nay đến hạn, tính cả hai đầu, làm tròn lên 2 chữ số thập phân; không tính khi không có hạn, quá hạn hoặc mục tiêu đã kết thúc. | B-SAV-06 | F-SAV-10 | Quan trọng | Kết quả đúng công thức; ngày đến hạn tính 1 ngày; quá hạn hoặc không có hạn trả null. |
+| BR-SAV-19 | Đánh giá tính khả thi | Đánh giá theo tiến độ, thời hạn, ngân sách liên quan, thu nhập dự kiến, chi phí định kỳ và các mục tiêu khác. Với ngân sách hoạt động giao kỳ kế hoạch, không khả thi nếu tổng phân bổ vượt hạn mức; có rủi ro nếu ngân sách khả dụng còn lại âm; nếu không thì đúng tiến độ theo ngân sách. Ưu tiên đạt mục tiêu, quá hạn, không khả thi, có rủi ro, đúng tiến độ. Không có ngân sách không đủ căn cứ khẳng định khả thi dòng tiền. | B-SAV-06 | F-SAV-11 | Quan trọng | Phân loại đúng các điều kiện và thứ tự ưu tiên; đánh giá cả thu nhập dự kiến và chi phí định kỳ; không coi thiếu dữ liệu là bảo đảm khả thi. |
+| BR-SAV-20 | Cảnh báo rủi ro mục tiêu | Cảnh báo khi mục tiêu chưa đạt và quá hạn, tổng phân bổ vượt hạn mức hoặc ngân sách khả dụng còn lại âm. | B-SAV-06 | F-SAV-12 | Quan trọng | Hiển thị cảnh báo tương ứng OVERDUE, NOT_FEASIBLE hoặc AT_RISK; không cảnh báo sai cho mục tiêu đã đạt. |
 | BR-SAV-21 | Điều kiện hoàn thành mục tiêu | Chỉ mục tiêu đang thực hiện và đã tích lũy đủ số tiền mục tiêu được xác nhận hoàn thành. | B-SAV-07 | F-SAV-14 | Bắt buộc | Từ chối hoàn thành mục tiêu chưa đủ tiền hoặc đã hủy; chấp nhận mục tiêu đủ điều kiện. |
 | BR-SAV-22 | Sử dụng tiền khi hoàn thành mục tiêu | Tiền sử dụng từ mỗi nguồn không vượt tiền đang dành riêng tại nguồn đó. | B-SAV-07 | F-SAV-14 | Bắt buộc | Từ chối chi vượt tiền dành riêng tại từng nguồn. |
 | BR-SAV-23 | Ghi nhận chi tiêu khi hoàn thành mục tiêu | Tiền thực tế sử dụng khi hoàn thành phải được ghi nhận thành giao dịch chi tiêu tương ứng. | B-SAV-07 | F-SAV-14 | Bắt buộc | Tiền thực tế sử dụng khi hoàn thành được ghi nhận thành chi tiêu. |
@@ -211,9 +212,9 @@ Các quy tắc trên chưa áp dụng vào phạm vi kiểm thử chức năng p
 | AUT – Quản lý người dùng | 6 | 0 | 6 |
 | ACC – Quản lý nguồn tiền | 12 | 1 | 13 |
 | CAT – Quản lý danh mục | 8 | 0 | 8 |
-| TXN – Quản lý giao dịch | 21 | 2 | 23 |
+| TXN – Quản lý giao dịch | 22 | 2 | 24 |
 | REC – Quản lý giao dịch định kỳ | 16 | 0 | 16 |
 | BUD – Quản lý ngân sách | 14 | 0 | 14 |
 | SAV – Quản lý mục tiêu tiết kiệm | 24 | 0 | 24 |
 | RPT – Theo dõi và phân tích tài chính | 11 | 0 | 11 |
-| **Tổng cộng** | **112** | **3** | **115** |
+| **Tổng cộng** | **113** | **3** | **116** |
