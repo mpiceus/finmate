@@ -139,10 +139,11 @@ Mức ưu tiên: Bắt buộc (điều kiện tối thiểu để chấp nhận)
 
 | ID | Trường dữ liệu | Kiểu | Ràng buộc | Mức ưu tiên | ID chức năng | Tiêu chí chấp nhận |
 |---|---|---|---|---|---|---|
-| DC-RPT-01 | Ngày bắt đầu (date_from) | Ngày | Nếu cung cấp phải là ngày hợp lệ | Bắt buộc | F-RPT-08 | Chấp nhận ngày bắt đầu (date_from) đáp ứng điều kiện: nếu cung cấp phải là ngày hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-RPT-02 | Ngày kết thúc (date_to) | Ngày | Nếu cung cấp phải hợp lệ và không trước ngày bắt đầu | Bắt buộc | F-RPT-08 | Chấp nhận ngày kết thúc (date_to) đáp ứng điều kiện: nếu cung cấp phải hợp lệ và không trước ngày bắt đầu. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-RPT-03 | Đơn vị tổng hợp (group_by) | Enum | day, month hoặc year | Bắt buộc | F-RPT-05 | Chấp nhận đơn vị tổng hợp (group_by) đáp ứng điều kiện: day, month hoặc year. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-RPT-04 | Loại giao dịch (type) | Enum | INCOME hoặc EXPENSE | Bắt buộc | F-RPT-06 | Chấp nhận loại giao dịch (type) đáp ứng điều kiện: income hoặc expense. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-RPT-01 | Ngày bắt đầu (date_from) | Ngày | Nếu cung cấp phải là ngày hợp lệ; mặc định đầu tháng hiện tại | Bắt buộc | F-RPT-08 | Chấp nhận ngày bắt đầu (date_from) đáp ứng điều kiện: nếu cung cấp phải là ngày hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-RPT-02 | Ngày kết thúc (date_to) | Ngày | Nếu cung cấp phải hợp lệ và không trước ngày bắt đầu; mặc định ngày hiện tại | Bắt buộc | F-RPT-08 | Chấp nhận ngày kết thúc (date_to) đáp ứng điều kiện: nếu cung cấp phải hợp lệ và không trước ngày bắt đầu. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-RPT-03 | Đơn vị tổng hợp (group_by) | Enum | Không bắt buộc; day, month hoặc year; mặc định day | Bắt buộc | F-RPT-05 | Chấp nhận đơn vị tổng hợp (group_by) đáp ứng điều kiện: day, month hoặc year. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-RPT-04 | Loại giao dịch (type) | Enum | Không bắt buộc; INCOME hoặc EXPENSE; mặc định EXPENSE | Bắt buộc | F-RPT-06 | Chấp nhận loại giao dịch (type) đáp ứng điều kiện: income hoặc expense. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-RPT-05 | Khoảng báo cáo | Khoảng ngày | Khi cung cấp cả hai mốc, chênh lệch tối đa 3660 ngày | Bắt buộc | F-RPT-08 | Từ chối khoảng vượt 3660 ngày. |
 
 ### COM – Ràng buộc dùng chung
 
