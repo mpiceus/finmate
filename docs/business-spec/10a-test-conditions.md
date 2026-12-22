@@ -1,940 +1,1125 @@
 # 2.1. Phân tích yêu cầu kiểm thử
 
-Bản dự thảo để rà soát. Căn cứ: 03-business-rules.md, 04-data-constraints.md, 05-requirements.md, 10-test-plan.md. Không ghi kết quả thực thi. Mã COND theo mã nguồn và số thứ tự; thay thế mã nhóm dự thảo trước đây để tránh trùng.
+**Bản dự thảo tổng hợp để duyệt — chưa commit, chưa thực thi.**
 
-## Rà soát yêu cầu
+## 2.1.1. Căn cứ và phương pháp
 
-| ID | Vấn đề | Xử lý |
+Căn cứ: 00-brs.md, 01-business-list.md, 02-function-list.md, 03-business-rules.md, 04-data-constraints.md, 05-requirements.md và 10-test-plan.md trên nhánh docs/business-spec; đối chiếu source feature và migration đã thực hiện trong các phiên rà soát. Phạm vi Android Flutter, REST API, Laravel, PostgreSQL, scheduler và AI ảnh chuyển khoản. Không kiểm thử UI web, iOS hoặc thao tác phá hủy production. Không loại bỏ yêu cầu chỉ vì chưa triển khai.
+
+Mã COND-[MODULE]-[NNN] đánh số trong từng nhóm. U: Unit, I: Integration, S: System; Tĩnh: đánh giá tài liệu/cấu hình. FUN: chức năng; SEC: bảo mật; PER: hiệu năng; REL: độ tin cậy; USA: khả năng sử dụng; COM: tương thích; MAI: bảo trì; AIQ: chất lượng AI. Priority theo điểm rủi ro cao nhất liên quan (P1 17–25, P2 10–16, P3 5–9, P4 1–4). Dấu — nghĩa là không có tham chiếu. Bản này cần kiểm tra lại liên kết và điểm rủi ro của AUT/ACC/CAT/TXN trước khi phê duyệt chính thức.
+
+## 2.1.2. Rà soát yêu cầu
+
+| ID | Nội dung cần làm rõ hoặc chênh lệch | Hướng xử lý |
 |---|---|---|
-| REV-01 | BR-TXN-24: trạng thái giao dịch tương lai thiếu số dư chưa rõ | Kiểm tra không đổi số dư; xác nhận trạng thái với nhóm |
-| REV-02 | BR-SAV-19: thiếu ngân sách | Không suy diễn khả thi dòng tiền |
-| REV-03 | FR-SAV-13: mức cụ thể của đề xuất | Xác nhận tiêu chí nội dung |
-| REV-04 | NFR-PER: cấu hình đo | Theo Test Plan |
-| REV-05 | NFR-AIQ: mẫu 10 ảnh | Báo cáo mẫu nhỏ, không suy rộng |
-| REV-06 | NFR-REL-05: phục hồi mạng | Đối chiếu trạng thái thực tế, không giả định retry tự động |
-| REV-07 | NFR-USA-03: định dạng | Đối chiếu quy ước ứng dụng |
-| REV-08 | DC-COM-06: trường trạng thái | Kiểm tra cấm tự gán |
-| REV-09 | DC-SAV-13: mảng chi | Kiểm tra thiếu, rỗng, một và nhiều phần tử |
-| REV-10 | DC-TXN-12: kích thước | Đo sau xử lý |
+| REV-01 | Chuyển tiền tương lai thiếu số dư tại thời điểm hiệu lực | Kiểm tra không thay đổi số dư; xác nhận trạng thái cuối. |
+| REV-02 | SAV chưa xét thu nhập dự kiến và chi phí định kỳ; không ngân sách mặc định ON_TRACK | Giữ FR-SAV-11, không suy diễn khả thi dòng tiền. |
+| REV-03 | Đề xuất tiết kiệm theo mức cần thiết chưa đầy đủ | Giữ FR-SAV-13, đánh giá phù hợp trạng thái và ưu tiên WANT. |
+| REV-04 | Hoàn thành mục tiêu với chi tiêu tương lai | Xác nhận thời điểm giải phóng và hiệu lực chi. |
+| REV-05 | Saved bằng 0 nhưng tiến độ 100% khi hoàn thành | Làm rõ ý nghĩa hiển thị. |
+| REV-06 | Mốc bắt đầu tính tiết kiệm mỗi ngày khác mốc phân bổ | Xác nhận chủ đích nghiệp vụ. |
+| REV-07 | Báo cáo cơ cấu thu nhập chỉ có backend | Giữ yêu cầu, phân biệt API và UI. |
+| REV-08 | Lịch sử tích lũy lọc ngày, số dư dành riêng tính ngay cả ngày tương lai | Làm rõ ý nghĩa chỉ tiêu. |
+| REV-09 | Làm mới tổng quan sau đóng góp/giải phóng và phản hồi đồng thời cùng kỳ | Kiểm tra trạng thái dữ liệu thực tế. |
+| REV-10 | Giới hạn 3660 ngày khi chỉ truyền một mốc | Xác nhận quy tắc mong đợi. |
+| REV-11 | Chu kỳ cuối tháng, năm nhuận, scheduler bỏ lỡ và tiếp tục | Chưa đối chiếu đủ code để chốt kết quả mong đợi. |
+| REV-12 | Các trường hợp sửa/hủy chuyển tiền, số dư khả dụng, trạng thái nguồn ngừng | Cần đối chiếu bổ sung logic nghiệp vụ. |
 
-## Bảng điều kiện
+Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ căn cứ; giữ nguyên ngưỡng. Đo hiệu năng theo Test Plan. Lỗi mạng phải đối chiếu trạng thái thực tế, không giả định retry tự động.
+
+## 2.1.3. Điều kiện kiểm thử
 
 
 ### AUT
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-FR-AUT-01-01 | AUT | Đăng ký bằng email — Tạo tài khoản bằng email | Tạo tài khoản email hợp lệ | FR-AUT-01 | BR-AUT-01 | DC-AUT-01, DC-AUT-02, DC-AUT-03, DC-AUT-04, DC-AUT-05, DC-AUT-06 | — | RSK-AUT-01, RSK-SEC-02, RSK-USA-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-AUT-01-02 | AUT | Đăng ký bằng email — Tạo tài khoản bằng email | email trùng hoặc dữ liệu sai bị từ chối. | FR-AUT-01 | BR-AUT-01 | DC-AUT-01, DC-AUT-02, DC-AUT-03, DC-AUT-04, DC-AUT-05, DC-AUT-06 | — | RSK-AUT-01, RSK-SEC-02, RSK-USA-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-AUT-02-01 | AUT | Đăng ký bằng Google — Tạo tài khoản qua Google | Google token hợp lệ tạo tài khoản duy nhất | FR-AUT-02 | BR-AUT-01 | DC-AUT-11 | — | RSK-AUT-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-AUT-02-02 | AUT | Đăng ký bằng Google — Tạo tài khoản qua Google | token sai bị từ chối. | FR-AUT-02 | BR-AUT-01 | DC-AUT-11 | — | RSK-AUT-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-AUT-05-01 | AUT | Đăng nhập bằng email — Xác thực bằng email và mật khẩu | Thông tin đúng tạo phiên | FR-AUT-05 | BR-AUT-02 | DC-AUT-02, DC-AUT-04, DC-AUT-07 | — | RSK-AUT-01, RSK-AUT-02, RSK-SEC-02, RSK-SEC-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-AUT-05-02 | AUT | Đăng nhập bằng email — Xác thực bằng email và mật khẩu | thông tin sai không tạo phiên. | FR-AUT-05 | BR-AUT-02 | DC-AUT-02, DC-AUT-04, DC-AUT-07 | — | RSK-AUT-01, RSK-AUT-02, RSK-SEC-02, RSK-SEC-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-AUT-06-01 | AUT | Đăng nhập bằng Google — Xác thực qua Google | Google token hợp lệ tạo phiên đúng người dùng | FR-AUT-06 | BR-AUT-02 | DC-AUT-11 | — | RSK-AUT-02, RSK-AUT-03, RSK-SEC-02 | P2 | Hệ thống | Chức năng |
-| COND-FR-AUT-06-02 | AUT | Đăng nhập bằng Google — Xác thực qua Google | token sai bị từ chối. | FR-AUT-06 | BR-AUT-02 | DC-AUT-11 | — | RSK-AUT-02, RSK-AUT-03, RSK-SEC-02 | P2 | Hệ thống | Chức năng |
-| COND-FR-AUT-09-01 | AUT | Cập nhật thông tin cá nhân — Thay đổi hồ sơ người dùng | Thông tin hợp lệ được cập nhật và đọc lại | FR-AUT-09 | BR-AUT-04 | DC-AUT-01, DC-AUT-10 | — | — | P3 | Hệ thống | Chức năng |
-| COND-FR-AUT-09-02 | AUT | Cập nhật thông tin cá nhân — Thay đổi hồ sơ người dùng | email không đổi. | FR-AUT-09 | BR-AUT-04 | DC-AUT-01, DC-AUT-10 | — | — | P3 | Hệ thống | Chức năng |
-| COND-FR-AUT-10-01 | AUT | Xem thông tin cá nhân — Tra cứu hồ sơ cá nhân | Hiển thị đúng hồ sơ của người đang đăng nhập. | FR-AUT-10 | — | — | — | RSK-SEC-01 | P1 | Hệ thống | Chức năng |
-| COND-FR-AUT-11-01 | AUT | Đăng xuất — Kết thúc phiên sử dụng | Phiên đã đăng xuất không truy cập được tài nguyên bảo vệ. | FR-AUT-11 | BR-AUT-06 | — | — | RSK-AUT-02 | P2 | Hệ thống | Chức năng |
-| COND-FR-AUT-12-01 | AUT | Đổi mật khẩu — Thay đổi mật khẩu tài khoản | Mật khẩu hiện tại đúng và mật khẩu mới hợp lệ được chấp nhận | FR-AUT-12 | BR-AUT-05 | DC-AUT-06, DC-AUT-08, DC-AUT-09 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Hệ thống | Chức năng |
-| COND-FR-AUT-12-02 | AUT | Đổi mật khẩu — Thay đổi mật khẩu tài khoản | mật khẩu cũ không đăng nhập được. | FR-AUT-12 | BR-AUT-05 | DC-AUT-06, DC-AUT-08, DC-AUT-09 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Hệ thống | Chức năng |
-| COND-BR-AUT-01-01 | AUT | Tính duy nhất của tài khoản | Mỗi email chỉ định danh một tài khoản. | FR-AUT-01, FR-AUT-02 | BR-AUT-01 | — | — | RSK-AUT-01, RSK-AUT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-AUT-02-01 | AUT | Điều kiện đăng nhập | Thông tin xác thực phải hợp lệ. | FR-AUT-05, FR-AUT-06 | BR-AUT-02 | — | — | RSK-AUT-01, RSK-AUT-02, RSK-AUT-03, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-AUT-03-01 | AUT | Quyền sở hữu dữ liệu | Người dùng chỉ truy cập và xử lý dữ liệu thuộc quyền sở hữu của mình. | — | BR-AUT-03 | — | — | RSK-SEC-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-AUT-04-01 | AUT | Điều kiện cập nhật hồ sơ | Người dùng chỉ cập nhật hồ sơ của chính mình. | FR-AUT-09 | BR-AUT-04 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-AUT-05-01 | AUT | Xác thực khi đổi mật khẩu | Tài khoản sử dụng mật khẩu phải xác thực mật khẩu hiện tại trước khi đổi. | FR-AUT-12 | BR-AUT-05 | — | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-AUT-06-01 | AUT | Kết thúc phiên truy cập | Phiên đã đăng xuất không còn được dùng để thực hiện nghiệp vụ yêu cầu xác thực. | FR-AUT-11 | BR-AUT-06 | — | — | RSK-AUT-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-01-01 | AUT | Họ tên (full_name) | Thiếu trường trong trường hợp bắt buộc | FR-AUT-01, FR-AUT-09 | — | DC-AUT-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-01-02 | AUT | Họ tên (full_name) | Có giá trị hợp lệ | FR-AUT-01, FR-AUT-09 | — | DC-AUT-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-01-03 | AUT | Họ tên (full_name) | Độ dài 99 ký tự | FR-AUT-01, FR-AUT-09 | — | DC-AUT-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-01-04 | AUT | Họ tên (full_name) | Độ dài 100 ký tự | FR-AUT-01, FR-AUT-09 | — | DC-AUT-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-01-05 | AUT | Họ tên (full_name) | Độ dài 101 ký tự | FR-AUT-01, FR-AUT-09 | — | DC-AUT-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-02-01 | AUT | Email (email) | Thiếu trường trong trường hợp bắt buộc | FR-AUT-01, FR-AUT-05 | — | DC-AUT-02 | — | RSK-AUT-01, RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-02-02 | AUT | Email (email) | Có giá trị hợp lệ | FR-AUT-01, FR-AUT-05 | — | DC-AUT-02 | — | RSK-AUT-01, RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-02-03 | AUT | Email (email) | Độ dài 254 ký tự | FR-AUT-01, FR-AUT-05 | — | DC-AUT-02 | — | RSK-AUT-01, RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-02-04 | AUT | Email (email) | Độ dài 255 ký tự | FR-AUT-01, FR-AUT-05 | — | DC-AUT-02 | — | RSK-AUT-01, RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-02-05 | AUT | Email (email) | Độ dài 256 ký tự | FR-AUT-01, FR-AUT-05 | — | DC-AUT-02 | — | RSK-AUT-01, RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-02-06 | AUT | Email (email) | Email đúng định dạng | FR-AUT-01, FR-AUT-05 | — | DC-AUT-02 | — | RSK-AUT-01, RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-02-07 | AUT | Email (email) | Email sai định dạng | FR-AUT-01, FR-AUT-05 | — | DC-AUT-02 | — | RSK-AUT-01, RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-03-01 | AUT | Email đăng ký | Tham chiếu tồn tại hợp lệ | FR-AUT-01 | — | DC-AUT-03 | — | RSK-AUT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-03-02 | AUT | Email đăng ký | Tham chiếu không tồn tại | FR-AUT-01 | — | DC-AUT-03 | — | RSK-AUT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-03-03 | AUT | Email đăng ký | Giá trị trùng | FR-AUT-01 | — | DC-AUT-03 | — | RSK-AUT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-03-04 | AUT | Email đăng ký | Giá trị không trùng | FR-AUT-01 | — | DC-AUT-03 | — | RSK-AUT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-03-05 | AUT | Email đăng ký | Email đúng định dạng | FR-AUT-01 | — | DC-AUT-03 | — | RSK-AUT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-03-06 | AUT | Email đăng ký | Email sai định dạng | FR-AUT-01 | — | DC-AUT-03 | — | RSK-AUT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-04-01 | AUT | Chuẩn hóa email | Email có khoảng trắng đầu cuối | FR-AUT-01, FR-AUT-05 | — | DC-AUT-04 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-04-02 | AUT | Chuẩn hóa email | Email có chữ hoa | FR-AUT-01, FR-AUT-05 | — | DC-AUT-04 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-05-01 | AUT | Mật khẩu đăng ký (password) | Thiếu trường trong trường hợp bắt buộc | FR-AUT-01 | — | DC-AUT-05 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-05-02 | AUT | Mật khẩu đăng ký (password) | Có giá trị hợp lệ | FR-AUT-01 | — | DC-AUT-05 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-05-03 | AUT | Mật khẩu đăng ký (password) | 7 ký tự | FR-AUT-01 | — | DC-AUT-05 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-05-04 | AUT | Mật khẩu đăng ký (password) | 8 ký tự | FR-AUT-01 | — | DC-AUT-05 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-05-05 | AUT | Mật khẩu đăng ký (password) | 9 ký tự | FR-AUT-01 | — | DC-AUT-05 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-06-01 | AUT | Xác nhận mật khẩu (password_confirmation) | Xác nhận khớp | FR-AUT-01, FR-AUT-12 | — | DC-AUT-06 | — | RSK-AUT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-06-02 | AUT | Xác nhận mật khẩu (password_confirmation) | Xác nhận không khớp | FR-AUT-01, FR-AUT-12 | — | DC-AUT-06 | — | RSK-AUT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-07-01 | AUT | Mật khẩu đăng nhập | Thiếu trường trong trường hợp bắt buộc | FR-AUT-05 | — | DC-AUT-07 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-07-02 | AUT | Mật khẩu đăng nhập | Có giá trị hợp lệ | FR-AUT-05 | — | DC-AUT-07 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-08-01 | AUT | Mật khẩu hiện tại (current_password) | Thiếu trường trong trường hợp bắt buộc | FR-AUT-12 | — | DC-AUT-08 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-08-02 | AUT | Mật khẩu hiện tại (current_password) | Có giá trị hợp lệ | FR-AUT-12 | — | DC-AUT-08 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-09-01 | AUT | Mật khẩu mới (password) | Thiếu trường trong trường hợp bắt buộc | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-09-02 | AUT | Mật khẩu mới (password) | Có giá trị hợp lệ | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-09-03 | AUT | Mật khẩu mới (password) | 7 ký tự | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-09-04 | AUT | Mật khẩu mới (password) | 8 ký tự | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-09-05 | AUT | Mật khẩu mới (password) | 9 ký tự | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-09-06 | AUT | Mật khẩu mới (password) | Mật khẩu mới trùng hiện tại | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-09-07 | AUT | Mật khẩu mới (password) | Mật khẩu mới khác hiện tại | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-01, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-10-01 | AUT | Email khi cập nhật hồ sơ | Không gửi trường bị cấm | FR-AUT-09 | — | DC-AUT-10 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-10-02 | AUT | Email khi cập nhật hồ sơ | Gửi trường bị cấm hoặc yêu cầu thay đổi | FR-AUT-09 | — | DC-AUT-10 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-11-01 | AUT | Token Google (id_token) | Thiếu trường trong trường hợp bắt buộc | FR-AUT-02, FR-AUT-06 | — | DC-AUT-11 | — | RSK-AUT-03, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-11-02 | AUT | Token Google (id_token) | Có giá trị hợp lệ | FR-AUT-02, FR-AUT-06 | — | DC-AUT-11 | — | RSK-AUT-03, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-11-03 | AUT | Token Google (id_token) | Độ dài 8191 ký tự | FR-AUT-02, FR-AUT-06 | — | DC-AUT-11 | — | RSK-AUT-03, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-11-04 | AUT | Token Google (id_token) | Độ dài 8192 ký tự | FR-AUT-02, FR-AUT-06 | — | DC-AUT-11 | — | RSK-AUT-03, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-AUT-11-05 | AUT | Token Google (id_token) | Độ dài 8193 ký tự | FR-AUT-02, FR-AUT-06 | — | DC-AUT-11 | — | RSK-AUT-03, RSK-SEC-02 | P2 | Đơn vị; Tích hợp | Chức năng |
+| COND-AUT-001 | AUT | Đăng ký email | Email mới hợp lệ tạo đúng một tài khoản | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-002 | AUT | Đăng ký email | Email đã tồn tại bị từ chối | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-003 | AUT | Đăng ký email | Email trùng sau chuẩn hóa chữ hoa thường bị từ chối | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-004 | AUT | Đăng ký email | Email trùng sau bỏ khoảng trắng bị từ chối | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-005 | AUT | Đăng ký email | Hai yêu cầu đăng ký đồng thời cùng email không tạo trùng | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-006 | AUT | Kiểm tra Tên | Tên: 1 ký tự — chấp nhận | FR-AUT-01 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-007 | AUT | Kiểm tra Tên | Tên: 100 ký tự — chấp nhận | FR-AUT-01 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-008 | AUT | Kiểm tra Tên | Tên: thiếu — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-009 | AUT | Kiểm tra Tên | Tên: rỗng — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-010 | AUT | Kiểm tra Tên | Tên: 101 ký tự — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-011 | AUT | Kiểm tra Tên | Tên: số — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-012 | AUT | Kiểm tra Email | Email: đúng định dạng — chấp nhận | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-013 | AUT | Kiểm tra Email | Email: thiếu — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-014 | AUT | Kiểm tra Email | Email: rỗng — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-015 | AUT | Kiểm tra Email | Email: sai định dạng — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-016 | AUT | Kiểm tra Email | Email: 256 ký tự — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-017 | AUT | Kiểm tra Mật khẩu | Mật khẩu: 8 ký tự — chấp nhận | FR-AUT-01 | — | DC-AUT-05 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-018 | AUT | Kiểm tra Mật khẩu | Mật khẩu: 9 ký tự — chấp nhận | FR-AUT-01 | — | DC-AUT-05 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-019 | AUT | Kiểm tra Mật khẩu | Mật khẩu: thiếu — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-05 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-020 | AUT | Kiểm tra Mật khẩu | Mật khẩu: 7 ký tự — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-05 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-021 | AUT | Kiểm tra Mật khẩu | Mật khẩu: không phải chuỗi — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-05 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-022 | AUT | Kiểm tra Xác nhận mật khẩu | Xác nhận mật khẩu: khớp — chấp nhận | FR-AUT-01 | — | DC-AUT-06 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-023 | AUT | Kiểm tra Xác nhận mật khẩu | Xác nhận mật khẩu: không khớp — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-06 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-024 | AUT | Kiểm tra Xác nhận mật khẩu | Xác nhận mật khẩu: thiếu — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-06 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-025 | AUT | Google | Token hợp lệ đăng ký tài khoản mới | FR-AUT-02, FR-AUT-06 | BR-AUT-01, BR-AUT-02 | DC-AUT-11 | NFR-SEC-09 | RSK-AUT-03 | P2 | I | FUN |
+| COND-AUT-026 | AUT | Google | Token hợp lệ đăng nhập đúng tài khoản | FR-AUT-02, FR-AUT-06 | BR-AUT-01, BR-AUT-02 | DC-AUT-11 | NFR-SEC-09 | RSK-AUT-03 | P2 | I | FUN |
+| COND-AUT-027 | AUT | Google | Token sai chữ ký bị từ chối | FR-AUT-02, FR-AUT-06 | BR-AUT-01, BR-AUT-02 | DC-AUT-11 | NFR-SEC-09 | RSK-AUT-03 | P2 | I | FUN |
+| COND-AUT-028 | AUT | Google | Token hết hạn bị từ chối | FR-AUT-02, FR-AUT-06 | BR-AUT-01, BR-AUT-02 | DC-AUT-11 | NFR-SEC-09 | RSK-AUT-03 | P2 | I | FUN |
+| COND-AUT-029 | AUT | Google | Token sai audience bị từ chối | FR-AUT-02, FR-AUT-06 | BR-AUT-01, BR-AUT-02 | DC-AUT-11 | NFR-SEC-09 | RSK-AUT-03 | P2 | I | FUN |
+| COND-AUT-030 | AUT | Google | Token vượt 8192 ký tự bị từ chối | FR-AUT-02, FR-AUT-06 | BR-AUT-01, BR-AUT-02 | DC-AUT-11 | NFR-SEC-09 | RSK-AUT-03 | P2 | I | FUN |
+| COND-AUT-031 | AUT | Đăng nhập email | Thông tin đúng tạo phiên | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-032 | AUT | Đăng nhập email | Sai mật khẩu không tạo phiên | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-033 | AUT | Đăng nhập email | Email không tồn tại không tạo phiên | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-034 | AUT | Đăng nhập email | Mật khẩu thiếu bị từ chối | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-035 | AUT | Đăng nhập email | Mật khẩu không phải chuỗi bị từ chối | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-036 | AUT | Hồ sơ | Đọc đúng hồ sơ bản thân | FR-AUT-09, FR-AUT-10 | BR-AUT-03, BR-AUT-04 | DC-AUT-10 | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-AUT-037 | AUT | Hồ sơ | Cập nhật tên hợp lệ và đọc lại | FR-AUT-09, FR-AUT-10 | BR-AUT-03, BR-AUT-04 | DC-AUT-10 | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-AUT-038 | AUT | Hồ sơ | Không cho đổi email | FR-AUT-09, FR-AUT-10 | BR-AUT-03, BR-AUT-04 | DC-AUT-10 | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-AUT-039 | AUT | Hồ sơ | Không đọc hồ sơ người khác | FR-AUT-09, FR-AUT-10 | BR-AUT-03, BR-AUT-04 | DC-AUT-10 | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-AUT-040 | AUT | Hồ sơ | Không sửa hồ sơ người khác | FR-AUT-09, FR-AUT-10 | BR-AUT-03, BR-AUT-04 | DC-AUT-10 | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-AUT-041 | AUT | Kiểm tra Mật khẩu hiện tại | Mật khẩu hiện tại: đúng — chấp nhận | FR-AUT-12 | BR-AUT-05 | DC-AUT-08 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-042 | AUT | Kiểm tra Mật khẩu hiện tại | Mật khẩu hiện tại: thiếu — từ chối, không đổi dữ liệu | FR-AUT-12 | BR-AUT-05 | DC-AUT-08 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-043 | AUT | Kiểm tra Mật khẩu hiện tại | Mật khẩu hiện tại: sai — từ chối, không đổi dữ liệu | FR-AUT-12 | BR-AUT-05 | DC-AUT-08 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-044 | AUT | Kiểm tra Mật khẩu hiện tại | Mật khẩu hiện tại: không phải chuỗi — từ chối, không đổi dữ liệu | FR-AUT-12 | BR-AUT-05 | DC-AUT-08 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-045 | AUT | Kiểm tra Mật khẩu mới | Mật khẩu mới: 8 ký tự khác mật khẩu cũ — chấp nhận | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-046 | AUT | Kiểm tra Mật khẩu mới | Mật khẩu mới: 7 ký tự — từ chối, không đổi dữ liệu | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-047 | AUT | Kiểm tra Mật khẩu mới | Mật khẩu mới: trùng mật khẩu cũ — từ chối, không đổi dữ liệu | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-048 | AUT | Kiểm tra Mật khẩu mới | Mật khẩu mới: thiếu — từ chối, không đổi dữ liệu | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-049 | AUT | Đổi mật khẩu | Đổi thành công rồi đăng nhập bằng mật khẩu mới | FR-AUT-12 | BR-AUT-05 | DC-AUT-09 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-050 | AUT | Đổi mật khẩu | Mật khẩu cũ không còn đăng nhập được | FR-AUT-12 | BR-AUT-05 | DC-AUT-09 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-051 | AUT | Đăng xuất | Đăng xuất thu hồi token | FR-AUT-11 | BR-AUT-06 | — | NFR-SEC-05 | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-052 | AUT | Đăng xuất | Token đã thu hồi không truy cập tài nguyên bảo vệ | FR-AUT-11 | BR-AUT-06 | — | NFR-SEC-05 | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-053 | AUT | Đăng xuất | Đăng nhập lại tạo phiên hợp lệ | FR-AUT-11 | BR-AUT-06 | — | NFR-SEC-05 | RSK-AUT-02 | P2 | I | FUN |
 
 ### ACC
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-FR-ACC-01-01 | ACC | Khởi tạo nguồn tiền mặt — Tạo nguồn tiền mặt mặc định | Mỗi người dùng có đúng một nguồn tiền mặt mặc định. | FR-ACC-01 | BR-ACC-01, BR-ACC-02 | DC-ACC-02 | — | RSK-ACC-04 | P2 | Hệ thống | Chức năng |
-| COND-FR-ACC-02-01 | ACC | Tạo nguồn tiền ngân hàng — Tạo nguồn tiền ngân hàng thường hoặc tiết kiệm | Tạo được nguồn ngân hàng thường hoặc tiết kiệm | FR-ACC-02 | BR-ACC-02, BR-ACC-03, BR-ACC-04 | DC-ACC-01, DC-ACC-02, DC-ACC-03, DC-ACC-04, DC-ACC-05, DC-ACC-06, DC-ACC-07 | — | RSK-ACC-04 | P2 | Hệ thống | Chức năng |
-| COND-FR-ACC-02-02 | ACC | Tạo nguồn tiền ngân hàng — Tạo nguồn tiền ngân hàng thường hoặc tiết kiệm | từ chối trùng ngân hàng và số tài khoản cùng người dùng. | FR-ACC-02 | BR-ACC-02, BR-ACC-03, BR-ACC-04 | DC-ACC-01, DC-ACC-02, DC-ACC-03, DC-ACC-04, DC-ACC-05, DC-ACC-06, DC-ACC-07 | — | RSK-ACC-04 | P2 | Hệ thống | Chức năng |
-| COND-FR-ACC-03-01 | ACC | Xem danh sách nguồn tiền — Tra cứu các nguồn tiền | Danh sách chỉ chứa nguồn của người dùng. | FR-ACC-03 | BR-ACC-05 | — | — | — | P3 | Hệ thống | Chức năng |
-| COND-FR-ACC-04-01 | ACC | Xem chi tiết nguồn tiền — Tra cứu thông tin và số dư nguồn tiền | Chi tiết và số dư khớp nguồn được chọn. | FR-ACC-04 | BR-ACC-05, BR-ACC-12 | — | — | RSK-ACC-01, RSK-SEC-01, RSK-USA-02 | P1 | Hệ thống | Chức năng |
-| COND-FR-ACC-05-01 | ACC | Tính tổng tài sản — Tổng hợp số dư các nguồn tiền | Tổng tài sản bằng tổng số dư các nguồn thuộc phạm vi tính. | FR-ACC-05 | BR-ACC-06, BR-TXN-11, BR-SAV-09 | — | — | RSK-ACC-02, RSK-REL-03 | P1 | Hệ thống | Chức năng |
-| COND-FR-ACC-06-01 | ACC | Cập nhật nguồn tiền — Thay đổi thông tin nguồn tiền | Thông tin hợp lệ được cập nhật | FR-ACC-06 | BR-ACC-03, BR-ACC-04, BR-ACC-07, BR-ACC-08 | DC-ACC-01, DC-ACC-03, DC-ACC-04, DC-ACC-05, DC-ACC-06, DC-ACC-07, DC-ACC-08 | — | RSK-ACC-01 | P1 | Hệ thống | Chức năng |
-| COND-FR-ACC-06-02 | ACC | Cập nhật nguồn tiền — Thay đổi thông tin nguồn tiền | loại nguồn không đổi. | FR-ACC-06 | BR-ACC-03, BR-ACC-04, BR-ACC-07, BR-ACC-08 | DC-ACC-01, DC-ACC-03, DC-ACC-04, DC-ACC-05, DC-ACC-06, DC-ACC-07, DC-ACC-08 | — | RSK-ACC-01 | P1 | Hệ thống | Chức năng |
-| COND-FR-ACC-07-01 | ACC | Ngừng sử dụng nguồn tiền — Ngừng sử dụng và giữ lịch sử | Nguồn ngừng hoạt động không dùng cho giao dịch mới | FR-ACC-07 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | — | RSK-ACC-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-ACC-07-02 | ACC | Ngừng sử dụng nguồn tiền — Ngừng sử dụng và giữ lịch sử | lịch sử giữ nguyên. | FR-ACC-07 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | — | RSK-ACC-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-ACC-08-01 | ACC | Khôi phục nguồn tiền — Kích hoạt lại nguồn tiền | Nguồn được kích hoạt lại và dùng được. | FR-ACC-08 | BR-ACC-10 | DC-ACC-09 | — | RSK-ACC-03 | P2 | Hệ thống | Chức năng |
-| COND-BR-ACC-01-01 | ACC | Nguồn tiền mặt mặc định | Mỗi người dùng có duy nhất một nguồn tiền mặt được tự động khởi tạo. | FR-ACC-01 | BR-ACC-01 | — | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-ACC-02-01 | ACC | Phân loại nguồn tiền | Nguồn tiền gồm tiền mặt, tài khoản ngân hàng thông thường và tài khoản tiết kiệm. | FR-ACC-01, FR-ACC-02 | BR-ACC-02 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-ACC-03-01 | ACC | Thông tin nguồn tiền ngân hàng | Nguồn tiền ngân hàng phải có thông tin ngân hàng và số tài khoản. | FR-ACC-02, FR-ACC-06 | BR-ACC-03 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-ACC-04-01 | ACC | Tính duy nhất của nguồn tiền ngân hàng | Một người dùng không được tạo nhiều nguồn tiền có cùng ngân hàng và số tài khoản. | FR-ACC-02, FR-ACC-06 | BR-ACC-04 | — | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-ACC-05-01 | ACC | Xác định số dư | Số dư bằng số dư ban đầu cộng các biến động tăng giảm do giao dịch có hiệu lực. | FR-ACC-03, FR-ACC-04, FR-TXN-04 | BR-ACC-05 | — | — | RSK-ACC-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-ACC-06-01 | ACC | Xác định tổng tài sản | Tổng tài sản bằng tổng số dư các nguồn tiền thuộc người dùng. | FR-ACC-05 | BR-ACC-06 | — | — | RSK-ACC-02, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-ACC-07-01 | ACC | Điều chỉnh số dư ban đầu | Không thay đổi số dư ban đầu của nguồn tiền đã phát sinh giao dịch. | FR-ACC-06 | BR-ACC-07 | — | — | RSK-ACC-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-ACC-08-01 | ACC | Thay đổi loại nguồn tiền | Không thay đổi loại nguồn tiền sau khi tạo. | FR-ACC-06 | BR-ACC-08 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-ACC-09-01 | ACC | Ngừng sử dụng nguồn tiền mặt | Nguồn tiền mặt mặc định không được ngừng sử dụng. | FR-ACC-07 | BR-ACC-09 | — | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-ACC-10-01 | ACC | Sử dụng nguồn tiền | Chỉ nguồn tiền đang hoạt động được dùng để tạo giao dịch, lịch định kỳ hoặc đóng góp tiết kiệm. | FR-ACC-07, FR-ACC-08, FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-REC-01, FR-SAV-02 | BR-ACC-10 | — | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-ACC-11-01 | ACC | Bảo toàn lịch sử nguồn tiền | Ngừng sử dụng nguồn tiền không làm mất lịch sử giao dịch. | FR-ACC-07 | BR-ACC-11 | — | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-ACC-12-01 | ACC | Số dư khả dụng | Số dư khả dụng bằng số dư hiện tại trừ tiền dành riêng cho mục tiêu tiết kiệm. | FR-ACC-04, FR-SAV-02, FR-SAV-03 | BR-ACC-12 | — | — | RSK-ACC-01, RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-01-01 | ACC | Tên nguồn tiền (account_name) | Thiếu trường trong trường hợp bắt buộc | FR-ACC-02, FR-ACC-06 | — | DC-ACC-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-01-02 | ACC | Tên nguồn tiền (account_name) | Có giá trị hợp lệ | FR-ACC-02, FR-ACC-06 | — | DC-ACC-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-01-03 | ACC | Tên nguồn tiền (account_name) | Độ dài 99 ký tự | FR-ACC-02, FR-ACC-06 | — | DC-ACC-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-01-04 | ACC | Tên nguồn tiền (account_name) | Độ dài 100 ký tự | FR-ACC-02, FR-ACC-06 | — | DC-ACC-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-01-05 | ACC | Tên nguồn tiền (account_name) | Độ dài 101 ký tự | FR-ACC-02, FR-ACC-06 | — | DC-ACC-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-02-01 | ACC | Loại nguồn tiền (account_type) | Giá trị CASH | FR-ACC-01, FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-02-02 | ACC | Loại nguồn tiền (account_type) | Giá trị REGULAR | FR-ACC-01, FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-02-03 | ACC | Loại nguồn tiền (account_type) | Giá trị SAVINGS | FR-ACC-01, FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-02-04 | ACC | Loại nguồn tiền (account_type) | Giá trị ngoài tập cho phép | FR-ACC-01, FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-03-01 | ACC | Tên ngân hàng (bank_name) | Thiếu trường trong trường hợp bắt buộc | FR-ACC-02, FR-ACC-06 | — | DC-ACC-03 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-03-02 | ACC | Tên ngân hàng (bank_name) | Có giá trị hợp lệ | FR-ACC-02, FR-ACC-06 | — | DC-ACC-03 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-03-03 | ACC | Tên ngân hàng (bank_name) | Độ dài 99 ký tự | FR-ACC-02, FR-ACC-06 | — | DC-ACC-03 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-03-04 | ACC | Tên ngân hàng (bank_name) | Độ dài 100 ký tự | FR-ACC-02, FR-ACC-06 | — | DC-ACC-03 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-03-05 | ACC | Tên ngân hàng (bank_name) | Độ dài 101 ký tự | FR-ACC-02, FR-ACC-06 | — | DC-ACC-03 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-04-01 | ACC | Số tài khoản (bank_account_number) | Thiếu trường trong trường hợp bắt buộc | FR-ACC-02, FR-ACC-06 | — | DC-ACC-04 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-04-02 | ACC | Số tài khoản (bank_account_number) | Có giá trị hợp lệ | FR-ACC-02, FR-ACC-06 | — | DC-ACC-04 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-04-03 | ACC | Số tài khoản (bank_account_number) | Độ dài 49 ký tự | FR-ACC-02, FR-ACC-06 | — | DC-ACC-04 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-04-04 | ACC | Số tài khoản (bank_account_number) | Độ dài 50 ký tự | FR-ACC-02, FR-ACC-06 | — | DC-ACC-04 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-04-05 | ACC | Số tài khoản (bank_account_number) | Độ dài 51 ký tự | FR-ACC-02, FR-ACC-06 | — | DC-ACC-04 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-05-01 | ACC | Ngân hàng và số tài khoản | Giá trị trùng | FR-ACC-02, FR-ACC-06 | — | DC-ACC-05 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-05-02 | ACC | Ngân hàng và số tài khoản | Giá trị không trùng | FR-ACC-02, FR-ACC-06 | — | DC-ACC-05 | — | RSK-ACC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-06-01 | ACC | Số dư ban đầu (initial_balance) | Thiếu trường trong trường hợp bắt buộc | FR-ACC-02, FR-ACC-06 | — | DC-ACC-06 | — | RSK-ACC-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-06-02 | ACC | Số dư ban đầu (initial_balance) | Có giá trị hợp lệ | FR-ACC-02, FR-ACC-06 | — | DC-ACC-06 | — | RSK-ACC-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-06-03 | ACC | Số dư ban đầu (initial_balance) | Bỏ trống trường | FR-ACC-02, FR-ACC-06 | — | DC-ACC-06 | — | RSK-ACC-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-06-04 | ACC | Số dư ban đầu (initial_balance) | Cung cấp giá trị hợp lệ | FR-ACC-02, FR-ACC-06 | — | DC-ACC-06 | — | RSK-ACC-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-06-05 | ACC | Số dư ban đầu (initial_balance) | Giá trị âm | FR-ACC-02, FR-ACC-06 | — | DC-ACC-06 | — | RSK-ACC-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-06-06 | ACC | Số dư ban đầu (initial_balance) | Bằng 0 | FR-ACC-02, FR-ACC-06 | — | DC-ACC-06 | — | RSK-ACC-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-06-07 | ACC | Số dư ban đầu (initial_balance) | 0.01 | FR-ACC-02, FR-ACC-06 | — | DC-ACC-06 | — | RSK-ACC-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-06-08 | ACC | Số dư ban đầu (initial_balance) | 9999999999999.98 | FR-ACC-02, FR-ACC-06 | — | DC-ACC-06 | — | RSK-ACC-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-06-09 | ACC | Số dư ban đầu (initial_balance) | 9999999999999.99 | FR-ACC-02, FR-ACC-06 | — | DC-ACC-06 | — | RSK-ACC-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-06-10 | ACC | Số dư ban đầu (initial_balance) | 10000000000000.00 | FR-ACC-02, FR-ACC-06 | — | DC-ACC-06 | — | RSK-ACC-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-06-11 | ACC | Số dư ban đầu (initial_balance) | Một chữ số thập phân | FR-ACC-02, FR-ACC-06 | — | DC-ACC-06 | — | RSK-ACC-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-06-12 | ACC | Số dư ban đầu (initial_balance) | Hai chữ số thập phân | FR-ACC-02, FR-ACC-06 | — | DC-ACC-06 | — | RSK-ACC-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-06-13 | ACC | Số dư ban đầu (initial_balance) | Ba chữ số thập phân | FR-ACC-02, FR-ACC-06 | — | DC-ACC-06 | — | RSK-ACC-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-07-01 | ACC | Số dư hiện tại (current_balance) | Không gửi trường bị cấm | FR-ACC-02, FR-ACC-06 | — | DC-ACC-07 | — | RSK-ACC-01, RSK-ACC-02, RSK-TXN-03, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-07-02 | ACC | Số dư hiện tại (current_balance) | Gửi trường bị cấm hoặc yêu cầu thay đổi | FR-ACC-02, FR-ACC-06 | — | DC-ACC-07 | — | RSK-ACC-01, RSK-ACC-02, RSK-TXN-03, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-08-01 | ACC | Loại nguồn tiền khi cập nhật | Không gửi trường bị cấm | FR-ACC-06 | — | DC-ACC-08 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-08-02 | ACC | Loại nguồn tiền khi cập nhật | Gửi trường bị cấm hoặc yêu cầu thay đổi | FR-ACC-06 | — | DC-ACC-08 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-09-01 | ACC | Trạng thái (status) | Giá trị ACTIVE | FR-ACC-07, FR-ACC-08 | — | DC-ACC-09 | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-09-02 | ACC | Trạng thái (status) | Giá trị INACTIVE | FR-ACC-07, FR-ACC-08 | — | DC-ACC-09 | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-ACC-09-03 | ACC | Trạng thái (status) | Giá trị ngoài tập cho phép | FR-ACC-07, FR-ACC-08 | — | DC-ACC-09 | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
+| COND-ACC-001 | ACC | Nguồn tiền mặc định | Tài khoản mới có đúng một nguồn CASH | FR-ACC-01 | BR-ACC-01, BR-ACC-02 | — | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-002 | ACC | Nguồn tiền mặc định | Đăng nhập lại không tạo thêm CASH | FR-ACC-01 | BR-ACC-01, BR-ACC-02 | — | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-003 | ACC | Nguồn tiền mặc định | Không tạo thêm CASH qua API | FR-ACC-01 | BR-ACC-01, BR-ACC-02 | — | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-004 | ACC | Kiểm tra Tên nguồn | Tên nguồn: 1 ký tự — chấp nhận | FR-ACC-02 | — | DC-ACC-01 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-005 | ACC | Kiểm tra Tên nguồn | Tên nguồn: 100 ký tự — chấp nhận | FR-ACC-02 | — | DC-ACC-01 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-006 | ACC | Kiểm tra Tên nguồn | Tên nguồn: thiếu — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-01 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-007 | ACC | Kiểm tra Tên nguồn | Tên nguồn: rỗng — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-01 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-008 | ACC | Kiểm tra Tên nguồn | Tên nguồn: 101 ký tự — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-01 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-009 | ACC | Kiểm tra Tên nguồn | Tên nguồn: số — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-01 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-010 | ACC | Kiểm tra Loại nguồn | Loại nguồn: REGULAR — chấp nhận | FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-011 | ACC | Kiểm tra Loại nguồn | Loại nguồn: SAVINGS — chấp nhận | FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-012 | ACC | Kiểm tra Loại nguồn | Loại nguồn: CASH bổ sung — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-013 | ACC | Kiểm tra Loại nguồn | Loại nguồn: giá trị ngoài enum — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-014 | ACC | Kiểm tra Loại nguồn | Loại nguồn: thiếu — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-015 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: 1 ký tự — chấp nhận | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-016 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: 100 ký tự — chấp nhận | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-017 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: thiếu — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-018 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: rỗng — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-019 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: 101 ký tự — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-020 | ACC | Kiểm tra Số tài khoản | Số tài khoản: 1 ký tự — chấp nhận | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-021 | ACC | Kiểm tra Số tài khoản | Số tài khoản: 50 ký tự — chấp nhận | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-022 | ACC | Kiểm tra Số tài khoản | Số tài khoản: thiếu — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-023 | ACC | Kiểm tra Số tài khoản | Số tài khoản: rỗng — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-024 | ACC | Kiểm tra Số tài khoản | Số tài khoản: 51 ký tự — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-025 | ACC | Tính duy nhất | Trùng ngân hàng và số tài khoản cùng chủ bị từ chối | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-026 | ACC | Tính duy nhất | Cùng số tài khoản khác ngân hàng được chấp nhận | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-027 | ACC | Tính duy nhất | Cùng ngân hàng khác số tài khoản được chấp nhận | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-028 | ACC | Tính duy nhất | Cặp giống nhau của người khác được chấp nhận | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-029 | ACC | Tính duy nhất | Hai yêu cầu đồng thời không tạo trùng | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-01 | P2 | I | FUN |
+| COND-ACC-030 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 0 — chấp nhận | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-031 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 0.01 — chấp nhận | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-032 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 9999999999999.99 — chấp nhận | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-033 | ACC | Kiểm tra Số dư đầu | Số dư đầu: -0.01 — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-034 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 10000000000000 — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-035 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 0.001 — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-036 | ACC | Kiểm tra Số dư đầu | Số dư đầu: chuỗi không phải số — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-037 | ACC | Số dư hệ thống | Tự gán current_balance khi tạo bị từ chối | FR-ACC-02, FR-ACC-06 | BR-ACC-05 | DC-ACC-07 | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-038 | ACC | Số dư hệ thống | Tự gán current_balance khi sửa bị từ chối | FR-ACC-02, FR-ACC-06 | BR-ACC-05 | DC-ACC-07 | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-039 | ACC | Số dư nguồn | Nguồn chưa giao dịch bằng số dư đầu | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-040 | ACC | Số dư nguồn | Thu có hiệu lực tăng số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-041 | ACC | Số dư nguồn | Chi có hiệu lực giảm số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-042 | ACC | Số dư nguồn | Chuyển vào tăng số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-043 | ACC | Số dư nguồn | Chuyển ra giảm số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-044 | ACC | Số dư nguồn | Giao dịch tương lai chưa đổi số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-045 | ACC | Số dư nguồn | Giao dịch hủy không còn hiệu lực | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-046 | ACC | Tổng tài sản | Tổng nhiều nguồn đúng số dư | FR-ACC-05 | BR-ACC-06 | — | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-047 | ACC | Tổng tài sản | Không cộng trùng chuyển nội bộ | FR-ACC-05 | BR-ACC-06 | — | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-048 | ACC | Tổng tài sản | Không cộng dữ liệu người khác | FR-ACC-05 | BR-ACC-06 | — | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-049 | ACC | Cập nhật nguồn | Sửa tên hợp lệ | FR-ACC-06 | BR-ACC-07, BR-ACC-08 | DC-ACC-08 | — | RSK-ACC-03 | P2 | I | FUN |
+| COND-ACC-050 | ACC | Cập nhật nguồn | Đổi số dư đầu khi chưa có giao dịch | FR-ACC-06 | BR-ACC-07, BR-ACC-08 | DC-ACC-08 | — | RSK-ACC-03 | P2 | I | FUN |
+| COND-ACC-051 | ACC | Cập nhật nguồn | Đổi số dư đầu sau khi có giao dịch bị từ chối | FR-ACC-06 | BR-ACC-07, BR-ACC-08 | DC-ACC-08 | — | RSK-ACC-03 | P2 | I | FUN |
+| COND-ACC-052 | ACC | Cập nhật nguồn | Đổi loại nguồn bị từ chối | FR-ACC-06 | BR-ACC-07, BR-ACC-08 | DC-ACC-08 | — | RSK-ACC-03 | P2 | I | FUN |
+| COND-ACC-053 | ACC | Trạng thái nguồn | Ngừng nguồn thường giữ lịch sử | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-054 | ACC | Trạng thái nguồn | Ngừng CASH bị từ chối | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-055 | ACC | Trạng thái nguồn | Nguồn ngừng không dùng cho giao dịch mới | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-056 | ACC | Trạng thái nguồn | Nguồn ngừng không dùng cho lịch mới | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-057 | ACC | Trạng thái nguồn | Nguồn ngừng không dùng cho đóng góp mới | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-058 | ACC | Trạng thái nguồn | Kích hoạt lại cho phép sử dụng | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-059 | ACC | Khả dụng | Không dành riêng thì khả dụng bằng số dư | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-060 | ACC | Khả dụng | Dành riêng làm giảm khả dụng không giảm số dư | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-061 | ACC | Khả dụng | Giải phóng làm tăng khả dụng | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-062 | ACC | Khả dụng | Nhiều mục tiêu cùng nguồn được cộng đúng | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-063 | ACC | Kiểm tra page | page: bỏ trống — chấp nhận | FR-ACC-03 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-064 | ACC | Kiểm tra page | page: 1 — chấp nhận | FR-ACC-03 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-065 | ACC | Kiểm tra page | page: 0 — từ chối, không đổi dữ liệu | FR-ACC-03 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-066 | ACC | Kiểm tra page | page: -1 — từ chối, không đổi dữ liệu | FR-ACC-03 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-067 | ACC | Kiểm tra page | page: 1.5 — từ chối, không đổi dữ liệu | FR-ACC-03 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-068 | ACC | Kiểm tra page | page: abc — từ chối, không đổi dữ liệu | FR-ACC-03 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-069 | ACC | Kiểm tra per_page | per_page: bỏ trống — chấp nhận | FR-ACC-03 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-070 | ACC | Kiểm tra per_page | per_page: 1 — chấp nhận | FR-ACC-03 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-071 | ACC | Kiểm tra per_page | per_page: 50 — chấp nhận | FR-ACC-03 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-072 | ACC | Kiểm tra per_page | per_page: 100 — chấp nhận | FR-ACC-03 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-073 | ACC | Kiểm tra per_page | per_page: 0 — từ chối, không đổi dữ liệu | FR-ACC-03 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-074 | ACC | Kiểm tra per_page | per_page: -1 — từ chối, không đổi dữ liệu | FR-ACC-03 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-075 | ACC | Kiểm tra per_page | per_page: 101 — từ chối, không đổi dữ liệu | FR-ACC-03 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-076 | ACC | Kiểm tra per_page | per_page: 1.5 — từ chối, không đổi dữ liệu | FR-ACC-03 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-077 | ACC | Kiểm tra per_page | per_page: abc — từ chối, không đổi dữ liệu | FR-ACC-03 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-078 | ACC | Phân trang | Trang kế tiếp không trùng bản ghi | FR-ACC-03 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-079 | ACC | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-ACC-03 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-080 | ACC | Trường hệ thống | Tạo đối tượng với user_id do client tự gán bị từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-COM-02 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-ACC-081 | ACC | Trường hệ thống | Tạo đối tượng với status do client tự gán bị từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-COM-06 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-ACC-082 | ACC | Trường hệ thống | Tạo đối tượng với account_id do client tự gán bị từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-COM-03 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-ACC-083 | ACC | Trường hệ thống | Tạo đối tượng với current_balance do client tự gán bị từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-COM-07 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-ACC-084 | ACC | Xác thực API | Không token bị từ chối | FR-ACC-03 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-ACC-085 | ACC | Xác thực API | Token không hợp lệ bị từ chối | FR-ACC-03 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-ACC-086 | ACC | Xác thực API | Token thu hồi bị từ chối | FR-ACC-03 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 
 ### CAT
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-FR-CAT-01-01 | CAT | Khởi tạo danh mục mặc định — Cung cấp danh mục thu chi mặc định | Danh mục mặc định được tạo cho người dùng. | FR-CAT-01 | BR-CAT-01 | — | — | — | P3 | Hệ thống | Chức năng |
-| COND-FR-CAT-02-01 | CAT | Tạo danh mục cha — Thêm danh mục cấp cha | Danh mục cha hợp lệ được tạo đúng loại. | FR-CAT-02 | BR-CAT-02, BR-CAT-05 | DC-CAT-01, DC-CAT-02, DC-CAT-03, DC-CAT-04, DC-CAT-07 | — | RSK-CAT-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-CAT-03-01 | CAT | Tạo danh mục con — Thêm danh mục thuộc danh mục cha | Danh mục con thuộc cha cùng người dùng và cùng loại. | FR-CAT-03 | BR-CAT-02, BR-CAT-03, BR-CAT-04, BR-CAT-05 | DC-CAT-01, DC-CAT-02, DC-CAT-03, DC-CAT-04, DC-CAT-05, DC-CAT-06, DC-CAT-07 | — | RSK-CAT-01, RSK-CAT-02 | P2 | Hệ thống | Chức năng |
-| COND-FR-CAT-04-01 | CAT | Cập nhật danh mục — Điều chỉnh tên, biểu tượng và tính chất | Tên, biểu tượng và tính chất hợp lệ được cập nhật | FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-05, BR-CAT-08 | DC-CAT-01, DC-CAT-03, DC-CAT-04, DC-CAT-05, DC-CAT-06, DC-CAT-07, DC-CAT-08 | — | RSK-CAT-01, RSK-CAT-02 | P2 | Hệ thống | Chức năng |
-| COND-FR-CAT-04-02 | CAT | Cập nhật danh mục — Điều chỉnh tên, biểu tượng và tính chất | loại không đổi. | FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-05, BR-CAT-08 | DC-CAT-01, DC-CAT-03, DC-CAT-04, DC-CAT-05, DC-CAT-06, DC-CAT-07, DC-CAT-08 | — | RSK-CAT-01, RSK-CAT-02 | P2 | Hệ thống | Chức năng |
-| COND-FR-CAT-05-01 | CAT | Ngừng sử dụng danh mục — Ngừng dùng và giữ lịch sử | Danh mục ngừng sử dụng không chọn cho giao dịch mới | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | — | RSK-CAT-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-CAT-05-02 | CAT | Ngừng sử dụng danh mục — Ngừng dùng và giữ lịch sử | lịch sử giữ nguyên. | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | — | RSK-CAT-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-CAT-06-01 | CAT | Xem danh sách danh mục — Tra cứu cấu trúc danh mục | Danh sách thể hiện đúng cấu trúc cha con và loại. | FR-CAT-06 | — | — | — | RSK-CAT-02 | P3 | Hệ thống | Chức năng |
-| COND-FR-CAT-07-01 | CAT | Xem chi tiết danh mục — Tra cứu thông tin danh mục | Chi tiết khớp danh mục được chọn. | FR-CAT-07 | — | — | — | — | P3 | Hệ thống | Chức năng |
-| COND-BR-CAT-01-01 | CAT | Danh mục mặc định | Người dùng được cung cấp bộ danh mục thu nhập và chi tiêu mặc định khi khởi tạo tài khoản. | FR-CAT-01 | BR-CAT-01 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-CAT-02-01 | CAT | Phân loại danh mục | Mỗi danh mục thuộc loại thu nhập hoặc chi tiêu. | FR-CAT-02, FR-CAT-03 | BR-CAT-02 | — | — | RSK-CAT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-CAT-03-01 | CAT | Quan hệ cha – con | Danh mục cha và con phải cùng người dùng và cùng loại thu nhập hoặc chi tiêu. | FR-CAT-03, FR-CAT-04 | BR-CAT-03 | — | — | RSK-CAT-02, RSK-RPT-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-CAT-04-01 | CAT | Tính hợp lệ của cấu trúc phân cấp | Cha hợp lệ | FR-CAT-03, FR-CAT-04 | BR-CAT-04 | — | — | RSK-CAT-02 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-CAT-04-02 | CAT | Tính hợp lệ của cấu trúc phân cấp | tự tham chiếu | FR-CAT-03, FR-CAT-04 | BR-CAT-04 | — | — | RSK-CAT-02 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-CAT-04-03 | CAT | Tính hợp lệ của cấu trúc phân cấp | chu trình trực tiếp | FR-CAT-03, FR-CAT-04 | BR-CAT-04 | — | — | RSK-CAT-02 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-CAT-04-04 | CAT | Tính hợp lệ của cấu trúc phân cấp | chu trình gián tiếp | FR-CAT-03, FR-CAT-04 | BR-CAT-04 | — | — | RSK-CAT-02 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-CAT-05-01 | CAT | Phân loại theo tính chất chi tiêu | Chỉ danh mục chi tiêu mới được gán tính chất chi tiêu. Danh mục thu nhập không được gán tính chất này. | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-05 | — | — | RSK-CAT-01, RSK-SAV-07 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-CAT-06-01 | CAT | Điều kiện sử dụng danh mục | Chỉ danh mục khả dụng và phù hợp loại giao dịch được dùng để ghi nhận giao dịch mới. | FR-CAT-05, FR-TXN-01, FR-TXN-02 | BR-CAT-06 | — | — | RSK-CAT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-CAT-07-01 | CAT | Bảo toàn lịch sử danh mục | Ngừng sử dụng danh mục không làm mất thông tin phân loại giao dịch đã ghi nhận. | FR-CAT-05 | BR-CAT-07 | — | — | RSK-CAT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-CAT-08-01 | CAT | Thay đổi loại danh mục | Không thay đổi loại danh mục sau khi tạo. | FR-CAT-04 | BR-CAT-08 | — | — | RSK-CAT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-01-01 | CAT | Tên danh mục (category_name) | Thiếu trường trong trường hợp bắt buộc | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-01-02 | CAT | Tên danh mục (category_name) | Có giá trị hợp lệ | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-01-03 | CAT | Tên danh mục (category_name) | Độ dài 99 ký tự | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-01-04 | CAT | Tên danh mục (category_name) | Độ dài 100 ký tự | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-01-05 | CAT | Tên danh mục (category_name) | Độ dài 101 ký tự | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-02-01 | CAT | Loại danh mục (category_type) | Giá trị INCOME | FR-CAT-02, FR-CAT-03 | — | DC-CAT-02 | — | RSK-CAT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-02-02 | CAT | Loại danh mục (category_type) | Giá trị EXPENSE | FR-CAT-02, FR-CAT-03 | — | DC-CAT-02 | — | RSK-CAT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-02-03 | CAT | Loại danh mục (category_type) | Giá trị ngoài tập cho phép | FR-CAT-02, FR-CAT-03 | — | DC-CAT-02 | — | RSK-CAT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-03-01 | CAT | Biểu tượng (icon) | Bỏ trống trường | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-03 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-03-02 | CAT | Biểu tượng (icon) | Cung cấp giá trị hợp lệ | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-03 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-03-03 | CAT | Biểu tượng (icon) | Độ dài 99 ký tự | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-03 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-03-04 | CAT | Biểu tượng (icon) | Độ dài 100 ký tự | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-03 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-03-05 | CAT | Biểu tượng (icon) | Độ dài 101 ký tự | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-03 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-04-01 | CAT | Tính chất chi tiêu (need_type) | Giá trị REQUIRED | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-04 | — | RSK-CAT-01, RSK-SAV-07 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-04-02 | CAT | Tính chất chi tiêu (need_type) | Giá trị ESSENTIAL | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-04 | — | RSK-CAT-01, RSK-SAV-07 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-04-03 | CAT | Tính chất chi tiêu (need_type) | Giá trị WANT | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-04 | — | RSK-CAT-01, RSK-SAV-07 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-04-04 | CAT | Tính chất chi tiêu (need_type) | Giá trị NULL | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-04 | — | RSK-CAT-01, RSK-SAV-07 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-04-05 | CAT | Tính chất chi tiêu (need_type) | Giá trị ngoài tập cho phép | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-04 | — | RSK-CAT-01, RSK-SAV-07 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-05-01 | CAT | Mã danh mục cha (parent_category_id) | Bỏ trống trường | FR-CAT-03, FR-CAT-04 | — | DC-CAT-05 | — | RSK-CAT-02, RSK-RPT-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-05-02 | CAT | Mã danh mục cha (parent_category_id) | Cung cấp giá trị hợp lệ | FR-CAT-03, FR-CAT-04 | — | DC-CAT-05 | — | RSK-CAT-02, RSK-RPT-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-05-03 | CAT | Mã danh mục cha (parent_category_id) | 0 | FR-CAT-03, FR-CAT-04 | — | DC-CAT-05 | — | RSK-CAT-02, RSK-RPT-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-05-04 | CAT | Mã danh mục cha (parent_category_id) | 1 | FR-CAT-03, FR-CAT-04 | — | DC-CAT-05 | — | RSK-CAT-02, RSK-RPT-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-05-05 | CAT | Mã danh mục cha (parent_category_id) | 2 | FR-CAT-03, FR-CAT-04 | — | DC-CAT-05 | — | RSK-CAT-02, RSK-RPT-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-06-01 | CAT | Danh mục cha | Tham chiếu tồn tại hợp lệ | FR-CAT-03, FR-CAT-04 | — | DC-CAT-06 | — | RSK-CAT-02, RSK-RPT-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-06-02 | CAT | Danh mục cha | Tham chiếu không tồn tại | FR-CAT-03, FR-CAT-04 | — | DC-CAT-06 | — | RSK-CAT-02, RSK-RPT-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-06-03 | CAT | Danh mục cha | Tham chiếu của người khác | FR-CAT-03, FR-CAT-04 | — | DC-CAT-06 | — | RSK-CAT-02, RSK-RPT-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-06-04 | CAT | Danh mục cha | Tham chiếu sai loại | FR-CAT-03, FR-CAT-04 | — | DC-CAT-06 | — | RSK-CAT-02, RSK-RPT-02 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-07-01 | CAT | Loại danh mục và tính chất chi tiêu | Không gửi trường bị cấm | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-07 | — | RSK-CAT-01, RSK-SAV-07 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-07-02 | CAT | Loại danh mục và tính chất chi tiêu | Gửi trường bị cấm hoặc yêu cầu thay đổi | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | DC-CAT-07 | — | RSK-CAT-01, RSK-SAV-07 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-08-01 | CAT | Loại danh mục khi cập nhật | Không gửi trường bị cấm | FR-CAT-04 | — | DC-CAT-08 | — | RSK-CAT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-08-02 | CAT | Loại danh mục khi cập nhật | Gửi trường bị cấm hoặc yêu cầu thay đổi | FR-CAT-04 | — | DC-CAT-08 | — | RSK-CAT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-09-01 | CAT | Trạng thái danh mục (status) | Giá trị ACTIVE | FR-CAT-05 | — | DC-CAT-09 | — | RSK-CAT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-09-02 | CAT | Trạng thái danh mục (status) | Giá trị INACTIVE | FR-CAT-05 | — | DC-CAT-09 | — | RSK-CAT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-CAT-09-03 | CAT | Trạng thái danh mục (status) | Giá trị ngoài tập cho phép | FR-CAT-05 | — | DC-CAT-09 | — | RSK-CAT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
+| COND-CAT-001 | CAT | Danh mục mặc định | Tài khoản mới có danh mục mặc định | FR-CAT-01 | BR-CAT-01 | — | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-002 | CAT | Danh mục mặc định | Đăng nhập lại không tạo trùng | FR-CAT-01 | BR-CAT-01 | — | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-003 | CAT | Danh mục mặc định | Danh mục mặc định thuộc đúng người dùng | FR-CAT-01 | BR-CAT-01 | — | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-004 | CAT | Kiểm tra Tên danh mục | Tên danh mục: 1 ký tự — chấp nhận | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-005 | CAT | Kiểm tra Tên danh mục | Tên danh mục: 100 ký tự — chấp nhận | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-006 | CAT | Kiểm tra Tên danh mục | Tên danh mục: thiếu — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-007 | CAT | Kiểm tra Tên danh mục | Tên danh mục: rỗng — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-008 | CAT | Kiểm tra Tên danh mục | Tên danh mục: 101 ký tự — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-009 | CAT | Kiểm tra Tên danh mục | Tên danh mục: số — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-010 | CAT | Kiểm tra Loại danh mục | Loại danh mục: INCOME — chấp nhận | FR-CAT-02, FR-CAT-03 | BR-CAT-02 | DC-CAT-02 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-011 | CAT | Kiểm tra Loại danh mục | Loại danh mục: EXPENSE — chấp nhận | FR-CAT-02, FR-CAT-03 | BR-CAT-02 | DC-CAT-02 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-012 | CAT | Kiểm tra Loại danh mục | Loại danh mục: thiếu — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | BR-CAT-02 | DC-CAT-02 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-013 | CAT | Kiểm tra Loại danh mục | Loại danh mục: TRANSFER — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | BR-CAT-02 | DC-CAT-02 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-014 | CAT | Kiểm tra Loại danh mục | Loại danh mục: ngoài enum — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | BR-CAT-02 | DC-CAT-02 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-015 | CAT | Kiểm tra Biểu tượng | Biểu tượng: bỏ trống — chấp nhận | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-016 | CAT | Kiểm tra Biểu tượng | Biểu tượng: chuỗi 100 ký tự — chấp nhận | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-017 | CAT | Kiểm tra Biểu tượng | Biểu tượng: 101 ký tự — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-018 | CAT | Kiểm tra Biểu tượng | Biểu tượng: số — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-019 | CAT | Kiểm tra Mức cần thiết chi tiêu | Mức cần thiết chi tiêu: REQUIRED — chấp nhận | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-05 | DC-CAT-04 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-020 | CAT | Kiểm tra Mức cần thiết chi tiêu | Mức cần thiết chi tiêu: ESSENTIAL — chấp nhận | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-05 | DC-CAT-04 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-021 | CAT | Kiểm tra Mức cần thiết chi tiêu | Mức cần thiết chi tiêu: WANT — chấp nhận | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-05 | DC-CAT-04 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-022 | CAT | Kiểm tra Mức cần thiết chi tiêu | Mức cần thiết chi tiêu: null — chấp nhận | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-05 | DC-CAT-04 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-023 | CAT | Kiểm tra Mức cần thiết chi tiêu | Mức cần thiết chi tiêu: ngoài enum — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-05 | DC-CAT-04 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-024 | CAT | Kiểm tra Mức cần thiết chi tiêu | Mức cần thiết chi tiêu: số — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-05 | DC-CAT-04 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-025 | CAT | Cấu trúc cha con | Tạo danh mục gốc không có cha | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-026 | CAT | Cấu trúc cha con | Tạo con cùng chủ cùng loại | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-027 | CAT | Cấu trúc cha con | Cha khác chủ bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-028 | CAT | Cấu trúc cha con | Cha khác loại bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-029 | CAT | Cấu trúc cha con | Cha không tồn tại bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-030 | CAT | Cấu trúc cha con | Tự tham chiếu bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-031 | CAT | Cấu trúc cha con | Tạo chu trình bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-032 | CAT | Cấu trúc cha con | Chọn danh mục con làm cha bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-033 | CAT | Cấu trúc cha con | Chuyển gốc có con xuống dưới gốc khác bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-034 | CAT | Cấu trúc cha con | Giao diện chỉ cho chọn cha hợp lệ | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-035 | CAT | Danh mục thu nhập | Thu nhập không có need_type | FR-CAT-02, FR-CAT-04 | BR-CAT-05 | DC-CAT-07 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-036 | CAT | Danh mục thu nhập | Gán need_type cho thu nhập bị từ chối | FR-CAT-02, FR-CAT-04 | BR-CAT-05 | DC-CAT-07 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-037 | CAT | Cập nhật | Sửa tên và biểu tượng | FR-CAT-04 | BR-CAT-08 | DC-CAT-08 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-038 | CAT | Cập nhật | Đổi loại bị từ chối | FR-CAT-04 | BR-CAT-08 | DC-CAT-08 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-039 | CAT | Ngừng danh mục | Ngừng danh mục giữ giao dịch lịch sử | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | NFR-REL-04 | RSK-CAT-03 | P2 | I | FUN |
+| COND-CAT-040 | CAT | Ngừng danh mục | Danh mục ngừng không dùng cho giao dịch mới | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | NFR-REL-04 | RSK-CAT-03 | P2 | I | FUN |
+| COND-CAT-041 | CAT | Ngừng danh mục | Danh mục sai loại không dùng cho giao dịch | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | NFR-REL-04 | RSK-CAT-03 | P2 | I | FUN |
+| COND-CAT-042 | CAT | Tra cứu | Danh sách hiển thị đúng hai cấp | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-043 | CAT | Tra cứu | Chi tiết đúng cha và loại | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-044 | CAT | Tra cứu | Không trả danh mục người khác | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-045 | CAT | Kiểm tra page | page: bỏ trống — chấp nhận | FR-CAT-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-046 | CAT | Kiểm tra page | page: 1 — chấp nhận | FR-CAT-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-047 | CAT | Kiểm tra page | page: 0 — từ chối, không đổi dữ liệu | FR-CAT-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-048 | CAT | Kiểm tra page | page: -1 — từ chối, không đổi dữ liệu | FR-CAT-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-049 | CAT | Kiểm tra page | page: 1.5 — từ chối, không đổi dữ liệu | FR-CAT-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-050 | CAT | Kiểm tra page | page: abc — từ chối, không đổi dữ liệu | FR-CAT-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-051 | CAT | Kiểm tra per_page | per_page: bỏ trống — chấp nhận | FR-CAT-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-052 | CAT | Kiểm tra per_page | per_page: 1 — chấp nhận | FR-CAT-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-053 | CAT | Kiểm tra per_page | per_page: 50 — chấp nhận | FR-CAT-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-054 | CAT | Kiểm tra per_page | per_page: 100 — chấp nhận | FR-CAT-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-055 | CAT | Kiểm tra per_page | per_page: 0 — từ chối, không đổi dữ liệu | FR-CAT-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-056 | CAT | Kiểm tra per_page | per_page: -1 — từ chối, không đổi dữ liệu | FR-CAT-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-057 | CAT | Kiểm tra per_page | per_page: 101 — từ chối, không đổi dữ liệu | FR-CAT-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-058 | CAT | Kiểm tra per_page | per_page: 1.5 — từ chối, không đổi dữ liệu | FR-CAT-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-059 | CAT | Kiểm tra per_page | per_page: abc — từ chối, không đổi dữ liệu | FR-CAT-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-060 | CAT | Phân trang | Trang kế tiếp không trùng bản ghi | FR-CAT-06 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-061 | CAT | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-CAT-06 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-062 | CAT | Trường hệ thống | Tạo đối tượng với user_id do client tự gán bị từ chối, không đổi dữ liệu | FR-CAT-02 | — | DC-COM-02 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-CAT-063 | CAT | Trường hệ thống | Tạo đối tượng với status do client tự gán bị từ chối, không đổi dữ liệu | FR-CAT-02 | — | DC-COM-06 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-CAT-064 | CAT | Trường hệ thống | Tạo đối tượng với category_id do client tự gán bị từ chối, không đổi dữ liệu | FR-CAT-02 | — | DC-COM-03 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-CAT-065 | CAT | Xác thực API | Không token bị từ chối | FR-CAT-06 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-CAT-066 | CAT | Xác thực API | Token không hợp lệ bị từ chối | FR-CAT-06 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-CAT-067 | CAT | Xác thực API | Token thu hồi bị từ chối | FR-CAT-06 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 
 ### TXN
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-FR-TXN-01-01 | TXN | Tạo giao dịch thu nhập — Ghi nhận khoản tiền thu | Thu nhập hợp lệ được lưu | FR-TXN-01 | BR-ACC-10, BR-CAT-06, BR-TXN-01, BR-TXN-02, BR-TXN-03, BR-TXN-04, BR-TXN-06 | DC-TXN-01, DC-TXN-02, DC-TXN-03, DC-TXN-04, DC-TXN-05, DC-TXN-06 | — | RSK-ACC-03, RSK-CAT-01, RSK-TXN-01, RSK-SEC-03, RSK-PER-02, RSK-REL-02, RSK-USA-01 | P1 | Hệ thống | Chức năng |
-| COND-FR-TXN-01-02 | TXN | Tạo giao dịch thu nhập — Ghi nhận khoản tiền thu | số dư tăng đúng số tiền khi có hiệu lực. | FR-TXN-01 | BR-ACC-10, BR-CAT-06, BR-TXN-01, BR-TXN-02, BR-TXN-03, BR-TXN-04, BR-TXN-06 | DC-TXN-01, DC-TXN-02, DC-TXN-03, DC-TXN-04, DC-TXN-05, DC-TXN-06 | — | RSK-ACC-03, RSK-CAT-01, RSK-TXN-01, RSK-SEC-03, RSK-PER-02, RSK-REL-02, RSK-USA-01 | P1 | Hệ thống | Chức năng |
-| COND-FR-TXN-02-01 | TXN | Tạo giao dịch chi tiêu — Ghi nhận khoản tiền chi | Chi tiêu hợp lệ được lưu | FR-TXN-02 | BR-ACC-10, BR-CAT-06, BR-TXN-01, BR-TXN-02, BR-TXN-03, BR-TXN-05, BR-TXN-07 | DC-TXN-01, DC-TXN-02, DC-TXN-03, DC-TXN-04, DC-TXN-05, DC-TXN-06 | — | RSK-ACC-03, RSK-CAT-01, RSK-TXN-01, RSK-PER-02, RSK-REL-02 | P1 | Hệ thống | Chức năng |
-| COND-FR-TXN-02-02 | TXN | Tạo giao dịch chi tiêu — Ghi nhận khoản tiền chi | số dư giảm đúng số tiền khi có hiệu lực. | FR-TXN-02 | BR-ACC-10, BR-CAT-06, BR-TXN-01, BR-TXN-02, BR-TXN-03, BR-TXN-05, BR-TXN-07 | DC-TXN-01, DC-TXN-02, DC-TXN-03, DC-TXN-04, DC-TXN-05, DC-TXN-06 | — | RSK-ACC-03, RSK-CAT-01, RSK-TXN-01, RSK-PER-02, RSK-REL-02 | P1 | Hệ thống | Chức năng |
-| COND-FR-TXN-03-01 | TXN | Tạo giao dịch chuyển tiền — Ghi nhận chuyển tiền giữa các nguồn | Nguồn đi giảm, nguồn đến tăng cùng số tiền khi có hiệu lực | FR-TXN-03 | BR-ACC-10, BR-TXN-01, BR-TXN-02, BR-TXN-03, BR-TXN-08, BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | DC-TXN-01, DC-TXN-02, DC-TXN-03, DC-TXN-04, DC-TXN-07, DC-TXN-08 | — | RSK-ACC-03, RSK-TXN-02, RSK-TXN-03, RSK-PER-02, RSK-REL-01, RSK-REL-02 | P1 | Hệ thống | Chức năng |
-| COND-FR-TXN-03-02 | TXN | Tạo giao dịch chuyển tiền — Ghi nhận chuyển tiền giữa các nguồn | tổng tài sản không đổi. Chuyển vượt số dư bị từ chối, không tạo giao dịch có hiệu lực và không đổi số dư. | FR-TXN-03 | BR-ACC-10, BR-TXN-01, BR-TXN-02, BR-TXN-03, BR-TXN-08, BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | DC-TXN-01, DC-TXN-02, DC-TXN-03, DC-TXN-04, DC-TXN-07, DC-TXN-08 | — | RSK-ACC-03, RSK-TXN-02, RSK-TXN-03, RSK-PER-02, RSK-REL-01, RSK-REL-02 | P1 | Hệ thống | Chức năng |
-| COND-FR-TXN-04-01 | TXN | Cập nhật số dư theo giao dịch — Phản ánh tác động giao dịch đến số dư | Số dư phản ánh đúng giao dịch có hiệu lực khi tạo, sửa, hủy hoặc đến hạn. | FR-TXN-04 | BR-ACC-05, BR-TXN-06, BR-TXN-07, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-13, BR-TXN-15, BR-TXN-16 | — | — | RSK-ACC-01, RSK-TXN-01, RSK-TXN-02, RSK-TXN-04, RSK-TXN-05, RSK-PER-01, RSK-REL-01 | P1 | Hệ thống | Chức năng |
-| COND-FR-TXN-05-01 | TXN | Bổ sung thông tin giao dịch — Thêm ghi chú và địa điểm giao dịch | Ghi chú và địa điểm hợp lệ được lưu và đọc lại. | FR-TXN-05 | — | DC-TXN-09, DC-TXN-10 | — | — | P3 | Hệ thống | Chức năng |
-| COND-FR-TXN-06-01 | TXN | Thêm hình ảnh giao dịch — Chụp hoặc chọn ảnh để hệ thống phân tích | Chụp hoặc chọn ảnh chuyển khoản hợp lệ để phân tích | FR-TXN-06 | BR-TXN-18 | DC-TXN-11, DC-TXN-12, DC-TXN-13 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-TXN-06-02 | TXN | Thêm hình ảnh giao dịch — Chụp hoặc chọn ảnh để hệ thống phân tích | ảnh lỗi được xử lý không crash. | FR-TXN-06 | BR-TXN-18 | DC-TXN-11, DC-TXN-12, DC-TXN-13 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-TXN-07-01 | TXN | Trích xuất thông tin giao dịch bằng AI — Nhận diện tiền, ngày, loại và nội dung từ ảnh | Trích xuất số tiền, ngày, loại và nội dung từ ảnh chuyển khoản | FR-TXN-07 | BR-TXN-18 | DC-TXN-11, DC-TXN-12, DC-TXN-13 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-TXN-07-02 | TXN | Trích xuất thông tin giao dịch bằng AI — Nhận diện tiền, ngày, loại và nội dung từ ảnh | trường thiếu không được coi là chắc chắn | FR-TXN-07 | BR-TXN-18 | DC-TXN-11, DC-TXN-12, DC-TXN-13 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-TXN-07-03 | TXN | Trích xuất thông tin giao dịch bằng AI — Nhận diện tiền, ngày, loại và nội dung từ ảnh | đạt NFR-AIQ-01. | FR-TXN-07 | BR-TXN-18 | DC-TXN-11, DC-TXN-12, DC-TXN-13 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-TXN-08-01 | TXN | Tự động phân loại giao dịch bằng AI — Đề xuất danh mục từ dữ liệu được phân tích | Đề xuất danh mục khả dụng phù hợp loại giao dịch | FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | — | RSK-TXN-08, RSK-PER-03, RSK-AIQ-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-TXN-08-02 | TXN | Tự động phân loại giao dịch bằng AI — Đề xuất danh mục từ dữ liệu được phân tích | đạt NFR-AIQ-02. | FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | — | RSK-TXN-08, RSK-PER-03, RSK-AIQ-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-TXN-09-01 | TXN | Xác nhận kết quả phân tích — Kiểm tra, chỉnh sửa và xác nhận trước khi lưu | Người dùng kiểm tra, sửa và xác nhận trước khi lưu | FR-TXN-09 | BR-TXN-18, BR-TXN-19 | — | — | RSK-TXN-07, RSK-TXN-08, RSK-TXN-09, RSK-AIQ-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-TXN-09-02 | TXN | Xác nhận kết quả phân tích — Kiểm tra, chỉnh sửa và xác nhận trước khi lưu | chưa xác nhận không đổi dữ liệu tài chính. | FR-TXN-09 | BR-TXN-18, BR-TXN-19 | — | — | RSK-TXN-07, RSK-TXN-08, RSK-TXN-09, RSK-AIQ-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-TXN-10-01 | TXN | Cập nhật giao dịch — Sửa thông tin giao dịch | Sửa dữ liệu hợp lệ và thay tác động tài chính cũ bằng mới | FR-TXN-10 | BR-TXN-02, BR-TXN-04, BR-TXN-05, BR-TXN-08, BR-TXN-09, BR-TXN-15, BR-TXN-17, BR-TXN-20, BR-TXN-23, BR-TXN-24 | DC-TXN-01, DC-TXN-03, DC-TXN-06, DC-TXN-08, DC-TXN-19 | — | RSK-TXN-03, RSK-TXN-04 | P1 | Hệ thống | Chức năng |
-| COND-FR-TXN-10-02 | TXN | Cập nhật giao dịch — Sửa thông tin giao dịch | loại không đổi. | FR-TXN-10 | BR-TXN-02, BR-TXN-04, BR-TXN-05, BR-TXN-08, BR-TXN-09, BR-TXN-15, BR-TXN-17, BR-TXN-20, BR-TXN-23, BR-TXN-24 | DC-TXN-01, DC-TXN-03, DC-TXN-06, DC-TXN-08, DC-TXN-19 | — | RSK-TXN-03, RSK-TXN-04 | P1 | Hệ thống | Chức năng |
-| COND-FR-TXN-11-01 | TXN | Xem danh sách giao dịch — Tra cứu lịch sử giao dịch | Danh sách hiển thị đúng giao dịch thuộc người dùng. | FR-TXN-11 | — | DC-COM-04, DC-COM-05 | — | RSK-CAT-03, RSK-TXN-06, RSK-PER-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-TXN-12-01 | TXN | Xem chi tiết giao dịch — Tra cứu thông tin từng giao dịch | Chi tiết khớp giao dịch được chọn. | FR-TXN-12 | — | — | — | RSK-CAT-03, RSK-SEC-01, RSK-USA-02 | P1 | Hệ thống | Chức năng |
-| COND-FR-TXN-13-01 | TXN | Lọc giao dịch — Lọc theo thời gian, loại, danh mục và nguồn | Kết quả thỏa điều kiện lọc thời gian, loại, danh mục, nguồn. | FR-TXN-13 | — | DC-TXN-14, DC-TXN-15, DC-TXN-16 | — | RSK-TXN-06, RSK-SEC-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-TXN-14-01 | TXN | Sắp xếp giao dịch — Sắp xếp theo thời gian hoặc số tiền | Kết quả đúng thứ tự ngày hoặc số tiền đã chọn. | FR-TXN-14 | — | DC-TXN-17, DC-TXN-18 | — | RSK-TXN-06 | P3 | Hệ thống | Chức năng |
-| COND-FR-TXN-15-01 | TXN | Tạo giao dịch tương lai — Ghi nhận giao dịch có ngày phát sinh tương lai | Giao dịch tương lai được lưu nhưng chưa đổi số dư. | FR-TXN-15 | BR-TXN-13, BR-TXN-14 | DC-TXN-04 | — | RSK-TXN-05 | P1 | Hệ thống | Chức năng |
-| COND-FR-TXN-16-01 | TXN | Xử lý giao dịch tương lai đến hạn — Phản ánh số dư khi đến thời điểm có hiệu lực | Giao dịch đến hạn được tính vào số dư đúng một lần. | FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03, RSK-TXN-05 | P1 | Hệ thống | Chức năng |
-| COND-FR-TXN-17-01 | TXN | Xóa giao dịch — Xóa và cập nhật lại dữ liệu tài chính | Giao dịch hủy không còn tính vào số dư, ngân sách và báo cáo. | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20, BR-REC-14 | — | — | RSK-TXN-04, RSK-REC-03 | P1 | Hệ thống | Chức năng |
-| COND-BR-TXN-01-01 | TXN | Phân loại giao dịch | Mỗi giao dịch thuộc loại thu nhập, chi tiêu hoặc chuyển tiền nội bộ. | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-01 | — | — | RSK-TXN-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-02-01 | TXN | Giá trị giao dịch | Số tiền giao dịch phải lớn hơn 0. | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | BR-TXN-02 | — | — | RSK-TXN-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-03-01 | TXN | Quyền sở hữu nguồn tiền | Tất cả nguồn tiền trong giao dịch phải thuộc người dùng thực hiện. | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | — | — | RSK-SEC-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-04-01 | TXN | Danh mục giao dịch thu nhập | Giao dịch thu nhập phải có danh mục thu nhập hợp lệ. | FR-TXN-01, FR-TXN-10 | BR-TXN-04 | — | — | RSK-CAT-01, RSK-TXN-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-05-01 | TXN | Danh mục giao dịch chi tiêu | Giao dịch chi tiêu phải có danh mục chi tiêu hợp lệ. | FR-TXN-02, FR-TXN-10 | BR-TXN-05 | — | — | RSK-CAT-01, RSK-TXN-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-06-01 | TXN | Ảnh hưởng của giao dịch thu nhập | Giao dịch thu nhập có hiệu lực làm tăng số dư nguồn nhận bằng giá trị giao dịch. | FR-TXN-01, FR-TXN-04 | BR-TXN-06 | — | — | RSK-TXN-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-07-01 | TXN | Ảnh hưởng của giao dịch chi tiêu | Giao dịch chi tiêu có hiệu lực làm giảm số dư nguồn chi bằng giá trị giao dịch. | FR-TXN-02, FR-TXN-04 | BR-TXN-07 | — | — | RSK-TXN-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-08-01 | TXN | Nguồn tiền chuyển tiền nội bộ | Nguồn đi và đến phải khác nhau, cùng thuộc người dùng và đủ điều kiện sử dụng. | FR-TXN-03, FR-TXN-10 | BR-TXN-08 | — | — | RSK-TXN-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-09-01 | TXN | Danh mục giao dịch chuyển tiền | Chuyển tiền nội bộ không sử dụng danh mục thu nhập hoặc chi tiêu. | FR-TXN-03, FR-TXN-10 | BR-TXN-09 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-10-01 | TXN | Ảnh hưởng của chuyển tiền nội bộ | Khi có hiệu lực, nguồn đi giảm và nguồn đến tăng cùng giá trị giao dịch. | FR-TXN-03, FR-TXN-04 | BR-TXN-10 | — | — | RSK-TXN-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-11-01 | TXN | Bảo toàn tổng tài sản | Chuyển tiền nội bộ không làm thay đổi tổng tài sản. | FR-ACC-05, FR-TXN-03, FR-TXN-04 | BR-TXN-11 | — | — | RSK-ACC-02, RSK-TXN-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-12-01 | TXN | Tính toàn vẹn của chuyển tiền | Biến động tại nguồn đi và đến phải được ghi nhận đồng thời, không chỉ một phía. | FR-TXN-03, FR-TXN-04 | BR-TXN-12 | — | — | RSK-TXN-02, RSK-REL-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-13-01 | TXN | Thời điểm có hiệu lực | Ngày quá khứ | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13 | — | — | RSK-TXN-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-13-02 | TXN | Thời điểm có hiệu lực | ngày hiện tại | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13 | — | — | RSK-TXN-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-13-03 | TXN | Thời điểm có hiệu lực | ngày tương lai | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13 | — | — | RSK-TXN-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-13-04 | TXN | Thời điểm có hiệu lực | giao dịch hủy | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13 | — | — | RSK-TXN-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-14-01 | TXN | Giao dịch trong tương lai | Giao dịch tương lai không thay đổi số dư hiện tại trước khi đến hạn. | FR-TXN-15, FR-TXN-16 | BR-TXN-14 | — | — | RSK-TXN-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-15-01 | TXN | Cập nhật giao dịch | Sửa số tiền | FR-TXN-04, FR-TXN-10 | BR-TXN-15 | — | — | RSK-TXN-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-15-02 | TXN | Cập nhật giao dịch | sửa nguồn | FR-TXN-04, FR-TXN-10 | BR-TXN-15 | — | — | RSK-TXN-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-15-03 | TXN | Cập nhật giao dịch | sửa danh mục | FR-TXN-04, FR-TXN-10 | BR-TXN-15 | — | — | RSK-TXN-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-15-04 | TXN | Cập nhật giao dịch | sửa ngày | FR-TXN-04, FR-TXN-10 | BR-TXN-15 | — | — | RSK-TXN-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-16-01 | TXN | Xóa giao dịch | Giao dịch bị xóa hoặc hủy không còn được tính vào số dư, ngân sách và thống kê có hiệu lực. | FR-TXN-04, FR-TXN-17 | BR-TXN-16 | — | — | RSK-TXN-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-17-01 | TXN | Giao dịch đã hủy | Giao dịch đã hủy không được chỉnh sửa hoặc hủy lại. | FR-TXN-10, FR-TXN-17 | BR-TXN-17 | — | — | RSK-TXN-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-18-01 | TXN | Xác nhận dữ liệu phân tích | Thông tin trích xuất và phân loại từ ảnh chỉ là đề xuất cho đến khi người dùng kiểm tra và xác nhận ghi nhận. | FR-TXN-06, FR-TXN-07, FR-TXN-08, FR-TXN-09 | BR-TXN-18 | — | — | RSK-TXN-07, RSK-TXN-09, RSK-AIQ-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-19-01 | TXN | Tính hợp lệ của danh mục đề xuất | Danh mục đề xuất phải thuộc tập danh mục khả dụng của người dùng và phù hợp loại giao dịch được xác nhận. | FR-TXN-08, FR-TXN-09 | BR-TXN-19 | — | — | RSK-TXN-08, RSK-AIQ-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-20-01 | TXN | Giao dịch hoàn thành mục tiêu tiết kiệm | Giao dịch phát sinh khi hoàn thành mục tiêu không được chỉnh sửa hoặc hủy riêng lẻ. | FR-TXN-10, FR-TXN-17, FR-SAV-14 | BR-TXN-20 | — | — | RSK-TXN-04, RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-23-01 | TXN | Thay đổi loại giao dịch | Không thay đổi loại giao dịch sau khi ghi nhận. | FR-TXN-10 | BR-TXN-23 | — | — | RSK-TXN-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-24-01 | TXN | Giới hạn số dư chuyển tiền | Chuyển dưới số dư | FR-TXN-03, FR-TXN-10, FR-TXN-16 | BR-TXN-24 | — | — | RSK-TXN-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-24-02 | TXN | Giới hạn số dư chuyển tiền | bằng số dư | FR-TXN-03, FR-TXN-10, FR-TXN-16 | BR-TXN-24 | — | — | RSK-TXN-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-24-03 | TXN | Giới hạn số dư chuyển tiền | vượt số dư | FR-TXN-03, FR-TXN-10, FR-TXN-16 | BR-TXN-24 | — | — | RSK-TXN-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-24-04 | TXN | Giới hạn số dư chuyển tiền | sửa vượt số dư | FR-TXN-03, FR-TXN-10, FR-TXN-16 | BR-TXN-24 | — | — | RSK-TXN-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-24-05 | TXN | Giới hạn số dư chuyển tiền | đến hạn đủ số dư | FR-TXN-03, FR-TXN-10, FR-TXN-16 | BR-TXN-24 | — | — | RSK-TXN-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-TXN-24-06 | TXN | Giới hạn số dư chuyển tiền | đến hạn thiếu số dư | FR-TXN-03, FR-TXN-10, FR-TXN-16 | BR-TXN-24 | — | — | RSK-TXN-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-01-01 | TXN | Mã nguồn tiền (account_id) | Thiếu trường trong trường hợp bắt buộc | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-01 | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-01-02 | TXN | Mã nguồn tiền (account_id) | Có giá trị hợp lệ | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-01 | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-01-03 | TXN | Mã nguồn tiền (account_id) | −1 | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-01 | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-01-04 | TXN | Mã nguồn tiền (account_id) | 0 | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-01 | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-01-05 | TXN | Mã nguồn tiền (account_id) | 1 | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-01 | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-01-06 | TXN | Mã nguồn tiền (account_id) | Số nguyên dương khác | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-01 | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-01-07 | TXN | Mã nguồn tiền (account_id) | Số thập phân | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-01 | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-01-08 | TXN | Mã nguồn tiền (account_id) | Sai kiểu dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-01 | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-01-09 | TXN | Mã nguồn tiền (account_id) | Tham chiếu tồn tại hợp lệ | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-01 | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-01-10 | TXN | Mã nguồn tiền (account_id) | Tham chiếu không tồn tại | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-01 | — | RSK-ACC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-02-01 | TXN | Loại giao dịch (transaction_type) | Giá trị INCOME | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-02-02 | TXN | Loại giao dịch (transaction_type) | Giá trị EXPENSE | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-02-03 | TXN | Loại giao dịch (transaction_type) | Giá trị TRANSFER | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-02-04 | TXN | Loại giao dịch (transaction_type) | Giá trị ngoài tập cho phép | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-03-01 | TXN | Số tiền (amount) | Thiếu trường trong trường hợp bắt buộc | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-03 | — | RSK-ACC-01, RSK-TXN-01, RSK-TXN-03, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-03-02 | TXN | Số tiền (amount) | Có giá trị hợp lệ | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-03 | — | RSK-ACC-01, RSK-TXN-01, RSK-TXN-03, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-03-03 | TXN | Số tiền (amount) | Giá trị âm | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-03 | — | RSK-ACC-01, RSK-TXN-01, RSK-TXN-03, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-03-04 | TXN | Số tiền (amount) | Bằng 0 | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-03 | — | RSK-ACC-01, RSK-TXN-01, RSK-TXN-03, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-03-05 | TXN | Số tiền (amount) | 0.01 | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-03 | — | RSK-ACC-01, RSK-TXN-01, RSK-TXN-03, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-03-06 | TXN | Số tiền (amount) | 9999999999999.98 | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-03 | — | RSK-ACC-01, RSK-TXN-01, RSK-TXN-03, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-03-07 | TXN | Số tiền (amount) | 9999999999999.99 | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-03 | — | RSK-ACC-01, RSK-TXN-01, RSK-TXN-03, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-03-08 | TXN | Số tiền (amount) | 10000000000000.00 | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-03 | — | RSK-ACC-01, RSK-TXN-01, RSK-TXN-03, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-03-09 | TXN | Số tiền (amount) | Một chữ số thập phân | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-03 | — | RSK-ACC-01, RSK-TXN-01, RSK-TXN-03, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-03-10 | TXN | Số tiền (amount) | Hai chữ số thập phân | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-03 | — | RSK-ACC-01, RSK-TXN-01, RSK-TXN-03, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-03-11 | TXN | Số tiền (amount) | Ba chữ số thập phân | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-10 | — | DC-TXN-03 | — | RSK-ACC-01, RSK-TXN-01, RSK-TXN-03, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-04-01 | TXN | Thời điểm giao dịch (transaction_date) | Thiếu trường trong trường hợp bắt buộc | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-15 | — | DC-TXN-04 | — | RSK-ACC-01, RSK-TXN-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-04-02 | TXN | Thời điểm giao dịch (transaction_date) | Có giá trị hợp lệ | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-15 | — | DC-TXN-04 | — | RSK-ACC-01, RSK-TXN-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-04-03 | TXN | Thời điểm giao dịch (transaction_date) | Ngày hợp lệ | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-15 | — | DC-TXN-04 | — | RSK-ACC-01, RSK-TXN-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-04-04 | TXN | Thời điểm giao dịch (transaction_date) | Ngày không tồn tại | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-15 | — | DC-TXN-04 | — | RSK-ACC-01, RSK-TXN-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-04-05 | TXN | Thời điểm giao dịch (transaction_date) | Sai định dạng ngày | FR-TXN-01, FR-TXN-02, FR-TXN-03, FR-TXN-15 | — | DC-TXN-04 | — | RSK-ACC-01, RSK-TXN-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-05-01 | TXN | Mã danh mục (category_id) | Thiếu trường trong trường hợp bắt buộc | FR-TXN-01, FR-TXN-02 | — | DC-TXN-05 | — | RSK-TXN-08 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-05-02 | TXN | Mã danh mục (category_id) | Có giá trị hợp lệ | FR-TXN-01, FR-TXN-02 | — | DC-TXN-05 | — | RSK-TXN-08 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-05-03 | TXN | Mã danh mục (category_id) | −1 | FR-TXN-01, FR-TXN-02 | — | DC-TXN-05 | — | RSK-TXN-08 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-05-04 | TXN | Mã danh mục (category_id) | 0 | FR-TXN-01, FR-TXN-02 | — | DC-TXN-05 | — | RSK-TXN-08 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-05-05 | TXN | Mã danh mục (category_id) | 1 | FR-TXN-01, FR-TXN-02 | — | DC-TXN-05 | — | RSK-TXN-08 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-05-06 | TXN | Mã danh mục (category_id) | Số nguyên dương khác | FR-TXN-01, FR-TXN-02 | — | DC-TXN-05 | — | RSK-TXN-08 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-05-07 | TXN | Mã danh mục (category_id) | Số thập phân | FR-TXN-01, FR-TXN-02 | — | DC-TXN-05 | — | RSK-TXN-08 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-05-08 | TXN | Mã danh mục (category_id) | Sai kiểu dữ liệu | FR-TXN-01, FR-TXN-02 | — | DC-TXN-05 | — | RSK-TXN-08 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-06-01 | TXN | Danh mục giao dịch | Tham chiếu tồn tại hợp lệ | FR-TXN-01, FR-TXN-02, FR-TXN-10 | — | DC-TXN-06 | — | RSK-CAT-01, RSK-TXN-01, RSK-TXN-08 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-06-02 | TXN | Danh mục giao dịch | Tham chiếu không tồn tại | FR-TXN-01, FR-TXN-02, FR-TXN-10 | — | DC-TXN-06 | — | RSK-CAT-01, RSK-TXN-01, RSK-TXN-08 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-06-03 | TXN | Danh mục giao dịch | Tham chiếu của người khác | FR-TXN-01, FR-TXN-02, FR-TXN-10 | — | DC-TXN-06 | — | RSK-CAT-01, RSK-TXN-01, RSK-TXN-08 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-06-04 | TXN | Danh mục giao dịch | Tham chiếu sai loại | FR-TXN-01, FR-TXN-02, FR-TXN-10 | — | DC-TXN-06 | — | RSK-CAT-01, RSK-TXN-01, RSK-TXN-08 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-07-01 | TXN | Nguồn tiền đích (destination_account_id) | Thiếu trường trong trường hợp bắt buộc | FR-TXN-03 | — | DC-TXN-07 | — | RSK-ACC-03, RSK-TXN-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-07-02 | TXN | Nguồn tiền đích (destination_account_id) | Có giá trị hợp lệ | FR-TXN-03 | — | DC-TXN-07 | — | RSK-ACC-03, RSK-TXN-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-07-03 | TXN | Nguồn tiền đích (destination_account_id) | −1 | FR-TXN-03 | — | DC-TXN-07 | — | RSK-ACC-03, RSK-TXN-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-07-04 | TXN | Nguồn tiền đích (destination_account_id) | 0 | FR-TXN-03 | — | DC-TXN-07 | — | RSK-ACC-03, RSK-TXN-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-07-05 | TXN | Nguồn tiền đích (destination_account_id) | 1 | FR-TXN-03 | — | DC-TXN-07 | — | RSK-ACC-03, RSK-TXN-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-07-06 | TXN | Nguồn tiền đích (destination_account_id) | Số nguyên dương khác | FR-TXN-03 | — | DC-TXN-07 | — | RSK-ACC-03, RSK-TXN-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-07-07 | TXN | Nguồn tiền đích (destination_account_id) | Số thập phân | FR-TXN-03 | — | DC-TXN-07 | — | RSK-ACC-03, RSK-TXN-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-07-08 | TXN | Nguồn tiền đích (destination_account_id) | Sai kiểu dữ liệu | FR-TXN-03 | — | DC-TXN-07 | — | RSK-ACC-03, RSK-TXN-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-08-01 | TXN | Nguồn đi và nguồn đến | Hai mã giống nhau | FR-TXN-03, FR-TXN-10 | — | DC-TXN-08 | — | RSK-TXN-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-08-02 | TXN | Nguồn đi và nguồn đến | Hai mã khác nhau | FR-TXN-03, FR-TXN-10 | — | DC-TXN-08 | — | RSK-TXN-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-09-01 | TXN | Ghi chú (note) | Bỏ trống trường | FR-TXN-05 | — | DC-TXN-09 | — | RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-09-02 | TXN | Ghi chú (note) | Cung cấp giá trị hợp lệ | FR-TXN-05 | — | DC-TXN-09 | — | RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-10-01 | TXN | Địa điểm (location) | Bỏ trống trường | FR-TXN-05 | — | DC-TXN-10 | — | RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-10-02 | TXN | Địa điểm (location) | Cung cấp giá trị hợp lệ | FR-TXN-05 | — | DC-TXN-10 | — | RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-10-03 | TXN | Địa điểm (location) | Độ dài 254 ký tự | FR-TXN-05 | — | DC-TXN-10 | — | RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-10-04 | TXN | Địa điểm (location) | Độ dài 255 ký tự | FR-TXN-05 | — | DC-TXN-10 | — | RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-10-05 | TXN | Địa điểm (location) | Độ dài 256 ký tự | FR-TXN-05 | — | DC-TXN-10 | — | RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-11-01 | TXN | Ảnh phân tích | JPEG giải mã được | FR-TXN-06, FR-TXN-07 | — | DC-TXN-11 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-11-02 | TXN | Ảnh phân tích | PNG giải mã được | FR-TXN-06, FR-TXN-07 | — | DC-TXN-11 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-11-03 | TXN | Ảnh phân tích | Định dạng khác | FR-TXN-06, FR-TXN-07 | — | DC-TXN-11 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-11-04 | TXN | Ảnh phân tích | Ảnh hỏng | FR-TXN-06, FR-TXN-07 | — | DC-TXN-11 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-12-01 | TXN | Dung lượng ảnh gửi phân tích | 999999 byte sau xử lý | FR-TXN-06, FR-TXN-07 | — | DC-TXN-12 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-12-02 | TXN | Dung lượng ảnh gửi phân tích | 1000000 byte sau xử lý | FR-TXN-06, FR-TXN-07 | — | DC-TXN-12 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-12-03 | TXN | Dung lượng ảnh gửi phân tích | 1000001 byte sau xử lý | FR-TXN-06, FR-TXN-07 | — | DC-TXN-12 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-13-01 | TXN | Kích thước ảnh gửi phân tích | Chiều rộng hoặc cao bằng 0 | FR-TXN-06, FR-TXN-07 | — | DC-TXN-13 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-13-02 | TXN | Kích thước ảnh gửi phân tích | 11999999 pixel | FR-TXN-06, FR-TXN-07 | — | DC-TXN-13 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-13-03 | TXN | Kích thước ảnh gửi phân tích | 12000000 pixel | FR-TXN-06, FR-TXN-07 | — | DC-TXN-13 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-13-04 | TXN | Kích thước ảnh gửi phân tích | 12000001 pixel | FR-TXN-06, FR-TXN-07 | — | DC-TXN-13 | — | RSK-TXN-07, RSK-PER-03, RSK-AIQ-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-14-01 | TXN | Loại giao dịch lọc (type) | Giá trị INCOME | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-06, RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-14-02 | TXN | Loại giao dịch lọc (type) | Giá trị EXPENSE | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-06, RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-14-03 | TXN | Loại giao dịch lọc (type) | Giá trị TRANSFER | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-06, RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-14-04 | TXN | Loại giao dịch lọc (type) | Giá trị ngoài tập cho phép | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-06, RSK-SEC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-15-01 | TXN | Trạng thái lọc (status) | Giá trị COMPLETED | FR-TXN-13 | — | DC-TXN-15 | — | RSK-TXN-06 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-15-02 | TXN | Trạng thái lọc (status) | Giá trị CANCELLED | FR-TXN-13 | — | DC-TXN-15 | — | RSK-TXN-06 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-15-03 | TXN | Trạng thái lọc (status) | Giá trị ngoài tập cho phép | FR-TXN-13 | — | DC-TXN-15 | — | RSK-TXN-06 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-16-01 | TXN | Khoảng thời gian lọc | Ngày kết thúc trước ngày bắt đầu | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-16-02 | TXN | Khoảng thời gian lọc | Bằng ngày bắt đầu | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-16-03 | TXN | Khoảng thời gian lọc | Sau ngày bắt đầu | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-17-01 | TXN | Trường sắp xếp (sort) | transaction_date, amount hoặc transaction_id | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-06 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-17-02 | TXN | Trường sắp xếp (sort) | Giá trị hoặc thao tác vi phạm: transaction_date, amount hoặc transaction_id | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-06 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-18-01 | TXN | Thứ tự sắp xếp (direction) | Giá trị asc | FR-TXN-14 | — | DC-TXN-18 | — | RSK-TXN-06 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-18-02 | TXN | Thứ tự sắp xếp (direction) | Giá trị desc | FR-TXN-14 | — | DC-TXN-18 | — | RSK-TXN-06 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-18-03 | TXN | Thứ tự sắp xếp (direction) | Giá trị ngoài tập cho phép | FR-TXN-14 | — | DC-TXN-18 | — | RSK-TXN-06 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-19-01 | TXN | Loại giao dịch khi cập nhật | Không gửi trường bị cấm | FR-TXN-10 | — | DC-TXN-19 | — | RSK-TXN-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-TXN-19-02 | TXN | Loại giao dịch khi cập nhật | Gửi trường bị cấm hoặc yêu cầu thay đổi | FR-TXN-10 | — | DC-TXN-19 | — | RSK-TXN-04 | P1 | Đơn vị; Tích hợp | Chức năng |
+| COND-TXN-001 | TXN | Ghi nhận INCOME | INCOME hợp lệ tạo đúng một giao dịch | FR-TXN-01 | BR-TXN-01, BR-TXN-06 | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-002 | TXN | Ghi nhận INCOME | INCOME cập nhật đúng số dư nguồn liên quan | FR-TXN-01 | BR-TXN-01, BR-TXN-06 | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-003 | TXN | Ghi nhận EXPENSE | EXPENSE hợp lệ tạo đúng một giao dịch | FR-TXN-02 | BR-TXN-01, BR-TXN-07 | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-004 | TXN | Ghi nhận EXPENSE | EXPENSE cập nhật đúng số dư nguồn liên quan | FR-TXN-02 | BR-TXN-01, BR-TXN-07 | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-005 | TXN | Ghi nhận TRANSFER | TRANSFER hợp lệ tạo đúng một giao dịch | FR-TXN-03 | BR-TXN-01, BR-TXN-08, BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12 | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-006 | TXN | Ghi nhận TRANSFER | TRANSFER cập nhật đúng số dư nguồn liên quan | FR-TXN-03 | BR-TXN-01, BR-TXN-08, BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12 | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-007 | TXN | Kiểm tra Số tiền | Số tiền: 0.01 — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-008 | TXN | Kiểm tra Số tiền | Số tiền: 1 — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-009 | TXN | Kiểm tra Số tiền | Số tiền: 9999999999999.99 — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-010 | TXN | Kiểm tra Số tiền | Số tiền: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-011 | TXN | Kiểm tra Số tiền | Số tiền: 0 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-012 | TXN | Kiểm tra Số tiền | Số tiền: -0.01 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-013 | TXN | Kiểm tra Số tiền | Số tiền: 0.001 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-014 | TXN | Kiểm tra Số tiền | Số tiền: 10000000000000 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-015 | TXN | Kiểm tra Số tiền | Số tiền: chuỗi không phải số — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-016 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: ID nguyên dương hợp lệ — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-017 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-018 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: 0 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-019 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: -1 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-020 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: 1.5 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-021 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: không tồn tại — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-022 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: khác chủ — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-023 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-024 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: INCOME — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-025 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: EXPENSE — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-026 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: TRANSFER — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-027 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-028 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-029 | TXN | Kiểm tra Danh mục | Danh mục: đúng chủ và loại — chấp nhận | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-030 | TXN | Kiểm tra Danh mục | Danh mục: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-031 | TXN | Kiểm tra Danh mục | Danh mục: 0 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-032 | TXN | Kiểm tra Danh mục | Danh mục: -1 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-033 | TXN | Kiểm tra Danh mục | Danh mục: không tồn tại — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-034 | TXN | Kiểm tra Danh mục | Danh mục: khác chủ — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-035 | TXN | Kiểm tra Danh mục | Danh mục: sai loại — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-036 | TXN | Kiểm tra Danh mục | Danh mục: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-037 | TXN | Kiểm tra Nguồn đích | Nguồn đích: khác nguồn đi và hợp lệ — chấp nhận | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P2 | I | FUN |
+| COND-TXN-038 | TXN | Kiểm tra Nguồn đích | Nguồn đích: thiếu — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P2 | I | FUN |
+| COND-TXN-039 | TXN | Kiểm tra Nguồn đích | Nguồn đích: 0 — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P2 | I | FUN |
+| COND-TXN-040 | TXN | Kiểm tra Nguồn đích | Nguồn đích: -1 — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P2 | I | FUN |
+| COND-TXN-041 | TXN | Kiểm tra Nguồn đích | Nguồn đích: khác chủ — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P2 | I | FUN |
+| COND-TXN-042 | TXN | Kiểm tra Nguồn đích | Nguồn đích: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P2 | I | FUN |
+| COND-TXN-043 | TXN | Kiểm tra Nguồn đích | Nguồn đích: trùng nguồn đi — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P2 | I | FUN |
+| COND-TXN-044 | TXN | Chuyển tiền | Không gắn danh mục cho chuyển tiền | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
+| COND-TXN-045 | TXN | Chuyển tiền | Chuyển bằng số dư nguồn hợp lệ | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
+| COND-TXN-046 | TXN | Chuyển tiền | Chuyển vượt số dư 0.01 bị từ chối | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
+| COND-TXN-047 | TXN | Chuyển tiền | Tổng tài sản không đổi | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
+| COND-TXN-048 | TXN | Chuyển tiền | Lỗi ghi nguồn đích rollback nguồn đi | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
+| COND-TXN-049 | TXN | Chuyển tiền | Hai chuyển đồng thời không chi vượt số dư | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
+| COND-TXN-050 | TXN | Kiểm tra Ngày giao dịch | Ngày giao dịch: ngày hợp lệ — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-051 | TXN | Kiểm tra Ngày giao dịch | Ngày giao dịch: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-052 | TXN | Kiểm tra Ngày giao dịch | Ngày giao dịch: sai định dạng — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-053 | TXN | Kiểm tra Ngày giao dịch | Ngày giao dịch: ngày không tồn tại — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-054 | TXN | Hiệu lực | Ngày quá khứ có hiệu lực | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
+| COND-TXN-055 | TXN | Hiệu lực | Ngày hiện tại có hiệu lực | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
+| COND-TXN-056 | TXN | Hiệu lực | Ngày tương lai chưa đổi số dư | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
+| COND-TXN-057 | TXN | Hiệu lực | Đến hạn ghi nhận đúng một lần | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
+| COND-TXN-058 | TXN | Hiệu lực | Chạy xử lý đến hạn lặp không cộng trùng | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
+| COND-TXN-059 | TXN | Hiệu lực | Chuyển tương lai thiếu số dư không đổi số dư, trạng thái cuối cần xác nhận | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
+| COND-TXN-060 | TXN | Kiểm tra Ghi chú | Ghi chú: bỏ trống — chấp nhận | FR-TXN-05 | — | DC-TXN-09 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-061 | TXN | Kiểm tra Ghi chú | Ghi chú: chuỗi — chấp nhận | FR-TXN-05 | — | DC-TXN-09 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-062 | TXN | Kiểm tra Ghi chú | Ghi chú: số — từ chối, không đổi dữ liệu | FR-TXN-05 | — | DC-TXN-09 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-063 | TXN | Kiểm tra Ghi chú | Ghi chú: mảng — từ chối, không đổi dữ liệu | FR-TXN-05 | — | DC-TXN-09 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-064 | TXN | Kiểm tra Địa điểm | Địa điểm: bỏ trống — chấp nhận | FR-TXN-05 | — | DC-TXN-10 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-065 | TXN | Kiểm tra Địa điểm | Địa điểm: 255 ký tự — chấp nhận | FR-TXN-05 | — | DC-TXN-10 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-066 | TXN | Kiểm tra Địa điểm | Địa điểm: 256 ký tự — từ chối, không đổi dữ liệu | FR-TXN-05 | — | DC-TXN-10 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-067 | TXN | Kiểm tra Địa điểm | Địa điểm: số — từ chối, không đổi dữ liệu | FR-TXN-05 | — | DC-TXN-10 | — | RSK-TXN-01 | P2 | I | FUN |
+| COND-TXN-068 | TXN | Sửa giao dịch | Tăng số tiền thay thế hiệu lực cũ | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-069 | TXN | Sửa giao dịch | Giảm số tiền thay thế hiệu lực cũ | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-070 | TXN | Sửa giao dịch | Đổi nguồn cập nhật cả nguồn cũ và mới | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-071 | TXN | Sửa giao dịch | Đổi ngày từ thực tế sang tương lai | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-072 | TXN | Sửa giao dịch | Đổi ngày từ tương lai sang thực tế | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-073 | TXN | Sửa giao dịch | Đổi loại bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-074 | TXN | Sửa giao dịch | Sửa giao dịch đã hủy bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-075 | TXN | Sửa giao dịch | Sửa giao dịch hoàn thành mục tiêu bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-076 | TXN | Hủy giao dịch | Hủy thu hoàn lại hiệu lực | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-077 | TXN | Hủy giao dịch | Hủy chi hoàn lại hiệu lực | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-078 | TXN | Hủy giao dịch | Hủy chuyển hoàn lại hai nguồn | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-079 | TXN | Hủy giao dịch | Hủy tương lai không đổi số dư | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-080 | TXN | Hủy giao dịch | Hủy lần hai không đổi dữ liệu | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-081 | TXN | Hủy giao dịch | Hủy giao dịch hoàn thành mục tiêu bị từ chối | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-082 | TXN | Hủy giao dịch | Hủy giao dịch định kỳ đưa kỳ về pending | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-083 | TXN | Tra cứu | Danh sách chỉ có giao dịch bản thân | FR-TXN-11, FR-TXN-12 | BR-TXN-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-TXN-084 | TXN | Tra cứu | Chi tiết đúng dữ liệu | FR-TXN-11, FR-TXN-12 | BR-TXN-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-TXN-085 | TXN | Tra cứu | Chi tiết ID người khác bị từ chối | FR-TXN-11, FR-TXN-12 | BR-TXN-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-TXN-086 | TXN | Tra cứu | Sửa ID người khác bị từ chối | FR-TXN-11, FR-TXN-12 | BR-TXN-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-TXN-087 | TXN | Tra cứu | Hủy ID người khác bị từ chối | FR-TXN-11, FR-TXN-12 | BR-TXN-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-TXN-088 | TXN | Kiểm tra Lọc loại | Lọc loại: INCOME — chấp nhận | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-089 | TXN | Kiểm tra Lọc loại | Lọc loại: EXPENSE — chấp nhận | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-090 | TXN | Kiểm tra Lọc loại | Lọc loại: TRANSFER — chấp nhận | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-091 | TXN | Kiểm tra Lọc loại | Lọc loại: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-092 | TXN | Kiểm tra Lọc trạng thái | Lọc trạng thái: COMPLETED — chấp nhận | FR-TXN-13 | — | DC-TXN-15 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-093 | TXN | Kiểm tra Lọc trạng thái | Lọc trạng thái: CANCELLED — chấp nhận | FR-TXN-13 | — | DC-TXN-15 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-094 | TXN | Kiểm tra Lọc trạng thái | Lọc trạng thái: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-13 | — | DC-TXN-15 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-095 | TXN | Lọc ngày | Khoảng cùng ngày | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-096 | TXN | Lọc ngày | Khoảng nhiều ngày | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-097 | TXN | Lọc ngày | Ngày cuối trước ngày đầu bị từ chối | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-098 | TXN | Lọc ngày | Kết hợp loại và khoảng ngày | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-099 | TXN | Lọc ngày | Không có kết quả trả danh sách rỗng | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-100 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: date — chấp nhận | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-101 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: amount — chấp nhận | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-102 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: id — chấp nhận | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-103 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-104 | TXN | Kiểm tra Chiều sắp xếp | Chiều sắp xếp: asc — chấp nhận | FR-TXN-14 | — | DC-TXN-18 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-105 | TXN | Kiểm tra Chiều sắp xếp | Chiều sắp xếp: desc — chấp nhận | FR-TXN-14 | — | DC-TXN-18 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-106 | TXN | Kiểm tra Chiều sắp xếp | Chiều sắp xếp: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-14 | — | DC-TXN-18 | — | RSK-TXN-05 | P2 | I | FUN |
+| COND-TXN-107 | TXN | Kiểm tra Ảnh chọn thư viện | Ảnh chọn thư viện: JPEG — chấp nhận | FR-TXN-06 | — | DC-TXN-11 | — | RSK-TXN-06 | P2 | I | FUN |
+| COND-TXN-108 | TXN | Kiểm tra Ảnh chọn thư viện | Ảnh chọn thư viện: PNG — chấp nhận | FR-TXN-06 | — | DC-TXN-11 | — | RSK-TXN-06 | P2 | I | FUN |
+| COND-TXN-109 | TXN | Kiểm tra Ảnh chọn thư viện | Ảnh chọn thư viện: định dạng khác — từ chối, không đổi dữ liệu | FR-TXN-06 | — | DC-TXN-11 | — | RSK-TXN-06 | P2 | I | FUN |
+| COND-TXN-110 | TXN | Kiểm tra Ảnh chọn thư viện | Ảnh chọn thư viện: ảnh hỏng — từ chối, không đổi dữ liệu | FR-TXN-06 | — | DC-TXN-11 | — | RSK-TXN-06 | P2 | I | FUN |
+| COND-TXN-111 | TXN | Kiểm tra Kích thước sau xử lý | Kích thước sau xử lý: 999999 byte — chấp nhận | FR-TXN-06 | — | DC-TXN-12 | — | RSK-TXN-06 | P2 | I | FUN |
+| COND-TXN-112 | TXN | Kiểm tra Kích thước sau xử lý | Kích thước sau xử lý: 1000000 byte — chấp nhận | FR-TXN-06 | — | DC-TXN-12 | — | RSK-TXN-06 | P2 | I | FUN |
+| COND-TXN-113 | TXN | Kiểm tra Kích thước sau xử lý | Kích thước sau xử lý: 1000001 byte — từ chối, không đổi dữ liệu | FR-TXN-06 | — | DC-TXN-12 | — | RSK-TXN-06 | P2 | I | FUN |
+| COND-TXN-114 | TXN | Kiểm tra Số pixel | Số pixel: 12000000 — chấp nhận | FR-TXN-06 | — | DC-TXN-13 | — | RSK-TXN-06 | P2 | I | FUN |
+| COND-TXN-115 | TXN | Kiểm tra Số pixel | Số pixel: 12000001 — từ chối, không đổi dữ liệu | FR-TXN-06 | — | DC-TXN-13 | — | RSK-TXN-06 | P2 | I | FUN |
+| COND-TXN-116 | TXN | AI trích xuất | Trích xuất số tiền từ ảnh chuyển khoản | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
+| COND-TXN-117 | TXN | AI trích xuất | Trích xuất ngày | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
+| COND-TXN-118 | TXN | AI trích xuất | Trích xuất loại giao dịch | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
+| COND-TXN-119 | TXN | AI trích xuất | Trích xuất nội dung | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
+| COND-TXN-120 | TXN | AI trích xuất | Đề xuất danh mục đúng chủ đúng loại đang hoạt động | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
+| COND-TXN-121 | TXN | AI trích xuất | Không đề xuất danh mục người khác | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
+| COND-TXN-122 | TXN | AI trích xuất | Ảnh thiếu căn cứ không tự tạo giao dịch | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
+| COND-TXN-123 | TXN | AI trích xuất | Lỗi AI không thay đổi dữ liệu | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
+| COND-TXN-124 | TXN | Xác nhận AI | Xem đề xuất trước ghi nhận | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
+| COND-TXN-125 | TXN | Xác nhận AI | Sửa số tiền đề xuất | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
+| COND-TXN-126 | TXN | Xác nhận AI | Sửa ngày đề xuất | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
+| COND-TXN-127 | TXN | Xác nhận AI | Sửa danh mục đề xuất | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
+| COND-TXN-128 | TXN | Xác nhận AI | Hủy đề xuất không tạo giao dịch | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
+| COND-TXN-129 | TXN | Xác nhận AI | Xác nhận hợp lệ tạo giao dịch | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
+| COND-TXN-130 | TXN | Kiểm tra page | page: bỏ trống — chấp nhận | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-131 | TXN | Kiểm tra page | page: 1 — chấp nhận | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-132 | TXN | Kiểm tra page | page: 0 — từ chối, không đổi dữ liệu | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-133 | TXN | Kiểm tra page | page: -1 — từ chối, không đổi dữ liệu | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-134 | TXN | Kiểm tra page | page: 1.5 — từ chối, không đổi dữ liệu | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-135 | TXN | Kiểm tra page | page: abc — từ chối, không đổi dữ liệu | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-136 | TXN | Kiểm tra per_page | per_page: bỏ trống — chấp nhận | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-137 | TXN | Kiểm tra per_page | per_page: 1 — chấp nhận | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-138 | TXN | Kiểm tra per_page | per_page: 50 — chấp nhận | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-139 | TXN | Kiểm tra per_page | per_page: 100 — chấp nhận | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-140 | TXN | Kiểm tra per_page | per_page: 0 — từ chối, không đổi dữ liệu | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-141 | TXN | Kiểm tra per_page | per_page: -1 — từ chối, không đổi dữ liệu | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-142 | TXN | Kiểm tra per_page | per_page: 101 — từ chối, không đổi dữ liệu | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-143 | TXN | Kiểm tra per_page | per_page: 1.5 — từ chối, không đổi dữ liệu | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-144 | TXN | Kiểm tra per_page | per_page: abc — từ chối, không đổi dữ liệu | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-145 | TXN | Phân trang | Trang kế tiếp không trùng bản ghi | FR-TXN-11 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-146 | TXN | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-TXN-11 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-147 | TXN | Trường hệ thống | Tạo đối tượng với user_id do client tự gán bị từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-COM-02 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-TXN-148 | TXN | Trường hệ thống | Tạo đối tượng với status do client tự gán bị từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-COM-06 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-TXN-149 | TXN | Trường hệ thống | Tạo đối tượng với transaction_id do client tự gán bị từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-COM-03 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-TXN-150 | TXN | Trường hệ thống | Tạo đối tượng với schedule_id do client tự gán bị từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-COM-07 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-TXN-151 | TXN | Trường hệ thống | Tạo đối tượng với saving_goal_id do client tự gán bị từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-COM-07 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-TXN-152 | TXN | Trường hệ thống | Tạo đối tượng với current_balance do client tự gán bị từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-COM-07 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-TXN-153 | TXN | Mã tham chiếu | Mã tham chiếu 0 bị từ chối | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-COM-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-154 | TXN | Mã tham chiếu | Mã tham chiếu âm bị từ chối | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-COM-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-155 | TXN | Mã tham chiếu | Mã tham chiếu thập phân bị từ chối | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-COM-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-156 | TXN | Xác thực API | Không token bị từ chối | FR-TXN-11 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-TXN-157 | TXN | Xác thực API | Token không hợp lệ bị từ chối | FR-TXN-11 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-TXN-158 | TXN | Xác thực API | Token thu hồi bị từ chối | FR-TXN-11 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 
 ### REC
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-FR-REC-01-01 | REC | Tạo lịch giao dịch định kỳ — Thiết lập giao dịch lặp theo chu kỳ | Tạo lịch thu nhập hoặc chi tiêu theo ngày, tuần, tháng, năm | FR-REC-01 | BR-ACC-10, BR-REC-01, BR-REC-02, BR-REC-03, BR-REC-04 | DC-REC-01, DC-REC-02, DC-REC-03, DC-REC-04, DC-REC-05, DC-REC-06, DC-REC-07, DC-REC-08 | — | RSK-REC-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-REC-01-02 | REC | Tạo lịch giao dịch định kỳ — Thiết lập giao dịch lặp theo chu kỳ | có hoặc không có ngày kết thúc hợp lệ. | FR-REC-01 | BR-ACC-10, BR-REC-01, BR-REC-02, BR-REC-03, BR-REC-04 | DC-REC-01, DC-REC-02, DC-REC-03, DC-REC-04, DC-REC-05, DC-REC-06, DC-REC-07, DC-REC-08 | — | RSK-REC-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-REC-02-01 | REC | Tự động tạo kỳ giao dịch — Sinh kỳ giao dịch chờ xử lý theo lịch | Mỗi lịch sinh đúng một kỳ chờ mỗi ngày đến hạn | FR-REC-02 | BR-REC-05, BR-REC-06 | — | — | RSK-REC-01, RSK-REC-02 | P1 | Hệ thống | Chức năng |
-| COND-FR-REC-02-02 | REC | Tự động tạo kỳ giao dịch — Sinh kỳ giao dịch chờ xử lý theo lịch | chưa đổi số dư. | FR-REC-02 | BR-REC-05, BR-REC-06 | — | — | RSK-REC-01, RSK-REC-02 | P1 | Hệ thống | Chức năng |
-| COND-FR-REC-03-01 | REC | Xác nhận kỳ giao dịch — Ghi nhận giao dịch thực tế sau xác nhận | Xác nhận kỳ hợp lệ tạo đúng một giao dịch thực tế. | FR-REC-03 | BR-REC-07, BR-REC-08, BR-REC-14 | DC-REC-03, DC-REC-09, DC-REC-10, DC-REC-11 | — | RSK-REC-02, RSK-REC-03, RSK-REL-02 | P1 | Hệ thống | Chức năng |
-| COND-FR-REC-04-01 | REC | Bỏ qua kỳ giao dịch — Bỏ qua kỳ mà không ảnh hưởng kỳ sau | Kỳ bỏ qua không tạo giao dịch và không ảnh hưởng kỳ sau. | FR-REC-04 | BR-REC-09 | — | — | RSK-REC-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-REC-05-01 | REC | Mở lại kỳ giao dịch — Đưa kỳ bỏ qua về trạng thái chờ | Kỳ bỏ qua trở về chờ | FR-REC-05 | BR-REC-10 | — | — | RSK-REC-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-REC-05-02 | REC | Mở lại kỳ giao dịch — Đưa kỳ bỏ qua về trạng thái chờ | không mở lại kỳ đã xác nhận. | FR-REC-05 | BR-REC-10 | — | — | RSK-REC-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-REC-06-01 | REC | Cập nhật lịch giao dịch định kỳ — Sửa thông tin lịch định kỳ | Lịch mới áp dụng cho kỳ tương lai chưa xử lý | FR-REC-06 | BR-REC-01, BR-REC-02, BR-REC-04, BR-REC-11, BR-REC-16 | DC-REC-01, DC-REC-03, DC-REC-04, DC-REC-05, DC-REC-06, DC-REC-07, DC-REC-08, DC-REC-12 | — | RSK-REC-01, RSK-REC-04 | P2 | Hệ thống | Chức năng |
-| COND-FR-REC-06-02 | REC | Cập nhật lịch giao dịch định kỳ — Sửa thông tin lịch định kỳ | lịch sử giữ nguyên. | FR-REC-06 | BR-REC-01, BR-REC-02, BR-REC-04, BR-REC-11, BR-REC-16 | DC-REC-01, DC-REC-03, DC-REC-04, DC-REC-05, DC-REC-06, DC-REC-07, DC-REC-08, DC-REC-12 | — | RSK-REC-01, RSK-REC-04 | P2 | Hệ thống | Chức năng |
-| COND-FR-REC-07-01 | REC | Tạm dừng lịch giao dịch định kỳ — Tạm ngừng lịch lặp | Lịch tạm dừng không tạo kỳ mới. | FR-REC-07 | BR-REC-12, BR-REC-13 | — | — | RSK-REC-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-REC-08-01 | REC | Tiếp tục lịch giao dịch định kỳ — Kích hoạt lại lịch đã dừng | Lịch tạm dừng được tiếp tục đúng chu kỳ. | FR-REC-08 | BR-REC-13 | — | — | RSK-REC-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-REC-09-01 | REC | Xem danh sách lịch giao dịch định kỳ — Tra cứu các lịch lặp | Danh sách chỉ chứa lịch của người dùng. | FR-REC-09 | — | — | — | — | P3 | Hệ thống | Chức năng |
-| COND-FR-REC-10-01 | REC | Xem chi tiết lịch giao dịch định kỳ — Tra cứu chu kỳ và trạng thái lịch | Chi tiết đúng chu kỳ, thời hạn và trạng thái. | FR-REC-10 | — | — | — | RSK-SEC-01 | P1 | Hệ thống | Chức năng |
-| COND-FR-REC-11-01 | REC | Tra cứu các kỳ giao dịch — Theo dõi kỳ và trạng thái xử lý | Danh sách kỳ khớp lịch và trạng thái xử lý. | FR-REC-11 | — | — | — | RSK-REC-03, RSK-USA-02 | P2 | Hệ thống | Chức năng |
-| COND-FR-REC-12-01 | REC | Dự báo giao dịch định kỳ — Dự kiến các khoản thu chi theo lịch | Dự báo phản ánh thu chi định kỳ dự kiến, không đổi số dư thực tế. | FR-REC-12 | BR-REC-15 | — | — | RSK-REC-05 | P2 | Hệ thống | Chức năng |
-| COND-FR-REC-13-01 | REC | Cảnh báo thiếu hụt số dư — Cảnh báo thiếu tiền theo dự báo | Cảnh báo khi dự báo cho thấy thiếu hụt số dư. | FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | Hệ thống | Chức năng |
-| COND-BR-REC-01-01 | REC | Chu kỳ giao dịch | Lịch định kỳ phải có chu kỳ xác định theo ngày, tuần, tháng hoặc năm. | FR-REC-01, FR-REC-06 | BR-REC-01 | — | — | RSK-REC-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-02-01 | REC | Thời hạn lịch định kỳ | Có thể có hoặc không có ngày kết thúc | FR-REC-01, FR-REC-06 | BR-REC-02 | — | — | RSK-REC-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-02-02 | REC | Thời hạn lịch định kỳ | nếu có, ngày kết thúc không trước ngày bắt đầu. | FR-REC-01, FR-REC-06 | BR-REC-02 | — | — | RSK-REC-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-03-01 | REC | Loại giao dịch định kỳ | Lịch định kỳ được thiết lập cho thu nhập hoặc chi tiêu. | FR-REC-01 | BR-REC-03 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-04-01 | REC | Nguồn tiền và danh mục định kỳ | Nguồn tiền và danh mục phải thuộc người dùng, đủ điều kiện sử dụng và phù hợp loại giao dịch. | FR-REC-01, FR-REC-06 | BR-REC-04 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-05-01 | REC | Tính duy nhất của kỳ giao dịch | Sinh kỳ lần đầu | FR-REC-02 | BR-REC-05 | — | — | RSK-REC-01, RSK-REC-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-05-02 | REC | Tính duy nhất của kỳ giao dịch | sinh lại cùng ngày | FR-REC-02 | BR-REC-05 | — | — | RSK-REC-01, RSK-REC-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-05-03 | REC | Tính duy nhất của kỳ giao dịch | xử lý lặp | FR-REC-02 | BR-REC-05 | — | — | RSK-REC-01, RSK-REC-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-06-01 | REC | Trạng thái kỳ giao dịch mới | Kỳ tự động tạo ở trạng thái chờ xử lý và chưa phát sinh giao dịch thực tế. | FR-REC-02 | BR-REC-06 | — | — | RSK-REC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-07-01 | REC | Xác nhận kỳ giao dịch | Giao dịch thực tế chỉ được ghi nhận khi người dùng xác nhận kỳ hợp lệ. | FR-REC-03 | BR-REC-07 | — | — | RSK-REC-02, RSK-REC-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-08-01 | REC | Không ghi nhận trùng giao dịch định kỳ | Mỗi kỳ chỉ liên kết với một giao dịch thực tế có hiệu lực tại cùng thời điểm. | FR-REC-03 | BR-REC-08 | — | — | RSK-REC-02, RSK-REL-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-09-01 | REC | Điều kiện bỏ qua kỳ giao dịch | Bỏ qua kỳ chờ | FR-REC-04 | BR-REC-09 | — | — | RSK-REC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-09-02 | REC | Điều kiện bỏ qua kỳ giao dịch | kỳ xác nhận | FR-REC-04 | BR-REC-09 | — | — | RSK-REC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-09-03 | REC | Điều kiện bỏ qua kỳ giao dịch | kỳ bị loại | FR-REC-04 | BR-REC-09 | — | — | RSK-REC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-10-01 | REC | Điều kiện mở lại kỳ giao dịch | Mở lại kỳ bỏ qua | FR-REC-05 | BR-REC-10 | — | — | RSK-REC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-10-02 | REC | Điều kiện mở lại kỳ giao dịch | kỳ chờ | FR-REC-05 | BR-REC-10 | — | — | RSK-REC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-10-03 | REC | Điều kiện mở lại kỳ giao dịch | kỳ xác nhận | FR-REC-05 | BR-REC-10 | — | — | RSK-REC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-11-01 | REC | Cập nhật lịch định kỳ | Thay đổi lịch phải điều chỉnh các kỳ tương lai chưa xử lý và không thay đổi giao dịch thực tế đã ghi nhận. | FR-REC-06 | BR-REC-11 | — | — | RSK-REC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-12-01 | REC | Tạm dừng lịch định kỳ | Lịch tạm dừng không tạo kỳ mới trong thời gian tạm dừng. | FR-REC-07 | BR-REC-12 | — | — | RSK-REC-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-13-01 | REC | Tiếp tục lịch định kỳ | Tạm dừng lịch hoạt động | FR-REC-07, FR-REC-08 | BR-REC-13 | — | — | RSK-REC-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-13-02 | REC | Tiếp tục lịch định kỳ | kích hoạt lịch tạm dừng | FR-REC-07, FR-REC-08 | BR-REC-13 | — | — | RSK-REC-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-13-03 | REC | Tiếp tục lịch định kỳ | tạm dừng lịch hoàn tất | FR-REC-07, FR-REC-08 | BR-REC-13 | — | — | RSK-REC-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-13-04 | REC | Tiếp tục lịch định kỳ | kích hoạt lịch hoàn tất | FR-REC-07, FR-REC-08 | BR-REC-13 | — | — | RSK-REC-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-14-01 | REC | Hủy giao dịch phát sinh từ kỳ định kỳ | Khi giao dịch thực tế liên kết bị hủy, kỳ tương ứng trở về trạng thái chờ xử lý. | FR-TXN-17, FR-REC-03 | BR-REC-14 | — | — | RSK-REC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-15-01 | REC | Dự báo giao dịch định kỳ | Khoản thu chi định kỳ dự kiến dùng đánh giá biến động số dư tương lai, không tính là giao dịch thực tế chưa xác nhận. | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-REC-16-01 | REC | Thay đổi loại giao dịch định kỳ | Không thay đổi loại giao dịch của lịch sau khi tạo. | FR-REC-06 | BR-REC-16 | — | — | RSK-REC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-01-01 | REC | Tên lịch (name) | Thiếu trường trong trường hợp bắt buộc | FR-REC-01, FR-REC-06 | — | DC-REC-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-01-02 | REC | Tên lịch (name) | Có giá trị hợp lệ | FR-REC-01, FR-REC-06 | — | DC-REC-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-01-03 | REC | Tên lịch (name) | Độ dài 99 ký tự | FR-REC-01, FR-REC-06 | — | DC-REC-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-01-04 | REC | Tên lịch (name) | Độ dài 100 ký tự | FR-REC-01, FR-REC-06 | — | DC-REC-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-01-05 | REC | Tên lịch (name) | Độ dài 101 ký tự | FR-REC-01, FR-REC-06 | — | DC-REC-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-02-01 | REC | Loại giao dịch (transaction_type) | Giá trị INCOME | FR-REC-01 | — | DC-REC-02 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-02-02 | REC | Loại giao dịch (transaction_type) | Giá trị EXPENSE | FR-REC-01 | — | DC-REC-02 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-02-03 | REC | Loại giao dịch (transaction_type) | Giá trị ngoài tập cho phép | FR-REC-01 | — | DC-REC-02 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-03-01 | REC | Số tiền (amount) | Thiếu trường trong trường hợp bắt buộc | FR-REC-01, FR-REC-03, FR-REC-06 | — | DC-REC-03 | — | RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-03-02 | REC | Số tiền (amount) | Có giá trị hợp lệ | FR-REC-01, FR-REC-03, FR-REC-06 | — | DC-REC-03 | — | RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-03-03 | REC | Số tiền (amount) | Giá trị âm | FR-REC-01, FR-REC-03, FR-REC-06 | — | DC-REC-03 | — | RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-03-04 | REC | Số tiền (amount) | Bằng 0 | FR-REC-01, FR-REC-03, FR-REC-06 | — | DC-REC-03 | — | RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-03-05 | REC | Số tiền (amount) | 0.01 | FR-REC-01, FR-REC-03, FR-REC-06 | — | DC-REC-03 | — | RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-03-06 | REC | Số tiền (amount) | 9999999999999.98 | FR-REC-01, FR-REC-03, FR-REC-06 | — | DC-REC-03 | — | RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-03-07 | REC | Số tiền (amount) | 9999999999999.99 | FR-REC-01, FR-REC-03, FR-REC-06 | — | DC-REC-03 | — | RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-03-08 | REC | Số tiền (amount) | 10000000000000.00 | FR-REC-01, FR-REC-03, FR-REC-06 | — | DC-REC-03 | — | RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-03-09 | REC | Số tiền (amount) | Một chữ số thập phân | FR-REC-01, FR-REC-03, FR-REC-06 | — | DC-REC-03 | — | RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-03-10 | REC | Số tiền (amount) | Hai chữ số thập phân | FR-REC-01, FR-REC-03, FR-REC-06 | — | DC-REC-03 | — | RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-03-11 | REC | Số tiền (amount) | Ba chữ số thập phân | FR-REC-01, FR-REC-03, FR-REC-06 | — | DC-REC-03 | — | RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-04-01 | REC | Nguồn tiền (account_id) | Thiếu trường trong trường hợp bắt buộc | FR-REC-01, FR-REC-06 | — | DC-REC-04 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-04-02 | REC | Nguồn tiền (account_id) | Có giá trị hợp lệ | FR-REC-01, FR-REC-06 | — | DC-REC-04 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-04-03 | REC | Nguồn tiền (account_id) | −1 | FR-REC-01, FR-REC-06 | — | DC-REC-04 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-04-04 | REC | Nguồn tiền (account_id) | 0 | FR-REC-01, FR-REC-06 | — | DC-REC-04 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-04-05 | REC | Nguồn tiền (account_id) | 1 | FR-REC-01, FR-REC-06 | — | DC-REC-04 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-04-06 | REC | Nguồn tiền (account_id) | Số nguyên dương khác | FR-REC-01, FR-REC-06 | — | DC-REC-04 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-04-07 | REC | Nguồn tiền (account_id) | Số thập phân | FR-REC-01, FR-REC-06 | — | DC-REC-04 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-04-08 | REC | Nguồn tiền (account_id) | Sai kiểu dữ liệu | FR-REC-01, FR-REC-06 | — | DC-REC-04 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-04-09 | REC | Nguồn tiền (account_id) | Tham chiếu tồn tại hợp lệ | FR-REC-01, FR-REC-06 | — | DC-REC-04 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-04-10 | REC | Nguồn tiền (account_id) | Tham chiếu không tồn tại | FR-REC-01, FR-REC-06 | — | DC-REC-04 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-05-01 | REC | Danh mục (category_id) | Thiếu trường trong trường hợp bắt buộc | FR-REC-01, FR-REC-06 | — | DC-REC-05 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-05-02 | REC | Danh mục (category_id) | Có giá trị hợp lệ | FR-REC-01, FR-REC-06 | — | DC-REC-05 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-05-03 | REC | Danh mục (category_id) | −1 | FR-REC-01, FR-REC-06 | — | DC-REC-05 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-05-04 | REC | Danh mục (category_id) | 0 | FR-REC-01, FR-REC-06 | — | DC-REC-05 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-05-05 | REC | Danh mục (category_id) | 1 | FR-REC-01, FR-REC-06 | — | DC-REC-05 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-05-06 | REC | Danh mục (category_id) | Số nguyên dương khác | FR-REC-01, FR-REC-06 | — | DC-REC-05 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-05-07 | REC | Danh mục (category_id) | Số thập phân | FR-REC-01, FR-REC-06 | — | DC-REC-05 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-05-08 | REC | Danh mục (category_id) | Sai kiểu dữ liệu | FR-REC-01, FR-REC-06 | — | DC-REC-05 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-05-09 | REC | Danh mục (category_id) | Tham chiếu tồn tại hợp lệ | FR-REC-01, FR-REC-06 | — | DC-REC-05 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-05-10 | REC | Danh mục (category_id) | Tham chiếu không tồn tại | FR-REC-01, FR-REC-06 | — | DC-REC-05 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-06-01 | REC | Chu kỳ (frequency) | Giá trị DAILY | FR-REC-01, FR-REC-06 | — | DC-REC-06 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-06-02 | REC | Chu kỳ (frequency) | Giá trị WEEKLY | FR-REC-01, FR-REC-06 | — | DC-REC-06 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-06-03 | REC | Chu kỳ (frequency) | Giá trị MONTHLY | FR-REC-01, FR-REC-06 | — | DC-REC-06 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-06-04 | REC | Chu kỳ (frequency) | Giá trị YEARLY | FR-REC-01, FR-REC-06 | — | DC-REC-06 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-06-05 | REC | Chu kỳ (frequency) | Giá trị ngoài tập cho phép | FR-REC-01, FR-REC-06 | — | DC-REC-06 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-07-01 | REC | Ngày bắt đầu (start_date) | Thiếu trường trong trường hợp bắt buộc | FR-REC-01, FR-REC-06 | — | DC-REC-07 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-07-02 | REC | Ngày bắt đầu (start_date) | Có giá trị hợp lệ | FR-REC-01, FR-REC-06 | — | DC-REC-07 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-07-03 | REC | Ngày bắt đầu (start_date) | Ngày hợp lệ | FR-REC-01, FR-REC-06 | — | DC-REC-07 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-07-04 | REC | Ngày bắt đầu (start_date) | Ngày không tồn tại | FR-REC-01, FR-REC-06 | — | DC-REC-07 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-07-05 | REC | Ngày bắt đầu (start_date) | Sai định dạng ngày | FR-REC-01, FR-REC-06 | — | DC-REC-07 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-08-01 | REC | Ngày kết thúc (end_date) | Thiếu trường trong trường hợp bắt buộc | FR-REC-01, FR-REC-06 | — | DC-REC-08 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-08-02 | REC | Ngày kết thúc (end_date) | Có giá trị hợp lệ | FR-REC-01, FR-REC-06 | — | DC-REC-08 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-08-03 | REC | Ngày kết thúc (end_date) | Bỏ trống trường | FR-REC-01, FR-REC-06 | — | DC-REC-08 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-08-04 | REC | Ngày kết thúc (end_date) | Cung cấp giá trị hợp lệ | FR-REC-01, FR-REC-06 | — | DC-REC-08 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-08-05 | REC | Ngày kết thúc (end_date) | Ngày kết thúc trước ngày bắt đầu | FR-REC-01, FR-REC-06 | — | DC-REC-08 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-08-06 | REC | Ngày kết thúc (end_date) | Bằng ngày bắt đầu | FR-REC-01, FR-REC-06 | — | DC-REC-08 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-08-07 | REC | Ngày kết thúc (end_date) | Sau ngày bắt đầu | FR-REC-01, FR-REC-06 | — | DC-REC-08 | — | RSK-REC-01, RSK-REC-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-09-01 | REC | Ngày giao dịch (transaction_date) | Bỏ trống trường | FR-REC-03 | — | DC-REC-09 | — | RSK-REC-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-09-02 | REC | Ngày giao dịch (transaction_date) | Cung cấp giá trị hợp lệ | FR-REC-03 | — | DC-REC-09 | — | RSK-REC-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-09-03 | REC | Ngày giao dịch (transaction_date) | Ngày hợp lệ | FR-REC-03 | — | DC-REC-09 | — | RSK-REC-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-09-04 | REC | Ngày giao dịch (transaction_date) | Ngày không tồn tại | FR-REC-03 | — | DC-REC-09 | — | RSK-REC-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-09-05 | REC | Ngày giao dịch (transaction_date) | Sai định dạng ngày | FR-REC-03 | — | DC-REC-09 | — | RSK-REC-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-10-01 | REC | Ghi chú (note) | Bỏ trống trường | FR-REC-03 | — | DC-REC-10 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-10-02 | REC | Ghi chú (note) | Cung cấp giá trị hợp lệ | FR-REC-03 | — | DC-REC-10 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-11-01 | REC | Loại giao dịch và danh mục khi xác nhận | Không gửi trường bị cấm | FR-REC-03 | — | DC-REC-11 | — | RSK-REC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-11-02 | REC | Loại giao dịch và danh mục khi xác nhận | Gửi trường bị cấm hoặc yêu cầu thay đổi | FR-REC-03 | — | DC-REC-11 | — | RSK-REC-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-12-01 | REC | Loại giao dịch khi cập nhật | Không gửi trường bị cấm | FR-REC-06 | — | DC-REC-12 | — | RSK-REC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-REC-12-02 | REC | Loại giao dịch khi cập nhật | Gửi trường bị cấm hoặc yêu cầu thay đổi | FR-REC-06 | — | DC-REC-12 | — | RSK-REC-04 | P2 | Đơn vị; Tích hợp | Chức năng |
+| COND-REC-001 | REC | Kiểm tra Tên lịch | Tên lịch: 1 ký tự — chấp nhận | FR-REC-01 | — | DC-REC-01 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-002 | REC | Kiểm tra Tên lịch | Tên lịch: 100 ký tự — chấp nhận | FR-REC-01 | — | DC-REC-01 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-003 | REC | Kiểm tra Tên lịch | Tên lịch: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-01 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-004 | REC | Kiểm tra Tên lịch | Tên lịch: rỗng — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-01 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-005 | REC | Kiểm tra Tên lịch | Tên lịch: 101 ký tự — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-01 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-006 | REC | Kiểm tra Loại lịch | Loại lịch: INCOME — chấp nhận | FR-REC-01 | BR-REC-03 | DC-REC-02 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-007 | REC | Kiểm tra Loại lịch | Loại lịch: EXPENSE — chấp nhận | FR-REC-01 | BR-REC-03 | DC-REC-02 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-008 | REC | Kiểm tra Loại lịch | Loại lịch: TRANSFER — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-03 | DC-REC-02 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-009 | REC | Kiểm tra Loại lịch | Loại lịch: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-03 | DC-REC-02 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-010 | REC | Kiểm tra Số tiền | Số tiền: 0.01 — chấp nhận | FR-REC-01 | — | DC-REC-03 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-011 | REC | Kiểm tra Số tiền | Số tiền: 9999999999999.99 — chấp nhận | FR-REC-01 | — | DC-REC-03 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-012 | REC | Kiểm tra Số tiền | Số tiền: 0 — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-013 | REC | Kiểm tra Số tiền | Số tiền: -1 — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-014 | REC | Kiểm tra Số tiền | Số tiền: 0.001 — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-015 | REC | Kiểm tra Số tiền | Số tiền: 10000000000000 — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-016 | REC | Kiểm tra Số tiền | Số tiền: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-017 | REC | Kiểm tra Nguồn | Nguồn: hợp lệ — chấp nhận | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-018 | REC | Kiểm tra Nguồn | Nguồn: 0 — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-019 | REC | Kiểm tra Nguồn | Nguồn: khác chủ — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-020 | REC | Kiểm tra Nguồn | Nguồn: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-021 | REC | Kiểm tra Nguồn | Nguồn: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-022 | REC | Kiểm tra Danh mục | Danh mục: đúng chủ và loại — chấp nhận | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-023 | REC | Kiểm tra Danh mục | Danh mục: 0 — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-024 | REC | Kiểm tra Danh mục | Danh mục: khác chủ — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-025 | REC | Kiểm tra Danh mục | Danh mục: sai loại — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-026 | REC | Kiểm tra Danh mục | Danh mục: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-027 | REC | Kiểm tra Danh mục | Danh mục: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-028 | REC | Kiểm tra Chu kỳ | Chu kỳ: daily — chấp nhận | FR-REC-01 | BR-REC-01 | DC-REC-06 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-029 | REC | Kiểm tra Chu kỳ | Chu kỳ: weekly — chấp nhận | FR-REC-01 | BR-REC-01 | DC-REC-06 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-030 | REC | Kiểm tra Chu kỳ | Chu kỳ: monthly — chấp nhận | FR-REC-01 | BR-REC-01 | DC-REC-06 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-031 | REC | Kiểm tra Chu kỳ | Chu kỳ: yearly — chấp nhận | FR-REC-01 | BR-REC-01 | DC-REC-06 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-032 | REC | Kiểm tra Chu kỳ | Chu kỳ: ngoài enum — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-01 | DC-REC-06 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-033 | REC | Kiểm tra Chu kỳ | Chu kỳ: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-01 | DC-REC-06 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-034 | REC | Kiểm tra Ngày bắt đầu | Ngày bắt đầu: ngày hợp lệ — chấp nhận | FR-REC-01 | — | DC-REC-07 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-035 | REC | Kiểm tra Ngày bắt đầu | Ngày bắt đầu: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-07 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-036 | REC | Kiểm tra Ngày bắt đầu | Ngày bắt đầu: sai định dạng — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-07 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-037 | REC | Kiểm tra Ngày kết thúc | Ngày kết thúc: bỏ trống — chấp nhận | FR-REC-01 | BR-REC-02 | DC-REC-08 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-038 | REC | Kiểm tra Ngày kết thúc | Ngày kết thúc: bằng ngày bắt đầu — chấp nhận | FR-REC-01 | BR-REC-02 | DC-REC-08 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-039 | REC | Kiểm tra Ngày kết thúc | Ngày kết thúc: sau ngày bắt đầu — chấp nhận | FR-REC-01 | BR-REC-02 | DC-REC-08 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-040 | REC | Kiểm tra Ngày kết thúc | Ngày kết thúc: trước ngày bắt đầu — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-02 | DC-REC-08 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-041 | REC | Kiểm tra Ngày kết thúc | Ngày kết thúc: sai định dạng — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-02 | DC-REC-08 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-042 | REC | Sinh kỳ | Sinh kỳ ngày đúng ngày đến hạn | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-043 | REC | Sinh kỳ | Sinh kỳ tuần đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-044 | REC | Sinh kỳ | Sinh kỳ tháng đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-045 | REC | Sinh kỳ | Sinh kỳ năm đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-046 | REC | Sinh kỳ | Không sinh trước ngày bắt đầu | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-047 | REC | Sinh kỳ | Không sinh sau ngày kết thúc | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-048 | REC | Sinh kỳ | Kỳ mới pending không tạo giao dịch thực tế | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-049 | REC | Sinh kỳ | Scheduler chạy lặp không tạo trùng | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-050 | REC | Sinh kỳ | Scheduler đồng thời không tạo trùng | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-051 | REC | Xác nhận kỳ | Xác nhận pending tạo đúng một giao dịch | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-052 | REC | Xác nhận kỳ | Xác nhận lại không tạo trùng | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-053 | REC | Xác nhận kỳ | Xác nhận đồng thời không tạo trùng | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-054 | REC | Xác nhận kỳ | Không thay loại khi xác nhận | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-055 | REC | Xác nhận kỳ | Không thay danh mục khi xác nhận | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-056 | REC | Xác nhận kỳ | Ngày xác nhận sai bị từ chối | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-057 | REC | Xác nhận kỳ | Ghi chú không phải chuỗi bị từ chối | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-058 | REC | Bỏ qua và mở lại | Bỏ qua pending không tạo giao dịch | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-059 | REC | Bỏ qua và mở lại | Không bỏ qua kỳ đã xác nhận | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-060 | REC | Bỏ qua và mở lại | Không bỏ qua kỳ đã loại trừ | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-061 | REC | Bỏ qua và mở lại | Mở lại skipped về pending | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-062 | REC | Bỏ qua và mở lại | Không mở lại kỳ confirmed | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-063 | REC | Sửa lịch | Sửa số tiền cho kỳ tương lai chưa xử lý | FR-REC-06 | BR-REC-11, BR-REC-16 | DC-REC-12 | — | RSK-REC-04 | P2 | I | FUN |
+| COND-REC-064 | REC | Sửa lịch | Sửa chu kỳ không thay lịch sử | FR-REC-06 | BR-REC-11, BR-REC-16 | DC-REC-12 | — | RSK-REC-04 | P2 | I | FUN |
+| COND-REC-065 | REC | Sửa lịch | Sửa nguồn hợp lệ không thay giao dịch đã ghi | FR-REC-06 | BR-REC-11, BR-REC-16 | DC-REC-12 | — | RSK-REC-04 | P2 | I | FUN |
+| COND-REC-066 | REC | Sửa lịch | Đổi loại bị từ chối | FR-REC-06 | BR-REC-11, BR-REC-16 | DC-REC-12 | — | RSK-REC-04 | P2 | I | FUN |
+| COND-REC-067 | REC | Sửa lịch | Không ghi đè kỳ đã xác nhận | FR-REC-06 | BR-REC-11, BR-REC-16 | DC-REC-12 | — | RSK-REC-04 | P2 | I | FUN |
+| COND-REC-068 | REC | Tạm dừng và tiếp tục | Tạm dừng lịch đang chạy | FR-REC-07, FR-REC-08 | BR-REC-12, BR-REC-13 | — | — | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-069 | REC | Tạm dừng và tiếp tục | Không sinh kỳ mới khi tạm dừng | FR-REC-07, FR-REC-08 | BR-REC-12, BR-REC-13 | — | — | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-070 | REC | Tạm dừng và tiếp tục | Tiếp tục lịch tạm dừng | FR-REC-07, FR-REC-08 | BR-REC-12, BR-REC-13 | — | — | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-071 | REC | Tạm dừng và tiếp tục | Không tạm dừng lịch hoàn thành | FR-REC-07, FR-REC-08 | BR-REC-12, BR-REC-13 | — | — | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-072 | REC | Tạm dừng và tiếp tục | Không tiếp tục lịch hoàn thành | FR-REC-07, FR-REC-08 | BR-REC-12, BR-REC-13 | — | — | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-073 | REC | Tra cứu | Danh sách lịch đúng chủ | FR-REC-09, FR-REC-10, FR-REC-11 | BR-REC-04 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-REC-074 | REC | Tra cứu | Chi tiết lịch đúng chủ | FR-REC-09, FR-REC-10, FR-REC-11 | BR-REC-04 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-REC-075 | REC | Tra cứu | Danh sách kỳ đúng lịch | FR-REC-09, FR-REC-10, FR-REC-11 | BR-REC-04 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-REC-076 | REC | Tra cứu | Không đọc lịch người khác | FR-REC-09, FR-REC-10, FR-REC-11 | BR-REC-04 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-REC-077 | REC | Tra cứu | Không đọc kỳ người khác | FR-REC-09, FR-REC-10, FR-REC-11 | BR-REC-04 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-REC-078 | REC | Hủy giao dịch liên kết | Hủy giao dịch thực tế đưa kỳ về pending | FR-REC-03 | BR-REC-14 | — | — | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-079 | REC | Hủy giao dịch liên kết | Xác nhận lại kỳ sau hủy không có hai giao dịch hiệu lực | FR-REC-03 | BR-REC-14 | — | — | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-080 | REC | Dự báo | Dự báo thu riêng chi | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
+| COND-REC-081 | REC | Dự báo | Kỳ chưa xác nhận không tính vào thực tế | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
+| COND-REC-082 | REC | Dự báo | Dự báo nhiều kỳ không cộng trùng | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
+| COND-REC-083 | REC | Dự báo | Dự báo không đổi số dư | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
+| COND-REC-084 | REC | Dự báo | Cảnh báo thiếu hụt khi dòng tiền dự kiến không đủ | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
+| COND-REC-085 | REC | Dự báo | Không cảnh báo thiếu hụt khi dự kiến đủ | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
+| COND-REC-086 | REC | Kiểm tra page | page: bỏ trống — chấp nhận | FR-REC-09 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-087 | REC | Kiểm tra page | page: 1 — chấp nhận | FR-REC-09 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-088 | REC | Kiểm tra page | page: 0 — từ chối, không đổi dữ liệu | FR-REC-09 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-089 | REC | Kiểm tra page | page: -1 — từ chối, không đổi dữ liệu | FR-REC-09 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-090 | REC | Kiểm tra page | page: 1.5 — từ chối, không đổi dữ liệu | FR-REC-09 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-091 | REC | Kiểm tra page | page: abc — từ chối, không đổi dữ liệu | FR-REC-09 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-092 | REC | Kiểm tra per_page | per_page: bỏ trống — chấp nhận | FR-REC-09 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-093 | REC | Kiểm tra per_page | per_page: 1 — chấp nhận | FR-REC-09 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-094 | REC | Kiểm tra per_page | per_page: 50 — chấp nhận | FR-REC-09 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-095 | REC | Kiểm tra per_page | per_page: 100 — chấp nhận | FR-REC-09 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-096 | REC | Kiểm tra per_page | per_page: 0 — từ chối, không đổi dữ liệu | FR-REC-09 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-097 | REC | Kiểm tra per_page | per_page: -1 — từ chối, không đổi dữ liệu | FR-REC-09 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-098 | REC | Kiểm tra per_page | per_page: 101 — từ chối, không đổi dữ liệu | FR-REC-09 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-099 | REC | Kiểm tra per_page | per_page: 1.5 — từ chối, không đổi dữ liệu | FR-REC-09 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-100 | REC | Kiểm tra per_page | per_page: abc — từ chối, không đổi dữ liệu | FR-REC-09 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-101 | REC | Phân trang | Trang kế tiếp không trùng bản ghi | FR-REC-09 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-102 | REC | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-REC-09 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-103 | REC | Kiểm tra page | page: bỏ trống — chấp nhận | FR-REC-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-104 | REC | Kiểm tra page | page: 1 — chấp nhận | FR-REC-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-105 | REC | Kiểm tra page | page: 0 — từ chối, không đổi dữ liệu | FR-REC-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-106 | REC | Kiểm tra page | page: -1 — từ chối, không đổi dữ liệu | FR-REC-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-107 | REC | Kiểm tra page | page: 1.5 — từ chối, không đổi dữ liệu | FR-REC-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-108 | REC | Kiểm tra page | page: abc — từ chối, không đổi dữ liệu | FR-REC-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-109 | REC | Kiểm tra per_page | per_page: bỏ trống — chấp nhận | FR-REC-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-110 | REC | Kiểm tra per_page | per_page: 1 — chấp nhận | FR-REC-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-111 | REC | Kiểm tra per_page | per_page: 50 — chấp nhận | FR-REC-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-112 | REC | Kiểm tra per_page | per_page: 100 — chấp nhận | FR-REC-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-113 | REC | Kiểm tra per_page | per_page: 0 — từ chối, không đổi dữ liệu | FR-REC-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-114 | REC | Kiểm tra per_page | per_page: -1 — từ chối, không đổi dữ liệu | FR-REC-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-115 | REC | Kiểm tra per_page | per_page: 101 — từ chối, không đổi dữ liệu | FR-REC-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-116 | REC | Kiểm tra per_page | per_page: 1.5 — từ chối, không đổi dữ liệu | FR-REC-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-117 | REC | Kiểm tra per_page | per_page: abc — từ chối, không đổi dữ liệu | FR-REC-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-118 | REC | Phân trang | Trang kế tiếp không trùng bản ghi | FR-REC-11 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-119 | REC | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-REC-11 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-120 | REC | Trường hệ thống | Tạo đối tượng với user_id do client tự gán bị từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-COM-02 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-REC-121 | REC | Trường hệ thống | Tạo đối tượng với status do client tự gán bị từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-COM-06 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-REC-122 | REC | Trường hệ thống | Tạo đối tượng với schedule_id do client tự gán bị từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-COM-03 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-REC-123 | REC | Trường hệ thống | Tạo đối tượng với next_occurrence do client tự gán bị từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-COM-07 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-REC-124 | REC | Trường hệ thống | Tạo đối tượng với revision do client tự gán bị từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-COM-07 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-REC-125 | REC | Xác thực API | Không token bị từ chối | FR-REC-09 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-REC-126 | REC | Xác thực API | Token không hợp lệ bị từ chối | FR-REC-09 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-REC-127 | REC | Xác thực API | Token thu hồi bị từ chối | FR-REC-09 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 
 ### BUD
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-FR-BUD-01-01 | BUD | Thiết lập ngân sách theo kỳ — Thiết lập hạn mức trong thời gian xác định | Tạo ngân sách hạn mức dương, kỳ hợp lệ không chồng lấn ngân sách hoạt động. | FR-BUD-01 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-01, DC-BUD-02, DC-BUD-03, DC-BUD-04, DC-BUD-05, DC-BUD-06 | — | RSK-BUD-05 | P2 | Hệ thống | Chức năng |
-| COND-FR-BUD-06-01 | BUD | Tính mức sử dụng ngân sách — Tính đã chi, còn lại và tỷ lệ dùng | Đã chi bằng tổng chi tiêu thực tế trong kỳ | FR-BUD-06 | BR-BUD-04, BR-BUD-05, BR-BUD-06, BR-BUD-07, BR-BUD-09 | DC-BUD-06 | — | RSK-BUD-01, RSK-REL-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-BUD-06-02 | BUD | Tính mức sử dụng ngân sách — Tính đã chi, còn lại và tỷ lệ dùng | còn lại = hạn mức − đã chi | FR-BUD-06 | BR-BUD-04, BR-BUD-05, BR-BUD-06, BR-BUD-07, BR-BUD-09 | DC-BUD-06 | — | RSK-BUD-01, RSK-REL-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-BUD-06-03 | BUD | Tính mức sử dụng ngân sách — Tính đã chi, còn lại và tỷ lệ dùng | tỷ lệ = đã chi / hạn mức × 100%. | FR-BUD-06 | BR-BUD-04, BR-BUD-05, BR-BUD-06, BR-BUD-07, BR-BUD-09 | DC-BUD-06 | — | RSK-BUD-01, RSK-REL-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-BUD-07-01 | BUD | Xem danh sách ngân sách — Tra cứu các ngân sách | Danh sách đúng ngân sách của người dùng. | FR-BUD-07 | — | — | — | — | P3 | Hệ thống | Chức năng |
-| COND-FR-BUD-08-01 | BUD | Xem chi tiết ngân sách — Theo dõi kỳ, hạn mức và sử dụng | Chi tiết đúng hạn mức, kỳ, đã chi, còn lại và tỷ lệ. | FR-BUD-08 | BR-BUD-06, BR-BUD-07 | — | — | RSK-BUD-01, RSK-SEC-01 | P1 | Hệ thống | Chức năng |
-| COND-FR-BUD-09-01 | BUD | Cảnh báo sử dụng ngân sách — Cảnh báo đạt ngưỡng hoặc vượt hạn mức | Cảnh báo khi đạt ngưỡng hoặc đạt/vượt 100% hạn mức. | FR-BUD-09 | BR-BUD-08 | DC-BUD-05 | — | RSK-BUD-04 | P3 | Hệ thống | Chức năng |
-| COND-FR-BUD-10-01 | BUD | Cập nhật ngân sách — Thay đổi thông tin và hạn mức | Thông tin hợp lệ được cập nhật, không chồng lấn kỳ hoạt động. | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-01, DC-BUD-02, DC-BUD-03, DC-BUD-04, DC-BUD-05, DC-BUD-07 | — | RSK-BUD-05 | P2 | Hệ thống | Chức năng |
-| COND-FR-BUD-11-01 | BUD | Xóa ngân sách — Loại bỏ ngân sách không dùng | Ngân sách bị loại bỏ nhưng giao dịch và số dư giữ nguyên. | FR-BUD-11 | BR-BUD-14 | — | — | — | P3 | Hệ thống | Chức năng |
-| COND-FR-BUD-12-01 | BUD | Xác định ngân sách khả dụng — Trừ phân bổ mục tiêu khỏi hạn mức khả dụng | Hạn mức khả dụng = hạn mức − phân bổ tiết kiệm | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02, RSK-SAV-04 | P1 | Hệ thống | Chức năng |
-| COND-FR-BUD-12-02 | BUD | Xác định ngân sách khả dụng — Trừ phân bổ mục tiêu khỏi hạn mức khả dụng | còn lại khả dụng = hạn mức khả dụng − chi thực tế. | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02, RSK-SAV-04 | P1 | Hệ thống | Chức năng |
-| COND-FR-BUD-13-01 | BUD | Xác định khả năng chi tiêu mỗi ngày — Tính khả năng chi theo số ngày còn lại | Khả năng chi mỗi ngày = (hạn mức − phân bổ tiết kiệm − chi thực tế) / số ngày còn lại, tính cả ngày cuối và từ max(hôm nay, ngày bắt đầu), múi giờ Asia/Ho_Chi_Minh | FR-BUD-13 | BR-BUD-12 | — | — | RSK-BUD-03, RSK-REL-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-BUD-13-02 | BUD | Xác định khả năng chi tiêu mỗi ngày — Tính khả năng chi theo số ngày còn lại | làm tròn 2 chữ số, nửa đơn vị ra xa 0 | FR-BUD-13 | BR-BUD-12 | — | — | RSK-BUD-03, RSK-REL-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-BUD-13-03 | BUD | Xác định khả năng chi tiêu mỗi ngày — Tính khả năng chi theo số ngày còn lại | hết kỳ trả null, giá trị âm giữ nguyên và cảnh báo. | FR-BUD-13 | BR-BUD-12 | — | — | RSK-BUD-03, RSK-REL-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-BUD-14-01 | BUD | Cảnh báo kế hoạch ngân sách — Báo mất cân đối chi tiêu và tích lũy | Cảnh báo khi tổng phân bổ vượt hạn mức, khả dụng còn lại âm hoặc khả năng chi ngày âm. | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | Hệ thống | Chức năng |
-| COND-BR-BUD-01-01 | BUD | Hạn mức ngân sách | Hạn mức chi tiêu phải lớn hơn 0. | FR-BUD-01, FR-BUD-10 | BR-BUD-01 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-02-01 | BUD | Thời gian áp dụng | Ngày kết thúc không trước ngày bắt đầu. | FR-BUD-01, FR-BUD-10 | BR-BUD-02 | — | — | RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-03-01 | BUD | Không chồng lấn ngân sách | Hai kỳ không giao nhau | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-03-02 | BUD | Không chồng lấn ngân sách | giao một phần | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-03-03 | BUD | Không chồng lấn ngân sách | trùng toàn bộ | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-03-04 | BUD | Không chồng lấn ngân sách | bao chứa | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-03-05 | BUD | Không chồng lấn ngân sách | chung ngày biên | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-04-01 | BUD | Xác định chi tiêu ngân sách | Mức chi tiêu bằng tổng giao dịch chi tiêu thực tế có hiệu lực trong kỳ. | FR-BUD-06 | BR-BUD-04 | — | — | RSK-BUD-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-05-01 | BUD | Loại trừ giao dịch không phải chi tiêu | Thu nhập, chuyển tiền nội bộ và phân bổ tiết kiệm không tính là chi tiêu thực tế của ngân sách. | FR-BUD-06 | BR-BUD-05 | — | — | RSK-BUD-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-06-01 | BUD | Ngân sách còn lại | Ngân sách còn lại bằng hạn mức trừ chi tiêu thực tế trong kỳ. | FR-BUD-06, FR-BUD-08 | BR-BUD-06 | — | — | RSK-BUD-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-07-01 | BUD | Tỷ lệ sử dụng ngân sách | Tỷ lệ sử dụng bằng tỷ lệ tổng chi tiêu thực tế trên hạn mức. | FR-BUD-06, FR-BUD-08 | BR-BUD-07 | — | — | RSK-BUD-01, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-08-01 | BUD | Cảnh báo sử dụng ngân sách | Dưới ngưỡng | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-08-02 | BUD | Cảnh báo sử dụng ngân sách | bằng ngưỡng | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-08-03 | BUD | Cảnh báo sử dụng ngân sách | trên ngưỡng | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-08-04 | BUD | Cảnh báo sử dụng ngân sách | bằng hạn mức | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-08-05 | BUD | Cảnh báo sử dụng ngân sách | vượt hạn mức | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-09-01 | BUD | Cập nhật mức sử dụng ngân sách | Mức sử dụng phản ánh thay đổi khi giao dịch chi tiêu liên quan được tạo, sửa hoặc hủy. | FR-BUD-06 | BR-BUD-09 | — | — | RSK-BUD-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-10-01 | BUD | Hạn mức chi tiêu khả dụng | Hạn mức khả dụng bằng hạn mức ngân sách trừ phân bổ kế hoạch tiết kiệm trong kỳ. | FR-BUD-12 | BR-BUD-10 | — | — | RSK-BUD-02, RSK-SAV-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-11-01 | BUD | Ngân sách khả dụng còn lại | Ngân sách khả dụng còn lại bằng hạn mức khả dụng trừ chi tiêu thực tế. | FR-BUD-12 | BR-BUD-11 | — | — | RSK-BUD-02, RSK-SAV-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-12-01 | BUD | Khả năng chi tiêu mỗi ngày | Trước kỳ | FR-BUD-13 | BR-BUD-12 | — | — | RSK-BUD-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-12-02 | BUD | Khả năng chi tiêu mỗi ngày | trong kỳ | FR-BUD-13 | BR-BUD-12 | — | — | RSK-BUD-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-12-03 | BUD | Khả năng chi tiêu mỗi ngày | ngày cuối | FR-BUD-13 | BR-BUD-12 | — | — | RSK-BUD-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-12-04 | BUD | Khả năng chi tiêu mỗi ngày | hết kỳ | FR-BUD-13 | BR-BUD-12 | — | — | RSK-BUD-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-12-05 | BUD | Khả năng chi tiêu mỗi ngày | tử số âm | FR-BUD-13 | BR-BUD-12 | — | — | RSK-BUD-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-12-06 | BUD | Khả năng chi tiêu mỗi ngày | tử số bằng 0 | FR-BUD-13 | BR-BUD-12 | — | — | RSK-BUD-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-12-07 | BUD | Khả năng chi tiêu mỗi ngày | làm tròn nửa đơn vị dương | FR-BUD-13 | BR-BUD-12 | — | — | RSK-BUD-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-12-08 | BUD | Khả năng chi tiêu mỗi ngày | làm tròn nửa đơn vị âm | FR-BUD-13 | BR-BUD-12 | — | — | RSK-BUD-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-13-01 | BUD | Cảnh báo mất cân đối ngân sách | Cảnh báo khi phân bổ tiết kiệm vượt hạn mức hoặc ngân sách khả dụng còn lại không đủ đáp ứng kế hoạch chi tiêu. | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-BUD-14-01 | BUD | Ngừng sử dụng ngân sách | Loại bỏ ngân sách không làm mất hoặc thay đổi giao dịch tài chính đã phát sinh. | FR-BUD-11 | BR-BUD-14 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-01-01 | BUD | Tên ngân sách (name) | Thiếu trường trong trường hợp bắt buộc | FR-BUD-01, FR-BUD-10 | — | DC-BUD-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-01-02 | BUD | Tên ngân sách (name) | Có giá trị hợp lệ | FR-BUD-01, FR-BUD-10 | — | DC-BUD-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-01-03 | BUD | Tên ngân sách (name) | Độ dài 99 ký tự | FR-BUD-01, FR-BUD-10 | — | DC-BUD-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-01-04 | BUD | Tên ngân sách (name) | Độ dài 100 ký tự | FR-BUD-01, FR-BUD-10 | — | DC-BUD-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-01-05 | BUD | Tên ngân sách (name) | Độ dài 101 ký tự | FR-BUD-01, FR-BUD-10 | — | DC-BUD-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-02-01 | BUD | Hạn mức (limit_amount) | Thiếu trường trong trường hợp bắt buộc | FR-BUD-01, FR-BUD-10 | — | DC-BUD-02 | — | RSK-BUD-01, RSK-BUD-02, RSK-BUD-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-02-02 | BUD | Hạn mức (limit_amount) | Có giá trị hợp lệ | FR-BUD-01, FR-BUD-10 | — | DC-BUD-02 | — | RSK-BUD-01, RSK-BUD-02, RSK-BUD-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-02-03 | BUD | Hạn mức (limit_amount) | Giá trị âm | FR-BUD-01, FR-BUD-10 | — | DC-BUD-02 | — | RSK-BUD-01, RSK-BUD-02, RSK-BUD-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-02-04 | BUD | Hạn mức (limit_amount) | Bằng 0 | FR-BUD-01, FR-BUD-10 | — | DC-BUD-02 | — | RSK-BUD-01, RSK-BUD-02, RSK-BUD-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-02-05 | BUD | Hạn mức (limit_amount) | 0.01 | FR-BUD-01, FR-BUD-10 | — | DC-BUD-02 | — | RSK-BUD-01, RSK-BUD-02, RSK-BUD-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-02-06 | BUD | Hạn mức (limit_amount) | 9999999999999.98 | FR-BUD-01, FR-BUD-10 | — | DC-BUD-02 | — | RSK-BUD-01, RSK-BUD-02, RSK-BUD-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-02-07 | BUD | Hạn mức (limit_amount) | 9999999999999.99 | FR-BUD-01, FR-BUD-10 | — | DC-BUD-02 | — | RSK-BUD-01, RSK-BUD-02, RSK-BUD-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-02-08 | BUD | Hạn mức (limit_amount) | 10000000000000.00 | FR-BUD-01, FR-BUD-10 | — | DC-BUD-02 | — | RSK-BUD-01, RSK-BUD-02, RSK-BUD-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-02-09 | BUD | Hạn mức (limit_amount) | Một chữ số thập phân | FR-BUD-01, FR-BUD-10 | — | DC-BUD-02 | — | RSK-BUD-01, RSK-BUD-02, RSK-BUD-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-02-10 | BUD | Hạn mức (limit_amount) | Hai chữ số thập phân | FR-BUD-01, FR-BUD-10 | — | DC-BUD-02 | — | RSK-BUD-01, RSK-BUD-02, RSK-BUD-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-02-11 | BUD | Hạn mức (limit_amount) | Ba chữ số thập phân | FR-BUD-01, FR-BUD-10 | — | DC-BUD-02 | — | RSK-BUD-01, RSK-BUD-02, RSK-BUD-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-03-01 | BUD | Ngày bắt đầu (start_date) | Thiếu trường trong trường hợp bắt buộc | FR-BUD-01, FR-BUD-10 | — | DC-BUD-03 | — | RSK-BUD-03, RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-03-02 | BUD | Ngày bắt đầu (start_date) | Có giá trị hợp lệ | FR-BUD-01, FR-BUD-10 | — | DC-BUD-03 | — | RSK-BUD-03, RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-03-03 | BUD | Ngày bắt đầu (start_date) | Ngày hợp lệ | FR-BUD-01, FR-BUD-10 | — | DC-BUD-03 | — | RSK-BUD-03, RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-03-04 | BUD | Ngày bắt đầu (start_date) | Ngày không tồn tại | FR-BUD-01, FR-BUD-10 | — | DC-BUD-03 | — | RSK-BUD-03, RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-03-05 | BUD | Ngày bắt đầu (start_date) | Sai định dạng ngày | FR-BUD-01, FR-BUD-10 | — | DC-BUD-03 | — | RSK-BUD-03, RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-04-01 | BUD | Ngày kết thúc (end_date) | Thiếu trường trong trường hợp bắt buộc | FR-BUD-01, FR-BUD-10 | — | DC-BUD-04 | — | RSK-BUD-03, RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-04-02 | BUD | Ngày kết thúc (end_date) | Có giá trị hợp lệ | FR-BUD-01, FR-BUD-10 | — | DC-BUD-04 | — | RSK-BUD-03, RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-04-03 | BUD | Ngày kết thúc (end_date) | Ngày kết thúc trước ngày bắt đầu | FR-BUD-01, FR-BUD-10 | — | DC-BUD-04 | — | RSK-BUD-03, RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-04-04 | BUD | Ngày kết thúc (end_date) | Bằng ngày bắt đầu | FR-BUD-01, FR-BUD-10 | — | DC-BUD-04 | — | RSK-BUD-03, RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-04-05 | BUD | Ngày kết thúc (end_date) | Sau ngày bắt đầu | FR-BUD-01, FR-BUD-10 | — | DC-BUD-04 | — | RSK-BUD-03, RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-05-01 | BUD | Ngưỡng cảnh báo (alert_threshold) | Thiếu trường trong trường hợp bắt buộc | FR-BUD-01, FR-BUD-09, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-05-02 | BUD | Ngưỡng cảnh báo (alert_threshold) | Có giá trị hợp lệ | FR-BUD-01, FR-BUD-09, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-05-03 | BUD | Ngưỡng cảnh báo (alert_threshold) | Bỏ trống trường | FR-BUD-01, FR-BUD-09, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-05-04 | BUD | Ngưỡng cảnh báo (alert_threshold) | Cung cấp giá trị hợp lệ | FR-BUD-01, FR-BUD-09, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-05-05 | BUD | Ngưỡng cảnh báo (alert_threshold) | −0.01 | FR-BUD-01, FR-BUD-09, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-05-06 | BUD | Ngưỡng cảnh báo (alert_threshold) | 0 | FR-BUD-01, FR-BUD-09, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-05-07 | BUD | Ngưỡng cảnh báo (alert_threshold) | 0.01 | FR-BUD-01, FR-BUD-09, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-05-08 | BUD | Ngưỡng cảnh báo (alert_threshold) | 99.99 | FR-BUD-01, FR-BUD-09, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-05-09 | BUD | Ngưỡng cảnh báo (alert_threshold) | 100 | FR-BUD-01, FR-BUD-09, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-05-10 | BUD | Ngưỡng cảnh báo (alert_threshold) | 100.01 | FR-BUD-01, FR-BUD-09, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-05-11 | BUD | Ngưỡng cảnh báo (alert_threshold) | Ba chữ số thập phân | FR-BUD-01, FR-BUD-09, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-06-01 | BUD | Số tiền đã chi (spent_amount) | Không gửi trường bị cấm | FR-BUD-01, FR-BUD-06 | — | DC-BUD-06 | — | RSK-BUD-01, RSK-BUD-02, RSK-BUD-03, RSK-BUD-04, RSK-SAV-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-06-02 | BUD | Số tiền đã chi (spent_amount) | Gửi trường bị cấm hoặc yêu cầu thay đổi | FR-BUD-01, FR-BUD-06 | — | DC-BUD-06 | — | RSK-BUD-01, RSK-BUD-02, RSK-BUD-03, RSK-BUD-04, RSK-SAV-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-07-01 | BUD | Trạng thái (status) | Giá trị ACTIVE | FR-BUD-10 | — | DC-BUD-07 | — | RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-07-02 | BUD | Trạng thái (status) | Giá trị INACTIVE | FR-BUD-10 | — | DC-BUD-07 | — | RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-BUD-07-03 | BUD | Trạng thái (status) | Giá trị ngoài tập cho phép | FR-BUD-10 | — | DC-BUD-07 | — | RSK-BUD-05 | P2 | Đơn vị; Tích hợp | Chức năng |
+| COND-BUD-001 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: 1 ký tự — chấp nhận | FR-BUD-01 | — | DC-BUD-01 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-002 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: 100 ký tự — chấp nhận | FR-BUD-01 | — | DC-BUD-01 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-003 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: thiếu — từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-BUD-01 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-004 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: rỗng — từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-BUD-01 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-005 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: 101 ký tự — từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-BUD-01 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-006 | BUD | Kiểm tra Hạn mức | Hạn mức: 0.01 — chấp nhận | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-007 | BUD | Kiểm tra Hạn mức | Hạn mức: 9999999999999.99 — chấp nhận | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-008 | BUD | Kiểm tra Hạn mức | Hạn mức: 0 — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-009 | BUD | Kiểm tra Hạn mức | Hạn mức: -1 — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-010 | BUD | Kiểm tra Hạn mức | Hạn mức: 0.001 — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-011 | BUD | Kiểm tra Hạn mức | Hạn mức: 10000000000000 — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-012 | BUD | Kiểm tra Hạn mức | Hạn mức: thiếu — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-013 | BUD | Kiểm tra Ngày bắt đầu | Ngày bắt đầu: ngày hợp lệ — chấp nhận | FR-BUD-01 | — | DC-BUD-03 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-014 | BUD | Kiểm tra Ngày bắt đầu | Ngày bắt đầu: thiếu — từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-BUD-03 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-015 | BUD | Kiểm tra Ngày bắt đầu | Ngày bắt đầu: sai định dạng — từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-BUD-03 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-016 | BUD | Kiểm tra Ngày kết thúc | Ngày kết thúc: bằng ngày bắt đầu — chấp nhận | FR-BUD-01 | BR-BUD-02 | DC-BUD-04 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-017 | BUD | Kiểm tra Ngày kết thúc | Ngày kết thúc: sau ngày bắt đầu — chấp nhận | FR-BUD-01 | BR-BUD-02 | DC-BUD-04 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-018 | BUD | Kiểm tra Ngày kết thúc | Ngày kết thúc: thiếu — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-02 | DC-BUD-04 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-019 | BUD | Kiểm tra Ngày kết thúc | Ngày kết thúc: trước ngày bắt đầu — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-02 | DC-BUD-04 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-020 | BUD | Kiểm tra Ngày kết thúc | Ngày kết thúc: sai định dạng — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-02 | DC-BUD-04 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-021 | BUD | Chồng kỳ | Trùng toàn kỳ bị từ chối | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-022 | BUD | Chồng kỳ | Kỳ nằm trong kỳ khác bị từ chối | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-023 | BUD | Chồng kỳ | Kỳ bao phủ kỳ khác bị từ chối | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-024 | BUD | Chồng kỳ | Giao một phần đầu bị từ chối | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-025 | BUD | Chồng kỳ | Giao một phần cuối bị từ chối | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-026 | BUD | Chồng kỳ | Trùng ngày biên bị từ chối | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-027 | BUD | Chồng kỳ | Kỳ liền kề không giao được chấp nhận | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-028 | BUD | Chồng kỳ | Kỳ người khác không gây xung đột | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-029 | BUD | Chồng kỳ | Kỳ inactive không gây xung đột | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-030 | BUD | Chồng kỳ | Cập nhật không tự xung đột | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-031 | BUD | Chồng kỳ | Hai tạo đồng thời không chồng kỳ | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-032 | BUD | Kiểm tra Ngưỡng cảnh báo | Ngưỡng cảnh báo: 0 — chấp nhận | FR-BUD-01, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-033 | BUD | Kiểm tra Ngưỡng cảnh báo | Ngưỡng cảnh báo: 80 — chấp nhận | FR-BUD-01, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-034 | BUD | Kiểm tra Ngưỡng cảnh báo | Ngưỡng cảnh báo: 100 — chấp nhận | FR-BUD-01, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-035 | BUD | Kiểm tra Ngưỡng cảnh báo | Ngưỡng cảnh báo: 80.01 — chấp nhận | FR-BUD-01, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-036 | BUD | Kiểm tra Ngưỡng cảnh báo | Ngưỡng cảnh báo: -0.01 — từ chối, không đổi dữ liệu | FR-BUD-01, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-037 | BUD | Kiểm tra Ngưỡng cảnh báo | Ngưỡng cảnh báo: 100.01 — từ chối, không đổi dữ liệu | FR-BUD-01, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-038 | BUD | Kiểm tra Ngưỡng cảnh báo | Ngưỡng cảnh báo: 80.001 — từ chối, không đổi dữ liệu | FR-BUD-01, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-039 | BUD | Ngưỡng mặc định | Không nhập ngưỡng sử dụng 80% | FR-BUD-01, FR-BUD-09 | BR-BUD-15 | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-040 | BUD | Ngưỡng mặc định | Ngưỡng null sử dụng 80% | FR-BUD-01, FR-BUD-09 | BR-BUD-15 | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-041 | BUD | Chi thực tế | Một khoản chi có hiệu lực trong kỳ được tính | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-042 | BUD | Chi thực tế | Nhiều khoản chi nhiều nguồn được cộng | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-043 | BUD | Chi thực tế | Chi ngày đầu được tính | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-044 | BUD | Chi thực tế | Chi ngày cuối được tính | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-045 | BUD | Chi thực tế | Chi trước kỳ bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-046 | BUD | Chi thực tế | Chi sau kỳ bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-047 | BUD | Chi thực tế | Thu bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-048 | BUD | Chi thực tế | Chuyển tiền bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-049 | BUD | Chi thực tế | Dành riêng tiết kiệm bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-050 | BUD | Chi thực tế | Chi tương lai chưa đến hạn bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-051 | BUD | Chi thực tế | Chi hủy bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-052 | BUD | Chi thực tế | Kỳ định kỳ pending bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-053 | BUD | Chi thực tế | Kỳ xác nhận có hiệu lực tính một lần | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-054 | BUD | Chi thực tế | Chi người khác bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-055 | BUD | Mức sử dụng | Không chi thì còn toàn hạn mức và tỷ lệ 0 | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-056 | BUD | Mức sử dụng | Chi dưới hạn mức | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-057 | BUD | Mức sử dụng | Chi bằng hạn mức | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-058 | BUD | Mức sử dụng | Chi vượt hạn mức | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-059 | BUD | Mức sử dụng | Tỷ lệ cắt phần dư sau hai chữ số thập phân | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-060 | BUD | Cập nhật chi | Tạo chi cập nhật ngân sách | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-061 | BUD | Cập nhật chi | Tăng chi cập nhật mức sử dụng | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-062 | BUD | Cập nhật chi | Giảm chi cập nhật mức sử dụng | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-063 | BUD | Cập nhật chi | Chuyển ngày chi ra ngoài kỳ | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-064 | BUD | Cập nhật chi | Chuyển ngày chi vào kỳ | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-065 | BUD | Cập nhật chi | Hủy chi cập nhật mức sử dụng | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-066 | BUD | Cập nhật chi | Chi tương lai đến hạn được tính | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-067 | BUD | Cập nhật chi | Không cho tự gán spent_amount | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-068 | BUD | Cảnh báo | Dưới ngưỡng không cảnh báo | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-069 | BUD | Cảnh báo | Bằng ngưỡng cảnh báo | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-070 | BUD | Cảnh báo | Trên ngưỡng cảnh báo | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-071 | BUD | Cảnh báo | Bằng 100% cảnh báo vượt | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-072 | BUD | Cảnh báo | Trên 100% cảnh báo vượt | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-073 | BUD | Cảnh báo | So sánh tỷ lệ đã cắt phần dư | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-074 | BUD | Phân bổ tiết kiệm | Không mục tiêu thì phân bổ 0 | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-075 | BUD | Phân bổ tiết kiệm | Mục tiêu không deadline không phân bổ | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-076 | BUD | Phân bổ tiết kiệm | Mục tiêu hết hạn không phân bổ | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-077 | BUD | Phân bổ tiết kiệm | Mục tiêu đã đủ tiền không phân bổ | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-078 | BUD | Phân bổ tiết kiệm | Phân bổ phần còn thiếu theo ngày giao với kỳ | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-079 | BUD | Phân bổ tiết kiệm | Nhiều mục tiêu cộng đúng | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-080 | BUD | Phân bổ tiết kiệm | Phần dư cent phân bổ ngày sớm nhất | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-081 | BUD | Phân bổ tiết kiệm | Ngân sách kết thúc giữ snapshot | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-082 | BUD | Phân bổ tiết kiệm | Thay đổi mục tiêu sau kỳ không đổi snapshot đã chốt | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-083 | BUD | Phân bổ tiết kiệm | Chi tương lai không giảm khả dụng | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-084 | BUD | Phân bổ tiết kiệm | Kỳ định kỳ pending không giảm khả dụng | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-085 | BUD | Phân bổ tiết kiệm | Phân bổ vượt hạn mức vẫn giữ giá trị âm | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-086 | BUD | Khả dụng | Hạn mức khả dụng bằng hạn mức trừ phân bổ | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-087 | BUD | Khả dụng | Còn khả dụng bằng hạn mức trừ phân bổ và chi | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-088 | BUD | Khả dụng | Còn khả dụng bằng 0 | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-089 | BUD | Khả dụng | Còn khả dụng âm | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-090 | BUD | Mức chi mỗi ngày | Trước kỳ tính từ ngày bắt đầu | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
+| COND-BUD-091 | BUD | Mức chi mỗi ngày | Ngày đầu kỳ tính cả ngày hiện tại | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
+| COND-BUD-092 | BUD | Mức chi mỗi ngày | Giữa kỳ tính số ngày còn lại bao gồm hôm nay | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
+| COND-BUD-093 | BUD | Mức chi mỗi ngày | Ngày cuối còn một ngày | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
+| COND-BUD-094 | BUD | Mức chi mỗi ngày | Sau kỳ trả null | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
+| COND-BUD-095 | BUD | Mức chi mỗi ngày | Kỳ qua tháng | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
+| COND-BUD-096 | BUD | Mức chi mỗi ngày | Kỳ qua năm | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
+| COND-BUD-097 | BUD | Mức chi mỗi ngày | Kỳ có ngày nhuận | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
+| COND-BUD-098 | BUD | Mức chi mỗi ngày | Làm tròn nửa ra xa 0 với số dương | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
+| COND-BUD-099 | BUD | Mức chi mỗi ngày | Làm tròn nửa ra xa 0 với số âm | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
+| COND-BUD-100 | BUD | Mức chi mỗi ngày | Giữ giá trị âm | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
+| COND-BUD-101 | BUD | Mức chi mỗi ngày | Thay đổi chi cập nhật mức mỗi ngày | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
+| COND-BUD-102 | BUD | Mất cân đối | Phân bổ vượt hạn mức | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-103 | BUD | Mất cân đối | Phân bổ bằng hạn mức không vượt | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-104 | BUD | Mất cân đối | Còn khả dụng âm | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-105 | BUD | Mất cân đối | Còn khả dụng bằng 0 | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-106 | BUD | Mất cân đối | Mức chi mỗi ngày âm | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-107 | BUD | Mất cân đối | Không có điều kiện mất cân đối | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-108 | BUD | Mất cân đối | Nhiều cảnh báo đồng thời | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-109 | BUD | Tra cứu | Danh sách đúng chủ | FR-BUD-07, FR-BUD-08 | — | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-BUD-110 | BUD | Tra cứu | Chi tiết đúng ngân sách | FR-BUD-07, FR-BUD-08 | — | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-BUD-111 | BUD | Tra cứu | Không đọc ngân sách người khác | FR-BUD-07, FR-BUD-08 | — | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-BUD-112 | BUD | Sửa ngân sách | Sửa tên | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-113 | BUD | Sửa ngân sách | Sửa hạn mức hợp lệ | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-114 | BUD | Sửa ngân sách | Sửa kỳ hợp lệ | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-115 | BUD | Sửa ngân sách | Sửa trạng thái ACTIVE hoặc INACTIVE | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-116 | BUD | Sửa ngân sách | Trạng thái ngoài enum bị từ chối | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-117 | BUD | Ngừng ngân sách | Ngừng ngân sách giữ giao dịch | FR-BUD-11 | BR-BUD-14 | — | NFR-REL-04 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-118 | BUD | Ngừng ngân sách | Ngừng ngân sách không đổi số dư | FR-BUD-11 | BR-BUD-14 | — | NFR-REL-04 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-119 | BUD | Kiểm tra page | page: bỏ trống — chấp nhận | FR-BUD-07 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-120 | BUD | Kiểm tra page | page: 1 — chấp nhận | FR-BUD-07 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-121 | BUD | Kiểm tra page | page: 0 — từ chối, không đổi dữ liệu | FR-BUD-07 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-122 | BUD | Kiểm tra page | page: -1 — từ chối, không đổi dữ liệu | FR-BUD-07 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-123 | BUD | Kiểm tra page | page: 1.5 — từ chối, không đổi dữ liệu | FR-BUD-07 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-124 | BUD | Kiểm tra page | page: abc — từ chối, không đổi dữ liệu | FR-BUD-07 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-125 | BUD | Kiểm tra per_page | per_page: bỏ trống — chấp nhận | FR-BUD-07 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-126 | BUD | Kiểm tra per_page | per_page: 1 — chấp nhận | FR-BUD-07 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-127 | BUD | Kiểm tra per_page | per_page: 50 — chấp nhận | FR-BUD-07 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-128 | BUD | Kiểm tra per_page | per_page: 100 — chấp nhận | FR-BUD-07 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-129 | BUD | Kiểm tra per_page | per_page: 0 — từ chối, không đổi dữ liệu | FR-BUD-07 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-130 | BUD | Kiểm tra per_page | per_page: -1 — từ chối, không đổi dữ liệu | FR-BUD-07 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-131 | BUD | Kiểm tra per_page | per_page: 101 — từ chối, không đổi dữ liệu | FR-BUD-07 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-132 | BUD | Kiểm tra per_page | per_page: 1.5 — từ chối, không đổi dữ liệu | FR-BUD-07 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-133 | BUD | Kiểm tra per_page | per_page: abc — từ chối, không đổi dữ liệu | FR-BUD-07 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-134 | BUD | Phân trang | Trang kế tiếp không trùng bản ghi | FR-BUD-07 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-135 | BUD | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-BUD-07 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-136 | BUD | Trường hệ thống | Tạo đối tượng với user_id do client tự gán bị từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-COM-02 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-BUD-137 | BUD | Trường hệ thống | Tạo đối tượng với status do client tự gán bị từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-COM-06 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-BUD-138 | BUD | Trường hệ thống | Tạo đối tượng với budget_id do client tự gán bị từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-COM-03 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-BUD-139 | BUD | Trường hệ thống | Tạo đối tượng với spent_amount do client tự gán bị từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-COM-07 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-BUD-140 | BUD | Xác thực API | Không token bị từ chối | FR-BUD-07 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-BUD-141 | BUD | Xác thực API | Token không hợp lệ bị từ chối | FR-BUD-07 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-BUD-142 | BUD | Xác thực API | Token thu hồi bị từ chối | FR-BUD-07 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 
 ### SAV
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-FR-SAV-01-01 | SAV | Tạo mục tiêu tiết kiệm — Thiết lập đích tích lũy và thời hạn | Tạo mục tiêu số tiền dương, có hoặc không có hạn hợp lệ. | FR-SAV-01 | BR-SAV-01, BR-SAV-02, BR-SAV-03 | DC-SAV-01, DC-SAV-02, DC-SAV-03, DC-SAV-04, DC-SAV-05, DC-SAV-12 | — | — | P3 | Hệ thống | Chức năng |
-| COND-FR-SAV-02-01 | SAV | Ghi nhận khoản tích lũy — Phân bổ tiền vào mục tiêu | Đóng góp không vượt số dư khả dụng và mục tiêu | FR-SAV-02 | BR-ACC-10, BR-ACC-12, BR-SAV-04, BR-SAV-05, BR-SAV-06, BR-SAV-07, BR-SAV-08, BR-SAV-09 | DC-SAV-06, DC-SAV-07, DC-SAV-08, DC-SAV-09 | — | RSK-SAV-01, RSK-REL-02, RSK-USA-01 | P1 | Hệ thống | Chức năng |
-| COND-FR-SAV-02-02 | SAV | Ghi nhận khoản tích lũy — Phân bổ tiền vào mục tiêu | tăng tiền dành riêng, không tăng chi tiêu. | FR-SAV-02 | BR-ACC-10, BR-ACC-12, BR-SAV-04, BR-SAV-05, BR-SAV-06, BR-SAV-07, BR-SAV-08, BR-SAV-09 | DC-SAV-06, DC-SAV-07, DC-SAV-08, DC-SAV-09 | — | RSK-SAV-01, RSK-REL-02, RSK-USA-01 | P1 | Hệ thống | Chức năng |
-| COND-FR-SAV-03-01 | SAV | Giải phóng khoản tích lũy — Hoàn tiền phân bổ về số dư khả dụng | Giải phóng không vượt khoản dành riêng | FR-SAV-03 | BR-ACC-12, BR-SAV-10, BR-SAV-11, BR-SAV-12 | DC-SAV-08, DC-SAV-09, DC-SAV-10, DC-SAV-11 | — | RSK-SAV-02 | P1 | Hệ thống | Chức năng |
-| COND-FR-SAV-03-02 | SAV | Giải phóng khoản tích lũy — Hoàn tiền phân bổ về số dư khả dụng | tăng khả dụng, không tăng thu nhập. | FR-SAV-03 | BR-ACC-12, BR-SAV-10, BR-SAV-11, BR-SAV-12 | DC-SAV-08, DC-SAV-09, DC-SAV-10, DC-SAV-11 | — | RSK-SAV-02 | P1 | Hệ thống | Chức năng |
-| COND-FR-SAV-04-01 | SAV | Xem lịch sử tích lũy — Tra cứu đóng góp và hoàn tiền | Lịch sử hiển thị đúng đóng góp và giải phóng. | FR-SAV-04 | — | — | — | — | P3 | Hệ thống | Chức năng |
-| COND-FR-SAV-05-01 | SAV | Tính tiến độ tiết kiệm — Tính số tiền, tỷ lệ và phần còn thiếu | Tích lũy = đóng góp − giải phóng | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | — | RSK-SAV-03, RSK-REL-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-SAV-05-02 | SAV | Tính tiến độ tiết kiệm — Tính số tiền, tỷ lệ và phần còn thiếu | còn thiếu = max(mục tiêu − tích lũy, 0) | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | — | RSK-SAV-03, RSK-REL-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-SAV-05-03 | SAV | Tính tiến độ tiết kiệm — Tính số tiền, tỷ lệ và phần còn thiếu | tiến độ đúng tỷ lệ. | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | — | RSK-SAV-03, RSK-REL-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-SAV-06-01 | SAV | Xem danh sách mục tiêu tiết kiệm — Tra cứu mục tiêu đã tạo | Danh sách đúng mục tiêu của người dùng. | FR-SAV-06 | — | — | — | — | P3 | Hệ thống | Chức năng |
-| COND-FR-SAV-07-01 | SAV | Xem chi tiết mục tiêu tiết kiệm — Theo dõi tiến độ và trạng thái | Chi tiết đúng số tiền, tiến độ, thời hạn và trạng thái. | FR-SAV-07 | BR-SAV-03 | — | — | RSK-SEC-01, RSK-USA-02 | P1 | Hệ thống | Chức năng |
-| COND-FR-SAV-08-01 | SAV | Cập nhật mục tiêu tiết kiệm — Sửa mục tiêu, số tiền và thời hạn | Chỉ sửa mục tiêu đang thực hiện | FR-SAV-08 | BR-SAV-01, BR-SAV-02, BR-SAV-16, BR-SAV-17 | DC-SAV-01, DC-SAV-02, DC-SAV-03, DC-SAV-04, DC-SAV-05 | — | — | P3 | Hệ thống | Chức năng |
-| COND-FR-SAV-08-02 | SAV | Cập nhật mục tiêu tiết kiệm — Sửa mục tiêu, số tiền và thời hạn | mục tiêu mới không thấp hơn tích lũy. | FR-SAV-08 | BR-SAV-01, BR-SAV-02, BR-SAV-16, BR-SAV-17 | DC-SAV-01, DC-SAV-02, DC-SAV-03, DC-SAV-04, DC-SAV-05 | — | — | P3 | Hệ thống | Chức năng |
-| COND-FR-SAV-09-01 | SAV | Hủy mục tiêu tiết kiệm — Kết thúc mục tiêu không tiếp tục | Hủy mục tiêu đang thực hiện giải phóng tiền dành riêng | FR-SAV-09 | BR-SAV-03, BR-SAV-24 | — | — | RSK-SAV-06 | P1 | Hệ thống | Chức năng |
-| COND-FR-SAV-09-02 | SAV | Hủy mục tiêu tiết kiệm — Kết thúc mục tiêu không tiếp tục | không hủy mục tiêu hoàn thành. | FR-SAV-09 | BR-SAV-03, BR-SAV-24 | — | — | RSK-SAV-06 | P1 | Hệ thống | Chức năng |
-| COND-FR-SAV-10-01 | SAV | Xác định mức tiết kiệm cần thiết — Tính khoản cần tích lũy theo kế hoạch | Mức tiết kiệm ngày = max(mục tiêu − tích lũy, 0) / số ngày từ hôm nay đến hạn tính cả hai đầu | FR-SAV-10 | BR-SAV-18 | — | — | RSK-SAV-03, RSK-REL-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-SAV-10-02 | SAV | Xác định mức tiết kiệm cần thiết — Tính khoản cần tích lũy theo kế hoạch | làm tròn lên 2 chữ số | FR-SAV-10 | BR-SAV-18 | — | — | RSK-SAV-03, RSK-REL-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-SAV-10-03 | SAV | Xác định mức tiết kiệm cần thiết — Tính khoản cần tích lũy theo kế hoạch | không hạn, quá hạn hoặc đã kết thúc trả null. | FR-SAV-10 | BR-SAV-18 | — | — | RSK-SAV-03, RSK-REL-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-SAV-11-01 | SAV | Đánh giá tính khả thi của mục tiêu — Dựa trên ngân sách và tiến độ hiện tại | Đánh giá tiến độ, thời hạn, ngân sách, thu nhập dự kiến, chi phí định kỳ và mục tiêu khác. Tổng phân bổ vượt hạn mức: NOT_FEASIBLE | FR-SAV-11 | BR-SAV-19 | — | — | RSK-SAV-04 | P1 | Hệ thống | Chức năng |
-| COND-FR-SAV-11-02 | SAV | Đánh giá tính khả thi của mục tiêu — Dựa trên ngân sách và tiến độ hiện tại | khả dụng còn lại âm: AT_RISK | FR-SAV-11 | BR-SAV-19 | — | — | RSK-SAV-04 | P1 | Hệ thống | Chức năng |
-| COND-FR-SAV-11-03 | SAV | Đánh giá tính khả thi của mục tiêu — Dựa trên ngân sách và tiến độ hiện tại | nếu không: ON_TRACK theo ngân sách. Ưu tiên TARGET_REACHED, OVERDUE, NOT_FEASIBLE, AT_RISK, ON_TRACK. Thiếu ngân sách không bảo đảm khả thi dòng tiền. | FR-SAV-11 | BR-SAV-19 | — | — | RSK-SAV-04 | P1 | Hệ thống | Chức năng |
-| COND-FR-SAV-12-01 | SAV | Cảnh báo rủi ro tiết kiệm — Cảnh báo không đạt hoặc mất cân đối | Cảnh báo tương ứng quá hạn, không khả thi hoặc có rủi ro | FR-SAV-12 | BR-SAV-20 | — | — | RSK-SAV-04 | P1 | Hệ thống | Chức năng |
-| COND-FR-SAV-12-02 | SAV | Cảnh báo rủi ro tiết kiệm — Cảnh báo không đạt hoặc mất cân đối | không cảnh báo sai mục tiêu đã đạt. | FR-SAV-12 | BR-SAV-20 | — | — | RSK-SAV-04 | P1 | Hệ thống | Chức năng |
-| COND-FR-SAV-13-01 | SAV | Đề xuất điều chỉnh kế hoạch tiết kiệm — Gợi ý điều chỉnh kế hoạch và thời hạn | Đề xuất điều chỉnh thời hạn, số tiền mục tiêu hoặc chi tiêu | FR-SAV-13 | — | — | — | RSK-SAV-07 | P2 | Hệ thống | Chức năng |
-| COND-FR-SAV-13-02 | SAV | Đề xuất điều chỉnh kế hoạch tiết kiệm — Gợi ý điều chỉnh kế hoạch và thời hạn | ưu tiên giảm chi mong muốn trước thiết yếu. | FR-SAV-13 | — | — | — | RSK-SAV-07 | P2 | Hệ thống | Chức năng |
-| COND-FR-SAV-14-01 | SAV | Hoàn thành mục tiêu tiết kiệm — Xác nhận hoàn thành khi đủ điều kiện | Chỉ hoàn thành khi đủ tiền | FR-SAV-14 | BR-TXN-20, BR-SAV-03, BR-SAV-21, BR-SAV-22, BR-SAV-23 | DC-SAV-13, DC-SAV-14, DC-SAV-15, DC-SAV-16, DC-SAV-17, DC-SAV-18 | — | RSK-SAV-05, RSK-REL-01 | P1 | Hệ thống | Chức năng |
-| COND-FR-SAV-14-02 | SAV | Hoàn thành mục tiêu tiết kiệm — Xác nhận hoàn thành khi đủ điều kiện | chi thực tế không vượt tiền dành riêng từng nguồn và được ghi nhận thành chi tiêu. | FR-SAV-14 | BR-TXN-20, BR-SAV-03, BR-SAV-21, BR-SAV-22, BR-SAV-23 | DC-SAV-13, DC-SAV-14, DC-SAV-15, DC-SAV-16, DC-SAV-17, DC-SAV-18 | — | RSK-SAV-05, RSK-REL-01 | P1 | Hệ thống | Chức năng |
-| COND-BR-SAV-01-01 | SAV | Giá trị mục tiêu | Số tiền mục tiêu phải lớn hơn 0. | FR-SAV-01, FR-SAV-08 | BR-SAV-01 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-02-01 | SAV | Thời hạn tiết kiệm | Mục tiêu có thể có hoặc không có thời hạn | FR-SAV-01, FR-SAV-08 | BR-SAV-02 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-02-02 | SAV | Thời hạn tiết kiệm | nếu có, thời hạn không trước ngày bắt đầu. | FR-SAV-01, FR-SAV-08 | BR-SAV-02 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-03-01 | SAV | Trạng thái mục tiêu | Mục tiêu thuộc trạng thái đang thực hiện, đã hoàn thành hoặc đã hủy. | FR-SAV-01, FR-SAV-07, FR-SAV-09, FR-SAV-14 | BR-SAV-03 | — | — | RSK-SAV-06 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-04-01 | SAV | Giá trị khoản tích lũy | Số tiền mỗi khoản đóng góp phải lớn hơn 0. | FR-SAV-02 | BR-SAV-04 | — | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-05-01 | SAV | Điều kiện đóng góp | Chỉ mục tiêu đang thực hiện được tiếp nhận đóng góp. | FR-SAV-02 | BR-SAV-05 | — | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-06-01 | SAV | Nguồn tiền đóng góp | Nguồn tiền đóng góp phải đang hoạt động và thuộc người dùng. | FR-SAV-02 | BR-SAV-06 | — | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-07-01 | SAV | Giới hạn theo số dư khả dụng | Đóng góp dưới khả dụng | FR-SAV-02 | BR-SAV-07 | — | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-07-02 | SAV | Giới hạn theo số dư khả dụng | bằng khả dụng | FR-SAV-02 | BR-SAV-07 | — | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-07-03 | SAV | Giới hạn theo số dư khả dụng | vượt khả dụng | FR-SAV-02 | BR-SAV-07 | — | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-08-01 | SAV | Giới hạn theo số tiền mục tiêu | Tổng dành riêng dưới mục tiêu | FR-SAV-02 | BR-SAV-08 | — | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-08-02 | SAV | Giới hạn theo số tiền mục tiêu | bằng mục tiêu | FR-SAV-02 | BR-SAV-08 | — | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-08-03 | SAV | Giới hạn theo số tiền mục tiêu | vượt mục tiêu | FR-SAV-02 | BR-SAV-08 | — | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-09-01 | SAV | Bản chất khoản tích lũy | Đóng góp là tiền dành riêng, không phải chi tiêu và không làm giảm tổng tài sản. | FR-ACC-05, FR-SAV-02 | BR-SAV-09 | — | — | RSK-ACC-02, RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-10-01 | SAV | Điều kiện giải phóng khoản tích lũy | Chỉ giải phóng riêng lẻ khoản tích lũy thuộc mục tiêu đang thực hiện. | FR-SAV-03 | BR-SAV-10 | — | — | RSK-SAV-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-11-01 | SAV | Giới hạn giải phóng khoản tích lũy | Giải phóng âm | FR-SAV-03 | BR-SAV-11 | — | — | RSK-SAV-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-11-02 | SAV | Giới hạn giải phóng khoản tích lũy | bằng 0 | FR-SAV-03 | BR-SAV-11 | — | — | RSK-SAV-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-11-03 | SAV | Giới hạn giải phóng khoản tích lũy | dưới khoản còn dành riêng | FR-SAV-03 | BR-SAV-11 | — | — | RSK-SAV-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-11-04 | SAV | Giới hạn giải phóng khoản tích lũy | bằng khoản còn dành riêng | FR-SAV-03 | BR-SAV-11 | — | — | RSK-SAV-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-11-05 | SAV | Giới hạn giải phóng khoản tích lũy | vượt khoản còn dành riêng | FR-SAV-03 | BR-SAV-11 | — | — | RSK-SAV-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-12-01 | SAV | Ảnh hưởng của giải phóng khoản tích lũy | Giải phóng làm tăng số dư khả dụng nguồn tương ứng, không phải thu nhập mới. | FR-SAV-03 | BR-SAV-12 | — | — | RSK-SAV-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-13-01 | SAV | Xác định số tiền tích lũy | Với mục tiêu đang thực hiện, tiền tích lũy bằng tổng đóng góp trừ tổng đã giải phóng. | FR-SAV-05 | BR-SAV-13 | — | — | RSK-SAV-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-14-01 | SAV | Xác định số tiền còn thiếu | Với mục tiêu đang thực hiện, tiền còn thiếu bằng số tiền mục tiêu trừ tiền tích lũy. | FR-SAV-05 | BR-SAV-14 | — | — | RSK-SAV-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-15-01 | SAV | Xác định tỷ lệ hoàn thành | Tỷ lệ mục tiêu đang thực hiện bằng tiền tích lũy trên số tiền mục tiêu | FR-SAV-05 | BR-SAV-15 | — | — | RSK-SAV-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-15-02 | SAV | Xác định tỷ lệ hoàn thành | mục tiêu hoàn thành có tỷ lệ 100%. | FR-SAV-05 | BR-SAV-15 | — | — | RSK-SAV-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-16-01 | SAV | Điều kiện cập nhật mục tiêu | Chỉ mục tiêu đang thực hiện được cập nhật. | FR-SAV-08 | BR-SAV-16 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-17-01 | SAV | Giới hạn điều chỉnh số tiền mục tiêu | Mục tiêu mới dưới tiền dành riêng | FR-SAV-08 | BR-SAV-17 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-17-02 | SAV | Giới hạn điều chỉnh số tiền mục tiêu | bằng tiền dành riêng | FR-SAV-08 | BR-SAV-17 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-17-03 | SAV | Giới hạn điều chỉnh số tiền mục tiêu | trên tiền dành riêng | FR-SAV-08 | BR-SAV-17 | — | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-18-01 | SAV | Xác định mức tiết kiệm cần thiết | Không hạn | FR-SAV-10 | BR-SAV-18 | — | — | RSK-SAV-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-18-02 | SAV | Xác định mức tiết kiệm cần thiết | quá hạn | FR-SAV-10 | BR-SAV-18 | — | — | RSK-SAV-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-18-03 | SAV | Xác định mức tiết kiệm cần thiết | đã kết thúc | FR-SAV-10 | BR-SAV-18 | — | — | RSK-SAV-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-18-04 | SAV | Xác định mức tiết kiệm cần thiết | đến hạn hôm nay | FR-SAV-10 | BR-SAV-18 | — | — | RSK-SAV-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-18-05 | SAV | Xác định mức tiết kiệm cần thiết | còn nhiều ngày | FR-SAV-10 | BR-SAV-18 | — | — | RSK-SAV-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-18-06 | SAV | Xác định mức tiết kiệm cần thiết | tiền thiếu bằng 0 | FR-SAV-10 | BR-SAV-18 | — | — | RSK-SAV-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-18-07 | SAV | Xác định mức tiết kiệm cần thiết | kết quả cần làm tròn lên | FR-SAV-10 | BR-SAV-18 | — | — | RSK-SAV-03, RSK-REL-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-19-01 | SAV | Đánh giá tính khả thi | Đã đạt | FR-SAV-11 | BR-SAV-19 | — | — | RSK-SAV-04, RSK-SAV-07 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-19-02 | SAV | Đánh giá tính khả thi | quá hạn chưa đạt | FR-SAV-11 | BR-SAV-19 | — | — | RSK-SAV-04, RSK-SAV-07 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-19-03 | SAV | Đánh giá tính khả thi | phân bổ vượt hạn mức | FR-SAV-11 | BR-SAV-19 | — | — | RSK-SAV-04, RSK-SAV-07 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-19-04 | SAV | Đánh giá tính khả thi | khả dụng âm | FR-SAV-11 | BR-SAV-19 | — | — | RSK-SAV-04, RSK-SAV-07 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-19-05 | SAV | Đánh giá tính khả thi | khả dụng bằng 0 | FR-SAV-11 | BR-SAV-19 | — | — | RSK-SAV-04, RSK-SAV-07 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-19-06 | SAV | Đánh giá tính khả thi | khả dụng dương | FR-SAV-11 | BR-SAV-19 | — | — | RSK-SAV-04, RSK-SAV-07 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-19-07 | SAV | Đánh giá tính khả thi | nhiều trạng thái đồng thời | FR-SAV-11 | BR-SAV-19 | — | — | RSK-SAV-04, RSK-SAV-07 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-19-08 | SAV | Đánh giá tính khả thi | thiếu ngân sách | FR-SAV-11 | BR-SAV-19 | — | — | RSK-SAV-04, RSK-SAV-07 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-19-09 | SAV | Đánh giá tính khả thi | có nhiều mục tiêu | FR-SAV-11 | BR-SAV-19 | — | — | RSK-SAV-04, RSK-SAV-07 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-19-10 | SAV | Đánh giá tính khả thi | có thu chi định kỳ | FR-SAV-11 | BR-SAV-19 | — | — | RSK-SAV-04, RSK-SAV-07 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-20-01 | SAV | Cảnh báo rủi ro mục tiêu | Cảnh báo khi mục tiêu chưa đạt và quá hạn, tổng phân bổ vượt hạn mức hoặc ngân sách khả dụng còn lại âm. | FR-SAV-12 | BR-SAV-20 | — | — | RSK-SAV-04, RSK-SAV-07 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-21-01 | SAV | Điều kiện hoàn thành mục tiêu | Chưa đủ tiền | FR-SAV-14 | BR-SAV-21 | — | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-21-02 | SAV | Điều kiện hoàn thành mục tiêu | đủ tiền | FR-SAV-14 | BR-SAV-21 | — | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-21-03 | SAV | Điều kiện hoàn thành mục tiêu | mục tiêu hủy | FR-SAV-14 | BR-SAV-21 | — | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-21-04 | SAV | Điều kiện hoàn thành mục tiêu | mục tiêu hoàn thành | FR-SAV-14 | BR-SAV-21 | — | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-22-01 | SAV | Sử dụng tiền khi hoàn thành mục tiêu | Chi dưới tiền dành riêng từng nguồn | FR-SAV-14 | BR-SAV-22 | — | — | RSK-SAV-05, RSK-REL-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-22-02 | SAV | Sử dụng tiền khi hoàn thành mục tiêu | bằng tiền dành riêng | FR-SAV-14 | BR-SAV-22 | — | — | RSK-SAV-05, RSK-REL-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-22-03 | SAV | Sử dụng tiền khi hoàn thành mục tiêu | vượt tiền dành riêng | FR-SAV-14 | BR-SAV-22 | — | — | RSK-SAV-05, RSK-REL-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-23-01 | SAV | Ghi nhận chi tiêu khi hoàn thành mục tiêu | Tiền thực tế sử dụng khi hoàn thành phải được ghi nhận thành giao dịch chi tiêu tương ứng. | FR-SAV-14 | BR-SAV-23 | — | — | RSK-SAV-05, RSK-REL-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-24-01 | SAV | Hủy mục tiêu tiết kiệm | Không hủy mục tiêu đã hoàn thành | FR-SAV-09 | BR-SAV-24 | — | — | RSK-SAV-06 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-SAV-24-02 | SAV | Hủy mục tiêu tiết kiệm | khi hủy mục tiêu đang thực hiện, giải phóng tiền còn dành riêng về số dư khả dụng. | FR-SAV-09 | BR-SAV-24 | — | — | RSK-SAV-06 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-01-01 | SAV | Tên mục tiêu (name) | Thiếu trường trong trường hợp bắt buộc | FR-SAV-01, FR-SAV-08 | — | DC-SAV-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-01-02 | SAV | Tên mục tiêu (name) | Có giá trị hợp lệ | FR-SAV-01, FR-SAV-08 | — | DC-SAV-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-01-03 | SAV | Tên mục tiêu (name) | Độ dài 99 ký tự | FR-SAV-01, FR-SAV-08 | — | DC-SAV-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-01-04 | SAV | Tên mục tiêu (name) | Độ dài 100 ký tự | FR-SAV-01, FR-SAV-08 | — | DC-SAV-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-01-05 | SAV | Tên mục tiêu (name) | Độ dài 101 ký tự | FR-SAV-01, FR-SAV-08 | — | DC-SAV-01 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-02-01 | SAV | Số tiền mục tiêu (target_amount) | Thiếu trường trong trường hợp bắt buộc | FR-SAV-01, FR-SAV-08 | — | DC-SAV-02 | — | RSK-SAV-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-02-02 | SAV | Số tiền mục tiêu (target_amount) | Có giá trị hợp lệ | FR-SAV-01, FR-SAV-08 | — | DC-SAV-02 | — | RSK-SAV-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-02-03 | SAV | Số tiền mục tiêu (target_amount) | Giá trị âm | FR-SAV-01, FR-SAV-08 | — | DC-SAV-02 | — | RSK-SAV-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-02-04 | SAV | Số tiền mục tiêu (target_amount) | Bằng 0 | FR-SAV-01, FR-SAV-08 | — | DC-SAV-02 | — | RSK-SAV-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-02-05 | SAV | Số tiền mục tiêu (target_amount) | 0.01 | FR-SAV-01, FR-SAV-08 | — | DC-SAV-02 | — | RSK-SAV-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-02-06 | SAV | Số tiền mục tiêu (target_amount) | 9999999999999.98 | FR-SAV-01, FR-SAV-08 | — | DC-SAV-02 | — | RSK-SAV-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-02-07 | SAV | Số tiền mục tiêu (target_amount) | 9999999999999.99 | FR-SAV-01, FR-SAV-08 | — | DC-SAV-02 | — | RSK-SAV-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-02-08 | SAV | Số tiền mục tiêu (target_amount) | 10000000000000.00 | FR-SAV-01, FR-SAV-08 | — | DC-SAV-02 | — | RSK-SAV-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-02-09 | SAV | Số tiền mục tiêu (target_amount) | Một chữ số thập phân | FR-SAV-01, FR-SAV-08 | — | DC-SAV-02 | — | RSK-SAV-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-02-10 | SAV | Số tiền mục tiêu (target_amount) | Hai chữ số thập phân | FR-SAV-01, FR-SAV-08 | — | DC-SAV-02 | — | RSK-SAV-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-02-11 | SAV | Số tiền mục tiêu (target_amount) | Ba chữ số thập phân | FR-SAV-01, FR-SAV-08 | — | DC-SAV-02 | — | RSK-SAV-03, RSK-SAV-04, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-03-01 | SAV | Ngày bắt đầu (start_date) | Thiếu trường trong trường hợp bắt buộc | FR-SAV-01, FR-SAV-08 | — | DC-SAV-03 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-03-02 | SAV | Ngày bắt đầu (start_date) | Có giá trị hợp lệ | FR-SAV-01, FR-SAV-08 | — | DC-SAV-03 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-03-03 | SAV | Ngày bắt đầu (start_date) | Ngày hợp lệ | FR-SAV-01, FR-SAV-08 | — | DC-SAV-03 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-03-04 | SAV | Ngày bắt đầu (start_date) | Ngày không tồn tại | FR-SAV-01, FR-SAV-08 | — | DC-SAV-03 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-03-05 | SAV | Ngày bắt đầu (start_date) | Sai định dạng ngày | FR-SAV-01, FR-SAV-08 | — | DC-SAV-03 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-04-01 | SAV | Thời hạn (deadline) | Thiếu trường trong trường hợp bắt buộc | FR-SAV-01, FR-SAV-08 | — | DC-SAV-04 | — | RSK-SAV-03, RSK-SAV-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-04-02 | SAV | Thời hạn (deadline) | Có giá trị hợp lệ | FR-SAV-01, FR-SAV-08 | — | DC-SAV-04 | — | RSK-SAV-03, RSK-SAV-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-04-03 | SAV | Thời hạn (deadline) | Bỏ trống trường | FR-SAV-01, FR-SAV-08 | — | DC-SAV-04 | — | RSK-SAV-03, RSK-SAV-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-04-04 | SAV | Thời hạn (deadline) | Cung cấp giá trị hợp lệ | FR-SAV-01, FR-SAV-08 | — | DC-SAV-04 | — | RSK-SAV-03, RSK-SAV-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-04-05 | SAV | Thời hạn (deadline) | Ngày kết thúc trước ngày bắt đầu | FR-SAV-01, FR-SAV-08 | — | DC-SAV-04 | — | RSK-SAV-03, RSK-SAV-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-04-06 | SAV | Thời hạn (deadline) | Bằng ngày bắt đầu | FR-SAV-01, FR-SAV-08 | — | DC-SAV-04 | — | RSK-SAV-03, RSK-SAV-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-04-07 | SAV | Thời hạn (deadline) | Sau ngày bắt đầu | FR-SAV-01, FR-SAV-08 | — | DC-SAV-04 | — | RSK-SAV-03, RSK-SAV-04 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-05-01 | SAV | Mô tả (description) | Bỏ trống trường | FR-SAV-01, FR-SAV-08 | — | DC-SAV-05 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-05-02 | SAV | Mô tả (description) | Cung cấp giá trị hợp lệ | FR-SAV-01, FR-SAV-08 | — | DC-SAV-05 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-06-01 | SAV | Nguồn đóng góp (account_id) | Thiếu trường trong trường hợp bắt buộc | FR-SAV-02 | — | DC-SAV-06 | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-06-02 | SAV | Nguồn đóng góp (account_id) | Có giá trị hợp lệ | FR-SAV-02 | — | DC-SAV-06 | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-06-03 | SAV | Nguồn đóng góp (account_id) | −1 | FR-SAV-02 | — | DC-SAV-06 | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-06-04 | SAV | Nguồn đóng góp (account_id) | 0 | FR-SAV-02 | — | DC-SAV-06 | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-06-05 | SAV | Nguồn đóng góp (account_id) | 1 | FR-SAV-02 | — | DC-SAV-06 | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-06-06 | SAV | Nguồn đóng góp (account_id) | Số nguyên dương khác | FR-SAV-02 | — | DC-SAV-06 | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-06-07 | SAV | Nguồn đóng góp (account_id) | Số thập phân | FR-SAV-02 | — | DC-SAV-06 | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-06-08 | SAV | Nguồn đóng góp (account_id) | Sai kiểu dữ liệu | FR-SAV-02 | — | DC-SAV-06 | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-06-09 | SAV | Nguồn đóng góp (account_id) | Tham chiếu tồn tại hợp lệ | FR-SAV-02 | — | DC-SAV-06 | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-06-10 | SAV | Nguồn đóng góp (account_id) | Tham chiếu không tồn tại | FR-SAV-02 | — | DC-SAV-06 | — | RSK-SAV-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-07-01 | SAV | Số tiền đóng góp (amount) | Thiếu trường trong trường hợp bắt buộc | FR-SAV-02 | — | DC-SAV-07 | — | RSK-SAV-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-07-02 | SAV | Số tiền đóng góp (amount) | Có giá trị hợp lệ | FR-SAV-02 | — | DC-SAV-07 | — | RSK-SAV-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-07-03 | SAV | Số tiền đóng góp (amount) | Giá trị âm | FR-SAV-02 | — | DC-SAV-07 | — | RSK-SAV-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-07-04 | SAV | Số tiền đóng góp (amount) | Bằng 0 | FR-SAV-02 | — | DC-SAV-07 | — | RSK-SAV-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-07-05 | SAV | Số tiền đóng góp (amount) | 0.01 | FR-SAV-02 | — | DC-SAV-07 | — | RSK-SAV-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-07-06 | SAV | Số tiền đóng góp (amount) | 9999999999999.98 | FR-SAV-02 | — | DC-SAV-07 | — | RSK-SAV-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-07-07 | SAV | Số tiền đóng góp (amount) | 9999999999999.99 | FR-SAV-02 | — | DC-SAV-07 | — | RSK-SAV-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-07-08 | SAV | Số tiền đóng góp (amount) | 10000000000000.00 | FR-SAV-02 | — | DC-SAV-07 | — | RSK-SAV-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-07-09 | SAV | Số tiền đóng góp (amount) | Một chữ số thập phân | FR-SAV-02 | — | DC-SAV-07 | — | RSK-SAV-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-07-10 | SAV | Số tiền đóng góp (amount) | Hai chữ số thập phân | FR-SAV-02 | — | DC-SAV-07 | — | RSK-SAV-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-07-11 | SAV | Số tiền đóng góp (amount) | Ba chữ số thập phân | FR-SAV-02 | — | DC-SAV-07 | — | RSK-SAV-01, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-08-01 | SAV | Ngày đóng góp hoặc giải phóng (contribution_date) | Thiếu trường trong trường hợp bắt buộc | FR-SAV-02, FR-SAV-03 | — | DC-SAV-08 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-08-02 | SAV | Ngày đóng góp hoặc giải phóng (contribution_date) | Có giá trị hợp lệ | FR-SAV-02, FR-SAV-03 | — | DC-SAV-08 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-08-03 | SAV | Ngày đóng góp hoặc giải phóng (contribution_date) | Bỏ trống trường | FR-SAV-02, FR-SAV-03 | — | DC-SAV-08 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-08-04 | SAV | Ngày đóng góp hoặc giải phóng (contribution_date) | Cung cấp giá trị hợp lệ | FR-SAV-02, FR-SAV-03 | — | DC-SAV-08 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-08-05 | SAV | Ngày đóng góp hoặc giải phóng (contribution_date) | Ngày hợp lệ | FR-SAV-02, FR-SAV-03 | — | DC-SAV-08 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-08-06 | SAV | Ngày đóng góp hoặc giải phóng (contribution_date) | Ngày không tồn tại | FR-SAV-02, FR-SAV-03 | — | DC-SAV-08 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-08-07 | SAV | Ngày đóng góp hoặc giải phóng (contribution_date) | Sai định dạng ngày | FR-SAV-02, FR-SAV-03 | — | DC-SAV-08 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-09-01 | SAV | Ghi chú (note) | Bỏ trống trường | FR-SAV-02, FR-SAV-03 | — | DC-SAV-09 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-09-02 | SAV | Ghi chú (note) | Cung cấp giá trị hợp lệ | FR-SAV-02, FR-SAV-03 | — | DC-SAV-09 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-10-01 | SAV | Số tiền giải phóng (amount) | Thiếu trường trong trường hợp bắt buộc | FR-SAV-03 | — | DC-SAV-10 | — | RSK-SAV-02, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-10-02 | SAV | Số tiền giải phóng (amount) | Có giá trị hợp lệ | FR-SAV-03 | — | DC-SAV-10 | — | RSK-SAV-02, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-10-03 | SAV | Số tiền giải phóng (amount) | Giá trị âm | FR-SAV-03 | — | DC-SAV-10 | — | RSK-SAV-02, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-10-04 | SAV | Số tiền giải phóng (amount) | Bằng 0 | FR-SAV-03 | — | DC-SAV-10 | — | RSK-SAV-02, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-10-05 | SAV | Số tiền giải phóng (amount) | 0.01 | FR-SAV-03 | — | DC-SAV-10 | — | RSK-SAV-02, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-10-06 | SAV | Số tiền giải phóng (amount) | 9999999999999.98 | FR-SAV-03 | — | DC-SAV-10 | — | RSK-SAV-02, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-10-07 | SAV | Số tiền giải phóng (amount) | 9999999999999.99 | FR-SAV-03 | — | DC-SAV-10 | — | RSK-SAV-02, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-10-08 | SAV | Số tiền giải phóng (amount) | 10000000000000.00 | FR-SAV-03 | — | DC-SAV-10 | — | RSK-SAV-02, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-10-09 | SAV | Số tiền giải phóng (amount) | Một chữ số thập phân | FR-SAV-03 | — | DC-SAV-10 | — | RSK-SAV-02, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-10-10 | SAV | Số tiền giải phóng (amount) | Hai chữ số thập phân | FR-SAV-03 | — | DC-SAV-10 | — | RSK-SAV-02, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-10-11 | SAV | Số tiền giải phóng (amount) | Ba chữ số thập phân | FR-SAV-03 | — | DC-SAV-10 | — | RSK-SAV-02, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-11-01 | SAV | Nguồn tiền giải phóng | Không gửi trường bị cấm | FR-SAV-03 | — | DC-SAV-11 | — | RSK-SAV-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-11-02 | SAV | Nguồn tiền giải phóng | Gửi trường bị cấm hoặc yêu cầu thay đổi | FR-SAV-03 | — | DC-SAV-11 | — | RSK-SAV-02 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-12-01 | SAV | Số tiền tích lũy (saved_amount) | Không gửi trường bị cấm | FR-SAV-01, FR-SAV-05 | — | DC-SAV-12 | — | RSK-SAV-01, RSK-SAV-03, RSK-SAV-04, RSK-SAV-06, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-12-02 | SAV | Số tiền tích lũy (saved_amount) | Gửi trường bị cấm hoặc yêu cầu thay đổi | FR-SAV-01, FR-SAV-05 | — | DC-SAV-12 | — | RSK-SAV-01, RSK-SAV-03, RSK-SAV-04, RSK-SAV-06, RSK-REL-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-13-01 | SAV | Danh sách khoản chi (expenses) | Thiếu trường trong trường hợp bắt buộc | FR-SAV-14 | — | DC-SAV-13 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-13-02 | SAV | Danh sách khoản chi (expenses) | Có giá trị hợp lệ | FR-SAV-14 | — | DC-SAV-13 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-13-03 | SAV | Danh sách khoản chi (expenses) | Mảng rỗng | FR-SAV-14 | — | DC-SAV-13 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-13-04 | SAV | Danh sách khoản chi (expenses) | Một khoản chi | FR-SAV-14 | — | DC-SAV-13 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-13-05 | SAV | Danh sách khoản chi (expenses) | Nhiều khoản chi | FR-SAV-14 | — | DC-SAV-13 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-14-01 | SAV | Nguồn tiền khoản chi | Thiếu trường trong trường hợp bắt buộc | FR-SAV-14 | — | DC-SAV-14 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-14-02 | SAV | Nguồn tiền khoản chi | Có giá trị hợp lệ | FR-SAV-14 | — | DC-SAV-14 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-14-03 | SAV | Nguồn tiền khoản chi | −1 | FR-SAV-14 | — | DC-SAV-14 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-14-04 | SAV | Nguồn tiền khoản chi | 0 | FR-SAV-14 | — | DC-SAV-14 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-14-05 | SAV | Nguồn tiền khoản chi | 1 | FR-SAV-14 | — | DC-SAV-14 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-14-06 | SAV | Nguồn tiền khoản chi | Số nguyên dương khác | FR-SAV-14 | — | DC-SAV-14 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-14-07 | SAV | Nguồn tiền khoản chi | Số thập phân | FR-SAV-14 | — | DC-SAV-14 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-14-08 | SAV | Nguồn tiền khoản chi | Sai kiểu dữ liệu | FR-SAV-14 | — | DC-SAV-14 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-15-01 | SAV | Danh mục khoản chi | Thiếu trường trong trường hợp bắt buộc | FR-SAV-14 | — | DC-SAV-15 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-15-02 | SAV | Danh mục khoản chi | Có giá trị hợp lệ | FR-SAV-14 | — | DC-SAV-15 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-15-03 | SAV | Danh mục khoản chi | −1 | FR-SAV-14 | — | DC-SAV-15 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-15-04 | SAV | Danh mục khoản chi | 0 | FR-SAV-14 | — | DC-SAV-15 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-15-05 | SAV | Danh mục khoản chi | 1 | FR-SAV-14 | — | DC-SAV-15 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-15-06 | SAV | Danh mục khoản chi | Số nguyên dương khác | FR-SAV-14 | — | DC-SAV-15 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-15-07 | SAV | Danh mục khoản chi | Số thập phân | FR-SAV-14 | — | DC-SAV-15 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-15-08 | SAV | Danh mục khoản chi | Sai kiểu dữ liệu | FR-SAV-14 | — | DC-SAV-15 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-16-01 | SAV | Số tiền khoản chi | Thiếu trường trong trường hợp bắt buộc | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-16-02 | SAV | Số tiền khoản chi | Có giá trị hợp lệ | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-16-03 | SAV | Số tiền khoản chi | Giá trị âm | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-16-04 | SAV | Số tiền khoản chi | Bằng 0 | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-16-05 | SAV | Số tiền khoản chi | 0.01 | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-16-06 | SAV | Số tiền khoản chi | 9999999999999.98 | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-16-07 | SAV | Số tiền khoản chi | 9999999999999.99 | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-16-08 | SAV | Số tiền khoản chi | 10000000000000.00 | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-16-09 | SAV | Số tiền khoản chi | Một chữ số thập phân | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-16-10 | SAV | Số tiền khoản chi | Hai chữ số thập phân | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-16-11 | SAV | Số tiền khoản chi | Ba chữ số thập phân | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-17-01 | SAV | Ngày khoản chi | Thiếu trường trong trường hợp bắt buộc | FR-SAV-14 | — | DC-SAV-17 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-17-02 | SAV | Ngày khoản chi | Có giá trị hợp lệ | FR-SAV-14 | — | DC-SAV-17 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-17-03 | SAV | Ngày khoản chi | Bỏ trống trường | FR-SAV-14 | — | DC-SAV-17 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-17-04 | SAV | Ngày khoản chi | Cung cấp giá trị hợp lệ | FR-SAV-14 | — | DC-SAV-17 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-17-05 | SAV | Ngày khoản chi | Ngày hợp lệ | FR-SAV-14 | — | DC-SAV-17 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-17-06 | SAV | Ngày khoản chi | Ngày không tồn tại | FR-SAV-14 | — | DC-SAV-17 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-17-07 | SAV | Ngày khoản chi | Sai định dạng ngày | FR-SAV-14 | — | DC-SAV-17 | — | RSK-SAV-05 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-18-01 | SAV | Ghi chú khoản chi | Bỏ trống trường | FR-SAV-14 | — | DC-SAV-18 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-SAV-18-02 | SAV | Ghi chú khoản chi | Cung cấp giá trị hợp lệ | FR-SAV-14 | — | DC-SAV-18 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
+| COND-SAV-001 | SAV | Kiểm tra Tên mục tiêu | Tên mục tiêu: 1 ký tự — chấp nhận | FR-SAV-01 | — | DC-SAV-01 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-002 | SAV | Kiểm tra Tên mục tiêu | Tên mục tiêu: 100 ký tự — chấp nhận | FR-SAV-01 | — | DC-SAV-01 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-003 | SAV | Kiểm tra Tên mục tiêu | Tên mục tiêu: thiếu — từ chối, không đổi dữ liệu | FR-SAV-01 | — | DC-SAV-01 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-004 | SAV | Kiểm tra Tên mục tiêu | Tên mục tiêu: rỗng — từ chối, không đổi dữ liệu | FR-SAV-01 | — | DC-SAV-01 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-005 | SAV | Kiểm tra Tên mục tiêu | Tên mục tiêu: 101 ký tự — từ chối, không đổi dữ liệu | FR-SAV-01 | — | DC-SAV-01 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-006 | SAV | Kiểm tra Số tiền mục tiêu | Số tiền mục tiêu: 0.01 — chấp nhận | FR-SAV-01 | BR-SAV-01 | DC-SAV-02 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-007 | SAV | Kiểm tra Số tiền mục tiêu | Số tiền mục tiêu: 9999999999999.99 — chấp nhận | FR-SAV-01 | BR-SAV-01 | DC-SAV-02 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-008 | SAV | Kiểm tra Số tiền mục tiêu | Số tiền mục tiêu: 0 — từ chối, không đổi dữ liệu | FR-SAV-01 | BR-SAV-01 | DC-SAV-02 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-009 | SAV | Kiểm tra Số tiền mục tiêu | Số tiền mục tiêu: -1 — từ chối, không đổi dữ liệu | FR-SAV-01 | BR-SAV-01 | DC-SAV-02 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-010 | SAV | Kiểm tra Số tiền mục tiêu | Số tiền mục tiêu: 0.001 — từ chối, không đổi dữ liệu | FR-SAV-01 | BR-SAV-01 | DC-SAV-02 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-011 | SAV | Kiểm tra Số tiền mục tiêu | Số tiền mục tiêu: 10000000000000 — từ chối, không đổi dữ liệu | FR-SAV-01 | BR-SAV-01 | DC-SAV-02 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-012 | SAV | Kiểm tra Số tiền mục tiêu | Số tiền mục tiêu: thiếu — từ chối, không đổi dữ liệu | FR-SAV-01 | BR-SAV-01 | DC-SAV-02 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-013 | SAV | Kiểm tra Ngày bắt đầu | Ngày bắt đầu: ngày hợp lệ — chấp nhận | FR-SAV-01 | — | DC-SAV-03 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-014 | SAV | Kiểm tra Ngày bắt đầu | Ngày bắt đầu: thiếu — từ chối, không đổi dữ liệu | FR-SAV-01 | — | DC-SAV-03 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-015 | SAV | Kiểm tra Ngày bắt đầu | Ngày bắt đầu: sai định dạng — từ chối, không đổi dữ liệu | FR-SAV-01 | — | DC-SAV-03 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-016 | SAV | Kiểm tra Hạn mục tiêu | Hạn mục tiêu: bỏ trống — chấp nhận | FR-SAV-01 | BR-SAV-02 | DC-SAV-04 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-017 | SAV | Kiểm tra Hạn mục tiêu | Hạn mục tiêu: bằng ngày bắt đầu — chấp nhận | FR-SAV-01 | BR-SAV-02 | DC-SAV-04 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-018 | SAV | Kiểm tra Hạn mục tiêu | Hạn mục tiêu: sau ngày bắt đầu — chấp nhận | FR-SAV-01 | BR-SAV-02 | DC-SAV-04 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-019 | SAV | Kiểm tra Hạn mục tiêu | Hạn mục tiêu: trước ngày bắt đầu — từ chối, không đổi dữ liệu | FR-SAV-01 | BR-SAV-02 | DC-SAV-04 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-020 | SAV | Kiểm tra Hạn mục tiêu | Hạn mục tiêu: sai định dạng — từ chối, không đổi dữ liệu | FR-SAV-01 | BR-SAV-02 | DC-SAV-04 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-021 | SAV | Kiểm tra Mô tả | Mô tả: bỏ trống — chấp nhận | FR-SAV-01 | — | DC-SAV-05 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-022 | SAV | Kiểm tra Mô tả | Mô tả: chuỗi — chấp nhận | FR-SAV-01 | — | DC-SAV-05 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-023 | SAV | Kiểm tra Mô tả | Mô tả: số — từ chối, không đổi dữ liệu | FR-SAV-01 | — | DC-SAV-05 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-024 | SAV | Kiểm tra Mô tả | Mô tả: mảng — từ chối, không đổi dữ liệu | FR-SAV-01 | — | DC-SAV-05 | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-025 | SAV | Kiểm tra Nguồn đóng góp | Nguồn đóng góp: hợp lệ — chấp nhận | FR-SAV-02 | BR-SAV-06 | DC-SAV-06 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-026 | SAV | Kiểm tra Nguồn đóng góp | Nguồn đóng góp: thiếu — từ chối, không đổi dữ liệu | FR-SAV-02 | BR-SAV-06 | DC-SAV-06 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-027 | SAV | Kiểm tra Nguồn đóng góp | Nguồn đóng góp: 0 — từ chối, không đổi dữ liệu | FR-SAV-02 | BR-SAV-06 | DC-SAV-06 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-028 | SAV | Kiểm tra Nguồn đóng góp | Nguồn đóng góp: khác chủ — từ chối, không đổi dữ liệu | FR-SAV-02 | BR-SAV-06 | DC-SAV-06 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-029 | SAV | Kiểm tra Nguồn đóng góp | Nguồn đóng góp: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-SAV-02 | BR-SAV-06 | DC-SAV-06 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-030 | SAV | Kiểm tra Số tiền đóng góp | Số tiền đóng góp: 0.01 — chấp nhận | FR-SAV-02 | BR-SAV-04 | DC-SAV-07 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-031 | SAV | Kiểm tra Số tiền đóng góp | Số tiền đóng góp: 9999999999999.99 — chấp nhận | FR-SAV-02 | BR-SAV-04 | DC-SAV-07 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-032 | SAV | Kiểm tra Số tiền đóng góp | Số tiền đóng góp: thiếu — từ chối, không đổi dữ liệu | FR-SAV-02 | BR-SAV-04 | DC-SAV-07 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-033 | SAV | Kiểm tra Số tiền đóng góp | Số tiền đóng góp: 0 — từ chối, không đổi dữ liệu | FR-SAV-02 | BR-SAV-04 | DC-SAV-07 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-034 | SAV | Kiểm tra Số tiền đóng góp | Số tiền đóng góp: -1 — từ chối, không đổi dữ liệu | FR-SAV-02 | BR-SAV-04 | DC-SAV-07 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-035 | SAV | Kiểm tra Số tiền đóng góp | Số tiền đóng góp: 0.001 — từ chối, không đổi dữ liệu | FR-SAV-02 | BR-SAV-04 | DC-SAV-07 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-036 | SAV | Kiểm tra Số tiền đóng góp | Số tiền đóng góp: 10000000000000 — từ chối, không đổi dữ liệu | FR-SAV-02 | BR-SAV-04 | DC-SAV-07 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-037 | SAV | Đóng góp | Đóng góp bằng khả dụng | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-038 | SAV | Đóng góp | Vượt khả dụng 0.01 bị từ chối | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-039 | SAV | Đóng góp | Đóng góp bằng phần còn thiếu | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-040 | SAV | Đóng góp | Vượt mục tiêu 0.01 bị từ chối | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-041 | SAV | Đóng góp | Đóng góp vào mục tiêu hoàn thành bị từ chối | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-042 | SAV | Đóng góp | Đóng góp vào mục tiêu hủy bị từ chối | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-043 | SAV | Đóng góp | Đóng góp giảm khả dụng không giảm số dư | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-044 | SAV | Đóng góp | Đủ tiền vẫn đang thực hiện | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-045 | SAV | Đóng góp | Đóng góp đồng thời không vượt giới hạn | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-046 | SAV | Kiểm tra Ngày tích lũy | Ngày tích lũy: bỏ trống — chấp nhận | FR-SAV-02, FR-SAV-03 | BR-SAV-30 | DC-SAV-08 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-047 | SAV | Kiểm tra Ngày tích lũy | Ngày tích lũy: ngày hợp lệ — chấp nhận | FR-SAV-02, FR-SAV-03 | BR-SAV-30 | DC-SAV-08 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-048 | SAV | Kiểm tra Ngày tích lũy | Ngày tích lũy: sai định dạng — từ chối, không đổi dữ liệu | FR-SAV-02, FR-SAV-03 | BR-SAV-30 | DC-SAV-08 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-049 | SAV | Kiểm tra Ghi chú tích lũy | Ghi chú tích lũy: bỏ trống — chấp nhận | FR-SAV-02, FR-SAV-03 | — | DC-SAV-09 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-050 | SAV | Kiểm tra Ghi chú tích lũy | Ghi chú tích lũy: chuỗi — chấp nhận | FR-SAV-02, FR-SAV-03 | — | DC-SAV-09 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-051 | SAV | Kiểm tra Ghi chú tích lũy | Ghi chú tích lũy: số — từ chối, không đổi dữ liệu | FR-SAV-02, FR-SAV-03 | — | DC-SAV-09 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-052 | SAV | Kiểm tra Ghi chú tích lũy | Ghi chú tích lũy: mảng — từ chối, không đổi dữ liệu | FR-SAV-02, FR-SAV-03 | — | DC-SAV-09 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-053 | SAV | Thời điểm tích lũy | Không nhập ngày dùng ngày nghiệp vụ | FR-SAV-02, FR-SAV-03 | BR-SAV-30, BR-SAV-32 | DC-SAV-08 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-054 | SAV | Thời điểm tích lũy | Đóng góp ngày tương lai có hiệu lực ngay | FR-SAV-02, FR-SAV-03 | BR-SAV-30, BR-SAV-32 | DC-SAV-08 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-055 | SAV | Thời điểm tích lũy | Giải phóng ngày tương lai có hiệu lực ngay | FR-SAV-02, FR-SAV-03 | BR-SAV-30, BR-SAV-32 | DC-SAV-08 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-056 | SAV | Kiểm tra Số tiền giải phóng | Số tiền giải phóng: 0.01 — chấp nhận | FR-SAV-03 | BR-SAV-11 | DC-SAV-10 | — | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-057 | SAV | Kiểm tra Số tiền giải phóng | Số tiền giải phóng: 9999999999999.99 — chấp nhận | FR-SAV-03 | BR-SAV-11 | DC-SAV-10 | — | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-058 | SAV | Kiểm tra Số tiền giải phóng | Số tiền giải phóng: thiếu — từ chối, không đổi dữ liệu | FR-SAV-03 | BR-SAV-11 | DC-SAV-10 | — | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-059 | SAV | Kiểm tra Số tiền giải phóng | Số tiền giải phóng: 0 — từ chối, không đổi dữ liệu | FR-SAV-03 | BR-SAV-11 | DC-SAV-10 | — | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-060 | SAV | Kiểm tra Số tiền giải phóng | Số tiền giải phóng: -1 — từ chối, không đổi dữ liệu | FR-SAV-03 | BR-SAV-11 | DC-SAV-10 | — | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-061 | SAV | Kiểm tra Số tiền giải phóng | Số tiền giải phóng: 0.001 — từ chối, không đổi dữ liệu | FR-SAV-03 | BR-SAV-11 | DC-SAV-10 | — | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-062 | SAV | Kiểm tra Số tiền giải phóng | Số tiền giải phóng: 10000000000000 — từ chối, không đổi dữ liệu | FR-SAV-03 | BR-SAV-11 | DC-SAV-10 | — | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-063 | SAV | Giải phóng | Giải phóng một phần khoản gốc | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-064 | SAV | Giải phóng | Giải phóng đúng phần còn lại | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-065 | SAV | Giải phóng | Giải phóng vượt phần còn lại 0.01 bị từ chối | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-066 | SAV | Giải phóng | Giải phóng nhiều lần tổng bằng khoản gốc | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-067 | SAV | Giải phóng | Giải phóng nhiều lần tổng vượt khoản gốc bị từ chối | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-068 | SAV | Giải phóng | Không thay nguồn giải phóng | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-069 | SAV | Giải phóng | Giải phóng mục tiêu hoàn thành bị từ chối | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-070 | SAV | Giải phóng | Giải phóng mục tiêu hủy bị từ chối | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-071 | SAV | Giải phóng | Giải phóng tăng khả dụng không tạo thu nhập | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-072 | SAV | Giải phóng | Giữ nguyên khoản đóng góp gốc | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-073 | SAV | Giải phóng | Giải phóng đồng thời không vượt khoản gốc | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-074 | SAV | Lịch sử | Hiển thị khoản đóng góp gốc | FR-SAV-04 | BR-SAV-31 | — | — | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-075 | SAV | Lịch sử | Hiển thị từng khoản giải phóng liên kết đúng khoản gốc | FR-SAV-04 | BR-SAV-31 | — | — | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-076 | SAV | Lịch sử | Không đọc lịch sử mục tiêu người khác | FR-SAV-04 | BR-SAV-31 | — | — | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-077 | SAV | Tiến độ | Chưa đóng góp thì tích lũy 0 | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-078 | SAV | Tiến độ | Tích lũy bằng đóng góp trừ giải phóng | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-079 | SAV | Tiến độ | Thiếu bằng mục tiêu trừ tích lũy | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-080 | SAV | Tiến độ | Tỷ lệ cắt phần dư hai chữ số | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-081 | SAV | Tiến độ | Hoàn thành có tiến độ 100% | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-082 | SAV | Tiến độ | Không tự gán saved_amount | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-083 | SAV | Tra cứu | Danh sách đúng chủ | FR-SAV-06, FR-SAV-07 | BR-SAV-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-SAV-084 | SAV | Tra cứu | Chi tiết đúng mục tiêu | FR-SAV-06, FR-SAV-07 | BR-SAV-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-SAV-085 | SAV | Tra cứu | Không đọc mục tiêu người khác | FR-SAV-06, FR-SAV-07 | BR-SAV-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-SAV-086 | SAV | Sửa mục tiêu | Sửa mục tiêu đang thực hiện | FR-SAV-08 | BR-SAV-16, BR-SAV-17 | — | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-087 | SAV | Sửa mục tiêu | Tăng số tiền mục tiêu | FR-SAV-08 | BR-SAV-16, BR-SAV-17 | — | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-088 | SAV | Sửa mục tiêu | Giảm mục tiêu bằng tích lũy | FR-SAV-08 | BR-SAV-16, BR-SAV-17 | — | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-089 | SAV | Sửa mục tiêu | Giảm dưới tích lũy bị từ chối | FR-SAV-08 | BR-SAV-16, BR-SAV-17 | — | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-090 | SAV | Sửa mục tiêu | Không sửa mục tiêu hoàn thành | FR-SAV-08 | BR-SAV-16, BR-SAV-17 | — | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-091 | SAV | Sửa mục tiêu | Không sửa mục tiêu hủy | FR-SAV-08 | BR-SAV-16, BR-SAV-17 | — | — | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-092 | SAV | Hủy mục tiêu | Hủy đang thực hiện giải phóng toàn bộ | FR-SAV-09 | BR-SAV-24, BR-SAV-28 | — | NFR-REL-02 | RSK-SAV-06 | P1 | I | FUN |
+| COND-SAV-093 | SAV | Hủy mục tiêu | Hủy nhiều nguồn giải phóng đúng từng nguồn | FR-SAV-09 | BR-SAV-24, BR-SAV-28 | — | NFR-REL-02 | RSK-SAV-06 | P1 | I | FUN |
+| COND-SAV-094 | SAV | Hủy mục tiêu | Hủy lại không giải phóng trùng | FR-SAV-09 | BR-SAV-24, BR-SAV-28 | — | NFR-REL-02 | RSK-SAV-06 | P1 | I | FUN |
+| COND-SAV-095 | SAV | Hủy mục tiêu | Không hủy mục tiêu hoàn thành | FR-SAV-09 | BR-SAV-24, BR-SAV-28 | — | NFR-REL-02 | RSK-SAV-06 | P1 | I | FUN |
+| COND-SAV-096 | SAV | Hủy mục tiêu | Hủy không tạo thu nhập | FR-SAV-09 | BR-SAV-24, BR-SAV-28 | — | NFR-REL-02 | RSK-SAV-06 | P1 | I | FUN |
+| COND-SAV-097 | SAV | Mức tiết kiệm mỗi ngày | Tính phần thiếu chia ngày còn lại bao gồm hôm nay | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-098 | SAV | Mức tiết kiệm mỗi ngày | Hạn hôm nay tính một ngày | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-099 | SAV | Mức tiết kiệm mỗi ngày | Không deadline trả null | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-100 | SAV | Mức tiết kiệm mỗi ngày | Quá hạn trả null | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-101 | SAV | Mức tiết kiệm mỗi ngày | Đã kết thúc trả null | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-102 | SAV | Mức tiết kiệm mỗi ngày | Làm tròn lên hai chữ số | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-103 | SAV | Khả thi | Đạt mục tiêu ưu tiên TARGET_REACHED | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
+| COND-SAV-104 | SAV | Khả thi | Chưa đủ và quá hạn OVERDUE | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
+| COND-SAV-105 | SAV | Khả thi | Phân bổ vượt hạn mức NOT_FEASIBLE | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
+| COND-SAV-106 | SAV | Khả thi | Khả dụng âm AT_RISK | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
+| COND-SAV-107 | SAV | Khả thi | Phân bổ bằng hạn mức và khả dụng 0 | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
+| COND-SAV-108 | SAV | Khả thi | Nhiều ngân sách ưu tiên NOT_FEASIBLE | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
+| COND-SAV-109 | SAV | Khả thi | Nhiều ngân sách ưu tiên AT_RISK nếu không có NOT_FEASIBLE | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
+| COND-SAV-110 | SAV | Khả thi | Không ngân sách không suy diễn khả thi dòng tiền | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
+| COND-SAV-111 | SAV | Khả thi | Đánh giá có xét thu nhập dự kiến | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
+| COND-SAV-112 | SAV | Khả thi | Đánh giá có xét chi phí định kỳ | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
+| COND-SAV-113 | SAV | Khả thi | Cảnh báo quá hạn | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
+| COND-SAV-114 | SAV | Khả thi | Cảnh báo không khả thi | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
+| COND-SAV-115 | SAV | Khả thi | Cảnh báo rủi ro | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
+| COND-SAV-116 | SAV | Đề xuất | Đề xuất phù hợp trạng thái | FR-SAV-13 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-07 | P2 | I | FUN |
+| COND-SAV-117 | SAV | Đề xuất | Đề xuất điều chỉnh hạn hoặc mục tiêu | FR-SAV-13 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-07 | P2 | I | FUN |
+| COND-SAV-118 | SAV | Đề xuất | Ưu tiên giảm WANT trước ESSENTIAL | FR-SAV-13 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-07 | P2 | I | FUN |
+| COND-SAV-119 | SAV | Hoàn thành | Chưa đủ tiền bị từ chối | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-120 | SAV | Hoàn thành | Đủ tiền xác nhận hoàn thành | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-121 | SAV | Hoàn thành | Thiếu mảng expenses bị từ chối | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-122 | SAV | Hoàn thành | Mảng expenses rỗng bị từ chối | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-123 | SAV | Hoàn thành | Một khoản chi hợp lệ | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-124 | SAV | Hoàn thành | Nhiều khoản chi hợp lệ | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-125 | SAV | Hoàn thành | Chi đúng bằng tích lũy | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-126 | SAV | Hoàn thành | Chi ít hơn tích lũy giải phóng dư | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-127 | SAV | Hoàn thành | Tổng chi cùng nguồn vượt dành riêng bị từ chối | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-128 | SAV | Hoàn thành | Chi nhiều nguồn đúng từng nguồn | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-129 | SAV | Hoàn thành | Xác nhận lại không tạo trùng | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-130 | SAV | Hoàn thành | Xác nhận đồng thời không tạo trùng | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-131 | SAV | Hoàn thành | Lỗi một khoản chi rollback toàn bộ | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-132 | SAV | Hoàn thành | Lỗi giải phóng rollback toàn bộ | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-133 | SAV | Kiểm tra Nguồn chi hoàn thành | Nguồn chi hoàn thành: hợp lệ — chấp nhận | FR-SAV-14 | — | DC-SAV-14 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-134 | SAV | Kiểm tra Nguồn chi hoàn thành | Nguồn chi hoàn thành: thiếu — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-14 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-135 | SAV | Kiểm tra Nguồn chi hoàn thành | Nguồn chi hoàn thành: 0 — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-14 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-136 | SAV | Kiểm tra Nguồn chi hoàn thành | Nguồn chi hoàn thành: khác chủ — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-14 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-137 | SAV | Kiểm tra Danh mục chi hoàn thành | Danh mục chi hoàn thành: danh mục chi hợp lệ — chấp nhận | FR-SAV-14 | — | DC-SAV-15 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-138 | SAV | Kiểm tra Danh mục chi hoàn thành | Danh mục chi hoàn thành: thiếu — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-15 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-139 | SAV | Kiểm tra Danh mục chi hoàn thành | Danh mục chi hoàn thành: 0 — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-15 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-140 | SAV | Kiểm tra Danh mục chi hoàn thành | Danh mục chi hoàn thành: khác chủ — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-15 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-141 | SAV | Kiểm tra Danh mục chi hoàn thành | Danh mục chi hoàn thành: sai loại — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-15 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-142 | SAV | Kiểm tra Số tiền chi hoàn thành | Số tiền chi hoàn thành: 0.01 — chấp nhận | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-143 | SAV | Kiểm tra Số tiền chi hoàn thành | Số tiền chi hoàn thành: 9999999999999.99 — chấp nhận | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-144 | SAV | Kiểm tra Số tiền chi hoàn thành | Số tiền chi hoàn thành: thiếu — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-145 | SAV | Kiểm tra Số tiền chi hoàn thành | Số tiền chi hoàn thành: 0 — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-146 | SAV | Kiểm tra Số tiền chi hoàn thành | Số tiền chi hoàn thành: -1 — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-147 | SAV | Kiểm tra Số tiền chi hoàn thành | Số tiền chi hoàn thành: 0.001 — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-148 | SAV | Kiểm tra Số tiền chi hoàn thành | Số tiền chi hoàn thành: 10000000000000 — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-16 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-149 | SAV | Kiểm tra Ngày chi hoàn thành | Ngày chi hoàn thành: bỏ trống — chấp nhận | FR-SAV-14 | — | DC-SAV-17 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-150 | SAV | Kiểm tra Ngày chi hoàn thành | Ngày chi hoàn thành: ngày hợp lệ — chấp nhận | FR-SAV-14 | — | DC-SAV-17 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-151 | SAV | Kiểm tra Ngày chi hoàn thành | Ngày chi hoàn thành: sai định dạng — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-17 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-152 | SAV | Kiểm tra Ghi chú chi hoàn thành | Ghi chú chi hoàn thành: bỏ trống — chấp nhận | FR-SAV-14 | — | DC-SAV-18 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-153 | SAV | Kiểm tra Ghi chú chi hoàn thành | Ghi chú chi hoàn thành: chuỗi — chấp nhận | FR-SAV-14 | — | DC-SAV-18 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-154 | SAV | Kiểm tra Ghi chú chi hoàn thành | Ghi chú chi hoàn thành: số — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-18 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-155 | SAV | Kiểm tra Ghi chú chi hoàn thành | Ghi chú chi hoàn thành: mảng — từ chối, không đổi dữ liệu | FR-SAV-14 | — | DC-SAV-18 | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-156 | SAV | Kiểm tra page | page: bỏ trống — chấp nhận | FR-SAV-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-157 | SAV | Kiểm tra page | page: 1 — chấp nhận | FR-SAV-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-158 | SAV | Kiểm tra page | page: 0 — từ chối, không đổi dữ liệu | FR-SAV-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-159 | SAV | Kiểm tra page | page: -1 — từ chối, không đổi dữ liệu | FR-SAV-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-160 | SAV | Kiểm tra page | page: 1.5 — từ chối, không đổi dữ liệu | FR-SAV-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-161 | SAV | Kiểm tra page | page: abc — từ chối, không đổi dữ liệu | FR-SAV-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-162 | SAV | Kiểm tra per_page | per_page: bỏ trống — chấp nhận | FR-SAV-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-163 | SAV | Kiểm tra per_page | per_page: 1 — chấp nhận | FR-SAV-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-164 | SAV | Kiểm tra per_page | per_page: 50 — chấp nhận | FR-SAV-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-165 | SAV | Kiểm tra per_page | per_page: 100 — chấp nhận | FR-SAV-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-166 | SAV | Kiểm tra per_page | per_page: 0 — từ chối, không đổi dữ liệu | FR-SAV-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-167 | SAV | Kiểm tra per_page | per_page: -1 — từ chối, không đổi dữ liệu | FR-SAV-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-168 | SAV | Kiểm tra per_page | per_page: 101 — từ chối, không đổi dữ liệu | FR-SAV-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-169 | SAV | Kiểm tra per_page | per_page: 1.5 — từ chối, không đổi dữ liệu | FR-SAV-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-170 | SAV | Kiểm tra per_page | per_page: abc — từ chối, không đổi dữ liệu | FR-SAV-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-171 | SAV | Phân trang | Trang kế tiếp không trùng bản ghi | FR-SAV-06 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-172 | SAV | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-SAV-06 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-SAV-173 | SAV | Trường hệ thống | Tạo đối tượng với user_id do client tự gán bị từ chối, không đổi dữ liệu | FR-SAV-01 | — | DC-COM-02 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-SAV-174 | SAV | Trường hệ thống | Tạo đối tượng với status do client tự gán bị từ chối, không đổi dữ liệu | FR-SAV-01 | — | DC-COM-06 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-SAV-175 | SAV | Trường hệ thống | Tạo đối tượng với goal_id do client tự gán bị từ chối, không đổi dữ liệu | FR-SAV-01 | — | DC-COM-03 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-SAV-176 | SAV | Trường hệ thống | Tạo đối tượng với saved_amount do client tự gán bị từ chối, không đổi dữ liệu | FR-SAV-01 | — | DC-COM-07 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-SAV-177 | SAV | Trường hệ thống | Tự gán entry_type khi đóng góp bị từ chối | FR-SAV-02 | — | DC-COM-07 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-178 | SAV | Trường hệ thống | Tự gán source_contribution_id khi đóng góp bị từ chối | FR-SAV-02 | — | DC-COM-07 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-179 | SAV | Trường hệ thống | Tự gán goal_id trong body đóng góp bị từ chối | FR-SAV-02 | — | DC-COM-07 | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-180 | SAV | Xác thực API | Không token bị từ chối | FR-SAV-06 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-SAV-181 | SAV | Xác thực API | Token không hợp lệ bị từ chối | FR-SAV-06 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-SAV-182 | SAV | Xác thực API | Token thu hồi bị từ chối | FR-SAV-06 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 
 ### RPT
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-FR-RPT-01-01 | RPT | Xem tổng quan tài sản — Xem tài sản và số dư nguồn tiền | Tổng quan khớp tổng tài sản và số dư nguồn. | FR-RPT-01 | BR-RPT-01 | — | — | RSK-ACC-02, RSK-PER-01 | P1 | Hệ thống | Chức năng |
-| COND-FR-RPT-02-01 | RPT | Thống kê thu nhập — Tổng hợp khoản thu theo kỳ | Tổng thu nhập đúng giao dịch thu nhập có hiệu lực trong kỳ. | FR-RPT-02 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-06 | — | — | RSK-RPT-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-RPT-03-01 | RPT | Thống kê chi tiêu — Tổng hợp khoản chi theo kỳ | Tổng chi tiêu đúng giao dịch chi tiêu có hiệu lực trong kỳ. | FR-RPT-03 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-05, BR-RPT-06 | — | — | RSK-RPT-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-RPT-04-01 | RPT | Tính dòng tiền thuần — Tính chênh lệch thu nhập và chi tiêu | Dòng tiền thuần = thu nhập − chi tiêu. | FR-RPT-04 | BR-RPT-01, BR-RPT-03, BR-RPT-06, BR-RPT-07 | — | — | RSK-RPT-01 | P2 | Hệ thống | Chức năng |
-| COND-FR-RPT-05-01 | RPT | Xem biểu đồ thu chi — So sánh thu và chi theo thời gian | Biểu đồ thu chi khớp số liệu theo kỳ. | FR-RPT-05 | BR-RPT-01, BR-RPT-02, BR-RPT-03 | DC-RPT-03 | — | RSK-RPT-04 | P3 | Hệ thống | Chức năng |
-| COND-FR-RPT-06-01 | RPT | Phân tích giao dịch theo danh mục — Xem cơ cấu và tỷ trọng theo danh mục | Phân tích danh mục khớp giao dịch, không cộng trùng cha con. | FR-RPT-06 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-08, BR-RPT-09 | DC-RPT-04 | — | RSK-RPT-02, RSK-RPT-04 | P2 | Hệ thống | Chức năng |
-| COND-FR-RPT-08-01 | RPT | Lựa chọn kỳ báo cáo — Chọn ngày, tuần, tháng hoặc năm | Chọn kỳ ngày, tuần, tháng, năm | FR-RPT-08 | BR-RPT-01, BR-RPT-02 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-RPT-08-02 | RPT | Lựa chọn kỳ báo cáo — Chọn ngày, tuần, tháng hoặc năm | số liệu đúng khoảng kỳ. | FR-RPT-08 | BR-RPT-01, BR-RPT-02 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | Hệ thống | Chức năng |
-| COND-FR-RPT-09-01 | RPT | Xem tổng quan sử dụng ngân sách — Xem mức sử dụng hạn mức ngân sách | Tổng quan ngân sách khớp hạn mức, đã chi và tỷ lệ. | FR-RPT-09 | BR-RPT-01, BR-RPT-10 | — | — | RSK-RPT-04 | P3 | Hệ thống | Chức năng |
-| COND-FR-RPT-10-01 | RPT | Xem tổng quan mục tiêu tiết kiệm — Xem tiến độ các mục tiêu | Tổng quan mục tiêu khớp tiến độ và trạng thái. | FR-RPT-10 | BR-RPT-01, BR-RPT-11 | — | — | RSK-RPT-04 | P3 | Hệ thống | Chức năng |
-| COND-FR-RPT-11-01 | RPT | Xem biểu đồ tiến độ tiết kiệm — Trực quan hóa tiến độ tiết kiệm | Biểu đồ tiến độ khớp tỷ lệ từng mục tiêu. | FR-RPT-11 | BR-RPT-01, BR-RPT-11 | — | — | RSK-RPT-04 | P3 | Hệ thống | Chức năng |
-| COND-BR-RPT-01-01 | RPT | Phạm vi dữ liệu báo cáo | Chỉ sử dụng dữ liệu thuộc người dùng đang tra cứu. | FR-RPT-01, FR-RPT-02, FR-RPT-03, FR-RPT-04, FR-RPT-05, FR-RPT-06, FR-RPT-08, FR-RPT-09, FR-RPT-10, FR-RPT-11 | BR-RPT-01 | — | — | RSK-RPT-01, RSK-SEC-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-RPT-02-01 | RPT | Kỳ báo cáo | Số liệu theo kỳ phải nằm trong khoảng thời gian báo cáo tương ứng. | FR-RPT-02, FR-RPT-03, FR-RPT-05, FR-RPT-06, FR-RPT-08 | BR-RPT-02 | — | — | RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-RPT-03-01 | RPT | Giao dịch được thống kê | Báo cáo thu chi thực tế chỉ dùng giao dịch có hiệu lực, không gồm giao dịch hủy hoặc tương lai chưa đến hạn. | FR-RPT-02, FR-RPT-03, FR-RPT-04, FR-RPT-05, FR-RPT-06 | BR-RPT-03 | — | — | RSK-RPT-01, RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-RPT-04-01 | RPT | Xác định tổng thu nhập | Tổng thu nhập bằng tổng giao dịch thu nhập có hiệu lực trong kỳ. | FR-RPT-02 | BR-RPT-04 | — | — | RSK-RPT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-RPT-05-01 | RPT | Xác định tổng chi tiêu | Tổng chi tiêu bằng tổng giao dịch chi tiêu có hiệu lực trong kỳ. | FR-RPT-03 | BR-RPT-05 | — | — | RSK-RPT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-RPT-06-01 | RPT | Loại trừ chuyển tiền nội bộ | Chuyển tiền nội bộ không tính vào tổng thu nhập hoặc chi tiêu. | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-06 | — | — | RSK-RPT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-RPT-07-01 | RPT | Xác định dòng tiền thuần | Dòng tiền thuần bằng tổng thu nhập trừ tổng chi tiêu trong kỳ. | FR-RPT-04 | BR-RPT-07 | — | — | RSK-RPT-01, RSK-RPT-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-RPT-08-01 | RPT | Tổng hợp theo danh mục | Chỉ giao dịch ở cha | FR-RPT-06 | BR-RPT-08 | — | — | RSK-RPT-02, RSK-RPT-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-RPT-08-02 | RPT | Tổng hợp theo danh mục | chỉ ở con | FR-RPT-06 | BR-RPT-08 | — | — | RSK-RPT-02, RSK-RPT-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-RPT-08-03 | RPT | Tổng hợp theo danh mục | giao dịch ở cả cha và con | FR-RPT-06 | BR-RPT-08 | — | — | RSK-RPT-02, RSK-RPT-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-RPT-09-01 | RPT | Tỷ trọng theo danh mục | Tỷ trọng bằng giá trị giao dịch thuộc danh mục trên tổng giao dịch cùng loại trong kỳ. | FR-RPT-06 | BR-RPT-09 | — | — | RSK-RPT-02, RSK-RPT-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-RPT-10-01 | RPT | Nhất quán số liệu ngân sách | Số liệu sử dụng ngân sách trong báo cáo phải nhất quán với nghiệp vụ quản lý ngân sách. | FR-RPT-09 | BR-RPT-10 | — | — | RSK-RPT-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-BR-RPT-11-01 | RPT | Nhất quán số liệu tiết kiệm | Số liệu tích lũy và tiến độ báo cáo phải nhất quán với nghiệp vụ quản lý mục tiêu tiết kiệm. | FR-RPT-10, FR-RPT-11 | BR-RPT-11 | — | — | RSK-RPT-04 | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-01-01 | RPT | Ngày bắt đầu (date_from) | Bỏ trống trường | FR-RPT-08 | — | DC-RPT-01 | — | RSK-RPT-01, RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-01-02 | RPT | Ngày bắt đầu (date_from) | Cung cấp giá trị hợp lệ | FR-RPT-08 | — | DC-RPT-01 | — | RSK-RPT-01, RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-01-03 | RPT | Ngày bắt đầu (date_from) | Ngày hợp lệ | FR-RPT-08 | — | DC-RPT-01 | — | RSK-RPT-01, RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-01-04 | RPT | Ngày bắt đầu (date_from) | Ngày không tồn tại | FR-RPT-08 | — | DC-RPT-01 | — | RSK-RPT-01, RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-01-05 | RPT | Ngày bắt đầu (date_from) | Sai định dạng ngày | FR-RPT-08 | — | DC-RPT-01 | — | RSK-RPT-01, RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-02-01 | RPT | Ngày kết thúc (date_to) | Bỏ trống trường | FR-RPT-08 | — | DC-RPT-02 | — | RSK-RPT-01, RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-02-02 | RPT | Ngày kết thúc (date_to) | Cung cấp giá trị hợp lệ | FR-RPT-08 | — | DC-RPT-02 | — | RSK-RPT-01, RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-02-03 | RPT | Ngày kết thúc (date_to) | Ngày hợp lệ | FR-RPT-08 | — | DC-RPT-02 | — | RSK-RPT-01, RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-02-04 | RPT | Ngày kết thúc (date_to) | Ngày không tồn tại | FR-RPT-08 | — | DC-RPT-02 | — | RSK-RPT-01, RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-02-05 | RPT | Ngày kết thúc (date_to) | Sai định dạng ngày | FR-RPT-08 | — | DC-RPT-02 | — | RSK-RPT-01, RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-02-06 | RPT | Ngày kết thúc (date_to) | Ngày kết thúc trước ngày bắt đầu | FR-RPT-08 | — | DC-RPT-02 | — | RSK-RPT-01, RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-02-07 | RPT | Ngày kết thúc (date_to) | Bằng ngày bắt đầu | FR-RPT-08 | — | DC-RPT-02 | — | RSK-RPT-01, RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-02-08 | RPT | Ngày kết thúc (date_to) | Sau ngày bắt đầu | FR-RPT-08 | — | DC-RPT-02 | — | RSK-RPT-01, RSK-RPT-03 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-03-01 | RPT | Đơn vị tổng hợp (group_by) | Giá trị day | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03, RSK-RPT-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-03-02 | RPT | Đơn vị tổng hợp (group_by) | Giá trị month | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03, RSK-RPT-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-03-03 | RPT | Đơn vị tổng hợp (group_by) | Giá trị year | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03, RSK-RPT-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-03-04 | RPT | Đơn vị tổng hợp (group_by) | Giá trị ngoài tập cho phép | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03, RSK-RPT-04 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-04-01 | RPT | Loại giao dịch (type) | Giá trị INCOME | FR-RPT-06 | — | DC-RPT-04 | — | RSK-RPT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-04-02 | RPT | Loại giao dịch (type) | Giá trị EXPENSE | FR-RPT-06 | — | DC-RPT-04 | — | RSK-RPT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-RPT-04-03 | RPT | Loại giao dịch (type) | Giá trị ngoài tập cho phép | FR-RPT-06 | — | DC-RPT-04 | — | RSK-RPT-01 | P2 | Đơn vị; Tích hợp | Chức năng |
+| COND-RPT-001 | RPT | Tổng quan | Tổng số dư nguồn ACTIVE | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-002 | RPT | Tổng quan | Tổng dành riêng đúng nguồn ACTIVE | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-003 | RPT | Tổng quan | Tổng khả dụng bằng số dư trừ dành riêng | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-004 | RPT | Tổng quan | Đổi kỳ không đổi snapshot hiện tại | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-005 | RPT | Tổng quan | Không có nguồn phù hợp trả 0 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-006 | RPT | Thu chi thực tế | Thu trong kỳ được cộng | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-007 | RPT | Thu chi thực tế | Chi trong kỳ được cộng | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-008 | RPT | Thu chi thực tế | Thu ngoài kỳ bị loại | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-009 | RPT | Thu chi thực tế | Chi ngoài kỳ bị loại | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-010 | RPT | Thu chi thực tế | Giao dịch hủy bị loại | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-011 | RPT | Thu chi thực tế | Giao dịch tương lai bị loại | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-012 | RPT | Thu chi thực tế | Chuyển nội bộ bị loại | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-013 | RPT | Thu chi thực tế | Giao dịch nguồn ngừng vẫn được tính | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-014 | RPT | Thu chi thực tế | Giao dịch danh mục ngừng vẫn được tính | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-015 | RPT | Thu chi thực tế | Dữ liệu người khác bị loại | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-016 | RPT | Thu chi thực tế | Dòng tiền thuần dương | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-017 | RPT | Thu chi thực tế | Dòng tiền thuần âm | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-018 | RPT | Thu chi thực tế | Dòng tiền thuần bằng 0 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-019 | RPT | Biểu đồ | Kỳ ngày tổng hợp theo ngày | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-020 | RPT | Biểu đồ | Kỳ tuần tổng hợp theo ngày | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-021 | RPT | Biểu đồ | Kỳ tháng tổng hợp theo ngày | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-022 | RPT | Biểu đồ | Kỳ năm tổng hợp theo tháng | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-023 | RPT | Biểu đồ | Ngày không giao dịch có điểm 0 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-024 | RPT | Biểu đồ | Kỳ rỗng có chuỗi 0 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-025 | RPT | Cơ cấu danh mục | Chỉ có giao dịch cha | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-026 | RPT | Cơ cấu danh mục | Chỉ có giao dịch con | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-027 | RPT | Cơ cấu danh mục | Có cả cha và con không cộng trùng | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-028 | RPT | Cơ cấu danh mục | Nhiều con cùng cha | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-029 | RPT | Cơ cấu danh mục | Tách giá trị trực tiếp và tổng hợp | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-030 | RPT | Cơ cấu danh mục | Tỷ trọng cắt phần dư hai chữ số | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-031 | RPT | Cơ cấu danh mục | Tổng bằng 0 trả tỷ trọng 0 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-032 | RPT | Cơ cấu danh mục | API thống kê thu nhập | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-033 | RPT | Cơ cấu danh mục | API thống kê chi tiêu | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-034 | RPT | Kỳ báo cáo | Ngày theo múi giờ nghiệp vụ | FR-RPT-08 | BR-RPT-12 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-035 | RPT | Kỳ báo cáo | Tuần thứ Hai đến Chủ nhật | FR-RPT-08 | BR-RPT-12 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-036 | RPT | Kỳ báo cáo | Tháng 28 ngày | FR-RPT-08 | BR-RPT-12 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-037 | RPT | Kỳ báo cáo | Tháng nhuận 29 ngày | FR-RPT-08 | BR-RPT-12 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-038 | RPT | Kỳ báo cáo | Tháng 30 ngày | FR-RPT-08 | BR-RPT-12 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-039 | RPT | Kỳ báo cáo | Tháng 31 ngày | FR-RPT-08 | BR-RPT-12 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-040 | RPT | Kỳ báo cáo | Năm qua ranh giới tháng 12 | FR-RPT-08 | BR-RPT-12 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-041 | RPT | Kỳ báo cáo | Giao dịch đúng đầu kỳ | FR-RPT-08 | BR-RPT-12 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-042 | RPT | Kỳ báo cáo | Giao dịch đúng cuối kỳ | FR-RPT-08 | BR-RPT-12 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-043 | RPT | Kỳ báo cáo | Không nhập ngày bắt đầu mặc định đầu tháng | FR-RPT-08 | BR-RPT-12 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-044 | RPT | Kỳ báo cáo | Không nhập ngày kết thúc mặc định hôm nay | FR-RPT-08 | BR-RPT-12 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-045 | RPT | Kỳ báo cáo | Ngày kết thúc trước bắt đầu bị từ chối | FR-RPT-08 | BR-RPT-12 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-046 | RPT | Kiểm tra group_by | group_by: day — chấp nhận | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-047 | RPT | Kiểm tra group_by | group_by: month — chấp nhận | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-048 | RPT | Kiểm tra group_by | group_by: year — chấp nhận | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-049 | RPT | Kiểm tra group_by | group_by: bỏ trống — chấp nhận | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-050 | RPT | Kiểm tra group_by | group_by: ngoài enum — từ chối, không đổi dữ liệu | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-051 | RPT | Kiểm tra type | type: INCOME — chấp nhận | FR-RPT-06 | — | DC-RPT-04 | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-052 | RPT | Kiểm tra type | type: EXPENSE — chấp nhận | FR-RPT-06 | — | DC-RPT-04 | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-053 | RPT | Kiểm tra type | type: bỏ trống — chấp nhận | FR-RPT-06 | — | DC-RPT-04 | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-054 | RPT | Kiểm tra type | type: TRANSFER — từ chối, không đổi dữ liệu | FR-RPT-06 | — | DC-RPT-04 | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-055 | RPT | Kiểm tra type | type: ngoài enum — từ chối, không đổi dữ liệu | FR-RPT-06 | — | DC-RPT-04 | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-056 | RPT | Kiểm tra Khoảng ngày đủ hai mốc | Khoảng ngày đủ hai mốc: 3659 ngày — chấp nhận | FR-RPT-08 | — | DC-RPT-05 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-057 | RPT | Kiểm tra Khoảng ngày đủ hai mốc | Khoảng ngày đủ hai mốc: 3660 ngày — chấp nhận | FR-RPT-08 | — | DC-RPT-05 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-058 | RPT | Kiểm tra Khoảng ngày đủ hai mốc | Khoảng ngày đủ hai mốc: 3661 ngày — từ chối, không đổi dữ liệu | FR-RPT-08 | — | DC-RPT-05 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-059 | RPT | Báo cáo ngân sách | Ngân sách giao với kỳ được đưa vào | FR-RPT-09 | BR-RPT-10, BR-RPT-24 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-060 | RPT | Báo cáo ngân sách | Ngân sách ngoài kỳ bị loại | FR-RPT-09 | BR-RPT-10, BR-RPT-24 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-061 | RPT | Báo cáo ngân sách | Số liệu theo kỳ riêng của ngân sách | FR-RPT-09 | BR-RPT-10, BR-RPT-24 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-062 | RPT | Báo cáo ngân sách | Số liệu khớp màn hình ngân sách | FR-RPT-09 | BR-RPT-10, BR-RPT-24 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-063 | RPT | Báo cáo mục tiêu | Tiến độ từng mục tiêu khớp nghiệp vụ | FR-RPT-10, FR-RPT-11 | BR-RPT-11 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-064 | RPT | Báo cáo mục tiêu | Biểu đồ khớp tỷ lệ | FR-RPT-10, FR-RPT-11 | BR-RPT-11 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-065 | RPT | Báo cáo mục tiêu | Trạng thái khớp chi tiết | FR-RPT-10, FR-RPT-11 | BR-RPT-11 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-066 | RPT | Giao dịch gần đây | Không giao dịch hiển thị rỗng | FR-RPT-13 | BR-RPT-18 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-067 | RPT | Giao dịch gần đây | Một giao dịch hiển thị đúng | FR-RPT-13 | BR-RPT-18 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-068 | RPT | Giao dịch gần đây | Hơn năm giao dịch chỉ hiện tối đa năm | FR-RPT-13 | BR-RPT-18 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-069 | RPT | Giao dịch gần đây | Giao dịch tương lai bị loại | FR-RPT-13 | BR-RPT-18 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-070 | RPT | Giao dịch gần đây | Giao dịch hủy bị loại | FR-RPT-13 | BR-RPT-18 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-071 | RPT | Kỳ sắp tới | Có kỳ sắp tới hiển thị đúng | FR-RPT-14 | BR-RPT-19 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-072 | RPT | Kỳ sắp tới | Có kỳ đến hạn hiển thị đúng | FR-RPT-14 | BR-RPT-19 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-073 | RPT | Kỳ sắp tới | Có kỳ quá hạn hiển thị đúng | FR-RPT-14 | BR-RPT-19 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-074 | RPT | Kỳ sắp tới | Hơn ba kỳ chỉ hiển thị tối đa ba | FR-RPT-14 | BR-RPT-19 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-075 | RPT | Kỳ sắp tới | Không có kỳ đã tạo sử dụng dự báo | FR-RPT-14 | BR-RPT-19 | — | — | RSK-RPT-04 | P3 | I,S | FUN |
+| COND-RPT-076 | RPT | Dòng tiền nguồn | Thu đúng nguồn | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-077 | RPT | Dòng tiền nguồn | Chi đúng nguồn | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-078 | RPT | Dòng tiền nguồn | Chuyển vào đúng nguồn đích | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-079 | RPT | Dòng tiền nguồn | Chuyển ra đúng nguồn đi | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-080 | RPT | Dòng tiền nguồn | Không trộn chuyển với thu chi | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-081 | RPT | Định kỳ thực tế và dự báo | Kỳ xác nhận có hiệu lực thuộc thực tế | FR-RPT-16 | BR-RPT-21 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-082 | RPT | Định kỳ thực tế và dự báo | Kỳ chưa thực hiện không thuộc thực tế | FR-RPT-16 | BR-RPT-21 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-083 | RPT | Định kỳ thực tế và dự báo | Dự báo tách khỏi thực tế | FR-RPT-16 | BR-RPT-21 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-084 | RPT | Biến động tích lũy | Có số tích lũy trước kỳ | FR-RPT-17 | BR-RPT-22 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-085 | RPT | Biến động tích lũy | Đóng góp trong kỳ tăng chuỗi | FR-RPT-17 | BR-RPT-22 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-086 | RPT | Biến động tích lũy | Giải phóng trong kỳ giảm chuỗi | FR-RPT-17 | BR-RPT-22 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-087 | RPT | Biến động tích lũy | Không phát sinh giữ giá trị trước đó | FR-RPT-17 | BR-RPT-22 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-088 | RPT | Cảnh báo | Cảnh báo ngân sách | FR-RPT-18 | BR-RPT-23 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-089 | RPT | Cảnh báo | Cảnh báo mục tiêu | FR-RPT-18 | BR-RPT-23 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-090 | RPT | Cảnh báo | Cảnh báo thiếu hụt định kỳ | FR-RPT-18 | BR-RPT-23 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-091 | RPT | Cảnh báo | Cảnh báo thiếu hụt dành riêng | FR-RPT-18 | BR-RPT-23 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-092 | RPT | Cảnh báo | Không có cảnh báo trả rỗng | FR-RPT-18 | BR-RPT-23 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-093 | RPT | Xác thực API | Không token bị từ chối | FR-RPT-01 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-RPT-094 | RPT | Xác thực API | Token không hợp lệ bị từ chối | FR-RPT-01 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-RPT-095 | RPT | Xác thực API | Token thu hồi bị từ chối | FR-RPT-01 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 
 ### SEC
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-NFR-SEC-01-01 | SEC | Xác thực truy cập | 100% yêu cầu tài nguyên bảo vệ không có xác thực hợp lệ bị từ chối. | FR-AUT-05, FR-AUT-06 | — | — | NFR-SEC-01 | RSK-AUT-01, RSK-AUT-02, RSK-SEC-01 | P1 | Tích hợp; Hệ thống | Bảo mật |
-| COND-NFR-SEC-02-01 | SEC | Cô lập dữ liệu người dùng | Không đọc, sửa, xóa dữ liệu người dùng khác qua API. | FR-ACC-03, FR-TXN-11 | — | — | NFR-SEC-02 | RSK-SEC-01 | P1 | Tích hợp; Hệ thống | Bảo mật |
-| COND-NFR-SEC-03-01 | SEC | Bảo vệ mật khẩu | Mật khẩu lưu dưới dạng bcrypt, không lưu bản rõ. | FR-AUT-01, FR-AUT-12 | — | — | NFR-SEC-03 | RSK-AUT-01, RSK-SEC-02 | P2 | Tích hợp; Hệ thống | Bảo mật |
-| COND-NFR-SEC-04-01 | SEC | Mã hóa truyền tải | API triển khai sử dụng HTTPS/TLS hợp lệ. | FR-AUT-05 | — | — | NFR-SEC-04 | RSK-SEC-02 | P2 | Tích hợp; Hệ thống | Bảo mật |
-| COND-NFR-SEC-05-01 | SEC | Quản lý phiên | Token sai hoặc đã thu hồi không truy cập tài nguyên bảo vệ. | FR-AUT-11 | — | — | NFR-SEC-05 | RSK-AUT-02 | P2 | Tích hợp; Hệ thống | Bảo mật |
-| COND-NFR-SEC-06-01 | SEC | Kiểm tra đầu vào | Dữ liệu vi phạm DC bị từ chối, không thay đổi dữ liệu nghiệp vụ. | — | — | — | NFR-SEC-06 | RSK-ACC-04, RSK-CAT-01, RSK-CAT-02, RSK-BUD-05, RSK-SEC-03 | P2 | Tích hợp; Hệ thống | Bảo mật |
-| COND-NFR-SEC-07-01 | SEC | Chống SQL injection | Đầu vào thử nghiệm injection không thực thi truy vấn trái phép hoặc lộ dữ liệu. | — | — | — | NFR-SEC-07, NFR-SEC-06 | RSK-SEC-03 | P2 | Tích hợp; Hệ thống | Bảo mật |
-| COND-NFR-SEC-08-01 | SEC | Bảo vệ thông tin nhạy cảm | Response và lỗi không lộ mật khẩu, hash, bí mật máy chủ. | — | — | — | NFR-SEC-08, NFR-SEC-03 | RSK-SEC-02 | P2 | Tích hợp; Hệ thống | Bảo mật |
-| COND-NFR-SEC-09-01 | SEC | Xác thực Google | Token hợp lệ | FR-AUT-02, FR-AUT-06 | — | — | NFR-SEC-09 | RSK-AUT-03 | P2 | Tích hợp; Hệ thống | Bảo mật |
-| COND-NFR-SEC-09-02 | SEC | Xác thực Google | token sai | FR-AUT-02, FR-AUT-06 | — | — | NFR-SEC-09 | RSK-AUT-03 | P2 | Tích hợp; Hệ thống | Bảo mật |
-| COND-NFR-SEC-09-03 | SEC | Xác thực Google | token hết hạn | FR-AUT-02, FR-AUT-06 | — | — | NFR-SEC-09 | RSK-AUT-03 | P2 | Tích hợp; Hệ thống | Bảo mật |
-| COND-NFR-SEC-09-04 | SEC | Xác thực Google | sai audience | FR-AUT-02, FR-AUT-06 | — | — | NFR-SEC-09 | RSK-AUT-03 | P2 | Tích hợp; Hệ thống | Bảo mật |
+| COND-SEC-001 | SEC | Bảo vệ thông tin | Mật khẩu đăng ký lưu bcrypt | — | — | — | NFR-SEC-03, NFR-SEC-04, NFR-SEC-08 | RSK-SEC-02 | P2 | I | SEC |
+| COND-SEC-002 | SEC | Bảo vệ thông tin | Mật khẩu đổi lưu bcrypt | — | — | — | NFR-SEC-03, NFR-SEC-04, NFR-SEC-08 | RSK-SEC-02 | P2 | I | SEC |
+| COND-SEC-003 | SEC | Bảo vệ thông tin | Không lưu mật khẩu bản rõ | — | — | — | NFR-SEC-03, NFR-SEC-04, NFR-SEC-08 | RSK-SEC-02 | P2 | I | SEC |
+| COND-SEC-004 | SEC | Bảo vệ thông tin | API sử dụng HTTPS và chứng chỉ hợp lệ | — | — | — | NFR-SEC-03, NFR-SEC-04, NFR-SEC-08 | RSK-SEC-02 | P2 | I | SEC |
+| COND-SEC-005 | SEC | Bảo vệ thông tin | Response thành công không lộ bí mật | — | — | — | NFR-SEC-03, NFR-SEC-04, NFR-SEC-08 | RSK-SEC-02 | P2 | I | SEC |
+| COND-SEC-006 | SEC | Bảo vệ thông tin | Response lỗi không lộ bí mật | — | — | — | NFR-SEC-03, NFR-SEC-04, NFR-SEC-08 | RSK-SEC-02 | P2 | I | SEC |
+| COND-SEC-007 | SEC | Đầu vào độc hại | Chuỗi injection tại email không thực thi truy vấn trái phép | — | — | — | NFR-SEC-07 | RSK-SEC-03 | P2 | I | SEC |
+| COND-SEC-008 | SEC | Đầu vào độc hại | Chuỗi injection tại ghi chú không thực thi truy vấn trái phép | — | — | — | NFR-SEC-07 | RSK-SEC-03 | P2 | I | SEC |
+| COND-SEC-009 | SEC | Đầu vào độc hại | Chuỗi injection tại bộ lọc không lộ dữ liệu | — | — | — | NFR-SEC-07 | RSK-SEC-03 | P2 | I | SEC |
 
 ### PER
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-NFR-PER-01-01 | PER | Phản hồi thao tác thông thường | p95 ≤ 3 giây đầu cuối ở tải cơ sở. | FR-TXN-11 | — | — | NFR-PER-01 | RSK-PER-01 | P2 | Hệ thống | Hiệu năng |
-| COND-NFR-PER-02-01 | PER | Phản hồi REST API thông thường | p95 ≤ 500 ms ở tải cơ sở. | FR-TXN-11 | — | — | NFR-PER-02 | RSK-PER-01 | P2 | Hệ thống | Hiệu năng |
-| COND-NFR-PER-03-01 | PER | Tải tổng quan sau xác thực | p95 ≤ 2 giây từ xác thực thành công đến tổng quan đầy đủ. | FR-RPT-01 | — | — | NFR-PER-03 | RSK-PER-01 | P2 | Hệ thống | Hiệu năng |
-| COND-NFR-PER-04-01 | PER | Làm mới số dư | ≤ 3 giây sau ghi nhận giao dịch thành công. | FR-TXN-04 | — | — | NFR-PER-04 | RSK-PER-01 | P2 | Hệ thống | Hiệu năng |
-| COND-NFR-PER-05-01 | PER | Tải đồng thời | 10 người dùng đồng thời trong 5 phút, tỷ lệ lỗi ngoài dự kiến ≤ 1% | — | — | — | NFR-PER-05, NFR-REL-01 | RSK-PER-02 | P2 | Hệ thống | Hiệu năng |
-| COND-NFR-PER-05-02 | PER | Tải đồng thời | không mất hoặc trùng dữ liệu. | — | — | — | NFR-PER-05, NFR-REL-01 | RSK-PER-02 | P2 | Hệ thống | Hiệu năng |
-| COND-NFR-PER-06-01 | PER | Thời gian AI phân tích ảnh chuyển khoản | p95 ≤ 60 giây. | FR-TXN-07, FR-TXN-08 | — | — | NFR-PER-06 | RSK-PER-03 | P2 | Hệ thống | Hiệu năng |
+| COND-PER-001 | PER | Thời gian đầu cuối | p95 thao tác thông thường không quá 3 giây | — | — | — | NFR-PER-01 | RSK-PER-01 | P2 | S | PER |
+| COND-PER-002 | PER | Thời gian REST | p95 API thông thường không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
+| COND-PER-003 | PER | Tải tổng quan | p95 từ xác thực thành công đến tổng quan đầy đủ không quá 2 giây | — | — | — | NFR-PER-03 | RSK-PER-01 | P2 | S | PER |
+| COND-PER-004 | PER | Làm mới số dư | Số dư cập nhật trong 3 giây sau giao dịch thành công | — | — | — | NFR-PER-04 | RSK-PER-01 | P2 | S | PER |
+| COND-PER-005 | PER | Tải đồng thời | 10 người dùng trong 5 phút, lỗi ngoài dự kiến không quá 1%, không mất hoặc trùng dữ liệu | — | — | — | NFR-PER-05 | RSK-PER-02 | P2 | I | PER |
+| COND-PER-006 | PER | Thời gian AI | p95 phân tích ảnh chuyển khoản không quá 60 giây | — | — | — | NFR-PER-06 | RSK-PER-03 | P2 | I,S | PER |
 
 ### REL
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-NFR-REL-01-01 | REL | Tính nguyên tử chuyển tiền | Chuyển thành công | — | BR-TXN-12 | — | NFR-REL-01 | RSK-TXN-02, RSK-REL-01 | P1 | Hệ thống | Độ tin cậy |
-| COND-NFR-REL-01-02 | REL | Tính nguyên tử chuyển tiền | lỗi giữa cập nhật hai nguồn | — | BR-TXN-12 | — | NFR-REL-01 | RSK-TXN-02, RSK-REL-01 | P1 | Hệ thống | Độ tin cậy |
-| COND-NFR-REL-01-03 | REL | Tính nguyên tử chuyển tiền | đọc lại cả hai nguồn | — | BR-TXN-12 | — | NFR-REL-01 | RSK-TXN-02, RSK-REL-01 | P1 | Hệ thống | Độ tin cậy |
-| COND-NFR-REL-02-01 | REL | Nhất quán dữ liệu tài chính | Tạo giao dịch | FR-TXN-04, FR-BUD-06, FR-SAV-05 | — | — | NFR-REL-02 | RSK-ACC-01, RSK-ACC-02, RSK-TXN-01, RSK-TXN-03, RSK-TXN-04, RSK-TXN-05, RSK-REC-03, RSK-REC-05, RSK-BUD-01, RSK-BUD-02, RSK-BUD-04, RSK-SAV-01, RSK-SAV-02, RSK-SAV-04, RSK-SAV-05, RSK-SAV-06, RSK-RPT-01, RSK-RPT-02, RSK-RPT-03, RSK-RPT-04, RSK-REL-01 | P1 | Hệ thống | Độ tin cậy |
-| COND-NFR-REL-02-02 | REL | Nhất quán dữ liệu tài chính | sửa giao dịch | FR-TXN-04, FR-BUD-06, FR-SAV-05 | — | — | NFR-REL-02 | RSK-ACC-01, RSK-ACC-02, RSK-TXN-01, RSK-TXN-03, RSK-TXN-04, RSK-TXN-05, RSK-REC-03, RSK-REC-05, RSK-BUD-01, RSK-BUD-02, RSK-BUD-04, RSK-SAV-01, RSK-SAV-02, RSK-SAV-04, RSK-SAV-05, RSK-SAV-06, RSK-RPT-01, RSK-RPT-02, RSK-RPT-03, RSK-RPT-04, RSK-REL-01 | P1 | Hệ thống | Độ tin cậy |
-| COND-NFR-REL-02-03 | REL | Nhất quán dữ liệu tài chính | hủy giao dịch | FR-TXN-04, FR-BUD-06, FR-SAV-05 | — | — | NFR-REL-02 | RSK-ACC-01, RSK-ACC-02, RSK-TXN-01, RSK-TXN-03, RSK-TXN-04, RSK-TXN-05, RSK-REC-03, RSK-REC-05, RSK-BUD-01, RSK-BUD-02, RSK-BUD-04, RSK-SAV-01, RSK-SAV-02, RSK-SAV-04, RSK-SAV-05, RSK-SAV-06, RSK-RPT-01, RSK-RPT-02, RSK-RPT-03, RSK-RPT-04, RSK-REL-01 | P1 | Hệ thống | Độ tin cậy |
-| COND-NFR-REL-02-04 | REL | Nhất quán dữ liệu tài chính | đối chiếu số dư, ngân sách, mục tiêu và báo cáo | FR-TXN-04, FR-BUD-06, FR-SAV-05 | — | — | NFR-REL-02 | RSK-ACC-01, RSK-ACC-02, RSK-TXN-01, RSK-TXN-03, RSK-TXN-04, RSK-TXN-05, RSK-REC-03, RSK-REC-05, RSK-BUD-01, RSK-BUD-02, RSK-BUD-04, RSK-SAV-01, RSK-SAV-02, RSK-SAV-04, RSK-SAV-05, RSK-SAV-06, RSK-RPT-01, RSK-RPT-02, RSK-RPT-03, RSK-RPT-04, RSK-REL-01 | P1 | Hệ thống | Độ tin cậy |
-| COND-NFR-REL-03-01 | REL | Không ghi nhận trùng kỳ | Tạo và xác nhận lặp không sinh kỳ hoặc giao dịch trùng. | — | BR-REC-05, BR-REC-08 | — | NFR-REL-03 | RSK-REC-01, RSK-REC-02, RSK-REL-02 | P1 | Hệ thống | Độ tin cậy |
-| COND-NFR-REL-04-01 | REL | Bảo toàn lịch sử | Ngừng nguồn, danh mục hoặc ngân sách không xóa lịch sử giao dịch. | FR-ACC-07, FR-CAT-05, FR-BUD-11 | — | — | NFR-REL-04 | RSK-ACC-03, RSK-CAT-03, RSK-TXN-04, RSK-REC-04 | P1 | Hệ thống | Độ tin cậy |
-| COND-NFR-REL-05-01 | REL | Phục hồi lỗi mạng | Không báo thành công giả | FR-TXN-01 | — | — | NFR-REL-05 | RSK-REL-02 | P1 | Hệ thống | Độ tin cậy |
-| COND-NFR-REL-05-02 | REL | Phục hồi lỗi mạng | có thể thử lại và đọc trạng thái thực tế. | FR-TXN-01 | — | — | NFR-REL-05 | RSK-REL-02 | P1 | Hệ thống | Độ tin cậy |
-| COND-NFR-REL-06-01 | REL | Độ chính xác tiền tệ | Tính toán khớp giá trị thập phân và quy tắc làm tròn đã đặc tả. | — | BR-BUD-12, BR-SAV-18 | — | NFR-REL-06 | RSK-ACC-01, RSK-ACC-02, RSK-TXN-01, RSK-BUD-01, RSK-BUD-02, RSK-BUD-03, RSK-SAV-01, RSK-SAV-02, RSK-SAV-03, RSK-SAV-05, RSK-RPT-01, RSK-REL-03 | P1 | Hệ thống | Độ tin cậy |
+| COND-REL-001 | REL | Lỗi mạng | Mất mạng trước server ghi nhận không báo thành công giả | — | — | — | NFR-REL-05 | RSK-REL-02 | P1 | I,S | REL |
+| COND-REL-002 | REL | Lỗi mạng | Mất mạng sau server ghi nhận trước response không báo sai trạng thái | — | — | — | NFR-REL-05 | RSK-REL-02 | P1 | I,S | REL |
+| COND-REL-003 | REL | Lỗi mạng | Kết nối lại đọc trạng thái thực tế | — | — | — | NFR-REL-05 | RSK-REL-02 | P1 | I,S | REL |
+| COND-REL-004 | REL | Lỗi mạng | Thử lại sau lỗi mạng đối chiếu dữ liệu không mất hoặc trùng | — | — | — | NFR-REL-05 | RSK-REL-02 | P1 | I,S | REL |
+| COND-REL-005 | REL | Nhất quán liên module | Sau tạo giao dịch đối chiếu số dư ngân sách mục tiêu báo cáo | FR-TXN-04, FR-BUD-06, FR-SAV-05, FR-RPT-01 | — | — | NFR-REL-02 | RSK-REL-01 | P1 | I | REL |
+| COND-REL-006 | REL | Nhất quán liên module | Sau sửa giao dịch đối chiếu các chỉ tiêu liên quan | FR-TXN-04, FR-BUD-06, FR-SAV-05, FR-RPT-01 | — | — | NFR-REL-02 | RSK-REL-01 | P1 | I | REL |
+| COND-REL-007 | REL | Nhất quán liên module | Sau hủy giao dịch đối chiếu các chỉ tiêu liên quan | FR-TXN-04, FR-BUD-06, FR-SAV-05, FR-RPT-01 | — | — | NFR-REL-02 | RSK-REL-01 | P1 | I | REL |
 
 ### USA
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-NFR-USA-01-01 | USA | Phản hồi trạng thái thao tác | Hiển thị trạng thái đang xử lý, thành công hoặc thất bại phù hợp. | FR-TXN-01 | — | — | NFR-USA-01 | RSK-USA-01 | P3 | Hệ thống | Khả dụng |
-| COND-NFR-USA-02-01 | USA | Thông báo dữ liệu sai | Thông báo xác định trường hoặc nguyên nhân lỗi để người dùng sửa. | — | — | — | NFR-USA-02, NFR-SEC-06 | RSK-USA-01 | P3 | Hệ thống | Khả dụng |
-| COND-NFR-USA-03-01 | USA | Nhất quán trình bày | Cùng giá trị tiền, ngày và trạng thái nghiệp vụ được hiển thị nhất quán giữa danh sách, chi tiết và báo cáo liên quan theo quy ước định dạng của ứng dụng | FR-RPT-01 | — | — | NFR-USA-03 | RSK-RPT-04, RSK-USA-02 | P3 | Hệ thống | Khả dụng |
-| COND-NFR-USA-03-02 | USA | Nhất quán trình bày | không đổi giá trị, ngày hoặc ý nghĩa trạng thái khi chuyển màn hình. | FR-RPT-01 | — | — | NFR-USA-03 | RSK-RPT-04, RSK-USA-02 | P3 | Hệ thống | Khả dụng |
-| COND-NFR-USA-04-01 | USA | Kiểm soát kết quả AI | 100% kết quả AI cần người dùng xác nhận trước ghi nhận. | — | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | Hệ thống | Khả dụng |
+| COND-USA-001 | USA | Phản hồi thao tác | Hiển thị đang xử lý | — | — | — | NFR-USA-01, NFR-USA-02 | RSK-USA-01 | P3 | S | USA |
+| COND-USA-002 | USA | Phản hồi thao tác | Hiển thị thành công | — | — | — | NFR-USA-01, NFR-USA-02 | RSK-USA-01 | P3 | S | USA |
+| COND-USA-003 | USA | Phản hồi thao tác | Hiển thị thất bại | — | — | — | NFR-USA-01, NFR-USA-02 | RSK-USA-01 | P3 | S | USA |
+| COND-USA-004 | USA | Phản hồi thao tác | Thông báo xác định trường sai | — | — | — | NFR-USA-01, NFR-USA-02 | RSK-USA-01 | P3 | S | USA |
+| COND-USA-005 | USA | Phản hồi thao tác | Thông báo xác định nguyên nhân nghiệp vụ | — | — | — | NFR-USA-01, NFR-USA-02 | RSK-USA-01 | P3 | S | USA |
+| COND-USA-006 | USA | Nhất quán trình bày | Tiền nhất quán giữa danh sách và chi tiết | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | S | USA |
+| COND-USA-007 | USA | Nhất quán trình bày | Ngày nhất quán giữa chi tiết và báo cáo | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | S | USA |
+| COND-USA-008 | USA | Nhất quán trình bày | Trạng thái nhất quán giữa các màn hình | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | S | USA |
+| COND-USA-009 | USA | Nhất quán trình bày | Giá trị báo cáo không đổi do định dạng | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | S | USA |
 
 ### COM
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-NFR-COM-01-01 | COM | Tương thích Android 7.0–16 (API 24–36) | API 24 | FR-AUT-05, FR-TXN-01 | — | — | NFR-COM-01 | RSK-COM-01 | P2 | Hệ thống | Tương thích |
-| COND-NFR-COM-01-02 | COM | Tương thích Android 7.0–16 (API 24–36) | API 30 | FR-AUT-05, FR-TXN-01 | — | — | NFR-COM-01 | RSK-COM-01 | P2 | Hệ thống | Tương thích |
-| COND-NFR-COM-01-03 | COM | Tương thích Android 7.0–16 (API 24–36) | API 33 | FR-AUT-05, FR-TXN-01 | — | — | NFR-COM-01 | RSK-COM-01 | P2 | Hệ thống | Tương thích |
-| COND-NFR-COM-01-04 | COM | Tương thích Android 7.0–16 (API 24–36) | API 36 | FR-AUT-05, FR-TXN-01 | — | — | NFR-COM-01 | RSK-COM-01 | P2 | Hệ thống | Tương thích |
-| COND-NFR-COM-01-05 | COM | Tương thích Android 7.0–16 (API 24–36) | API 23 từ chối cài đặt | FR-AUT-05, FR-TXN-01 | — | — | NFR-COM-01 | RSK-COM-01 | P2 | Hệ thống | Tương thích |
-| COND-NFR-COM-02-01 | COM | Tương thích hợp đồng REST | Flutter gửi và nhận đúng hợp đồng API, xử lý lỗi hợp lệ. | FR-TXN-01 | — | — | NFR-COM-02 | RSK-COM-02 | P2 | Hệ thống | Tương thích |
-| COND-DC-COM-01-01 | COM | Mã định danh tham chiếu | Tham chiếu tồn tại hợp lệ | — | — | DC-COM-01 | — | RSK-SEC-01, RSK-SEC-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-01-02 | COM | Mã định danh tham chiếu | Tham chiếu không tồn tại | — | — | DC-COM-01 | — | RSK-SEC-01, RSK-SEC-03 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-02-01 | COM | Mã người dùng (user_id) | Không gửi trường bị cấm | — | — | DC-COM-02 | — | RSK-SEC-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-02-02 | COM | Mã người dùng (user_id) | Gửi trường bị cấm hoặc yêu cầu thay đổi | — | — | DC-COM-02 | — | RSK-SEC-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-03-01 | COM | Mã đối tượng | Không gửi trường bị cấm | — | — | DC-COM-03 | — | RSK-SEC-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-03-02 | COM | Mã đối tượng | Gửi trường bị cấm hoặc yêu cầu thay đổi | — | — | DC-COM-03 | — | RSK-SEC-01 | P1 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-04-01 | COM | Số trang (page) | 0 | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03, RSK-PER-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-04-02 | COM | Số trang (page) | 1 | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03, RSK-PER-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-04-03 | COM | Số trang (page) | 2 | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03, RSK-PER-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-05-01 | COM | Số bản ghi (per_page) | 0 | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03, RSK-PER-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-05-02 | COM | Số bản ghi (per_page) | 1 | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03, RSK-PER-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-05-03 | COM | Số bản ghi (per_page) | 2 | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03, RSK-PER-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-05-04 | COM | Số bản ghi (per_page) | 99 | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03, RSK-PER-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-05-05 | COM | Số bản ghi (per_page) | 100 | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03, RSK-PER-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-05-06 | COM | Số bản ghi (per_page) | 101 | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03, RSK-PER-01 | P2 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-06-01 | COM | Trạng thái (status) | Không gửi trường bị cấm | — | — | DC-COM-06 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
-| COND-DC-COM-06-02 | COM | Trạng thái (status) | Gửi trường bị cấm hoặc yêu cầu thay đổi | — | — | DC-COM-06 | — | — | P3 | Đơn vị; Tích hợp | Chức năng |
+| COND-COM-001 | COM | Android | Cài và khởi chạy API 24 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | S | COM |
+| COND-COM-002 | COM | Android | Cài và khởi chạy API 30 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | S | COM |
+| COND-COM-003 | COM | Android | Cài và khởi chạy API 33 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | S | COM |
+| COND-COM-004 | COM | Android | Cài và khởi chạy API 36 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | S | COM |
+| COND-COM-005 | COM | Android | API 23 từ chối cài | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | S | COM |
+| COND-COM-006 | COM | Android | Nghiệp vụ cốt lõi trên từng API được chọn không crash hoặc bị chặn | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | S | COM |
+| COND-COM-007 | COM | Hợp đồng REST | Flutter gửi đúng hợp đồng request | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
+| COND-COM-008 | COM | Hợp đồng REST | Flutter nhận response hợp lệ | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
+| COND-COM-009 | COM | Hợp đồng REST | Flutter xử lý response sai cấu trúc | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
+| COND-COM-010 | COM | Hợp đồng REST | Flutter xử lý lỗi HTTP | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
+| COND-COM-011 | COM | Hợp đồng REST | Flutter xử lý trường sai kiểu | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
 
 ### MAI
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-NFR-MAI-01-01 | MAI | Truy vết phiên bản | Xác định được commit, phiên bản APK và môi trường của mỗi đợt kiểm thử. | — | — | — | NFR-MAI-01, NFR-COM-01 | RSK-MAI-01 | P3 | Tích hợp | Bảo trì |
-| COND-NFR-MAI-02-01 | MAI | Kiểm thử hồi quy | Bộ kiểm thử tự động chạy lại được và có kết quả lưu trữ. | — | — | — | NFR-MAI-02, NFR-REL-02 | RSK-MAI-02 | P2 | Tích hợp | Bảo trì |
+| COND-MAI-001 | MAI | Truy vết | Xác định commit kiểm thử | — | — | — | NFR-MAI-01 | RSK-MAI-01 | P3 | Tĩnh | MAI |
+| COND-MAI-002 | MAI | Truy vết | Xác định phiên bản APK | — | — | — | NFR-MAI-01 | RSK-MAI-01 | P3 | Tĩnh | MAI |
+| COND-MAI-003 | MAI | Truy vết | Xác định môi trường kiểm thử | — | — | — | NFR-MAI-01 | RSK-MAI-01 | P3 | Tĩnh | MAI |
+| COND-MAI-004 | MAI | Khả năng chạy lại | Bộ kiểm thử tự động chạy lại được | — | — | — | NFR-MAI-02 | RSK-MAI-02 | P2 | Tĩnh | MAI |
+| COND-MAI-005 | MAI | Khả năng chạy lại | Kết quả được lưu | — | — | — | NFR-MAI-02 | RSK-MAI-02 | P2 | Tĩnh | MAI |
+| COND-MAI-006 | MAI | Khả năng chạy lại | Kết quả liên kết phiên bản | — | — | — | NFR-MAI-02 | RSK-MAI-02 | P2 | Tĩnh | MAI |
 
 ### AIQ
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-NFR-AIQ-01-01 | AIQ | Độ chính xác trích xuất ảnh chuyển khoản | Độ chính xác số tiền | FR-TXN-07 | — | — | NFR-AIQ-01 | RSK-TXN-07, RSK-AIQ-01 | P2 | Hệ thống | Chất lượng AI |
-| COND-NFR-AIQ-01-02 | AIQ | Độ chính xác trích xuất ảnh chuyển khoản | độ chính xác ngày | FR-TXN-07 | — | — | NFR-AIQ-01 | RSK-TXN-07, RSK-AIQ-01 | P2 | Hệ thống | Chất lượng AI |
-| COND-NFR-AIQ-01-03 | AIQ | Độ chính xác trích xuất ảnh chuyển khoản | độ chính xác loại | FR-TXN-07 | — | — | NFR-AIQ-01 | RSK-TXN-07, RSK-AIQ-01 | P2 | Hệ thống | Chất lượng AI |
-| COND-NFR-AIQ-01-04 | AIQ | Độ chính xác trích xuất ảnh chuyển khoản | độ chính xác nội dung | FR-TXN-07 | — | — | NFR-AIQ-01 | RSK-TXN-07, RSK-AIQ-01 | P2 | Hệ thống | Chất lượng AI |
-| COND-NFR-AIQ-01-05 | AIQ | Độ chính xác trích xuất ảnh chuyển khoản | ảnh thiếu căn cứ | FR-TXN-07 | — | — | NFR-AIQ-01 | RSK-TXN-07, RSK-AIQ-01 | P2 | Hệ thống | Chất lượng AI |
-| COND-NFR-AIQ-01-06 | AIQ | Độ chính xác trích xuất ảnh chuyển khoản | ảnh mờ | FR-TXN-07 | — | — | NFR-AIQ-01 | RSK-TXN-07, RSK-AIQ-01 | P2 | Hệ thống | Chất lượng AI |
-| COND-NFR-AIQ-01-07 | AIQ | Độ chính xác trích xuất ảnh chuyển khoản | ảnh không liên quan | FR-TXN-07 | — | — | NFR-AIQ-01 | RSK-TXN-07, RSK-AIQ-01 | P2 | Hệ thống | Chất lượng AI |
-| COND-NFR-AIQ-02-01 | AIQ | Độ chính xác phân loại danh mục | Danh mục đúng ≥ 85% trên ảnh có đủ căn cứ phân loại. | FR-TXN-08 | — | — | NFR-AIQ-02 | RSK-TXN-08, RSK-AIQ-01 | P2 | Hệ thống | Chất lượng AI |
+| COND-AIQ-001 | AIQ | Độ chính xác | Số tiền đúng ít nhất 95% | FR-TXN-07 | — | — | NFR-AIQ-01 | RSK-AIQ-01 | P2 | I | AIQ |
+| COND-AIQ-002 | AIQ | Độ chính xác | Ngày đúng ít nhất 90% | FR-TXN-07 | — | — | NFR-AIQ-01 | RSK-AIQ-01 | P2 | I | AIQ |
+| COND-AIQ-003 | AIQ | Độ chính xác | Loại đúng ít nhất 90% | FR-TXN-07 | — | — | NFR-AIQ-01 | RSK-AIQ-01 | P2 | I | AIQ |
+| COND-AIQ-004 | AIQ | Độ chính xác | Nội dung đúng ít nhất 85% | FR-TXN-07 | — | — | NFR-AIQ-01 | RSK-AIQ-01 | P2 | I | AIQ |
+| COND-AIQ-005 | AIQ | Phân loại | Danh mục đúng ít nhất 85% trên ảnh đủ căn cứ | FR-TXN-08 | — | — | NFR-AIQ-02 | RSK-AIQ-01 | P2 | I | AIQ |
 
-## Đối soát
+## 2.1.4. Đối soát độ bao phủ
 
-838 dòng điều kiện; 326/326 mã FR, BR, DC, NFR trong phạm vi; 56/56 mã rủi ro được liên kết trực tiếp. Đây là độ bao phủ mã, chưa chứng minh đầy đủ tình huống hoặc thực thi. Phân bổ mức và ưu tiên là dự thảo cần rà soát theo từng dòng. Các điều kiện tách từ mệnh đề nguồn cần kiểm tra lại ngữ cảnh và loại bỏ trùng lặp trước thiết kế ca.
+Bảng cũ: 838 dòng. Bản tổng hợp này: 963 dòng. Số lượng không phải tiêu chí chấp nhận.
 
-Ngoài phạm vi: FR-AUT-03, FR-AUT-04, FR-AUT-07, FR-AUT-08, FR-ACC-09, FR-ACC-10, FR-TXN-18, FR-TXN-19, FR-TXN-20, FR-BUD-02, FR-RPT-07, BR-ACC-13, BR-TXN-21, BR-TXN-22.
+| Nhóm | Số điều kiện |
+|---|---:|
+| AUT | 53 |
+| ACC | 86 |
+| CAT | 67 |
+| TXN | 158 |
+| REC | 127 |
+| BUD | 142 |
+| SAV | 182 |
+| RPT | 95 |
+| SEC | 9 |
+| PER | 6 |
+| REL | 7 |
+| USA | 9 |
+| COM | 11 |
+| MAI | 6 |
+| AIQ | 5 |
+
+| Loại | Số điều kiện |
+|---|---:|
+| FUN | 863 |
+| SEC | 56 |
+| PER | 6 |
+| REL | 7 |
+| USA | 9 |
+| COM | 11 |
+| MAI | 6 |
+| AIQ | 5 |
+
+| Mức | Số điều kiện |
+|---|---:|
+| I | 912 |
+| S | 24 |
+| I,S | 21 |
+| Tĩnh | 6 |
+
+### Kiểm tra tham chiếu sơ bộ
+
+| Loại | Trong phạm vi | Có tham chiếu | Thiếu |
+|---|---:|---:|---:|
+| FR | 94 | 94 | 0 |
+| BR | 139 | 139 | 0 |
+| DC | 97 | 97 | 0 |
+| NFR | 32 | 32 | 0 |
+| RSK | 56 | 54 | 2 |
+
+Mã chưa có tham chiếu (kiểm tra sơ bộ): RSK-REL-03, RSK-TXN-09.
+
+Loại trừ: BR-ACC-13, BR-TXN-21, BR-TXN-22, FR-ACC-09, FR-ACC-10, FR-AUT-03, FR-AUT-04, FR-AUT-07, FR-AUT-08, FR-BUD-02, FR-RPT-07, FR-TXN-18, FR-TXN-19, FR-TXN-20.
+
+**Giới hạn bản dự thảo:** chưa đối soát từng dòng với toàn bộ 838 điều kiện cũ và toàn bộ các bản duyệt trước; chưa xác nhận độ bao phủ ngữ nghĩa, tham chiếu chính xác và priority toàn bộ. Không coi đây là bản hoàn tất chính thức hoặc kết quả kiểm thử.
