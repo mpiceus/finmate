@@ -1,8 +1,8 @@
-# FinMate — ĐẶC TẢ YÊU CẦU NGHIỆP VỤ (BRS) v0.05
+# FinMate — ĐẶC TẢ YÊU CẦU NGHIỆP VỤ (BRS) v0.06
 
 **Dự án:** FinMate – Ứng dụng quản lý chi tiêu và lập kế hoạch tài chính cá nhân  
 **Loại tài liệu:** Business Requirements Specification  
-**Phiên bản:** v0.05 — dự thảo để nhóm rà soát và thống nhất  
+**Phiên bản:** v0.06 — cập nhật nhất quán với BL và FL  
 **Ngày cập nhật:** 18/12/2026
 
 ## 1. Giới thiệu
@@ -181,3 +181,10 @@ Các tiêu chí được xác định ở mức định tính và là cơ sở �
 ---
 
 **Kết luận:** BRS xác định nhu cầu cốt lõi của FinMate là hỗ trợ cá nhân quản lý nguồn tiền, theo dõi thu chi, lập ngân sách, tiết kiệm và ra quyết định trên cơ sở dữ liệu tài chính. **Tự động đồng bộ tài khoản ngân hàng là định hướng mở rộng, chưa thuộc phạm vi phiên bản hiện tại.** Tài liệu ghi nhận phạm vi và yêu cầu nghiệp vụ cấp cao, làm căn cứ đối chiếu Business List và phát triển yêu cầu phần mềm.
+
+
+## Phụ lục — Đối chiếu phạm vi v0.06 (22/12/2026)
+
+FinMate đáp ứng nhu cầu ghi nhận giao dịch thuận tiện, hỗ trợ người dùng cung cấp hình ảnh giao dịch, tiếp nhận thông tin được đề xuất và xác nhận trước khi lưu. Hệ thống hỗ trợ theo dõi ngân sách trong quan hệ với mục tiêu tiết kiệm; đánh giá mức độ khả thi của kế hoạch tích lũy; dự kiến thu chi theo chu kỳ.
+
+Liên kết ngân hàng, đồng bộ số dư và đồng bộ giao dịch ngân hàng là định hướng mở rộng, chưa nằm trong phạm vi triển khai phiên bản này. Các phương thức truy cập tài khoản bổ sung được xem xét theo nguồn lực, thời gian và điều kiện khả thi. Đối chiếu chi tiết tại [Function List v0.06](02-function-list.md).

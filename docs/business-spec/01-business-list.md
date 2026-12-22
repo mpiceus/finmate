@@ -1,6 +1,6 @@
-# FinMate — Danh sách nghiệp vụ v0.05
+# FinMate — Danh sách nghiệp vụ v0.06
 
-Trạng thái: dự thảo chờ xác nhận. Căn cứ: Requirements và bản đặc tả v0.01; chưa đối chiếu source hiện hành. Google Login, giao dịch tương lai và các chi tiết tích lũy cần xác minh phạm vi triển khai. Không đưa Banking API hoặc đăng nhập Facebook/Apple vào baseline dự thảo.
+Trạng thái: v0.06, đối chiếu Requirements, Function List và code hiện hành. Phần đồng bộ ngân hàng thuộc mở rộng.
 
 ## 1. Quy ước
 
@@ -31,7 +31,7 @@ ID: B-[NHÓM]-[STT]. Giữ ID cũ cho nghiệp vụ chính, cấp số mới cho
 | B-TXN-06 | Quản lý giao dịch | Lập giao dịch tương lai | Lập giao dịch tương lai | Người dùng |
 | B-TXN-07 | Quản lý giao dịch | Xóa giao dịch | Loại bỏ giao dịch không còn hợp lệ. | Người dùng |
 | B-REC-01 | Quản lý giao dịch định kỳ | Tạo lịch giao dịch định kỳ | Giảm việc ghi nhận lặp lại giao dịch theo chu kỳ. | Người dùng |
-| B-REC-02 | Quản lý giao dịch định kỳ | Thực hiện giao dịch định kỳ đến hạn | Ghi nhận đúng một lần mỗi kỳ | Hệ thống |
+| B-REC-02 | Quản lý giao dịch định kỳ | Xử lý kỳ giao dịch định kỳ đến hạn | Hệ thống tạo kỳ chờ và người dùng xác nhận ghi nhận đúng một lần | Người dùng, Hệ thống |
 | B-REC-03 | Quản lý giao dịch định kỳ | Cập nhật lịch giao dịch định kỳ | Duy trì lịch giao dịch định kỳ phù hợp với nhu cầu tài chính hiện tại. | Người dùng |
 | B-REC-04 | Quản lý giao dịch định kỳ | Dừng lịch giao dịch định kỳ | Loại lịch giao dịch định kỳ không còn nhu cầu sử dụng khỏi phạm vi quản lý hiện hành. | Người dùng |
 | B-REC-05 | Quản lý giao dịch định kỳ | Tra cứu lịch định kỳ | Theo dõi các cam kết giao dịch theo chu kỳ. | Người dùng |
@@ -75,7 +75,7 @@ ID: B-[NHÓM]-[STT]. Giữ ID cũ cho nghiệp vụ chính, cấp số mới cho
 | Phân loại nghiệp vụ | Xác thực và quản lý tài khoản |
 | Tên nghiệp vụ | Đăng nhập |
 | Tổng quan | Truy cập dữ liệu tài chính cá nhân. |
-| Mô tả chi tiết | ■ **Mục đích:** Truy cập dữ liệu tài chính cá nhân.<br>■ **Nội dung xử lý chính:** Xác thực danh tính và thiết lập phiên truy cập hợp lệ.<br>■ **Phạm vi dữ liệu:** Tài khoản, thông tin xác thực, phiên truy cập<br>■ **Bổ sung:** Google Login cần xác minh phạm vi triển khai. |
+| Mô tả chi tiết | ■ **Mục đích:** Truy cập dữ liệu tài chính cá nhân.<br>■ **Nội dung xử lý chính:** Xác thực danh tính và thiết lập phiên truy cập hợp lệ.<br>■ **Phạm vi dữ liệu:** Tài khoản, thông tin xác thực, phiên truy cập<br>■ **Bổ sung:** Google Login đã triển khai; Facebook và Apple chưa triển khai. |
 | ID nghiệp vụ tiền hành | B-AUT-01 |
 | ID nghiệp vụ kế tiếp | B-AUT-03, B-AUT-04, B-AUT-05, B-ACC-01, B-ACC-02, B-ACC-03, B-ACC-04, B-CAT-01, B-CAT-02, B-CAT-03, B-CAT-04, B-TXN-01, B-TXN-02, B-TXN-03, B-TXN-04, B-TXN-05, B-TXN-06, B-TXN-07, B-REC-01, B-REC-03, B-REC-04, B-REC-05, B-BUD-01, B-BUD-02, B-BUD-03, B-BUD-04, B-SAV-01, B-SAV-02, B-SAV-03, B-SAV-04, B-SAV-05, B-RPT-01, B-RPT-02, B-RPT-03 |
 | Đối tượng thực hiện | Người dùng |
@@ -364,7 +364,7 @@ ID: B-[NHÓM]-[STT]. Giữ ID cũ cho nghiệp vụ chính, cấp số mới cho
 | Phân loại nghiệp vụ | Quản lý giao dịch |
 | Tên nghiệp vụ | Lập giao dịch tương lai |
 | Tổng quan | Lập giao dịch tương lai |
-| Mô tả chi tiết | ■ **Mục đích:** Chủ động dự kiến các khoản thu chi hoặc điều chuyển chưa phát sinh.<br>■ **Nội dung xử lý chính:** Ghi nhận thông tin giao dịch dự kiến gắn với thời điểm tương lai.<br>■ **Phạm vi dữ liệu:** Giao dịch dự kiến, thời điểm và nguồn tiền liên quan.<br>■ **Bổ sung:** Chưa tác động số dư trước khi có hiệu lực; phạm vi triển khai cần xác minh. |
+| Mô tả chi tiết | ■ **Mục đích:** Chủ động dự kiến các khoản thu chi hoặc điều chuyển chưa phát sinh.<br>■ **Nội dung xử lý chính:** Ghi nhận thông tin giao dịch dự kiến gắn với thời điểm tương lai.<br>■ **Phạm vi dữ liệu:** Giao dịch dự kiến, thời điểm và nguồn tiền liên quan.<br>■ **Bổ sung:** Chưa tác động số dư trước khi có hiệu lực; đã triển khai theo phạm vi hiện tại. |
 | ID nghiệp vụ tiền hành | B-AUT-02, B-ACC-01, B-CAT-01 |
 | ID nghiệp vụ kế tiếp | B-TXN-04, B-TXN-07 |
 | Đối tượng thực hiện | Người dùng |
@@ -407,13 +407,13 @@ ID: B-[NHÓM]-[STT]. Giữ ID cũ cho nghiệp vụ chính, cấp số mới cho
 | Đầu vào | Mẫu giao dịch, chu kỳ, ngày bắt đầu/kết thúc nếu có |
 | Đầu ra | Lịch giao dịch định kỳ mới được ghi nhận |
 
-### B-REC-02 — Thực hiện giao dịch định kỳ đến hạn
+### B-REC-02 — Xử lý kỳ giao dịch định kỳ đến hạn
 
 | Trường thông tin | Nội dung |
 |---|---|
 | ID nghiệp vụ | B-REC-02 |
 | Phân loại nghiệp vụ | Quản lý giao dịch định kỳ |
-| Tên nghiệp vụ | Thực hiện giao dịch định kỳ đến hạn |
+| Tên nghiệp vụ | Xử lý kỳ giao dịch định kỳ đến hạn |
 | Tổng quan | Ghi nhận đúng một lần mỗi kỳ |
 | Mô tả chi tiết | ■ **Mục đích:** Bảo đảm các khoản giao dịch theo lịch được ghi nhận đúng kỳ và không trùng lặp.<br>■ **Nội dung xử lý chính:** Xác định kỳ đến hạn, kiểm tra điều kiện thực hiện, ghi nhận giao dịch và quản lý kỳ tiếp theo hoặc kết quả lỗi.<br>■ **Phạm vi dữ liệu:** Lịch định kỳ có hiệu lực, kỳ đến hạn, giao dịch phát sinh. |
 | ID nghiệp vụ tiền hành | B-REC-01 |
@@ -678,4 +678,119 @@ ID: B-[NHÓM]-[STT]. Giữ ID cũ cho nghiệp vụ chính, cấp số mới cho
 | Điều kiện tiền đề | Đã đăng nhập |
 | Đầu vào | Mục tiêu, khoản tích lũy |
 | Đầu ra | Tiến độ từng mục tiêu |
+
+
+
+## 4. Bổ sung nghiệp vụ v0.06
+
+| ID | Phân loại | Tên nghiệp vụ | Tổng quan | Chủ thể |
+|---|---|---|---|---|
+| B-ACC-05 | Quản lý nguồn tiền | Kết nối và đồng bộ nguồn tiền ngân hàng | Liên kết ngân hàng và cập nhật số dư ở giai đoạn mở rộng. | Người dùng, Hệ thống |
+| B-TXN-08 | Quản lý giao dịch | Hỗ trợ ghi nhận và phân loại giao dịch | Nhận ảnh, trích xuất và đề xuất danh mục; người dùng xác nhận. | Người dùng, Hệ thống |
+| B-TXN-09 | Quản lý giao dịch | Đồng bộ giao dịch ngân hàng | Nhận dữ liệu giao dịch trực tiếp từ ngân hàng trong tương lai. | Người dùng, Hệ thống |
+| B-BUD-05 | Quản lý ngân sách | Quản lý kế hoạch sử dụng ngân sách | Xác định hạn mức khả dụng và cảnh báo cân đối tiết kiệm. | Người dùng, Hệ thống |
+| B-SAV-06 | Quản lý mục tiêu tiết kiệm | Đánh giá khả năng thực hiện mục tiêu tiết kiệm | Dự kiến tiến độ, đánh giá tính khả thi và cảnh báo. | Người dùng, Hệ thống |
+| B-SAV-07 | Quản lý mục tiêu tiết kiệm | Hoàn thành mục tiêu tiết kiệm | Ghi nhận hoàn thành mục tiêu theo điều kiện. | Người dùng |
+
+### B-ACC-05 — Kết nối và đồng bộ nguồn tiền ngân hàng
+
+| Trường thông tin | Nội dung |
+|---|---|
+| ID nghiệp vụ | B-ACC-05 |
+| Phân loại nghiệp vụ | Quản lý nguồn tiền |
+| Tên nghiệp vụ | Kết nối và đồng bộ nguồn tiền ngân hàng |
+| Tổng quan | Liên kết ngân hàng và cập nhật số dư ở giai đoạn mở rộng. |
+| Mô tả chi tiết | Mục đích: Liên kết ngân hàng và cập nhật số dư ở giai đoạn mở rộng. Nội dung xử lý chính: Kết nối và đồng bộ nguồn tiền ngân hàng. Nằm ngoài phạm vi triển khai hiện tại. |
+| ID nghiệp vụ tiền hành | B-AUT-02 |
+| ID nghiệp vụ kế tiếp | — |
+| Đối tượng thực hiện | Người dùng, Hệ thống |
+| Trigger | Khi phát sinh nhu cầu nghiệp vụ |
+| Điều kiện tiền đề | Dữ liệu thuộc người dùng và hợp lệ |
+| Đầu vào | Thông tin nghiệp vụ liên quan |
+| Đầu ra | Kết quả nghiệp vụ tương ứng |
+
+### B-TXN-08 — Hỗ trợ ghi nhận và phân loại giao dịch
+
+| Trường thông tin | Nội dung |
+|---|---|
+| ID nghiệp vụ | B-TXN-08 |
+| Phân loại nghiệp vụ | Quản lý giao dịch |
+| Tên nghiệp vụ | Hỗ trợ ghi nhận và phân loại giao dịch |
+| Tổng quan | Nhận ảnh, trích xuất và đề xuất danh mục; người dùng xác nhận. |
+| Mô tả chi tiết | Mục đích: Nhận ảnh, trích xuất và đề xuất danh mục; người dùng xác nhận. Nội dung xử lý chính: Hỗ trợ ghi nhận và phân loại giao dịch. Liên kết chi tiết chức năng trong FL v0.06. |
+| ID nghiệp vụ tiền hành | B-AUT-02 |
+| ID nghiệp vụ kế tiếp | — |
+| Đối tượng thực hiện | Người dùng, Hệ thống |
+| Trigger | Khi phát sinh nhu cầu nghiệp vụ |
+| Điều kiện tiền đề | Dữ liệu thuộc người dùng và hợp lệ |
+| Đầu vào | Thông tin nghiệp vụ liên quan |
+| Đầu ra | Kết quả nghiệp vụ tương ứng |
+
+### B-TXN-09 — Đồng bộ giao dịch ngân hàng
+
+| Trường thông tin | Nội dung |
+|---|---|
+| ID nghiệp vụ | B-TXN-09 |
+| Phân loại nghiệp vụ | Quản lý giao dịch |
+| Tên nghiệp vụ | Đồng bộ giao dịch ngân hàng |
+| Tổng quan | Nhận dữ liệu giao dịch trực tiếp từ ngân hàng trong tương lai. |
+| Mô tả chi tiết | Mục đích: Nhận dữ liệu giao dịch trực tiếp từ ngân hàng trong tương lai. Nội dung xử lý chính: Đồng bộ giao dịch ngân hàng. Nằm ngoài phạm vi triển khai hiện tại. |
+| ID nghiệp vụ tiền hành | B-AUT-02 |
+| ID nghiệp vụ kế tiếp | — |
+| Đối tượng thực hiện | Người dùng, Hệ thống |
+| Trigger | Khi phát sinh nhu cầu nghiệp vụ |
+| Điều kiện tiền đề | Dữ liệu thuộc người dùng và hợp lệ |
+| Đầu vào | Thông tin nghiệp vụ liên quan |
+| Đầu ra | Kết quả nghiệp vụ tương ứng |
+
+### B-BUD-05 — Quản lý kế hoạch sử dụng ngân sách
+
+| Trường thông tin | Nội dung |
+|---|---|
+| ID nghiệp vụ | B-BUD-05 |
+| Phân loại nghiệp vụ | Quản lý ngân sách |
+| Tên nghiệp vụ | Quản lý kế hoạch sử dụng ngân sách |
+| Tổng quan | Xác định hạn mức khả dụng và cảnh báo cân đối tiết kiệm. |
+| Mô tả chi tiết | Mục đích: Xác định hạn mức khả dụng và cảnh báo cân đối tiết kiệm. Nội dung xử lý chính: Quản lý kế hoạch sử dụng ngân sách. Liên kết chi tiết chức năng trong FL v0.06. |
+| ID nghiệp vụ tiền hành | B-AUT-02 |
+| ID nghiệp vụ kế tiếp | — |
+| Đối tượng thực hiện | Người dùng, Hệ thống |
+| Trigger | Khi phát sinh nhu cầu nghiệp vụ |
+| Điều kiện tiền đề | Dữ liệu thuộc người dùng và hợp lệ |
+| Đầu vào | Thông tin nghiệp vụ liên quan |
+| Đầu ra | Kết quả nghiệp vụ tương ứng |
+
+### B-SAV-06 — Đánh giá khả năng thực hiện mục tiêu tiết kiệm
+
+| Trường thông tin | Nội dung |
+|---|---|
+| ID nghiệp vụ | B-SAV-06 |
+| Phân loại nghiệp vụ | Quản lý mục tiêu tiết kiệm |
+| Tên nghiệp vụ | Đánh giá khả năng thực hiện mục tiêu tiết kiệm |
+| Tổng quan | Dự kiến tiến độ, đánh giá tính khả thi và cảnh báo. |
+| Mô tả chi tiết | Mục đích: Dự kiến tiến độ, đánh giá tính khả thi và cảnh báo. Nội dung xử lý chính: Đánh giá khả năng thực hiện mục tiêu tiết kiệm. Liên kết chi tiết chức năng trong FL v0.06. |
+| ID nghiệp vụ tiền hành | B-AUT-02 |
+| ID nghiệp vụ kế tiếp | — |
+| Đối tượng thực hiện | Người dùng, Hệ thống |
+| Trigger | Khi phát sinh nhu cầu nghiệp vụ |
+| Điều kiện tiền đề | Dữ liệu thuộc người dùng và hợp lệ |
+| Đầu vào | Thông tin nghiệp vụ liên quan |
+| Đầu ra | Kết quả nghiệp vụ tương ứng |
+
+### B-SAV-07 — Hoàn thành mục tiêu tiết kiệm
+
+| Trường thông tin | Nội dung |
+|---|---|
+| ID nghiệp vụ | B-SAV-07 |
+| Phân loại nghiệp vụ | Quản lý mục tiêu tiết kiệm |
+| Tên nghiệp vụ | Hoàn thành mục tiêu tiết kiệm |
+| Tổng quan | Ghi nhận hoàn thành mục tiêu theo điều kiện. |
+| Mô tả chi tiết | Mục đích: Ghi nhận hoàn thành mục tiêu theo điều kiện. Nội dung xử lý chính: Hoàn thành mục tiêu tiết kiệm. Liên kết chi tiết chức năng trong FL v0.06. |
+| ID nghiệp vụ tiền hành | B-AUT-02 |
+| ID nghiệp vụ kế tiếp | — |
+| Đối tượng thực hiện | Người dùng |
+| Trigger | Khi phát sinh nhu cầu nghiệp vụ |
+| Điều kiện tiền đề | Dữ liệu thuộc người dùng và hợp lệ |
+| Đầu vào | Thông tin nghiệp vụ liên quan |
+| Đầu ra | Kết quả nghiệp vụ tương ứng |
 
