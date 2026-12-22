@@ -166,14 +166,14 @@ FR-[GROUP]-[NN] giữ nguyên nhóm và số của Function List; NFR-[GROUP]-[N
 | NFR-PER-05 | Tải đồng thời | Quan trọng | 10 người dùng đồng thời trong 5 phút, tỷ lệ lỗi ngoài dự kiến ≤ 1%; không mất hoặc trùng dữ liệu. | NFR-REL-01 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-PER-06 | Thời gian AI phân tích ảnh chuyển khoản | Quan trọng | p95 ≤ 60 giây. | FR-TXN-07, FR-TXN-08 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-REL-01 | Tính nguyên tử chuyển tiền | Bắt buộc | Lỗi không làm thay đổi chỉ một phía; không ghi nhận một phần. | BR-TXN-12 | TR-13 | Chưa đánh giá |
-| NFR-REL-02 | Nhất quán dữ liệu tài chính | Bắt buộc | Số dư, ngân sách, mục tiêu và báo cáo khớp dữ liệu có hiệu lực. | FR-TXN-04, FR-BUD-06, FR-SAV-05 | Nhóm đề xuất | Chưa đánh giá |
+| NFR-REL-02 | Nhất quán dữ liệu tài chính | Bắt buộc | Sau mỗi thao tác ghi nhận, sửa hoặc xóa giao dịch thành công, đọc lại số dư, ngân sách, mục tiêu và báo cáo liên quan; đối chiếu với dữ liệu kiểm thử đã xác định trước theo BR tương ứng, cùng kỳ và cùng người dùng; không có sai lệch tiền tệ. | FR-TXN-04, FR-BUD-06, FR-SAV-05 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-REL-03 | Không ghi nhận trùng kỳ | Bắt buộc | Tạo và xác nhận lặp không sinh kỳ hoặc giao dịch trùng. | BR-REC-05, BR-REC-08 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-REL-04 | Bảo toàn lịch sử | Bắt buộc | Ngừng nguồn, danh mục hoặc ngân sách không xóa lịch sử giao dịch. | FR-ACC-07, FR-CAT-05, FR-BUD-11 | TR-15 | Chưa đánh giá |
 | NFR-REL-05 | Phục hồi lỗi mạng | Quan trọng | Không báo thành công giả; có thể thử lại và đọc trạng thái thực tế. | FR-TXN-01 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-REL-06 | Độ chính xác tiền tệ | Bắt buộc | Tính toán khớp giá trị thập phân và quy tắc làm tròn đã đặc tả. | BR-BUD-12, BR-SAV-18 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-USA-01 | Phản hồi trạng thái thao tác | Quan trọng | Hiển thị trạng thái đang xử lý, thành công hoặc thất bại phù hợp. | FR-TXN-01 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-USA-02 | Thông báo dữ liệu sai | Quan trọng | Thông báo xác định trường hoặc nguyên nhân lỗi để người dùng sửa. | NFR-SEC-06 | Nhóm đề xuất | Chưa đánh giá |
-| NFR-USA-03 | Nhất quán trình bày | Quan trọng | Tiền, ngày và trạng thái được trình bày nhất quán giữa màn hình. | FR-RPT-01 | Nhóm đề xuất | Chưa đánh giá |
+| NFR-USA-03 | Nhất quán trình bày | Quan trọng | Cùng giá trị tiền, ngày và trạng thái nghiệp vụ được hiển thị nhất quán giữa danh sách, chi tiết và báo cáo liên quan theo quy ước định dạng của ứng dụng; không đổi giá trị, ngày hoặc ý nghĩa trạng thái khi chuyển màn hình. | FR-RPT-01 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-USA-04 | Kiểm soát kết quả AI | Bắt buộc | 100% kết quả AI cần người dùng xác nhận trước ghi nhận. | BR-TXN-18 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-COM-01 | Tương thích Android 7.0–16 (API 24–36) | Bắt buộc | APK cài đặt và khởi chạy trên API 24, 30, 33, 36; 100% ca tương thích bắt buộc đạt, không crash hoặc chặn nghiệp vụ cốt lõi; API 23 từ chối cài đặt. | FR-AUT-05, FR-TXN-01 | TR-16; APK 1.0.0 code 1, minSdk 24, targetSdk 36; nhóm thống nhất | Chưa đánh giá |
 | NFR-COM-02 | Tương thích hợp đồng REST | Bắt buộc | Flutter gửi và nhận đúng hợp đồng API, xử lý lỗi hợp lệ. | FR-TXN-01 | TR-01, TR-02 | Chưa đánh giá |
@@ -193,6 +193,14 @@ JMeter: 1, 5, 10 người dùng đồng thời; ramp-up 30 giây; duy trì 5 ph�
 ### 4.3. Android
 APK com.finmate.finmate_app, versionName 1.0.0, versionCode 1, minSdk 24, targetSdk 36, compileSdk 36, ABI arm64-v8a, armeabi-v7a, x86_64 (aapt dump badging do nhóm cung cấp). Kiểm thử trên AVD Pixel 4, Pixel 7 và điện thoại thực; chọn system image phù hợp API đại diện. Target SDK không phải giới hạn cài đặt trên. Phạm vi yêu cầu chưa phải kết quả tương thích đã xác nhận.
 
-## 5. Tổng hợp
+## 5. Phạm vi kiểm thử và căn cứ đánh giá
+
+- 86 FR đã hoàn thành: đưa vào phạm vi kiểm thử dự kiến; 1 FR hoàn thành một phần: kiểm thử phần khả dụng và ghi nhận sai lệch so với yêu cầu đầy đủ.
+- 11 FR chưa thực hiện: phân loại theo phạm vi trong FL. Chức năng mở rộng hoặc tùy chọn chưa triển khai được ghi ngoài phạm vi đợt chạy; yêu cầu bắt buộc thuộc phiên bản hiện tại chưa triển khai phải ghi nhận thiếu chức năng, không loại bỏ khỏi mẫu số bao phủ yêu cầu.
+- BR và DC áp dụng theo chức năng trong phạm vi; NFR áp dụng theo môi trường và điều kiện đánh giá. Không suy ra PASS từ trạng thái triển khai.
+- Các ngưỡng do nhóm đề xuất về hiệu năng (NFR-PER-01 đến 06) là tiêu chí dự kiến, cần xác nhận trước khi dùng làm cổng nghiệm thu; căn cứ là TR-06 đến TR-08 và điều kiện tải tại mục 4.2, không phải số đo thực tế. Các yêu cầu bảo mật và độ tin cậy đề xuất dựa trên rủi ro truy cập trái phép, mất hoặc trùng dữ liệu tài chính. Tiêu chí khả dụng dựa trên nhu cầu phản hồi và kiểm soát dữ liệu của người dùng. Các tiêu chí AI đã ghi nhóm thống nhất được giữ nguyên.
+- Khi bắt đầu đợt chạy, ghi commit phần mềm, APK, môi trường và danh sách yêu cầu áp dụng trong Test Plan; các trường hợp chưa chạy hoặc bị chặn không được ghi PASS.
+
+## 6. Tổng hợp
 
 98 FR, 31 NFR, 116 BR, 95 DC: tổng 340 yêu cầu. Chưa thực hiện kiểm thử. Các yêu cầu chuyển vượt số dư và đánh giá đầy đủ dòng tiền tiết kiệm được giữ nguyên dù triển khai có thể chưa đáp ứng; ghi nhận sai lệch khi kiểm thử. Các yêu cầu mở rộng và bổ sung chưa triển khai giữ phạm vi theo Function List.
