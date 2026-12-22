@@ -15,6 +15,7 @@ class UserResource extends JsonResource
             'user_id' => $this->user_id,
             'full_name' => $this->full_name,
             'email' => $this->email,
+            'has_password' => $this->password_hash !== null,
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
         ];

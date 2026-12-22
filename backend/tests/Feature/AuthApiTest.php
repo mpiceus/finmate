@@ -37,6 +37,7 @@ class AuthApiTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.user.full_name', 'Nguyễn Văn A')
             ->assertJsonPath('data.user.email', 'user@example.com')
+            ->assertJsonPath('data.user.has_password', true)
             ->assertJsonPath('data.token_type', 'Bearer')
             ->assertJsonStructure(['data' => ['user' => ['user_id', 'full_name', 'email', 'created_at', 'updated_at'], 'token', 'token_type']])
             ->assertJsonMissingPath('data.user.password_hash')
@@ -81,11 +82,13 @@ class AuthApiTest extends TestCase
         $login = $this->postJson('/api/v1/auth/login', ['email' => 'LOGIN@example.com', 'password' => 'StrongPass123!'])
             ->assertOk()
             ->assertJsonPath('data.user.user_id', $user->user_id);
+        $login->assertJsonPath('data.user.has_password', true);
         $token = $login->json('data.token');
 
         $this->withToken($token)->getJson('/api/v1/auth/me')
             ->assertOk()
             ->assertJsonPath('data.user.email', 'login@example.com')
+            ->assertJsonPath('data.user.has_password', true)
             ->assertJsonMissingPath('data.user.password_hash');
 
         $this->withToken($token)->postJson('/api/v1/auth/logout')->assertNoContent();
@@ -117,8 +120,10 @@ class AuthApiTest extends TestCase
     {
         $this->fakeGoogleIdentity(new GoogleIdentity('subject-123', 'newgoogle@example.com', 'Google User'));
 
-        $first = $this->postJson('/api/v1/auth/google', ['id_token' => 'signed-id-token'])->assertOk();
-        $second = $this->postJson('/api/v1/auth/google', ['id_token' => 'signed-id-token'])->assertOk();
+        $first = $this->postJson('/api/v1/auth/google', ['id_token' => 'signed-id-token'])
+            ->assertOk()->assertJsonPath('data.user.has_password', false);
+        $second = $this->postJson('/api/v1/auth/google', ['id_token' => 'signed-id-token'])
+            ->assertOk()->assertJsonPath('data.user.has_password', false);
 
         $this->assertSame($first->json('data.user.user_id'), $second->json('data.user.user_id'));
         $this->assertDatabaseHas('users', ['email' => 'newgoogle@example.com', 'google_id' => 'subject-123', 'password_hash' => null]);
@@ -128,6 +133,22 @@ class AuthApiTest extends TestCase
         $this->assertSame(0, DB::table('users')->where('password_hash', 'signed-id-token')->count());
         $this->assertDatabaseCount('users', 1);
         $this->assertDatabaseCount('personal_access_tokens', 2);
+    }
+
+    public function test_google_login_for_linked_password_account_keeps_password_capability(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'linked@example.com',
+            'password_hash' => 'StrongPass123!',
+            'google_id' => 'linked-subject',
+        ]);
+        $this->fakeGoogleIdentity(new GoogleIdentity('linked-subject', 'linked@example.com', 'Linked User'));
+
+        $this->postJson('/api/v1/auth/google', ['id_token' => 'signed-id-token'])
+            ->assertOk()
+            ->assertJsonPath('data.user.user_id', $user->user_id)
+            ->assertJsonPath('data.user.has_password', true)
+            ->assertJsonMissingPath('data.user.password_hash');
     }
 
     public function test_google_email_collision_returns_409_without_auto_linking(): void

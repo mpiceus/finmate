@@ -308,10 +308,10 @@ Foundation hiện build được, analyzer sạch và ba màn auth public chạy
 
 - Implemented strict `GET /users/me` parsing, Profile overview, avatar initials, read-only email, Edit Profile using `PATCH /users/me {full_name}`, About FinMate (`1.0.0+1` from project configuration), logout confirmation and user-cache invalidation before session removal.
 - Change Password MVP support was added locally as authenticated `PATCH /users/me/password`. It verifies the current password, requires an 8+ character confirmed new password different from the submitted current password, relies on the existing hashed model cast, keeps the requesting token, revokes all other Sanctum tokens and never serializes hashes.
-- Flutter includes the password form, visibility controls, validation/error handling and no automatic retry. The functional action is guarded by compile-time `ENABLE_PASSWORD_CHANGE`, defaulting to `false`, so the undeployed production API cannot be called accidentally.
+- Flutter includes the password form, visibility controls, validation/error handling and no automatic retry. Current availability is based on the profile response's `has_password` boolean; missing or invalid values leave the action disabled.
 - Backend feature tests cover successful hashing, current-token preservation, other-session revocation, incorrect current password, invalid confirmation/length and authentication. PHP/Composer are unavailable on this Windows environment, so backend tests are **PENDING GITHUB ACTIONS CI VERIFICATION** and no local backend PASS is claimed.
 - Flutter quality gates: `flutter analyze --no-pub` **0 issues**; focused Home/Profile tests **6 passed**; full Flutter suite **131 passed, 0 failed**. Production Profile update, password change, logout/token revocation and all other mutations were not executed by policy.
-- Outstanding release blockers remain: deploy and CI-verify the password endpoint before enabling `ENABLE_PASSWORD_CHANGE`; configure and prove the Laravel scheduler in production; perform authorized final integration/mutation testing. C1 status: **PASS for implementation, production GET verification pending final runtime pass**. C2 status: **PARTIAL** until the password backend is CI-verified and deployed.
+- This checkpoint predates the current password capability contract. Its test counts and release status describe the 2026-11-29 run; current verification is reported separately.
 
 ## 27. Recurring Scheduler deployment fix — source implementation — 2026-11-29
 

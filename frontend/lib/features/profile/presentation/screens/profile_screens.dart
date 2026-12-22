@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/finmate_tokens.dart';
-import '../../../../core/config/app_config.dart';
 import '../../../../core/widgets/finmate_content_surface.dart';
 import '../../../auth/presentation/auth_controller.dart';
 import '../providers/profile_controller.dart';
@@ -13,6 +12,7 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(currentUserProvider);
+    final hasPassword = profile.asData?.value.hasPassword;
     return Scaffold(
       backgroundColor: FinMateColors.babyBlue,
       body: Column(
@@ -83,11 +83,13 @@ class ProfileScreen extends ConsumerWidget {
                     _ProfileAction(
                       Icons.lock_outline,
                       'Change Password',
-                      AppConfig.passwordChangeEnabled
+                      hasPassword == true
                           ? 'Update your password securely'
-                          : 'Available after the server security update is deployed',
+                          : hasPassword == false
+                          ? 'This account has no password to change'
+                          : 'Password availability is unavailable. Refresh profile.',
                       () => context.push('/profile/password'),
-                      enabled: AppConfig.passwordChangeEnabled,
+                      enabled: hasPassword == true,
                     ),
                     _ProfileAction(
                       Icons.info_outline,
@@ -102,17 +104,6 @@ class ProfileScreen extends ConsumerWidget {
                       () => _confirmLogout(context, ref),
                       destructive: true,
                     ),
-                    if (!AppConfig.passwordChangeEnabled) ...[
-                      const SizedBox(height: 14),
-                      const Text(
-                        'Change Password is disabled until the authenticated backend endpoint is deployed.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: FinMateColors.textMuted,
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
@@ -309,6 +300,11 @@ class _ChangePasswordState extends ConsumerState<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(passwordMutationProvider);
+    final hasPassword = ref
+        .watch(currentUserProvider)
+        .asData
+        ?.value
+        .hasPassword;
     return _StandalonePage(
       title: 'Change Password',
       child: Form(
@@ -355,12 +351,19 @@ class _ChangePasswordState extends ConsumerState<ChangePasswordScreen> {
                 style: const TextStyle(color: FinMateColors.error),
               ),
             ],
+            if (hasPassword != true) ...[
+              const SizedBox(height: 14),
+              Text(
+                hasPassword == false
+                    ? 'This account has no password to change.'
+                    : 'Password availability is unavailable. Refresh profile.',
+                style: const TextStyle(color: FinMateColors.textMuted),
+              ),
+            ],
             const SizedBox(height: 24),
             FilledButton(
               onPressed:
-                  !AppConfig.passwordChangeEnabled ||
-                      state.submitting ||
-                      state.unknown
+                  hasPassword != true || state.submitting || state.unknown
                   ? null
                   : _submit,
               child: state.submitting
