@@ -121,4 +121,215 @@ Cùng mức ưu tiên, ưu tiên ảnh hưởng cao hơn. Yêu cầu bắt buộ
 
 ## 2. Kế hoạch kiểm thử
 
-Chưa hoàn thiện: mục tiêu; chiến lược (mức, loại, thủ công và tự động); môi trường, công cụ và dữ liệu; phân công và tiến độ; điều kiện bắt đầu, kết thúc, tạm dừng và tiếp tục; quy trình quản lý lỗi và kiểm thử lại.
+### 2.1. Mục tiêu kiểm thử
+
+- Đánh giá mức đáp ứng FR, BR, DC và NFR trong phạm vi đã xác định.
+- Xác minh tính đúng đắn của nghiệp vụ, số dư, chuyển tiền, ngân sách, tính khả thi của mục tiêu tiết kiệm và báo cáo; bảo đảm toàn vẹn dữ liệu.
+- Đánh giá xác thực, phân quyền, bảo mật, hiệu năng, độ tin cậy, khả dụng, tương thích và khả năng bảo trì.
+- Đánh giá chất lượng trích xuất thông tin và phân loại danh mục từ ảnh chuyển khoản bằng AI.
+- Cung cấp bằng chứng và xác định hạn chế của phần mềm. Trạng thái triển khai không đồng nghĩa PASS.
+
+### 2.2. Chiến lược kiểm thử
+
+**a. Mức kiểm thử**
+
+| Mức | Đối tượng và mục đích |
+|---|---|
+| Đơn vị | Logic độc lập của Laravel và Flutter, phép tính, nhánh xử lý và ngoại lệ |
+| Tích hợp | Flutter – REST API, Laravel – PostgreSQL, Backend – AI và các thành phần nghiệp vụ |
+| Hệ thống | Quy trình nghiệp vụ hoàn chỉnh trên Android và đối chiếu kết quả API, dữ liệu |
+
+**b. Loại kiểm thử**
+
+| Loại | Nội dung |
+|---|---|
+| Chức năng | Luồng hợp lệ, không hợp lệ, biên, ngoại lệ và trạng thái theo FR, BR, DC |
+| Bảo mật | Xác thực, phân quyền, phiên, đầu vào, bảo vệ dữ liệu |
+| Hiệu năng | Thời gian phản hồi, tải đồng thời, thông lượng, tỷ lệ lỗi |
+| Độ tin cậy | Toàn vẹn, nhất quán, mất kết nối, tránh ghi nhận trùng |
+| Khả dụng và tương thích | Tương tác, hiển thị, thiết bị Android và hợp đồng API |
+| Khả năng bảo trì | Truy vết phiên bản, khả năng chạy lại bộ kiểm thử |
+| Chất lượng AI | Độ chính xác từng trường, danh mục và xử lý đầu vào không hợp lệ |
+| Hồi quy | Kiểm tra ảnh hưởng của thay đổi và sửa lỗi |
+
+**c. Phương pháp**
+
+Kết hợp hộp đen và hộp trắng; thủ công cho luồng xuyên suốt, giao diện và tình huống cần quan sát; tự động cho logic, API, phép tính và luồng ổn định cần lặp lại. Ưu tiên P1 đến P4 theo mục 1.4 của tài liệu này. Không loại bỏ yêu cầu bắt buộc hoặc quan trọng vì chưa triển khai. Thiết kế ca, lựa chọn ca tự động hóa và RTM thuộc Chương 2 của báo cáo.
+
+### 2.3. Môi trường, công cụ và dữ liệu
+
+**a. Môi trường**
+
+| Thành phần | Cấu hình |
+|---|---|
+| APK | FinMate 1.0.0, versionCode 1, com.finmate.finmate_app |
+| Android | minSdk 24, targetSdk 36, compileSdk 36; targetSdk không phải giới hạn cài đặt trên |
+| ABI | arm64-v8a, armeabi-v7a, x86_64 |
+| Giả lập | AVD Pixel 4, Pixel 7 với API đại diện |
+| Thiết bị vật lý | Điện thoại Android kết nối máy tính qua USB Debugging và ADB |
+| Frontend / Backend | Flutter / Laravel REST API |
+| Database / Hạ tầng | PostgreSQL / Render và Neon |
+| AI | Dịch vụ phân tích ảnh chuyển khoản tích hợp Backend |
+
+Ghi nhận commit phần mềm, APK, model điện thoại, API Level, cấu hình AVD, máy tính, mạng, backend và DB trước đợt chạy. Chỉ sử dụng môi trường được phép và dữ liệu riêng; không kiểm thử tải, phá hoại hoặc xâm nhập gây ảnh hưởng production. Thiết bị thật dùng đánh giá cảm ứng, quyền thiết bị, chọn ảnh, mạng và hiển thị.
+
+**b. Công cụ dự kiến**
+
+| Công cụ | Mục đích |
+|---|---|
+| PHPUnit | Kiểm thử đơn vị, tích hợp Laravel |
+| Flutter Test | Logic Dart và widget |
+| Flutter Integration Test | Tự động hóa luồng Android |
+| Postman | HTTP request, trạng thái, phản hồi và xác thực API |
+| Apache JMeter | Tải đồng thời, độ trễ, thông lượng, tỷ lệ lỗi |
+| Android Studio / AVD | Giả lập cấu hình Android |
+| ADB | Kết nối thiết bị thật và giả lập, cài APK, log, ảnh và video màn hình |
+| Logcat | Phân tích ngoại lệ và nhật ký Android |
+| Neon SQL Editor hoặc công cụ PostgreSQL | Đối chiếu dữ liệu khi được cấp quyền |
+| Git / GitHub | Quản lý phiên bản và tài liệu |
+| GitHub Actions | Hỗ trợ tự động hóa và hồi quy |
+| GitHub Issues (đề xuất) | Theo dõi lỗi |
+
+Xác nhận công cụ và phiên bản thực tế trước khi chạy; danh sách không chứng minh đã triển khai tự động hóa.
+
+**c. Dữ liệu kiểm thử**
+
+| Nhóm | Dữ liệu chuẩn bị |
+|---|---|
+| Người dùng | Tài khoản độc lập để kiểm tra xác thực và phân quyền |
+| Nguồn tiền | Tiền mặt, ngân hàng, tiết kiệm; nhiều mức số dư |
+| Danh mục | Thu, chi, cha và con |
+| Giao dịch | Thu, chi, chuyển tiền, quá khứ và tương lai |
+| Định kỳ | Chu kỳ, thời điểm và trạng thái khác nhau |
+| Ngân sách | Hạn mức, kỳ và mức sử dụng |
+| Tiết kiệm | Mục tiêu, thời hạn, tích lũy và dòng tiền dự kiến |
+| Báo cáo | Dữ liệu nhiều kỳ |
+| AI | 10 ảnh có đáp án tham chiếu |
+| Hiệu năng | 1.000 giao dịch/tài khoản; tải 1, 5, 10 người dùng |
+
+Chuẩn bị dữ liệu hợp lệ, không hợp lệ, biên, thiếu và có quan hệ phụ thuộc. Dùng dữ liệu giả lập hoặc đã loại bỏ thông tin nhạy cảm; xác định kết quả kỳ vọng độc lập, cô lập và tái tạo trạng thái trước mỗi lần chạy.
+
+Tập AI gồm 4 ảnh chuyển khoản đi, 3 ảnh nhận chuyển khoản, 1 ảnh hợp lệ thiếu thông tin, 1 ảnh mờ và 1 ảnh không liên quan. Đa dạng ngân hàng và bố cục; xác định đáp án trước khi chạy. Báo cáo số đúng và mẫu số từng trường; không suy rộng kết quả từ mẫu nhỏ.
+
+**d. Điều kiện và tiêu chí đo**
+
+Theo [FR/NFR](05-requirements.md), mục 4:
+
+| Mã | Ngưỡng |
+|---|---|
+| NFR-PER-01 | p95 đầu cuối ≤ 3 giây |
+| NFR-PER-02 | p95 REST API ≤ 500 ms |
+| NFR-PER-03 | p95 tải tổng quan sau xác thực ≤ 2 giây |
+| NFR-PER-04 | Làm mới số dư ≤ 3 giây |
+| NFR-PER-05 | 10 người dùng đồng thời trong 5 phút; lỗi ngoài dự kiến ≤ 1%; không mất hoặc trùng dữ liệu |
+| NFR-PER-06 | p95 AI ≤ 60 giây |
+| NFR-AIQ-01 | Số tiền ≥ 95%; ngày ≥ 90%; loại giao dịch ≥ 90%; nội dung ≥ 85% |
+| NFR-AIQ-02 | Danh mục đúng ≥ 85% trên ảnh đủ căn cứ |
+
+p95 là phân vị thứ 95: ngưỡng thời gian phản hồi mà ít nhất 95% số quan sát không vượt quá theo phương pháp nearest-rank. JMeter: ramp-up 30 giây, duy trì 5 phút mỗi mức tải, 3 lần lặp; đo đầu cuối tối thiểu 30 lần/thao tác/môi trường. Ghi p50, p95, p99, trung bình, lớn nhất, thông lượng và tỷ lệ lỗi; tách cold start và AI khỏi API thông thường. Độ chính xác AI tính trên ảnh đủ căn cứ từng trường; bỏ sót trường có căn cứ tính sai. 100% đầu vào lỗi không gây crash hoặc tự ghi nhận giao dịch.
+
+### 2.4. Phân công và tiến độ
+
+**a. Phân công**
+
+| Công việc | Phụ trách chính | Phối hợp |
+|---|---|---|
+| Rà soát yêu cầu, Test Plan | Nguyễn Gia Linh | Nguyễn Gia Nhi |
+| Unit Backend, API, DB, bảo mật, hiệu năng | Nguyễn Gia Linh | Nguyễn Gia Nhi |
+| Unit Frontend, Android giả lập và thật, khả dụng, tương thích | Nguyễn Gia Nhi | Nguyễn Gia Linh |
+| Test Conditions, Test Cases, RTM, nghiệp vụ xuyên suốt, AI, tự động hóa, quản lý lỗi, hồi quy, báo cáo | Cả hai | Rà soát chéo |
+
+**b. Tiến độ dự kiến (22–30/12/2026)**
+
+| ID | Công việc | Bắt đầu | Kết thúc | Số ngày | Phụ trách | Tiền nhiệm |
+|---|---|---|---|---:|---|---|
+| TP-01 | Rà soát yêu cầu | 22/12 | 22/12 | 1 | Gia Linh | — |
+| TP-02 | Test Plan | 22/12 | 22/12 | 1 | Gia Linh | TP-01 |
+| TP-03 | Test Conditions | 22/12 | 23/12 | 2 | Cả hai | TP-02 |
+| TP-04 | Test Cases | 23/12 | 24/12 | 2 | Cả hai | TP-03 theo nhóm |
+| TP-05 | RTM | 24/12 | 25/12 | 2 | Cả hai | TP-04 theo nhóm |
+| TP-06 | Môi trường, dữ liệu | 22/12 | 24/12 | 3 | Cả hai | TP-02 |
+| TP-07 | Bộ kiểm thử tự động | 24/12 | 26/12 | 3 | Cả hai | TP-04, TP-06 theo nhóm |
+| TP-08 | Thực hiện kiểm thử | 25/12 | 28/12 | 4 | Cả hai | TP-04, TP-06 |
+| TP-09 | Ghi nhận, xử lý lỗi | 25/12 | 29/12 | 5 | Cả hai | Song song TP-08 |
+| TP-10 | Kiểm thử lại, hồi quy | 28/12 | 29/12 | 2 | Cả hai | Sau từng đợt sửa |
+| TP-11 | Tổng hợp báo cáo | 29/12 | 30/12 | 2 | Cả hai | TP-05, TP-07, TP-08; hoàn tất sau TP-10 |
+
+Số ngày tính theo lịch, gồm cuối tuần. Các công việc chồng lấn được thực hiện theo nhóm đã sẵn sàng. Đây là kế hoạch, không phải tiến độ thực tế.
+
+### 2.5. Điều kiện bắt đầu, kết thúc, tạm dừng và tiếp tục
+
+**Bắt đầu:** yêu cầu và tiêu chí rõ; ca của đợt chạy đã rà soát; phiên bản, môi trường, công cụ, dữ liệu và quyền truy cập sẵn sàng; bảo đảm an toàn dữ liệu.
+
+**Kết thúc:**
+
+| Tiêu chí | Mục tiêu |
+|---|---|
+| Bao phủ yêu cầu trong phạm vi bằng ca kiểm thử | 100% |
+| Bao phủ rủi ro P1, P2 bằng ca kiểm thử | 100% |
+| Ca ưu tiên P1 được thực thi | 100% |
+| Lỗi S1 chưa khắc phục | 0 để kết luận đạt |
+| Lỗi S2 chưa khắc phục | Đánh giá ảnh hưởng và quyết định rõ ràng |
+| Lỗi đã sửa | 100% được kiểm thử lại |
+| NFR | Đối chiếu ngưỡng tương ứng |
+| Ca chưa chạy hoặc bị chặn | Ghi rõ lý do, không tính PASS |
+
+Các ca còn lại được thực hiện hoặc ghi lý do chưa thực hiện; tổng hợp kết quả, độ bao phủ, lỗi tồn đọng và giới hạn. Có thể kết thúc đợt chạy để báo cáo dù chưa đạt tiêu chí chất lượng; phải nêu rõ tiêu chí không đạt và rủi ro còn lại. Không kết luận đạt khi yêu cầu bắt buộc chưa đáp ứng.
+
+**Tạm dừng:** môi trường không khả dụng, lỗi chặn, dữ liệu sai lệch, nguy cơ bảo mật hoặc mất dữ liệu, thay đổi yêu cầu đáng kể. Phần độc lập và an toàn có thể tiếp tục.
+
+**Tiếp tục:** nguyên nhân được khắc phục hoặc kiểm soát, xác minh lại phiên bản, môi trường và dữ liệu; xác định ca bị ảnh hưởng cần chạy lại.
+
+### 2.6. Quản lý lỗi và kiểm thử lại
+
+**a. Biểu mẫu Defect Register**
+
+Mỗi dòng là một lỗi. Mã DEF-[GROUP]-[NNN], GROUP kế thừa nhóm nghiệp vụ hoặc chất lượng, NNN là số thứ tự ba chữ số trong nhóm.
+
+| STT | Trường | Nội dung |
+|---:|---|---|
+| 1 | Defect ID | Mã duy nhất |
+| 2 | Summary | Tiêu đề |
+| 3 | Module | Phân hệ |
+| 4 | Requirement ID | Yêu cầu liên quan |
+| 5 | Test Case ID | Ca phát hiện lỗi |
+| 6 | Environment | Môi trường |
+| 7 | Build/Version | Phiên bản |
+| 8 | Preconditions | Điều kiện ban đầu |
+| 9 | Test Data | Dữ liệu |
+| 10 | Steps to Reproduce | Bước tái hiện |
+| 11 | Expected Result | Kỳ vọng |
+| 12 | Actual Result | Thực tế |
+| 13 | Evidence | Bằng chứng |
+| 14 | Severity | Mức nghiêm trọng |
+| 15 | Priority | Ưu tiên sửa |
+| 16 | Status | Trạng thái |
+| 17 | Reported By | Người phát hiện |
+| 18 | Assigned To | Người xử lý |
+| 19 | Reported Date | Ngày ghi nhận |
+| 20 | Resolved Date | Ngày khắc phục |
+| 21 | Retest Result | Kết quả kiểm thử lại |
+| 22 | Closed Date | Ngày đóng |
+| 23 | Notes | Ghi chú |
+
+**b. Phân loại**
+
+| Severity | Tiêu chí |
+|---|---|
+| S1 Critical | Mất dữ liệu, truy cập trái phép, sai lệch tài chính nghiêm trọng hoặc hệ thống không thể sử dụng |
+| S2 Major | Chức năng quan trọng không hoạt động hoặc xử lý sai nghiệp vụ |
+| S3 Minor | Ảnh hưởng một phần nhưng vẫn sử dụng được |
+| S4 Trivial | Lỗi trình bày nhỏ, không ảnh hưởng đáng kể nghiệp vụ |
+
+| Priority | Tiêu chí |
+|---|---|
+| P1 Urgent | Xử lý ngay |
+| P2 High | Xử lý trong đợt hiện tại |
+| P3 Medium | Xử lý theo kế hoạch |
+| P4 Low | Có thể trì hoãn sau đánh giá |
+
+Severity và Priority được đánh giá riêng. Defect Priority không đồng nhất với ưu tiên Risk Register.
+
+**c. Quy trình**
+
+New → Open → In Progress → Fixed → Retest → Closed. Người kiểm thử ghi nhận, xác minh tái hiện, phân loại và chuyển người phụ trách. Sau sửa lỗi, kiểm thử lại trên phiên bản xác định và thực hiện hồi quy các phần bị ảnh hưởng. Nếu không đạt, chuyển Reopened rồi xử lý lại. Các trạng thái Rejected, Duplicate, Deferred, Cannot Reproduce phải có lý do. Chỉ đóng lỗi đã sửa khi xác nhận đạt tiêu chí liên quan. Bảng lỗi thực tế, bằng chứng và kết quả thuộc Chương 3 của báo cáo.
