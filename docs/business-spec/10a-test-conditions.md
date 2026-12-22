@@ -302,7 +302,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-TXN-045 | TXN | Chuyển tiền | Chuyển bằng số dư nguồn hợp lệ | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
 | COND-TXN-046 | TXN | Chuyển tiền | Chuyển vượt số dư 0.01 bị từ chối | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
 | COND-TXN-047 | TXN | Chuyển tiền | Tổng tài sản không đổi | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
-| COND-TXN-048 | TXN | Chuyển tiền | Lỗi ghi nguồn đích rollback nguồn đi | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
+| COND-TXN-048 | TXN | Chuyển tiền | Chuyển tiền thất bại không tạo bản ghi giao dịch và không làm thay đổi số dư hai nguồn | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
 | COND-TXN-049 | TXN | Chuyển tiền | Hai chuyển đồng thời không chi vượt số dư | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
 | COND-TXN-050 | TXN | Kiểm tra Ngày giao dịch | Ngày giao dịch: ngày hợp lệ — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | RSK-TXN-01 | P2 | I | FUN |
 | COND-TXN-051 | TXN | Kiểm tra Ngày giao dịch | Ngày giao dịch: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | RSK-TXN-01 | P2 | I | FUN |
@@ -311,9 +311,9 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-TXN-054 | TXN | Hiệu lực | Ngày quá khứ có hiệu lực | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
 | COND-TXN-055 | TXN | Hiệu lực | Ngày hiện tại có hiệu lực | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
 | COND-TXN-056 | TXN | Hiệu lực | Ngày tương lai chưa đổi số dư | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
-| COND-TXN-057 | TXN | Hiệu lực | Đến hạn ghi nhận đúng một lần | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
-| COND-TXN-058 | TXN | Hiệu lực | Chạy xử lý đến hạn lặp không cộng trùng | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
-| COND-TXN-059 | TXN | Hiệu lực | Chuyển tương lai thiếu số dư không đổi số dư, trạng thái cuối cần xác nhận | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
+| COND-TXN-057 | TXN | Hiệu lực | Giao dịch tương lai được tính vào số dư khi đến thời điểm phát sinh | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
+| COND-TXN-058 | TXN | Hiệu lực | Truy vấn số dư nhiều lần sau thời điểm giao dịch có hiệu lực không làm tính trùng giá trị giao dịch | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
+| COND-TXN-059 | TXN | Hiệu lực | Tạo giao dịch chuyển tiền tương lai làm âm số dư theo dòng thời gian bị từ chối; không tạo bản ghi và không thay đổi số dư | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24, BR-TXN-25 | — | — | RSK-TXN-03 | P2 | I | FUN |
 | COND-TXN-060 | TXN | Kiểm tra Ghi chú | Ghi chú: bỏ trống — chấp nhận | FR-TXN-05 | — | DC-TXN-09 | — | RSK-TXN-01 | P2 | I | FUN |
 | COND-TXN-061 | TXN | Kiểm tra Ghi chú | Ghi chú: chuỗi — chấp nhận | FR-TXN-05 | — | DC-TXN-09 | — | RSK-TXN-01 | P2 | I | FUN |
 | COND-TXN-062 | TXN | Kiểm tra Ghi chú | Ghi chú: số — từ chối, không đổi dữ liệu | FR-TXN-05 | — | DC-TXN-09 | — | RSK-TXN-01 | P2 | I | FUN |
@@ -413,6 +413,13 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-TXN-156 | TXN | Xác thực API | Không token bị từ chối | FR-TXN-11 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-TXN-157 | TXN | Xác thực API | Token không hợp lệ bị từ chối | FR-TXN-11 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-TXN-158 | TXN | Xác thực API | Token thu hồi bị từ chối | FR-TXN-11 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-TXN-159 | TXN | Hiệu lực | Giao dịch tương lai hợp lệ được lưu với trạng thái COMPLETED ngay khi tạo | FR-TXN-15 | BR-TXN-14 | — | — | RSK-TXN-03 | P2 | I | FUN |
+| COND-TXN-160 | TXN | Số dư theo dòng thời gian | Giao dịch quá khứ làm âm số dư tại thời điểm tiếp theo bị từ chối | FR-TXN-02, FR-TXN-03 | BR-TXN-25 | — | — | RSK-TXN-02 | P1 | I | FUN |
+| COND-TXN-161 | TXN | Số dư theo dòng thời gian | Tạo khoản chi tương lai làm khoản chi tương lai đã tồn tại không đủ số dư bị từ chối | FR-TXN-02, FR-TXN-15 | BR-TXN-25 | — | — | RSK-TXN-03 | P1 | I | FUN |
+| COND-TXN-162 | TXN | Sửa giao dịch | Sửa nguồn tiền của giao dịch làm nguồn mới âm số dư bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-25 | — | — | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-163 | TXN | Hủy giao dịch | Hủy khoản thu làm số dư âm tại thời điểm tiếp theo bị từ chối | FR-TXN-17 | BR-TXN-16, BR-TXN-25 | — | — | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-164 | TXN | Số dư theo dòng thời gian | Giao dịch cùng thời điểm được tính theo thứ tự transaction_id | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-25 | — | — | RSK-TXN-02 | P1 | I | FUN |
+| COND-TXN-165 | TXN | Sửa giao dịch | Cập nhật số tiền hoặc ngày giao dịch làm âm số dư theo dòng thời gian bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-25 | — | — | RSK-TXN-04 | P1 | I | FUN |
 
 ### REC
 
@@ -1070,14 +1077,14 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 
 ## 2.1.4. Đối soát độ bao phủ
 
-Bảng cũ: 838 dòng. Bản tổng hợp này: 963 dòng. Số lượng không phải tiêu chí chấp nhận.
+Bảng cũ: 838 dòng. Bản tổng hợp này: 970 dòng. Số lượng không phải tiêu chí chấp nhận.
 
 | Nhóm | Số điều kiện |
 |---|---:|
 | AUT | 53 |
 | ACC | 86 |
 | CAT | 67 |
-| TXN | 158 |
+| TXN | 165 |
 | REC | 127 |
 | BUD | 142 |
 | SAV | 182 |
@@ -1092,7 +1099,7 @@ Bảng cũ: 838 dòng. Bản tổng hợp này: 963 dòng. Số lượng không 
 
 | Loại | Số điều kiện |
 |---|---:|
-| FUN | 863 |
+| FUN | 870 |
 | SEC | 56 |
 | PER | 6 |
 | REL | 7 |
@@ -1103,7 +1110,7 @@ Bảng cũ: 838 dòng. Bản tổng hợp này: 963 dòng. Số lượng không 
 
 | Mức | Số điều kiện |
 |---|---:|
-| I | 912 |
+| I | 919 |
 | S | 24 |
 | I,S | 21 |
 | Tĩnh | 6 |
@@ -1113,7 +1120,7 @@ Bảng cũ: 838 dòng. Bản tổng hợp này: 963 dòng. Số lượng không 
 | Loại | Trong phạm vi | Có tham chiếu | Thiếu |
 |---|---:|---:|---:|
 | FR | 94 | 94 | 0 |
-| BR | 139 | 139 | 0 |
+| BR | 140 | 140 | 0 |
 | DC | 97 | 97 | 0 |
 | NFR | 32 | 32 | 0 |
 | RSK | 56 | 54 | 2 |
