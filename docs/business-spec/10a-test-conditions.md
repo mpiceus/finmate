@@ -596,7 +596,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-BUD-037 | BUD | Kiểm tra Ngưỡng cảnh báo | Ngưỡng cảnh báo: 100.01 — từ chối, không đổi dữ liệu | FR-BUD-01, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
 | COND-BUD-038 | BUD | Kiểm tra Ngưỡng cảnh báo | Ngưỡng cảnh báo: 80.001 — từ chối, không đổi dữ liệu | FR-BUD-01, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
 | COND-BUD-039 | BUD | Ngưỡng mặc định | Không nhập ngưỡng sử dụng 80% | FR-BUD-01, FR-BUD-09 | BR-BUD-15 | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
-| COND-BUD-040 | BUD | Ngưỡng mặc định | Ngưỡng null sử dụng 80% | FR-BUD-01, FR-BUD-09 | BR-BUD-15 | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-040 | BUD | Ngưỡng mặc định | Ngưỡng cảnh báo null bị từ chối, không tạo ngân sách | FR-BUD-01, FR-BUD-09 | BR-BUD-15 | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
 | COND-BUD-041 | BUD | Chi thực tế | Một khoản chi có hiệu lực trong kỳ được tính | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-042 | BUD | Chi thực tế | Nhiều khoản chi nhiều nguồn được cộng | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-043 | BUD | Chi thực tế | Chi ngày đầu được tính | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
@@ -699,6 +699,14 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-BUD-140 | BUD | Xác thực API | Không token bị từ chối | FR-BUD-07 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-BUD-141 | BUD | Xác thực API | Token không hợp lệ bị từ chối | FR-BUD-07 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-BUD-142 | BUD | Xác thực API | Token thu hồi bị từ chối | FR-BUD-07 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-BUD-143 | BUD | Chồng kỳ | Kích hoạt lại ngân sách INACTIVE có kỳ chồng lấn với ngân sách ACTIVE bị từ chối | FR-BUD-10 | BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P1 | I | FUN |
+| COND-BUD-144 | BUD | Phân bổ tiết kiệm | Đóng góp vào mục tiêu tiết kiệm làm giảm phần phân bổ còn thiếu | FR-BUD-12 | BR-BUD-16 | — | — | RSK-BUD-02 | P1 | I | FUN |
+| COND-BUD-145 | BUD | Phân bổ tiết kiệm | Giải phóng khoản đóng góp làm tăng phần phân bổ còn thiếu | FR-BUD-12 | BR-BUD-16 | — | — | RSK-BUD-02 | P1 | I | FUN |
+| COND-BUD-146 | BUD | Phân bổ tiết kiệm | Thay đổi số tiền mục tiêu làm cập nhật phân bổ ngân sách | FR-BUD-12 | BR-BUD-16 | — | — | RSK-BUD-02 | P1 | I | FUN |
+| COND-BUD-147 | BUD | Snapshot | Chạy lại lệnh tạo snapshot không sinh bản ghi trùng lặp | FR-BUD-12 | BR-BUD-18 | — | — | RSK-BUD-02 | P1 | I | FUN |
+| COND-BUD-148 | BUD | Phân quyền | Người dùng không được sửa ngân sách của người khác | FR-BUD-10 | — | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | SEC |
+| COND-BUD-149 | BUD | Phân quyền | Người dùng không được ngừng ngân sách của người khác | FR-BUD-11 | — | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | SEC |
+| COND-BUD-150 | BUD | Tra cứu | Ngân sách INACTIVE vẫn cho phép tra cứu thông tin tổng hợp lịch sử | FR-BUD-08, FR-BUD-11 | BR-BUD-14 | — | — | RSK-BUD-01 | P2 | I | FUN |
 
 ### SAV
 
@@ -1077,7 +1085,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 
 ## 2.1.4. Đối soát độ bao phủ
 
-Bảng cũ: 838 dòng. Bản tổng hợp này: 970 dòng. Số lượng không phải tiêu chí chấp nhận.
+Bảng cũ: 838 dòng. Bản tổng hợp này: 978 dòng. Số lượng không phải tiêu chí chấp nhận.
 
 | Nhóm | Số điều kiện |
 |---|---:|
