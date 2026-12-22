@@ -156,6 +156,13 @@ Danh sách chức năng của FinMate được phân nhóm theo Business List, n
 | F-RPT-09 | Theo dõi và phân tích tài chính | Xem tổng quan sử dụng ngân sách | Xem mức sử dụng hạn mức ngân sách | B-RPT-01 | Người dùng | Quan trọng | Triển khai | Đã hoàn thành | Trạng thái theo xác nhận của nhóm. |
 | F-RPT-10 | Theo dõi và phân tích tài chính | Xem tổng quan mục tiêu tiết kiệm | Xem tiến độ các mục tiêu | B-RPT-03 | Người dùng | Quan trọng | Triển khai | Đã hoàn thành | — |
 | F-RPT-11 | Theo dõi và phân tích tài chính | Xem biểu đồ tiến độ tiết kiệm | Trực quan hóa tiến độ tiết kiệm | B-RPT-03 | Người dùng | Quan trọng | Triển khai | Đã hoàn thành | — |
+| F-RPT-12 | Theo dõi và phân tích tài chính | Xem số dư dành riêng và khả dụng | Tổng hợp số dư hiện tại | B-RPT-01 | Người dùng | Quan trọng | Triển khai | Đã hoàn thành | Backend và Android |
+| F-RPT-13 | Theo dõi và phân tích tài chính | Xem giao dịch gần đây | Hiển thị tối đa năm giao dịch thực tế | B-RPT-01 | Người dùng | Quan trọng | Triển khai | Đã hoàn thành | Backend và Android |
+| F-RPT-14 | Theo dõi và phân tích tài chính | Xem kỳ định kỳ trên trang chủ | Hiển thị tối đa ba kỳ hoặc dữ liệu dự báo | B-RPT-01 | Người dùng | Quan trọng | Triển khai | Đã hoàn thành | Backend và Android |
+| F-RPT-15 | Theo dõi và phân tích tài chính | Thống kê dòng tiền theo nguồn | Tách thu, chi, chuyển vào và ra | B-RPT-02 | Người dùng | Quan trọng | Triển khai | Đã triển khai backend | Kiểm thử API; chưa xác nhận giao diện riêng |
+| F-RPT-16 | Theo dõi và phân tích tài chính | Tổng hợp định kỳ thực tế và dự báo | Phân biệt thực tế và dự báo | B-RPT-02 | Người dùng | Quan trọng | Triển khai | Đã triển khai backend | Kiểm thử API; chưa xác nhận giao diện riêng |
+| F-RPT-17 | Theo dõi và phân tích tài chính | Thống kê biến động tích lũy | Tổng hợp tích lũy theo thời gian | B-RPT-03 | Người dùng | Quan trọng | Triển khai | Đã triển khai backend | Kiểm thử API; chưa xác nhận giao diện riêng |
+| F-RPT-18 | Theo dõi và phân tích tài chính | Tổng hợp cảnh báo tài chính | Tổng hợp cảnh báo theo nhóm | B-RPT-01 | Người dùng | Quan trọng | Triển khai | Đã triển khai backend | Kiểm thử API; chưa xác nhận giao diện riêng |
 
 ## 4. Tổng hợp tình trạng thực hiện
 
