@@ -24,6 +24,7 @@ class UserProfileApiTest extends TestCase
                 ->assertJsonPath('success', true)
                 ->assertJsonPath('data.user.user_id', $user->user_id)
                 ->assertJsonPath('data.user.email', 'profile@example.com')
+                ->assertJsonPath('data.user.has_password', true)
                 ->assertJsonMissing(['email' => $other->email])
                 ->assertJsonMissingPath('data.user.password_hash')
                 ->assertJsonMissingPath('data.user.google_id');
@@ -112,6 +113,38 @@ class UserProfileApiTest extends TestCase
         $this->assertDatabaseMissing('personal_access_tokens', ['id' => $other->accessToken->getKey()]);
     }
 
+    public function test_password_capability_reflects_the_account_even_when_google_is_linked(): void
+    {
+        $linked = User::factory()->create(['password_hash' => 'OldPassword123!', 'google_id' => 'linked-subject']);
+        $googleOnly = User::factory()->create(['password_hash' => null, 'google_id' => 'google-only-subject']);
+
+        foreach ([[$linked, true], [$googleOnly, false]] as [$user, $hasPassword]) {
+            $this->app['auth']->forgetGuards();
+            $this->withToken($user->createToken('test')->plainTextToken)
+                ->getJson('/api/v1/users/me')
+                ->assertOk()
+                ->assertJsonPath('data.user.has_password', $hasPassword)
+                ->assertJsonMissingPath('data.user.password_hash');
+        }
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($linked->createToken('change')->plainTextToken)
+            ->patchJson('/api/v1/users/me/password', [
+                'current_password' => 'OldPassword123!',
+                'password' => 'NewPassword456!',
+                'password_confirmation' => 'NewPassword456!',
+            ])->assertOk()->assertJsonPath('data.user.has_password', true);
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($googleOnly->createToken('change')->plainTextToken)
+            ->patchJson('/api/v1/users/me/password', [
+                'current_password' => 'anything',
+                'password' => 'NewPassword456!',
+                'password_confirmation' => 'NewPassword456!',
+            ])->assertUnprocessable()->assertJsonValidationErrors('current_password');
+        $this->assertNull($googleOnly->fresh()->password_hash);
+    }
+
     public function test_password_change_rejects_wrong_current_password_and_invalid_confirmation(): void
     {
         $user = User::factory()->create(['password_hash' => 'OldPassword123!']);
@@ -125,8 +158,14 @@ class UserProfileApiTest extends TestCase
 
         $this->withToken($token)->patchJson('/api/v1/users/me/password', [
             'current_password' => 'OldPassword123!',
-            'password' => 'short',
+            'password' => 'NewPassword456!',
             'password_confirmation' => 'different',
+        ])->assertUnprocessable()->assertJsonValidationErrors('password');
+
+        $this->withToken($token)->patchJson('/api/v1/users/me/password', [
+            'current_password' => 'OldPassword123!',
+            'password' => 'short',
+            'password_confirmation' => 'short',
         ])->assertUnprocessable()->assertJsonValidationErrors('password');
 
         $this->assertTrue(Hash::check('OldPassword123!', $user->fresh()->password_hash));
