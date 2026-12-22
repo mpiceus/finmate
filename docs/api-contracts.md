@@ -59,7 +59,7 @@ Lỗi chuẩn:
 
 ### User
 
-`user_id:int`, `full_name:string`, `email:string`, `created_at:string|null` ISO-8601, `updated_at:string|null` ISO-8601.
+`user_id:int`, `full_name:string`, `email:string`, `has_password:boolean`, `created_at:string|null` ISO-8601, `updated_at:string|null` ISO-8601. `has_password` is derived server-side from `password_hash !== null`; neither the hash nor the Google subject is serialized. This User representation is shared by profile and auth responses.
 
 ### Account
 
@@ -140,7 +140,7 @@ GoalContribution: `contribution_id:int`, `goal_id:int`, `account_id:int`, `amoun
 - Sai mật khẩu hiện tại hoặc validation lỗi trả `422` theo Laravel validation envelope.
 - Thành công trả `200 data={user:User}`. Password hash không bao giờ được serialize.
 - Chính sách session: token hiện tại được giữ để thiết bị đang thao tác không bị logout; tất cả personal access token khác của user bị revoke.
-- Endpoint mới đang chờ GitHub Actions verification và production deployment; Flutter mặc định khóa action bằng `ENABLE_PASSWORD_CHANGE=false`.
+- Clients use `has_password` to show password change only for accounts with an existing password. The endpoint independently verifies the current password; an account without a password receives `422` for `current_password`.
 
 ### POST `/internal/scheduler/recurring-materialization`
 
