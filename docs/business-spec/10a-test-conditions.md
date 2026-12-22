@@ -214,8 +214,8 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-CAT-029 | CAT | Cấu trúc cha con | Cha không tồn tại bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
 | COND-CAT-030 | CAT | Cấu trúc cha con | Tự tham chiếu bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
 | COND-CAT-031 | CAT | Cấu trúc cha con | Tạo chu trình bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
-| COND-CAT-032 | CAT | Cấu trúc cha con | Chọn danh mục con làm cha bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
-| COND-CAT-033 | CAT | Cấu trúc cha con | Chuyển gốc có con xuống dưới gốc khác bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-032 | CAT | Cấu trúc cha con | Tạo danh mục con thuộc một danh mục con khác khi quan hệ hợp lệ | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-033 | CAT | Cấu trúc cha con | Chuyển danh mục gốc có danh mục con xuống dưới danh mục gốc khác nếu quan hệ hợp lệ và không tạo chu trình | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
 | COND-CAT-034 | CAT | Cấu trúc cha con | Giao diện chỉ cho chọn cha hợp lệ | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
 | COND-CAT-035 | CAT | Danh mục thu nhập | Thu nhập không có need_type | FR-CAT-02, FR-CAT-04 | BR-CAT-05 | DC-CAT-07 | — | RSK-CAT-01 | P2 | I | FUN |
 | COND-CAT-036 | CAT | Danh mục thu nhập | Gán need_type cho thu nhập bị từ chối | FR-CAT-02, FR-CAT-04 | BR-CAT-05 | DC-CAT-07 | — | RSK-CAT-01 | P2 | I | FUN |
@@ -224,7 +224,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-CAT-039 | CAT | Ngừng danh mục | Ngừng danh mục giữ giao dịch lịch sử | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | NFR-REL-04 | RSK-CAT-03 | P2 | I | FUN |
 | COND-CAT-040 | CAT | Ngừng danh mục | Danh mục ngừng không dùng cho giao dịch mới | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | NFR-REL-04 | RSK-CAT-03 | P2 | I | FUN |
 | COND-CAT-041 | CAT | Ngừng danh mục | Danh mục sai loại không dùng cho giao dịch | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | NFR-REL-04 | RSK-CAT-03 | P2 | I | FUN |
-| COND-CAT-042 | CAT | Tra cứu | Danh sách hiển thị đúng hai cấp | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-042 | CAT | Tra cứu | Danh sách hiển thị đúng cấu trúc cây danh mục nhiều cấp | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-CAT-02 | P2 | I | FUN |
 | COND-CAT-043 | CAT | Tra cứu | Chi tiết đúng cha và loại | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-CAT-02 | P2 | I | FUN |
 | COND-CAT-044 | CAT | Tra cứu | Không trả danh mục người khác | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-CAT-02 | P2 | I | FUN |
 | COND-CAT-045 | CAT | Kiểm tra page | page: bỏ trống — chấp nhận | FR-CAT-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
