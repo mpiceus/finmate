@@ -76,9 +76,9 @@ R = I × L. P1: 17–25; P2: 10–16; P3: 5–9; P4: 1–4.
 | RSK-REC-04 | Sửa lịch làm sai lịch sử | Không phân biệt kỳ đã xác nhận | Sai lịch sử tài chính | FR-REC-06 | BR-REC-11, BR-REC-16 | DC-REC-12 | NFR-REL-04 | 5 | 3 | 15 | P2 |
 | RSK-REC-05 | Sai dự báo | Bỏ sót hoặc cộng trùng khoản dự kiến | Không nhận biết thiếu hụt | FR-REC-12, FR-REC-13 | BR-REC-15 | DC-REC-03, DC-REC-06, DC-REC-07, DC-REC-08 | NFR-REL-02 | 4 | 4 | 16 | P2 |
 | RSK-BUD-01 | Sai mức sử dụng | Sai tổng hợp hoặc tỷ lệ | Đánh giá sai chi tiêu | FR-BUD-06, FR-BUD-08 | BR-BUD-04, BR-BUD-05, BR-BUD-06, BR-BUD-07, BR-BUD-09 | DC-BUD-02, DC-BUD-06 | NFR-REL-02, NFR-REL-06 | 4 | 4 | 16 | P2 |
-| RSK-BUD-02 | Sai ngân sách khả dụng | Bỏ sót hoặc trùng phân bổ | Sai khả năng chi tiêu | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | DC-BUD-02, DC-BUD-06 | NFR-REL-02, NFR-REL-06 | 4 | 4 | 16 | P2 |
+| RSK-BUD-02 | Sai ngân sách khả dụng | Bỏ sót hoặc trùng phân bổ | Sai khả năng chi tiêu | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | DC-BUD-02, DC-BUD-06 | NFR-REL-02, NFR-REL-06 | 4 | 4 | 16 | P2 |
 | RSK-BUD-03 | Sai khả năng chi mỗi ngày | Sai số ngày hoặc công thức | Mức chi không phù hợp | FR-BUD-13 | BR-BUD-12 | DC-BUD-02, DC-BUD-03, DC-BUD-04, DC-BUD-06 | NFR-REL-06 | 4 | 4 | 16 | P2 |
-| RSK-BUD-04 | Sai cảnh báo | Sai so sánh ngưỡng | Không nhận biết vượt hạn mức | FR-BUD-09, FR-BUD-14 | BR-BUD-08, BR-BUD-13 | DC-BUD-05, DC-BUD-06 | NFR-REL-02 | 3 | 3 | 9 | P3 |
+| RSK-BUD-04 | Sai cảnh báo | Sai so sánh ngưỡng | Không nhận biết vượt hạn mức | FR-BUD-09, FR-BUD-14 | BR-BUD-08, BR-BUD-13, BR-BUD-15 | DC-BUD-05, DC-BUD-06 | NFR-REL-02 | 3 | 3 | 9 | P3 |
 | RSK-BUD-05 | Ngân sách chồng lấn | Kiểm tra giao khoảng thiếu | Sai phạm vi tính | FR-BUD-01, FR-BUD-10 | BR-BUD-02, BR-BUD-03 | DC-BUD-03, DC-BUD-04, DC-BUD-07 | NFR-SEC-06 | 4 | 3 | 12 | P2 |
 | RSK-SAV-01 | Tích lũy vượt giới hạn | Kiểm tra đóng góp thiếu | Sai tiền dành riêng | FR-SAV-02 | BR-ACC-12, BR-SAV-04, BR-SAV-05, BR-SAV-06, BR-SAV-07, BR-SAV-08, BR-SAV-09 | DC-SAV-06, DC-SAV-07, DC-SAV-12 | NFR-REL-02, NFR-REL-06 | 5 | 4 | 20 | P1 |
 | RSK-SAV-02 | Giải phóng sai | Sai khoản còn lại hoặc nguồn | Sai số dư khả dụng | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12 | DC-SAV-10, DC-SAV-11 | NFR-REL-02, NFR-REL-06 | 5 | 4 | 20 | P1 |
