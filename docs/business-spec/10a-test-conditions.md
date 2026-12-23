@@ -354,9 +354,9 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-TXN-097 | TXN | Lọc ngày | Ngày cuối trước ngày đầu bị từ chối | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | I,S | FUN |
 | COND-TXN-098 | TXN | Lọc ngày | Kết hợp loại và khoảng ngày | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | I,S | FUN |
 | COND-TXN-099 | TXN | Lọc ngày | Không có kết quả trả danh sách rỗng | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | I,S | FUN |
-| COND-TXN-100 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: date — chấp nhận | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-100 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: transaction_date — chấp nhận | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-06 | P3 | I | FUN |
 | COND-TXN-101 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: amount — chấp nhận | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-06 | P3 | I | FUN |
-| COND-TXN-102 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: id — chấp nhận | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-102 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: transaction_id — chấp nhận | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-06 | P3 | I | FUN |
 | COND-TXN-103 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-06 | P3 | I | FUN |
 | COND-TXN-104 | TXN | Kiểm tra Chiều sắp xếp | Chiều sắp xếp: asc — chấp nhận | FR-TXN-14 | — | DC-TXN-18 | — | RSK-TXN-06 | P3 | I | FUN |
 | COND-TXN-105 | TXN | Kiểm tra Chiều sắp xếp | Chiều sắp xếp: desc — chấp nhận | FR-TXN-14 | — | DC-TXN-18 | — | RSK-TXN-06 | P3 | I | FUN |
