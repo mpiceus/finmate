@@ -552,3 +552,11 @@ Kết quả tạm thời theo Test Execution: 81 PASS, 2 FAIL; 12 test cũ đã 
 | COND-TXN-186 | FR-TXN-07, BR-TXN-32, —, NFR-REL-11 | — | Chờ AI | Phạm vi AI |
 | COND-TXN-187 | FR-TXN-09, BR-TXN-18, —, NFR-REL-11 | — | Chờ AI | Phạm vi AI |
 | COND-TXN-188 | FR-TXN-06, BR-TXN-18, —, NFR-SEC-16 | — | Chờ AI | Phạm vi AI |
+
+### Bổ sung truy vết AUT-074 (23/12/2026)
+
+| TC ID | FR | BR | DC | Điều kiện | Status | Defect |
+|---|---|---|---|---|---|---|
+| TC-IT-AUT-074 | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | COND-AUT-005 (phản hồi đồng thời) | NOT RUN — chờ CI build 401c5bf | DEF-AUT-004 (diagnostic đã xác nhận) |
+
+AUT-004 giữ PASS theo assertion dữ liệu; chưa tổng hợp lại toàn AUT do DC đang chuẩn hóa.
