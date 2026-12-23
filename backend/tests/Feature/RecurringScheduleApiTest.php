@@ -1616,6 +1616,84 @@ class RecurringScheduleApiTest extends TestCase
         ];
     }
 
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recEditObservationCases')]
+    public function test_rec_edit_observation(bool $completed, array $payload): void
+    {
+        $this->travelToLocal('2026-11-15');
+        config(['finmate.recurring_forecast_days' => 30]);
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '1000000');
+        $category = $this->category($user, 'EXPENSE');
+        $id = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $this->schedulePayload($account, $category, ['frequency' => 'DAILY', 'start_date' => '2026-11-20', 'end_date' => $completed ? '2026-11-20' : null, 'amount' => '100000']))->assertCreated()->json('data.schedule.schedule_id');
+        $schedule = RecurringSchedule::query()->findOrFail($id);
+        $this->assertSame($completed ? 'COMPLETED' : 'ACTIVE', $schedule->status);
+        $snapshot = fn () => ['schedule' => $schedule->fresh()->toArray(), 'occurrences' => RecurringOccurrence::query()->where('schedule_id', $id)->orderBy('occurrence_date')->get()->toArray()];
+        $before = $snapshot();
+        $this->app['auth']->forgetGuards();
+        $response = $payload === [] ? $this->withToken($token)->call('PATCH', "/api/v1/recurring-schedules/{$id}", [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'], '{}') : $this->withToken($token)->patchJson("/api/v1/recurring-schedules/{$id}", $payload);
+        $after = $snapshot();
+        $this->assertSame(0, Transaction::query()->where('schedule_id', $id)->count());
+        $this->assertEquals(1000000, app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance);
+        fwrite(STDERR, 'REC edit characterization '.json_encode(['status' => $response->status(), 'before' => $before, 'after' => $after], JSON_UNESCAPED_UNICODE).PHP_EOL);
+        $this->markTestIncomplete('Characterization: contractual expected not established');
+    }
+
+    public static function recEditObservationCases(): array
+    {
+        return [
+            'TC-IT-REC-421' => [true, ['name' => 'Lịch B']],
+            'TC-IT-REC-422' => [true, ['end_date' => null]],
+            'TC-IT-REC-423' => [true, ['end_date' => '2026-12-31']],
+            'TC-IT-REC-424' => [false, []],
+            'TC-IT-REC-425' => [false, ['amount' => '100000']],
+            'TC-IT-REC-426' => [false, ['unknown_field' => 1]],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recConfirmObservationCases')]
+    public function test_rec_confirm_observation(array $payload, ?string $retry): void
+    {
+        $this->travelToLocal('2026-11-15');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '1000000');
+        $category = $this->category($user, 'EXPENSE');
+        $id = $this->createOccurrence($token, $account, $category, ['amount' => '100000', 'start_date' => '2026-11-15']);
+        $url = "/api/v1/recurring-occurrences/{$id}/confirmation";
+        $this->app['auth']->forgetGuards();
+        if ($retry !== null) {
+            $tx = $this->withToken($token)->postJson($url)->assertCreated()->json('data.transaction.transaction_id');
+            $this->app['auth']->forgetGuards();
+            $this->withToken($token)->patchJson("/api/v1/transactions/{$tx}", ['amount' => '150000'])->assertOk();
+            $this->app['auth']->forgetGuards();
+            $payload = ['amount' => $retry];
+        }
+        $response = $this->withToken($token)->postJson($url, $payload);
+        $rows = Transaction::query()->where('recurring_occurrence_id', $id)->where('status', 'COMPLETED')->get();
+        $this->assertLessThanOrEqual(1, $rows->count());
+        foreach ($rows as $row) {
+            $this->assertEquals($category->category_id, $row->category_id);
+            $this->assertSame('EXPENSE', $row->transaction_type);
+        }
+        if ($retry !== null) {
+            $this->assertCount(1, $rows);
+        }
+        fwrite(STDERR, 'REC confirm characterization '.json_encode(['status' => $response->status(), 'occurrence' => RecurringOccurrence::query()->findOrFail($id)->toArray(), 'transactions' => $rows->toArray()], JSON_UNESCAPED_UNICODE).PHP_EOL);
+        $this->markTestIncomplete('Characterization: contractual expected not established');
+    }
+
+    public static function recConfirmObservationCases(): array
+    {
+        return [
+            'TC-IT-REC-260' => [['category_id' => null], null],
+            'TC-IT-REC-261' => [['transaction_type' => null], null],
+            'TC-IT-REC-262' => [['category_id' => ''], null],
+            'TC-IT-REC-263' => [['transaction_type' => ''], null],
+            'TC-IT-REC-264' => [[], '100000'],
+            'TC-IT-REC-265' => [[], '150000'],
+        ];
+    }
+
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
     {
         $this->app['auth']->forgetGuards();
