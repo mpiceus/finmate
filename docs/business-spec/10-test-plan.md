@@ -169,6 +169,22 @@ Cùng mức ưu tiên, ưu tiên ảnh hưởng cao hơn. Yêu cầu bắt buộ
 
 Kết hợp hộp đen và hộp trắng; thủ công cho luồng xuyên suốt, giao diện và tình huống cần quan sát; tự động cho logic, API, phép tính và luồng ổn định cần lặp lại. Ưu tiên P1 đến P4 theo mục 1.4 của tài liệu này. Không loại bỏ yêu cầu bắt buộc hoặc quan trọng vì chưa triển khai. Thiết kế ca, lựa chọn ca tự động hóa và RTM thuộc Chương 2 của báo cáo.
 
+**Phân bổ kiểm thử tự động và thủ công**
+
+Ưu tiên tự động hóa các ca có kết quả kỳ vọng xác định được, có khả năng lặp lại và kiểm soát dữ liệu; không đặt mục tiêu tự động hóa 100%. Lựa chọn ca theo Core + Risk-based + Extended, giữ các ca cơ bản và ưu tiên rủi ro cao.
+
+| Phạm vi | Phương pháp | Công cụ |
+|---|---|---|
+| Backend Unit, Integration, REST API, database, tính toán tài chính và phân quyền | Tự động | PHPUnit, Laravel Testing, PostgreSQL |
+| AI Service và tích hợp Backend–AI | Kết hợp tự động và đánh giá đầu ra theo đáp án tham chiếu | Pytest, PHPUnit; đánh giá thủ công khi cần |
+| Frontend Unit và Widget | Tự động | Flutter Test |
+| Frontend Integration và System/E2E Android | Kết hợp | Flutter Integration Test, AVD, thiết bị thật |
+| UI/UX, khả dụng, quyền camera/thư viện, tương tác và tương thích thiết bị | Chủ yếu thủ công, tự động hóa phần ổn định nếu khả thi | Android Studio, AVD, ADB, thiết bị thật |
+| Hiệu năng và hồi quy | Ưu tiên tự động; bổ sung kiểm tra thủ công khi cần | Công cụ đo tải trên môi trường riêng, các bộ test tương ứng |
+| Kiểm thử chấp nhận | Chủ yếu thủ công theo kịch bản nghiệp vụ | APK Android, thiết bị thật |
+
+Web UI vẫn ngoài phạm vi. Playwright chỉ hỗ trợ chụp báo cáo HTML của kiểm thử backend, không thực thi ca nghiệp vụ Android hoặc backend. Kiểm thử trên emulator không mặc nhiên là thủ công. Các bộ Flutter và AI tự động là phương án dự kiến, cần xác minh riêng trước khi ghi nhận kết quả.
+
 **d. Áp dụng CI/CD**
 
 CI (Continuous Integration – tích hợp liên tục) tự động kiểm tra mã nguồn và thực thi bộ kiểm thử khi tích hợp thay đổi. CD có hai nghĩa: Continuous Delivery (chuyển giao liên tục, chuẩn bị bản phát hành để triển khai khi được phê duyệt) và Continuous Deployment (triển khai liên tục, tự động đưa bản đạt điều kiện lên môi trường đích).
@@ -176,6 +192,10 @@ CI (Continuous Integration – tích hợp liên tục) tự động kiểm tra 
 Theo `.github/workflows/ci.yml` trên nhánh `feature`, GitHub Actions chạy khi push hoặc pull request vào main, develop, feature, frontend, hoặc được kích hoạt thủ công (workflow_dispatch). CI gồm kiểm tra repository, kiểm thử Laravel 12/PHP 8.2 với PostgreSQL 18 độc lập, kiểm tra định dạng Pint và xác minh build Docker backend (không push image). Workflow thực hiện checkout, cài Composer dependencies, tạo cấu hình Laravel, migrate database và chạy `php artisan test`. Chưa có job Flutter hoặc AI trong workflow này; không mặc định các bộ kiểm thử đó đã được tự động hóa trên CI.
 
 Theo `render.yaml` trên nhánh feature, backend triển khai bằng Docker trên Render, có health check /api/health và autoDeployTrigger đặt off. Vì vậy không khẳng định CI thành công sẽ tự động triển khai; việc triển khai cần được kiểm soát riêng. Sau triển khai, thực hiện smoke test, API, tích hợp và kiểm thử hệ thống theo phạm vi. CI không thay thế kiểm thử trên APK và môi trường triển khai thực tế.
+
+**Workflow kiểm thử và thu thập bằng chứng riêng**
+
+Nhánh `testing/backend` có workflow `.github/workflows/backend-testing.yml`, tự kích hoạt khi thay đổi workflow hoặc backend/tests trên nhánh này; có thể kích hoạt thủ công. Job giới hạn đúng nhánh, quyền contents: read, sử dụng PostgreSQL độc lập, không deploy, không push image, không gọi scheduler production và không sửa CI gốc. Runner của workflow riêng được cố định Ubuntu 24.04 để tương thích Playwright; CI gốc giữ nguyên. PHPUnit xuất log và JUnit XML; Python tạo HTML; Playwright chụp ảnh báo cáo; GitHub Artifacts lưu bằng chứng 30 ngày kể cả khi test thất bại. Baseline CI gốc đã thành công; lần đầu workflow riêng thực thi PHPUnit và upload thành công nhưng bước chụp ảnh lỗi do Ubuntu 26.04 không tương thích. Bản sửa runner đã commit, cần xác minh lượt chạy tiếp theo trước khi kết luận cơ chế chụp ảnh hoạt động.
 
 ### 2.3. Môi trường, công cụ và dữ liệu
 
@@ -209,6 +229,10 @@ Ghi nhận commit phần mềm, APK, model điện thoại, API Level, cấu hì
 | Công cụ | Mục đích |
 |---|---|
 | PHPUnit | Kiểm thử đơn vị, tích hợp Laravel |
+| Pytest | Kiểm thử AI Service dự kiến; chưa xác minh thực thi CI |
+| Python / JUnit XML / HTML | Tổng hợp báo cáo kiểm thử tự động |
+| Playwright | Chụp ảnh báo cáo HTML, không kiểm thử Web UI |
+| GitHub Artifacts | Lưu log, XML, HTML và ảnh theo lần chạy; lưu 30 ngày |
 | Flutter Test | Logic Dart và widget |
 | Flutter Integration Test | Tự động hóa luồng Android |
 | Postman | HTTP request, trạng thái, phản hồi và xác thực API |
@@ -226,6 +250,12 @@ Ghi nhận commit phần mềm, APK, model điện thoại, API Level, cấu hì
 | GitHub Issues (đề xuất) | Theo dõi lỗi |
 
 Xác nhận công cụ và phiên bản thực tế trước khi chạy; danh sách không chứng minh đã triển khai tự động hóa. Khi chạy CI, ghi mã Test Case tương ứng, commit SHA, nhánh, workflow run/job, thời điểm, môi trường, kết quả thực tế và log hoặc báo cáo nếu có. Không suy ra mọi Test Case đều PASS chỉ từ trạng thái workflow thành công; đối chiếu từng ca đã thực thi. Phân biệt lỗi sản phẩm với lỗi hạ tầng, cấu hình hoặc dịch vụ ngoài; ca bị chặn ghi Blocked và lý do, chạy lại khi điều kiện được khôi phục. Không lưu token, mật khẩu hoặc dữ liệu nhạy cảm trong repository và bằng chứng.
+
+**Quy tắc thu thập bằng chứng**
+
+Mọi ca đã thực thi phải có kết quả và bằng chứng truy xuất được. Baseline, ca FAIL, BLOCKED, lỗi phát hiện, retest và ca quan trọng (đặc biệt P1/P2, xác thực, phân quyền, số dư, rollback, concurrency, toàn vẹn dữ liệu) phải lưu ảnh minh chứng; quay video khi cần tái hiện luồng giao diện hoặc trạng thái thay đổi. PASS thông thường lưu log/kết quả; hồi quy lưu báo cáo tổng hợp. Có thể dùng chung ảnh nếu truy vết rõ từng TC. Với backend, ảnh báo cáo tự động không phải ảnh giao diện sản phẩm; log và XML là bằng chứng chính. Workflow hiện tạo ảnh tổng hợp, chưa xác minh ảnh riêng từng TC. Với Android, ưu tiên tự động thu ảnh/video nếu công cụ hỗ trợ; bổ sung thủ công khi cần.
+
+Đặt tên EV-{TC-ID}-{RUN}-{RESULT}-{STT}.{ext}; baseline dùng BASELINE thay TC-ID. Liên kết TC, commit, run/job, kết quả thực tế và DEF-ID nếu có. Không ghi đè bằng chứng retest, không lưu bí mật hoặc dữ liệu cá nhân. Lưu lâu dài minh chứng cần nộp trước khi Artifacts hết hạn; tài liệu kết quả được commit riêng sau đối chiếu, không cấp quyền ghi cho workflow. Không ghi PASS chỉ từ trạng thái CI; phân biệt lỗi sản phẩm, cảnh báo và lỗi môi trường.
 
 **c. Dữ liệu kiểm thử**
 
