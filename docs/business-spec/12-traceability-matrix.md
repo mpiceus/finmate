@@ -743,3 +743,16 @@ Các liên kết dưới đây không làm tăng số điều kiện bao phủ. 
 | BR-REC-15 / forecast | TC-IT-REC-751, TC-IT-REC-752, TC-IT-REC-753, TC-IT-REC-754, TC-IT-REC-755, TC-IT-REC-756, TC-IT-REC-757, TC-IT-REC-758, TC-IT-REC-759, TC-IT-REC-760 | Characterization / kiểm tra điểm chưa rõ |
 | COND-SEC-021 | TC-IT-REC-133 | Risk-based security |
 | COND-SEC-022 | TC-IT-REC-138, TC-IT-REC-139 | Risk-based security |
+
+
+## ACC — Truy vết kết quả thực thi backend 23/12/2026
+
+Giữ nguyên ánh xạ thiết kế và mức bao phủ yêu cầu hiện có. Run 51271139690, build df8318a; 169 TC triển khai, 168 không có failure theo thống kê sơ bộ, 1 FAIL. Chưa đối chiếu JUnit từng dòng; không chuyển toàn bộ trạng thái thiết kế thành PASS.
+
+| Yêu cầu | Điều kiện | TC | Kết quả thực thi | Defect |
+|---|---|---|---|---|
+| FR-ACC-02, BR-ACC-04, DC-ACC-05 | COND-ACC-029 | TC-IT-ACC-030 | PASS theo log; HTTP [201,409] | — |
+| BR-ACC-12 | — | TC-IT-ACC-155 | PASS characterization; available -300, shortfall 300 | — |
+| BR-ACC-06 | — | TC-IT-ACC-157 | FAIL assertion; HTTP 500, SQLSTATE 22003 | DEF-ACC-001 Open |
+
+Evidence: [log](https://github.com/mpiceus/finmate/actions/runs/51271139690/job/158375988384), [artifact](https://github.com/mpiceus/finmate/actions/runs/51271139690/artifacts/17637050492). Kết thúc đợt backend ACC; không khẳng định bao phủ System Test hoặc đóng defect.
