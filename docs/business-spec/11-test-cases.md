@@ -1142,3 +1142,45 @@ Fixture chung: PostgreSQL test cô lập; người dùng A/B, nguồn A1 ACTIVE 
 | TC-IT-REC-699 | COND-REC-137 | FR-REC-12, BR-REC-15 | Dự báo loại kỳ SKIPPED | GET /api/v1/recurring-forecast; đối chiếu số dư và sự kiện | Kịch bản nghiệp vụ / chuyển trạng thái | P2 / FUN | NOT RUN |
 | TC-IT-REC-731 | COND-REC-138 | FR-REC-13, BR-REC-15 | Cảnh báo thiếu hụt dự kiến không ngăn giao dịch thực tế hợp lệ | GET /api/v1/recurring-forecast; đối chiếu số dư và sự kiện | Kịch bản nghiệp vụ / chuyển trạng thái | P2 / FUN | NOT RUN |
 | TC-IT-REC-680 | COND-REC-139 | FR-REC-12, BR-REC-18 | Cùng ngày xử lý giao dịch thực tế tương lai trước, rồi thu dự kiến trước chi dự kiến | GET /api/v1/recurring-forecast; đối chiếu số dư và sự kiện | Kịch bản nghiệp vụ / chuyển trạng thái | P2 / FUN | NOT RUN |
+
+
+### REC — Unit Test: RecurrenceCalculator
+
+Không DB, không HTTP, dùng ngày Carbon cố định; gọi nextOnOrAfter với frequency, anchor, from theo từng dòng. Kỹ thuật EP/BVA (biên ngày đến hạn, cuối tháng, năm nhuận); FUN, P2, NOT RUN. Tái sử dụng dữ liệu từ test_monthly_and_yearly_recurrence_clamp_without_drift, tách assertion độc lập.
+
+| TC | Frequency | Anchor | From | Expected | Điều kiện |
+|---|---|---|---|---|---|
+| TC-UT-REC-001 | DAILY | 2026-01-01 | 2026-01-05 | 2026-01-05 | COND-REC-042 |
+| TC-UT-REC-002 | WEEKLY | 2026-01-01 | 2026-01-08 | 2026-01-08 | COND-REC-043 |
+| TC-UT-REC-003 | WEEKLY | 2026-01-01 | 2026-01-07 | 2026-01-08 | COND-REC-043 |
+| TC-UT-REC-005 | MONTHLY | 2026-01-15 | 2026-02-15 | 2026-02-15 | COND-REC-044 |
+| TC-UT-REC-007 | MONTHLY | 2026-01-15 | 2026-02-16 | 2026-03-15 | COND-REC-044 |
+| TC-UT-REC-008 | YEARLY | 2026-06-15 | 2027-06-15 | 2027-06-15 | COND-REC-045 |
+| TC-UT-REC-010 | DAILY | 2026-01-01 | 2025-12-31 | 2026-01-01 | COND-REC-046 |
+| TC-UT-REC-012 | MONTHLY | 2026-01-31 | 2026-02-01 | 2026-02-28 | COND-REC-128 |
+| TC-UT-REC-013 | MONTHLY | 2026-01-31 | 2026-03-01 | 2026-03-31 | COND-REC-128 |
+| TC-UT-REC-014 | MONTHLY | 2026-01-31 | 2026-04-01 | 2026-04-30 | COND-REC-128 |
+| TC-UT-REC-015 | MONTHLY | 2028-01-31 | 2028-02-01 | 2028-02-29 | COND-REC-128 |
+| TC-UT-REC-016 | YEARLY | 2024-02-29 | 2025-01-01 | 2025-02-28 | COND-REC-129 |
+| TC-UT-REC-017 | YEARLY | 2024-02-29 | 2028-01-01 | 2028-02-29 | COND-REC-129 |
+
+| TC | Bước và dữ liệu | Expected | Điều kiện |
+|---|---|---|---|
+| TC-UT-REC-020 | nextAfter MONTHLY anchor 2026-01-31, date 2026-02-28 | 2026-03-31 | COND-REC-128 |
+| TC-UT-REC-024 | datesBetween DAILY anchor/from 2026-01-01, through 2026-01-05, end 2026-01-03 | đúng 01,02,03/01/2026 | COND-REC-047 |
+| TC-UT-REC-027 | datesBetween MONTHLY anchor/from 2026-01-31, through 2026-05-31 | 31/01,28/02,31/03,30/04,31/05 | COND-REC-128 |
+| TC-UT-REC-029 | nextOnOrAfter HOURLY anchor 2026-01-01, from 2025-12-31 | Characterization: ghi nhận trả anchor hay exception; chưa có contract nội bộ | — |
+| TC-UT-REC-030 | nextOnOrAfter HOURLY anchor 2026-01-01, from 2026-01-02 | Characterization: ghi nhận InvalidArgumentException hay kết quả khác | — |
+
+### REC — Nghi vấn Pause/Edit/Resume
+
+Fixture: DAILY anchor 2026-11-01, amount 100000, A1, danh mục chi C1, name Lịch A, horizon 30 ngày. Pause 15/11, PATCH 16/11, resume 20/11. Đối chiếu toàn bộ kỳ từ 20/11 trở đi; kỳ trước hoặc bằng 15/11 giữ nguyên. Nguồn RecurringScheduleService::update/resume; BR-REC-11,12,13. IT, FUN/REL, P1, NEW, NOT RUN. Kỹ thuật chuyển trạng thái kết hợp bảng quyết định.
+
+| TC | PATCH | Expected |
+|---|---|---|
+| TC-IT-REC-415 | amount=200000 | Kỳ tương lai hợp lệ dùng 200000, không dùng snapshot cũ |
+| TC-IT-REC-416 | account_id=A2 | Kỳ tương lai hợp lệ dùng A2 |
+| TC-IT-REC-417 | category_id=C2 (chi hợp lệ của A) | Kỳ tương lai hợp lệ dùng C2 |
+| TC-IT-REC-418 | name=Lịch B | Kỳ tương lai hợp lệ dùng Lịch B |
+| TC-IT-REC-419 | frequency=WEEKLY | Chỉ ngày đúng chu kỳ anchor 01/11: 22/11,29/11,06/12... trong horizon |
+| TC-IT-REC-420 | end_date=2026-11-25 | Không có PENDING sau 25/11 |
