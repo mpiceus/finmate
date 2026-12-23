@@ -150,7 +150,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-ACC-056 | ACC | Trạng thái nguồn | Nguồn ngừng không dùng cho lịch mới | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | I | FUN |
 | COND-ACC-057 | ACC | Trạng thái nguồn | Nguồn ngừng không dùng cho đóng góp mới | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | I | FUN |
 | COND-ACC-058 | ACC | Trạng thái nguồn | Kích hoạt lại cho phép sử dụng | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | I | FUN |
-| COND-ACC-059 | ACC | Khả dụng | Không dành riêng thì khả dụng bằng số dư | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-059 | ACC | Khả dụng | Không dành riêng thì khả dụng bằng số dư | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | U,I | FUN |
 | COND-ACC-060 | ACC | Khả dụng | Dành riêng làm giảm khả dụng không giảm số dư | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | I | FUN |
 | COND-ACC-061 | ACC | Khả dụng | Giải phóng làm tăng khả dụng | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | I | FUN |
 | COND-ACC-062 | ACC | Khả dụng | Nhiều mục tiêu cùng nguồn được cộng đúng | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | I | FUN |
@@ -466,12 +466,12 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-REC-039 | REC | Kiểm tra Ngày kết thúc | Ngày kết thúc: sau ngày bắt đầu — chấp nhận | FR-REC-01 | BR-REC-02 | DC-REC-08 | — | RSK-REC-01 | P2 | I | FUN |
 | COND-REC-040 | REC | Kiểm tra Ngày kết thúc | Ngày kết thúc: trước ngày bắt đầu — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-02 | DC-REC-08 | — | RSK-REC-01 | P2 | I | FUN |
 | COND-REC-041 | REC | Kiểm tra Ngày kết thúc | Ngày kết thúc: sai định dạng — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-02 | DC-REC-08 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-042 | REC | Sinh kỳ | Sinh kỳ ngày đúng ngày đến hạn | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-043 | REC | Sinh kỳ | Sinh kỳ tuần đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-044 | REC | Sinh kỳ | Sinh kỳ tháng đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-045 | REC | Sinh kỳ | Sinh kỳ năm đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-046 | REC | Sinh kỳ | Không sinh trước ngày bắt đầu | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-047 | REC | Sinh kỳ | Không sinh sau ngày kết thúc | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-042 | REC | Sinh kỳ | Sinh kỳ ngày đúng ngày đến hạn | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | U,I | FUN |
+| COND-REC-043 | REC | Sinh kỳ | Sinh kỳ tuần đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | U,I | FUN |
+| COND-REC-044 | REC | Sinh kỳ | Sinh kỳ tháng đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | U,I | FUN |
+| COND-REC-045 | REC | Sinh kỳ | Sinh kỳ năm đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | U,I | FUN |
+| COND-REC-046 | REC | Sinh kỳ | Không sinh trước ngày bắt đầu | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | U,I | FUN |
+| COND-REC-047 | REC | Sinh kỳ | Không sinh sau ngày kết thúc | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | U,I | FUN |
 | COND-REC-048 | REC | Sinh kỳ | Kỳ mới pending không tạo giao dịch thực tế | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-03 | P2 | I | FUN |
 | COND-REC-049 | REC | Sinh kỳ | Scheduler chạy lặp không tạo trùng | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
 | COND-REC-050 | REC | Sinh kỳ | Scheduler đồng thời không tạo trùng | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02, RSK-REL-05 | P1 | I | FUN |
@@ -552,8 +552,8 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-REC-125 | REC | Xác thực API | Không token bị từ chối | FR-REC-09 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-REC-126 | REC | Xác thực API | Token không hợp lệ bị từ chối | FR-REC-09 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-REC-127 | REC | Xác thực API | Token thu hồi bị từ chối | FR-REC-09 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
-| COND-REC-128 | REC | Sinh kỳ | Kỳ tháng thiếu ngày gốc dùng cuối tháng và kỳ sau giữ ngày gốc | FR-REC-02 | BR-REC-01 | — | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-129 | REC | Sinh kỳ | Kỳ năm ngày nhuận dùng cuối tháng Hai năm thường và trở lại ngày gốc năm nhuận | FR-REC-02 | BR-REC-01 | — | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-128 | REC | Sinh kỳ | Kỳ tháng thiếu ngày gốc dùng cuối tháng và kỳ sau giữ ngày gốc | FR-REC-02 | BR-REC-01 | — | — | RSK-REC-01 | P2 | U,I | FUN |
+| COND-REC-129 | REC | Sinh kỳ | Kỳ năm ngày nhuận dùng cuối tháng Hai năm thường và trở lại ngày gốc năm nhuận | FR-REC-02 | BR-REC-01 | — | — | RSK-REC-01 | P2 | U,I | FUN |
 | COND-REC-130 | REC | Sinh kỳ | Scheduler chạy trễ tạo bù kỳ đến hạn còn thiếu không trùng | FR-REC-02 | BR-REC-17 | — | — | RSK-REC-01, RSK-REC-02, RSK-REL-05 | P1 | I | FUN |
 | COND-REC-131 | REC | Tạm dừng | Tạm dừng giữ kỳ đến hạn và quá hạn | FR-REC-07 | BR-REC-12 | — | — | RSK-REC-01, RSK-REC-03 | P2 | I | FUN |
 | COND-REC-132 | REC | Tạm dừng | Tạm dừng chuyển kỳ PENDING sau hôm nay sang SUPPRESSED | FR-REC-07 | BR-REC-12 | — | — | RSK-REC-01, RSK-REC-03 | P2 | I | FUN |
@@ -623,11 +623,11 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-BUD-052 | BUD | Chi thực tế | Kỳ định kỳ pending bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-053 | BUD | Chi thực tế | Kỳ xác nhận có hiệu lực tính một lần | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-054 | BUD | Chi thực tế | Chi người khác bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01, RSK-SEC-01 | P1 | I | FUN |
-| COND-BUD-055 | BUD | Mức sử dụng | Không chi thì còn toàn hạn mức và tỷ lệ 0 | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | I | FUN |
-| COND-BUD-056 | BUD | Mức sử dụng | Chi dưới hạn mức | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | I | FUN |
-| COND-BUD-057 | BUD | Mức sử dụng | Chi bằng hạn mức | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | I | FUN |
-| COND-BUD-058 | BUD | Mức sử dụng | Chi vượt hạn mức | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | I | FUN |
-| COND-BUD-059 | BUD | Mức sử dụng | Tỷ lệ cắt phần dư sau hai chữ số thập phân | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-055 | BUD | Mức sử dụng | Không chi thì còn toàn hạn mức và tỷ lệ 0 | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | U,I | FUN |
+| COND-BUD-056 | BUD | Mức sử dụng | Chi dưới hạn mức | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | U,I | FUN |
+| COND-BUD-057 | BUD | Mức sử dụng | Chi bằng hạn mức | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | U,I | FUN |
+| COND-BUD-058 | BUD | Mức sử dụng | Chi vượt hạn mức | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | U,I | FUN |
+| COND-BUD-059 | BUD | Mức sử dụng | Tỷ lệ cắt phần dư sau hai chữ số thập phân | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | U,I | FUN |
 | COND-BUD-060 | BUD | Cập nhật chi | Tạo chi cập nhật ngân sách | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-061 | BUD | Cập nhật chi | Tăng chi cập nhật mức sử dụng | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-062 | BUD | Cập nhật chi | Giảm chi cập nhật mức sử dụng | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
@@ -636,12 +636,12 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-BUD-065 | BUD | Cập nhật chi | Hủy chi cập nhật mức sử dụng | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-066 | BUD | Cập nhật chi | Chi tương lai đến hạn được tính | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-067 | BUD | Cập nhật chi | Không cho tự gán spent_amount | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01, RSK-SEC-03 | P2 | I | FUN |
-| COND-BUD-068 | BUD | Cảnh báo | Dưới ngưỡng không cảnh báo | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
-| COND-BUD-069 | BUD | Cảnh báo | Bằng ngưỡng cảnh báo | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
-| COND-BUD-070 | BUD | Cảnh báo | Trên ngưỡng cảnh báo | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
-| COND-BUD-071 | BUD | Cảnh báo | Bằng 100% cảnh báo vượt | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
-| COND-BUD-072 | BUD | Cảnh báo | Trên 100% cảnh báo vượt | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
-| COND-BUD-073 | BUD | Cảnh báo | So sánh tỷ lệ đã cắt phần dư | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-068 | BUD | Cảnh báo | Dưới ngưỡng không cảnh báo | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | U,I | FUN |
+| COND-BUD-069 | BUD | Cảnh báo | Bằng ngưỡng cảnh báo | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | U,I | FUN |
+| COND-BUD-070 | BUD | Cảnh báo | Trên ngưỡng cảnh báo | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | U,I | FUN |
+| COND-BUD-071 | BUD | Cảnh báo | Bằng 100% cảnh báo vượt | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | U,I | FUN |
+| COND-BUD-072 | BUD | Cảnh báo | Trên 100% cảnh báo vượt | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | U,I | FUN |
+| COND-BUD-073 | BUD | Cảnh báo | So sánh tỷ lệ đã cắt phần dư | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | U,I | FUN |
 | COND-BUD-074 | BUD | Phân bổ tiết kiệm | Không mục tiêu thì phân bổ 0 | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
 | COND-BUD-075 | BUD | Phân bổ tiết kiệm | Mục tiêu không deadline không phân bổ | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
 | COND-BUD-076 | BUD | Phân bổ tiết kiệm | Mục tiêu hết hạn không phân bổ | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
@@ -653,27 +653,27 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-BUD-082 | BUD | Phân bổ tiết kiệm | Thay đổi mục tiêu sau kỳ không đổi snapshot đã chốt | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
 | COND-BUD-083 | BUD | Phân bổ tiết kiệm | Chi tương lai không giảm khả dụng | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
 | COND-BUD-084 | BUD | Phân bổ tiết kiệm | Kỳ định kỳ pending không giảm khả dụng | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
-| COND-BUD-085 | BUD | Phân bổ tiết kiệm | Phân bổ vượt hạn mức vẫn giữ giá trị âm | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
-| COND-BUD-086 | BUD | Khả dụng | Hạn mức khả dụng bằng hạn mức trừ phân bổ | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | I | FUN |
-| COND-BUD-087 | BUD | Khả dụng | Còn khả dụng bằng hạn mức trừ phân bổ và chi | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | I | FUN |
-| COND-BUD-088 | BUD | Khả dụng | Ngân sách khả dụng còn lại tính bằng 0 | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | I | FUN |
-| COND-BUD-089 | BUD | Khả dụng | Ngân sách khả dụng còn lại tính ra giá trị âm | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | I | FUN |
-| COND-BUD-090 | BUD | Mức chi mỗi ngày | Trước kỳ tính từ ngày bắt đầu | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
-| COND-BUD-091 | BUD | Mức chi mỗi ngày | Ngày đầu kỳ tính cả ngày hiện tại | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
-| COND-BUD-092 | BUD | Mức chi mỗi ngày | Giữa kỳ tính số ngày còn lại bao gồm hôm nay | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
-| COND-BUD-093 | BUD | Mức chi mỗi ngày | Ngày cuối còn một ngày | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
-| COND-BUD-094 | BUD | Mức chi mỗi ngày | Sau kỳ trả null | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
-| COND-BUD-095 | BUD | Mức chi mỗi ngày | Kỳ qua tháng | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
-| COND-BUD-096 | BUD | Mức chi mỗi ngày | Kỳ qua năm | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
-| COND-BUD-097 | BUD | Mức chi mỗi ngày | Kỳ có ngày nhuận | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
-| COND-BUD-098 | BUD | Mức chi mỗi ngày | Làm tròn nửa ra xa 0 với số dương | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
-| COND-BUD-099 | BUD | Mức chi mỗi ngày | Làm tròn nửa ra xa 0 với số âm | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
+| COND-BUD-085 | BUD | Phân bổ tiết kiệm | Phân bổ vượt hạn mức vẫn giữ giá trị âm | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | U,I | FUN |
+| COND-BUD-086 | BUD | Khả dụng | Hạn mức khả dụng bằng hạn mức trừ phân bổ | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | U,I | FUN |
+| COND-BUD-087 | BUD | Khả dụng | Còn khả dụng bằng hạn mức trừ phân bổ và chi | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | U,I | FUN |
+| COND-BUD-088 | BUD | Khả dụng | Ngân sách khả dụng còn lại tính bằng 0 | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | U,I | FUN |
+| COND-BUD-089 | BUD | Khả dụng | Ngân sách khả dụng còn lại tính ra giá trị âm | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | U,I | FUN |
+| COND-BUD-090 | BUD | Mức chi mỗi ngày | Trước kỳ tính từ ngày bắt đầu | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | U,I | FUN |
+| COND-BUD-091 | BUD | Mức chi mỗi ngày | Ngày đầu kỳ tính cả ngày hiện tại | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | U,I | FUN |
+| COND-BUD-092 | BUD | Mức chi mỗi ngày | Giữa kỳ tính số ngày còn lại bao gồm hôm nay | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | U,I | FUN |
+| COND-BUD-093 | BUD | Mức chi mỗi ngày | Ngày cuối còn một ngày | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | U,I | FUN |
+| COND-BUD-094 | BUD | Mức chi mỗi ngày | Sau kỳ trả null | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | U,I | FUN |
+| COND-BUD-095 | BUD | Mức chi mỗi ngày | Kỳ qua tháng | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | U,I | FUN |
+| COND-BUD-096 | BUD | Mức chi mỗi ngày | Kỳ qua năm | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | U,I | FUN |
+| COND-BUD-097 | BUD | Mức chi mỗi ngày | Kỳ có ngày nhuận | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | U,I | FUN |
+| COND-BUD-098 | BUD | Mức chi mỗi ngày | Làm tròn nửa ra xa 0 với số dương | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | U,I | FUN |
+| COND-BUD-099 | BUD | Mức chi mỗi ngày | Làm tròn nửa ra xa 0 với số âm | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | U,I | FUN |
 | COND-BUD-100 | BUD | Mức chi mỗi ngày | Giữ giá trị âm | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
 | COND-BUD-101 | BUD | Mức chi mỗi ngày | Thay đổi chi cập nhật mức mỗi ngày | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | I | FUN |
 | COND-BUD-102 | BUD | Mất cân đối | Phân bổ vượt hạn mức | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
 | COND-BUD-103 | BUD | Mất cân đối | Phân bổ bằng hạn mức không vượt | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
-| COND-BUD-104 | BUD | Mất cân đối | Cảnh báo mất cân đối khi ngân sách khả dụng còn lại âm | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
-| COND-BUD-105 | BUD | Mất cân đối | Không cảnh báo mất cân đối chỉ vì ngân sách khả dụng còn lại bằng 0 | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
+| COND-BUD-104 | BUD | Mất cân đối | Cảnh báo mất cân đối khi ngân sách khả dụng còn lại âm | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | U,I | FUN |
+| COND-BUD-105 | BUD | Mất cân đối | Không cảnh báo mất cân đối chỉ vì ngân sách khả dụng còn lại bằng 0 | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | U,I | FUN |
 | COND-BUD-106 | BUD | Mất cân đối | Mức chi mỗi ngày âm | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
 | COND-BUD-107 | BUD | Mất cân đối | Không có điều kiện mất cân đối | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
 | COND-BUD-108 | BUD | Mất cân đối | Nhiều cảnh báo đồng thời | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
@@ -802,9 +802,9 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-SAV-076 | SAV | Lịch sử | Không đọc lịch sử mục tiêu người khác | FR-SAV-04 | BR-SAV-31 | — | — | RSK-SEC-01 | P1 | I | FUN |
 | COND-SAV-077 | SAV | Tiến độ | Chưa đóng góp thì tích lũy 0 | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
 | COND-SAV-078 | SAV | Tiến độ | Tích lũy bằng đóng góp trừ giải phóng | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
-| COND-SAV-079 | SAV | Tiến độ | Thiếu bằng mục tiêu trừ tích lũy | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
-| COND-SAV-080 | SAV | Tiến độ | Tỷ lệ cắt phần dư hai chữ số | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
-| COND-SAV-081 | SAV | Tiến độ | Hoàn thành có saved_amount và remaining_amount bằng 0, tiến độ 100% | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03, RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-079 | SAV | Tiến độ | Thiếu bằng mục tiêu trừ tích lũy | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | U,I | FUN |
+| COND-SAV-080 | SAV | Tiến độ | Tỷ lệ cắt phần dư hai chữ số | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | U,I | FUN |
+| COND-SAV-081 | SAV | Tiến độ | Hoàn thành có saved_amount và remaining_amount bằng 0, tiến độ 100% | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03, RSK-SAV-05 | P1 | U,I | FUN |
 | COND-SAV-082 | SAV | Tiến độ | Không tự gán saved_amount | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-01, RSK-SEC-03 | P1 | I | FUN |
 | COND-SAV-083 | SAV | Tra cứu | Danh sách đúng chủ | FR-SAV-06, FR-SAV-07 | BR-SAV-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
 | COND-SAV-084 | SAV | Tra cứu | Chi tiết đúng mục tiêu | FR-SAV-06, FR-SAV-07 | BR-SAV-03 | — | NFR-SEC-02 | RSK-SAV-03 | P2 | I | FUN |
@@ -822,12 +822,12 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-SAV-096 | SAV | Hủy mục tiêu | Hủy không tạo thu nhập | FR-SAV-09 | BR-SAV-24, BR-SAV-28 | — | NFR-REL-02 | RSK-SAV-06 | P1 | I | FUN |
 | COND-SAV-097 | SAV | Mức tiết kiệm mỗi ngày | Tính phần thiếu chia ngày còn lại bao gồm hôm nay | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
 | COND-SAV-098 | SAV | Mức tiết kiệm mỗi ngày | Hạn hôm nay tính một ngày | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
-| COND-SAV-099 | SAV | Mức tiết kiệm mỗi ngày | Không deadline trả null | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
-| COND-SAV-100 | SAV | Mức tiết kiệm mỗi ngày | Quá hạn trả null | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
-| COND-SAV-101 | SAV | Mức tiết kiệm mỗi ngày | Đã kết thúc trả null | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-099 | SAV | Mức tiết kiệm mỗi ngày | Không deadline trả null | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | U,I | FUN |
+| COND-SAV-100 | SAV | Mức tiết kiệm mỗi ngày | Quá hạn trả null | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | U,I | FUN |
+| COND-SAV-101 | SAV | Mức tiết kiệm mỗi ngày | Đã kết thúc trả null | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | U,I | FUN |
 | COND-SAV-102 | SAV | Mức tiết kiệm mỗi ngày | Làm tròn lên hai chữ số | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
-| COND-SAV-103 | SAV | Khả thi | Đạt mục tiêu ưu tiên TARGET_REACHED | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
-| COND-SAV-104 | SAV | Khả thi | Chưa đủ và quá hạn OVERDUE | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
+| COND-SAV-103 | SAV | Khả thi | Đạt mục tiêu ưu tiên TARGET_REACHED | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | U,I | FUN |
+| COND-SAV-104 | SAV | Khả thi | Chưa đủ và quá hạn OVERDUE | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | U,I | FUN |
 | COND-SAV-105 | SAV | Khả thi | Phân bổ vượt hạn mức NOT_FEASIBLE | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
 | COND-SAV-106 | SAV | Khả thi | Ngân sách khả dụng còn lại âm thì đánh giá AT_RISK nếu không có điều kiện NOT_FEASIBLE | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
 | COND-SAV-107 | SAV | Khả thi | Phân bổ bằng hạn mức và ngân sách khả dụng còn lại bằng 0 thì không đánh giá NOT_FEASIBLE hoặc AT_RISK chỉ vì hai giá trị này | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | I | FUN |
@@ -907,7 +907,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-SAV-181 | SAV | Xác thực API | Token không hợp lệ bị từ chối | FR-SAV-06 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-SAV-182 | SAV | Xác thực API | Token thu hồi bị từ chối | FR-SAV-06 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-SAV-183 | SAV | Thiếu hụt | Chi tiêu hợp lệ gây thiếu hụt nhưng không giảm đóng góp | FR-SAV-02, FR-ACC-04 | BR-SAV-33 | — | — | RSK-SAV-01 | P1 | I | FUN |
-| COND-SAV-184 | SAV | Thiếu hụt | Khả dụng âm được giữ nguyên và tính đúng thiếu hụt | FR-ACC-04, FR-SAV-02 | BR-SAV-33 | — | — | RSK-ACC-01, RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-184 | SAV | Thiếu hụt | Khả dụng âm được giữ nguyên và tính đúng thiếu hụt | FR-ACC-04, FR-SAV-02 | BR-SAV-33 | — | — | RSK-ACC-01, RSK-SAV-01 | P1 | U,I | FUN |
 | COND-SAV-185 | SAV | Khả thi | Tạo mục tiêu không khả thi vẫn thành công | FR-SAV-01 | BR-SAV-34 | — | — | RSK-SAV-04 | P1 | I | FUN |
 | COND-SAV-186 | SAV | Khả thi | Cập nhật mục tiêu không khả thi vẫn thành công nếu hợp lệ | FR-SAV-08 | BR-SAV-34 | — | — | RSK-SAV-04 | P1 | I | FUN |
 | COND-SAV-187 | SAV | Hoàn thành | Xác nhận lại với payload hợp lệ khác trả về giao dịch cũ | FR-SAV-14 | BR-SAV-27 | — | — | RSK-SAV-05 | P1 | I | FUN |
