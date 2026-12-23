@@ -197,7 +197,7 @@ UT gọi prepareForValidation của StoreAccountRequest hoặc UpdateAccountRequ
 | TC-UT-ACC-010 | DC-ACC-01 | U/FUN | — | account_name: số 123 | Gọi UpdateAccountRequest::prepareForValidation | giữ kiểu số | P2 | EP/WB |
 | TC-UT-ACC-011 | DC-ACC-03 | U/FUN | — | bank_name: số 123 | Gọi UpdateAccountRequest::prepareForValidation | giữ kiểu số | P2 | EP/WB |
 | TC-UT-ACC-012 | DC-ACC-04 | U/FUN | — | bank_account_number: số 123 | Gọi UpdateAccountRequest::prepareForValidation | giữ kiểu số | P2 | EP/WB |
-| TC-IT-ACC-001 | FR-ACC-01, BR-ACC-01, BR-ACC-02 | I/FUN | COND-ACC-002 | đăng nhập lại 2 lần | Fixture login; thực hiện thao tác; kiểm tra response/DB | đúng một CASH | P2 | EP/WB |
+| TC-IT-ACC-001 | FR-ACC-01, BR-ACC-01, BR-ACC-02 | I/FUN | COND-ACC-002 | đăng nhập lại 2 lần | Đăng ký thành công qua API, xác nhận đúng một CASH và lưu ID; đăng nhập hai lần, kiểm tra HTTP 200 và DB sau mỗi lần | Sau mỗi lần đăng nhập vẫn đúng một CASH, ID không đổi, trạng thái ACTIVE | P2 | EP/WB |
 | TC-IT-ACC-002 | FR-ACC-01, BR-ACC-01, BR-ACC-02, FR-ACC-02, DC-ACC-02 | I/FUN | COND-ACC-003, COND-ACC-012 | CASH, bỏ bank fields | Fixture create; thực hiện thao tác; kiểm tra response/DB | 409 | P2 | EP/WB |
 | TC-IT-ACC-003 | FR-ACC-02, DC-ACC-02 | I/FUN | COND-ACC-010 | account_type = REGULAR | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201 | P2 | EP/WB |
 | TC-IT-ACC-004 | FR-ACC-02, DC-ACC-02 | I/FUN | COND-ACC-011 | account_type = SAVINGS | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201 | P2 | EP/WB |
