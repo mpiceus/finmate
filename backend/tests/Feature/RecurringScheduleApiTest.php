@@ -1535,6 +1535,87 @@ class RecurringScheduleApiTest extends TestCase
         ];
     }
 
+
+    public function test_TC_IT_REC_123_scheduler_recovers_after_user_failure(): void
+    {
+        $this->travelToLocal('2026-11-15');
+        [$a] = $this->userWithToken();
+        [$b] = $this->userWithToken();
+        $first = $this->recSeedSchedule($a, 'DAILY', '2026-11-15');
+        $second = $this->recSeedSchedule($b, 'DAILY', '2026-11-15');
+        $through = CarbonImmutable::parse('2026-11-16', config('finmate.business_timezone'));
+        $service = app(\App\Services\OccurrenceMaterializationService::class);
+        $armed = true;
+        $hit = false;
+        DB::listen(function (QueryExecuted $query) use ($second, &$armed, &$hit): void {
+            if ($armed && str_contains(strtolower($query->sql), 'insert into "recurring_occurrences"') && in_array($second->schedule_id, $query->bindings, true)) {
+                $hit = true;
+                $armed = false;
+                throw new \RuntimeException('REC scheduler injected failure');
+            }
+        });
+        try {
+            $service->materializeAll($through);
+            $this->fail('Expected injected scheduler failure');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame('REC scheduler injected failure', $exception->getMessage());
+        } finally {
+            $armed = false;
+        }
+        $this->assertTrue($hit);
+        $this->recAssertMaterialized($first, ['2026-11-15', '2026-11-16']);
+        $this->recAssertMaterialized($second, []);
+        $this->assertSame(2, $service->materializeAll($through));
+        foreach ([$first, $second] as $schedule) {
+            $this->recAssertMaterialized($schedule, ['2026-11-15', '2026-11-16']);
+            $this->assertEquals(1000000, app(AccountBalanceService::class)->attachOne(Account::query()->findOrFail($schedule->account_id))->current_balance);
+            $this->assertSame(0, Transaction::query()->where('schedule_id', $schedule->schedule_id)->count());
+        }
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recCreateObservationCases')]
+    public function test_rec_create_observation(string $start, ?string $end, string $action): void
+    {
+        $this->travelToLocal('2026-11-15');
+        config(['finmate.recurring_forecast_days' => 30]);
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '1000000');
+        $category = $this->category($user, 'EXPENSE');
+        $response = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $this->schedulePayload($account, $category, ['frequency' => 'DAILY', 'start_date' => $start, 'end_date' => $end, 'amount' => '100000']));
+        $id = $response->json('data.schedule.schedule_id');
+        $observed = ['create_status' => $response->status()];
+        if ($id !== null) {
+            $rows = fn () => RecurringOccurrence::query()->where('schedule_id', $id)->orderBy('occurrence_date')->get(['occurrence_date', 'status'])->toArray();
+            $observed['before'] = $rows();
+            $observed['schedule_before'] = RecurringSchedule::query()->findOrFail($id)->status;
+            $this->app['auth']->forgetGuards();
+            if ($action === 'pause') {
+                $observed['action_status'] = $this->withToken($token)->postJson("/api/v1/recurring-schedules/{$id}/pause")->status();
+            } elseif ($action === 'confirm') {
+                $occurrence = RecurringOccurrence::query()->where('schedule_id', $id)->value('occurrence_id');
+                if ($occurrence !== null) {
+                    $observed['action_status'] = $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation")->status();
+                }
+            }
+            $observed['after'] = $rows();
+            $observed['schedule_after'] = RecurringSchedule::query()->findOrFail($id)->status;
+            $observed['transactions'] = Transaction::query()->where('schedule_id', $id)->count();
+        }
+        fwrite(STDERR, 'REC characterization '.json_encode($observed, JSON_UNESCAPED_UNICODE).PHP_EOL);
+        $this->markTestIncomplete('Characterization: contractual expected not established');
+    }
+
+    public static function recCreateObservationCases(): array
+    {
+        return [
+            'TC-IT-REC-146' => ['2026-11-20', '2026-11-20', 'none'],
+            'TC-IT-REC-147' => ['2026-11-20', '2026-11-20', 'pause'],
+            'TC-IT-REC-148' => ['2026-11-20', '2026-11-20', 'confirm'],
+            'TC-IT-REC-149' => ['2026-11-01', null, 'none'],
+            'TC-IT-REC-150' => ['2026-11-01', '2026-11-10', 'none'],
+        ];
+    }
+
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
     {
         $this->app['auth']->forgetGuards();
