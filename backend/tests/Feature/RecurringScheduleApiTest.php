@@ -1416,6 +1416,61 @@ class RecurringScheduleApiTest extends TestCase
         ];
     }
 
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recSnapshotCases')]
+    public function test_rec_future_snapshot(string $field): void
+    {
+        $this->travelToLocal('2026-11-01');
+        config(['finmate.recurring_forecast_days' => 30]);
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '1000000');
+        $second = $this->account($user, '500000');
+        $category = $this->category($user, 'EXPENSE');
+        $secondCategory = $this->category($user, 'EXPENSE');
+        $id = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $this->schedulePayload($account, $category, ['frequency' => 'DAILY', 'start_date' => '2026-11-01', 'amount' => '100000']))->assertCreated()->json('data.schedule.schedule_id');
+        $this->travelToLocal('2026-11-15');
+        $rows = fn () => RecurringOccurrence::query()->where('schedule_id', $id)->orderBy('occurrence_date');
+        $history = $rows()->whereDate('occurrence_date', '<=', '2026-11-15')->get()->toArray();
+        $transactions = Transaction::query()->count();
+        $value = match ($field) {
+            'amount' => '200000',
+            'account_id' => $second->account_id,
+            'category_id' => $secondCategory->category_id,
+            'name' => 'Lịch B',
+            'frequency' => 'WEEKLY',
+            'end_date' => '2026-11-25',
+        };
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->patchJson("/api/v1/recurring-schedules/{$id}", [$field => $value])->assertOk();
+        $this->assertEquals($history, $rows()->whereDate('occurrence_date', '<=', '2026-11-15')->get()->toArray());
+        $future = $rows()->whereDate('occurrence_date', '>', '2026-11-15')->where('status', 'PENDING')->get();
+        $this->assertNotEmpty($future);
+        if ($field === 'frequency') {
+            $this->assertSame(['2026-11-22', '2026-11-29', '2026-12-06', '2026-12-13'], $future->map(fn ($row) => $row->occurrence_date->toDateString())->all());
+        } elseif ($field === 'end_date') {
+            $this->assertSame(array_map(fn ($day) => sprintf('2026-11-%02d', $day), range(16, 25)), $future->map(fn ($row) => $row->occurrence_date->toDateString())->all());
+        } else {
+            foreach ($future as $row) {
+                $this->assertEquals($value, $row->{'snapshot_'.$field});
+            }
+        }
+        $this->assertSame($transactions, Transaction::query()->count());
+        $this->assertEquals(1000000, app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance);
+        $this->assertEquals(500000, app(AccountBalanceService::class)->attachOne($second->fresh())->current_balance);
+    }
+
+    public static function recSnapshotCases(): array
+    {
+        return [
+            'TC-IT-REC-415' => ['amount'],
+            'TC-IT-REC-416' => ['account_id'],
+            'TC-IT-REC-417' => ['category_id'],
+            'TC-IT-REC-418' => ['name'],
+            'TC-IT-REC-419' => ['frequency'],
+            'TC-IT-REC-420' => ['end_date'],
+        ];
+    }
+
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
     {
         $this->app['auth']->forgetGuards();
