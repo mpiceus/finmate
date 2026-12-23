@@ -121,3 +121,7 @@ Chưa sửa sản phẩm; chưa retest sau sửa. Các bằng chứng và lịch
 | Ngày duyệt | 23/12/2026 |
 | Severity / Priority | S2 Major / P2 High |
 | Căn cứ | Vi phạm DC-AUT-01 tại chức năng đăng ký; tái hiện được qua API; chưa xác minh trực tiếp dữ liệu lưu DB, chưa có bằng chứng mất dữ liệu hoặc vượt quyền. |
+
+## Sai lệch mới AUT-083 — local-part 65 octet
+
+Run 51285050019, build 81072b5: TC-IT-AUT-083 expected HTTP 422 email, actual HTTP 201. DC-AUT-02 giới hạn local-part 64 octet. Đề xuất DEF-AUT-005, S3/P3 chờ duyệt. Assertion HTTP thất bại trước kiểm tra DB; chưa xác nhận persistence trực tiếp hoặc RCA thư viện. AUT-079 tái hiện DEF-AUT-002; AUT-073 tái hiện DEF-AUT-003. AUT-061/072 PASS với fixture mới, không phải retest sau sửa. [Log](https://github.com/mpiceus/finmate/actions/runs/51285050019/job/158421824591), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51285050019/artifacts/17641639610). 255 tests, 1755 assertions, 5 failures; artifact hết hạn 22/01/2027, ảnh chưa xem trực quan.
