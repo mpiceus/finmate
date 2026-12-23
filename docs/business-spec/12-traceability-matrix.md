@@ -463,10 +463,10 @@ Kết quả tạm thời theo Test Execution: 81 PASS, 2 FAIL; 12 test cũ đã 
 | COND-TXN-097 | FR-TXN-13, —, DC-TXN-16, — | TC-IT-TXN-165 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-098 | FR-TXN-13, —, DC-TXN-16, — | TC-IT-TXN-162 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-099 | FR-TXN-13, —, DC-TXN-16, — | TC-IT-TXN-166 | Đã ánh xạ | Chưa thực thi |
-| COND-TXN-100 | FR-TXN-14, —, DC-TXN-17, — | TC-IT-TXN-174, TC-IT-TXN-177 | Một phần | Mâu thuẫn DC-TXN-17 |
+| COND-TXN-100 | FR-TXN-14, —, DC-TXN-17, — | TC-IT-TXN-177 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-101 | FR-TXN-14, —, DC-TXN-17, — | TC-IT-TXN-175 | Đã ánh xạ | Chưa thực thi |
-| COND-TXN-102 | FR-TXN-14, —, DC-TXN-17, — | TC-IT-TXN-176, TC-IT-TXN-178 | Một phần | Mâu thuẫn DC-TXN-17 |
-| COND-TXN-103 | FR-TXN-14, —, DC-TXN-17, — | TC-IT-TXN-179 | Đã ánh xạ | Chưa thực thi |
+| COND-TXN-102 | FR-TXN-14, —, DC-TXN-17, — | TC-IT-TXN-178 | Đã ánh xạ | Chưa thực thi |
+| COND-TXN-103 | FR-TXN-14, —, DC-TXN-17, — | TC-IT-TXN-174, TC-IT-TXN-176, TC-IT-TXN-179 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-104 | FR-TXN-14, —, DC-TXN-18, — | TC-IT-TXN-180 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-105 | FR-TXN-14, —, DC-TXN-18, — | TC-IT-TXN-181 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-106 | FR-TXN-14, —, DC-TXN-18, — | TC-IT-TXN-182 | Đã ánh xạ | Chưa thực thi |
@@ -523,8 +523,8 @@ Kết quả tạm thời theo Test Execution: 81 PASS, 2 FAIL; 12 test cũ đã 
 | COND-TXN-157 | FR-TXN-11, —, —, NFR-SEC-01, NFR-SEC-05 | TC-IT-TXN-217 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-158 | FR-TXN-11, —, —, NFR-SEC-01, NFR-SEC-05 | TC-IT-TXN-218 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-159 | FR-TXN-15, BR-TXN-14, —, — | TC-IT-TXN-114, TC-IT-TXN-117, TC-IT-TXN-118 | Đã ánh xạ | Chưa thực thi |
-| COND-TXN-160 | FR-TXN-02, FR-TXN-03, BR-TXN-25, —, — | TC-IT-TXN-024 | Một phần | Cần dataset đúng thứ tự thời gian |
-| COND-TXN-161 | FR-TXN-02, FR-TXN-15, BR-TXN-25, —, — | TC-IT-TXN-026 | Một phần | Cần dataset đúng thứ tự thời gian |
+| COND-TXN-160 | FR-TXN-02, FR-TXN-03, BR-TXN-25, —, — | TC-IT-TXN-024 | Đã ánh xạ | Chưa thực thi |
+| COND-TXN-161 | FR-TXN-02, FR-TXN-15, BR-TXN-25, —, — | TC-IT-TXN-026 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-162 | FR-TXN-10, BR-TXN-15, BR-TXN-25, —, — | TC-IT-TXN-065 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-163 | FR-TXN-17, BR-TXN-16, BR-TXN-25, —, — | TC-IT-TXN-061 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-164 | FR-TXN-01, FR-TXN-02, FR-TXN-03, BR-TXN-25, —, — | TC-IT-TXN-070, TC-IT-TXN-071, TC-IT-TXN-072 | Đã ánh xạ | Chưa thực thi |
