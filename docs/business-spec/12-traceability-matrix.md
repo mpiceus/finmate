@@ -65,7 +65,33 @@ Không đánh dấu bao phủ khi chưa có ca kiểm thử tương ứng.
 | COND-AUT-052 | FR-AUT-11, BR-AUT-06, NFR-SEC-05 | TC-IT-AUT-028 | Đầy đủ (backend) | — |
 | COND-AUT-053 | FR-AUT-11, BR-AUT-06, NFR-SEC-05 | TC-IT-AUT-030 | Đầy đủ (backend) | — |
 
-FR-AUT-03, FR-AUT-04, FR-AUT-07, FR-AUT-08: chưa bao phủ (NC-03, chưa triển khai). 48/53 đầy đủ, 5/53 một phần ở phạm vi thiết kế backend; chưa thực thi. System Test theo dõi riêng.
+FR-AUT-03, FR-AUT-04, FR-AUT-07, FR-AUT-08: chưa bao phủ (NC-03, chưa triển khai). 48/53 đầy đủ, 5/53 một phần ở phạm vi thiết kế backend; kết quả thực thi theo dõi riêng bên dưới. System Test theo dõi riêng.
+
+
+### AUT — Truy vết thực thi đợt 1
+
+Run [51252386506-1](https://github.com/mpiceus/finmate/actions/runs/51252386506), build `4d308af`. Bao phủ thiết kế không đồng nghĩa PASS. Kết quả chi tiết tại [Test Execution](11-test-cases.md#lần-thực-thi).
+
+| TC | Status | Test method | Defect |
+|---|---|---|---|
+| TC-IT-AUT-002 | PASS | AuthCoreCasesTest::test_tc_it_aut_002 | — |
+| TC-IT-AUT-003 | PASS | AuthCoreCasesTest::test_tc_it_aut_003 | — |
+| TC-IT-AUT-005 | PASS | AuthCoreCasesTest::test_tc_it_aut_005 | — |
+| TC-IT-AUT-006 | FAIL | AuthCoreCasesTest::test_tc_it_aut_006 | [DEF-AUT-001](13-defect-report.md) |
+| TC-IT-AUT-007 | PASS | AuthCoreCasesTest::test_tc_it_aut_007 | — |
+| TC-IT-AUT-009 | PASS | AuthCoreCasesTest::test_tc_it_aut_009 | — |
+| TC-IT-AUT-033 | PASS | AuthCoreCasesTest::test_tc_it_aut_033 | — |
+| TC-IT-AUT-034 | PASS | AuthCoreCasesTest::test_tc_it_aut_034 | — |
+| TC-IT-AUT-035 | PASS | AuthCoreCasesTest::test_tc_it_aut_035 | — |
+| TC-IT-AUT-036 | PASS | AuthCoreCasesTest::test_tc_it_aut_036 | — |
+| TC-IT-AUT-037 | PASS | AuthCoreCasesTest::test_tc_it_aut_037 | — |
+| TC-IT-AUT-040 | PASS | AuthCoreCasesTest::test_tc_it_aut_040 | — |
+| TC-IT-AUT-041 | PASS | AuthCoreCasesTest::test_tc_it_aut_041 | — |
+| TC-IT-AUT-042 | PASS | AuthCoreCasesTest::test_tc_it_aut_042 | — |
+| TC-IT-AUT-060 | PASS | AuthCoreCasesTest::test_tc_it_aut_060 | — |
+| TC-IT-AUT-062 | PASS | AuthCoreCasesTest::test_tc_it_aut_062 | — |
+
+16/83 TC đã ghi nhận: 15 PASS, 1 FAIL; 67 TC chưa chốt kết quả (bao gồm test cũ cần đối chiếu). Không suy diễn trạng thái từ tổng 187 PHPUnit tests.
 
 ## ACC — Truy vết backend
 
