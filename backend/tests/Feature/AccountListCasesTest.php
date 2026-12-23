@@ -164,4 +164,113 @@ class AccountListCasesTest extends TestCase
         $this->assertCount(105, array_unique($first));
         $this->assertEqualsCanonicalizing($ids, $first);
     }
+
+    private function filter(array $query, array $indices): void
+    {
+        [$token, $ids] = $this->fixture(4, true);
+        $rows = $this->read($token, $query)->assertOk()->assertJsonCount(count($indices), 'data.accounts')->json('data.accounts');
+        $this->assertEqualsCanonicalizing(array_map(fn ($i) => $ids[$i], $indices), array_column($rows, 'account_id'));
+    }
+
+    private function sorting(array $query, string $field, bool $ascending): void
+    {
+        [$token, $ids] = $this->fixture(4, true);
+        $rows = $this->read($token, $query)->assertOk()->assertJsonCount(4, 'data.accounts')->json('data.accounts');
+        $this->assertEqualsCanonicalizing($ids, array_column($rows, 'account_id'));
+        $actual = array_column($rows, $field);
+        $this->assertCount(4, $actual);
+        $expected = $actual;
+        $ascending ? sort($expected) : rsort($expected);
+        $this->assertSame($expected, $actual);
+    }
+
+    public function test_tc_it_acc_127(): void
+    {
+        $this->filter(['type' => 'CASH'], [0]);
+    }
+
+    public function test_tc_it_acc_128(): void
+    {
+        $this->filter(['type' => 'REGULAR'], [1, 3]);
+    }
+
+    public function test_tc_it_acc_129(): void
+    {
+        $this->filter(['type' => 'SAVINGS'], [2]);
+    }
+
+    public function test_tc_it_acc_130(): void
+    {
+        $this->pagination(['type' => 'INVALID'], 422);
+    }
+
+    public function test_tc_it_acc_131(): void
+    {
+        $this->filter(['status' => 'ACTIVE'], [0, 1, 2]);
+    }
+
+    public function test_tc_it_acc_132(): void
+    {
+        $this->filter(['status' => 'INACTIVE'], [3]);
+    }
+
+    public function test_tc_it_acc_133(): void
+    {
+        $this->pagination(['status' => 'INVALID'], 422);
+    }
+
+    public function test_tc_it_acc_134(): void
+    {
+        $this->filter(['type' => 'REGULAR', 'status' => 'ACTIVE'], [1]);
+    }
+
+    public function test_tc_it_acc_135(): void
+    {
+        $this->filter(['type' => 'CASH', 'status' => 'INACTIVE'], []);
+    }
+
+    public function test_tc_it_acc_136(): void
+    {
+        $this->sorting(['sort' => 'account_name', 'direction' => 'asc'], 'account_name', true);
+    }
+
+    public function test_tc_it_acc_137(): void
+    {
+        $this->sorting(['sort' => 'account_name', 'direction' => 'desc'], 'account_name', false);
+    }
+
+    public function test_tc_it_acc_138(): void
+    {
+        $this->sorting(['sort' => 'initial_balance', 'direction' => 'asc'], 'initial_balance', true);
+    }
+
+    public function test_tc_it_acc_139(): void
+    {
+        $this->sorting(['sort' => 'initial_balance', 'direction' => 'desc'], 'initial_balance', false);
+    }
+
+    public function test_tc_it_acc_140(): void
+    {
+        $this->pagination(['sort' => 'INVALID'], 422);
+    }
+
+    public function test_tc_it_acc_141(): void
+    {
+        $this->pagination(['direction' => 'INVALID'], 422);
+    }
+
+    public function test_tc_it_acc_142(): void
+    {
+        $this->sorting([], 'created_at', false);
+    }
+
+    public function test_tc_it_acc_143(): void
+    {
+        $this->sorting(['sort' => 'account_type'], 'account_type', false);
+    }
+
+    public function test_tc_it_acc_144(): void
+    {
+        $this->sorting(['sort' => 'status'], 'status', false);
+    }
 }
