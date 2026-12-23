@@ -962,4 +962,13 @@ Fixture mặc định A=1000000 B=500000 C=200000, ACTIVE cùng chủ; token San
 | TC-IT-TXN-247 | BR-ACC-12, BR-SAV-33 | I/FUN | — | sau chi800000 thu400000 | reserved; tạo fixture, thực hiện thao tác cuối, đối chiếu response và DB | A600000 khả dụng0 thiếu0 | P1 | EP/BVA/WB |
 | TC-IT-TXN-248 | BR-ACC-12, BR-SAV-33 | I/FUN | — | chi tương lai800000 rồi đến hạn | reserved; tạo fixture, thực hiện thao tác cuối, đối chiếu response và DB | A1000000 khả dụng400000 thiếu0 rồi A200000 khả dụng-400000 thiếu400000 | P1 | EP/BVA/WB |
 
-TC-IT-AUT-074 được duyệt 23/12/2026; bổ sung kiểm tra response đồng thời, giữ nguyên AUT-004. Build test 401c5bf; chưa có kết quả thực thi chính thức của TC mới.
+TC-IT-AUT-074 được duyệt 23/12/2026; bổ sung kiểm tra response đồng thời, giữ nguyên AUT-004. Build test 401c5bf; đã thực thi chính thức run 51280425636, xem bảng dưới.
+
+### Kết quả thực thi AUT-004 và AUT-074 — run 51280425636
+
+| Run ID | TC ID | Ngày thực thi | Environment | Build/Commit | Phương pháp | Actual Result | Status | Evidence | Bug ID | Ghi chú |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 51280425636-1 | TC-IT-AUT-004 | 23/12/2026 | CI PostgreSQL test | 401c5bf | Automatic | 201/500; 1 user, 1 CASH, 57 danh mục | PASS | [Log](https://github.com/mpiceus/finmate/actions/runs/51280425636/job/158406473669), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51280425636/artifacts/17640378385) | — | Assertion dữ liệu đạt |
+| 51280425636-1 | TC-IT-AUT-074 | 23/12/2026 | CI PostgreSQL test | 401c5bf | Automatic | 201/500 thay vì 201/422; SQLSTATE 23505; assertion dữ liệu đạt | FAIL | [Log](https://github.com/mpiceus/finmate/actions/runs/51280425636/job/158406473669), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51280425636/artifacts/17640378385) | DEF-AUT-004 | Assertion response thất bại; chưa sửa sản phẩm |
+
+Toàn suite 248 tests, 1732 assertions, 5 failures; diagnostic email 255 vẫn FAIL. Không đồng nhất số test suite với số TC AUT. Chờ đồng bộ DC/TC email để chốt tổng AUT.
