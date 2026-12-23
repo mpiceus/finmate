@@ -304,4 +304,25 @@ class AuthCoreCasesTest extends TestCase
         $this->postJson('/api/v1/auth/register', $payload)->assertUnprocessable()->assertJsonValidationErrors('email');
         $this->assertSame($before, $this->counts());
     }
+
+    public function test_email_diagnostic_api_254_without_label_error(): void
+    {
+        $payload = $this->registration();
+        $payload['email'] = str_repeat('a',64).'@'.str_repeat('b',63).'.'.str_repeat('c',62).'.'.str_repeat('d',58).'.com';
+        $this->assertSame(254, strlen($payload['email']));
+        $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
+        $this->assertDatabaseHas('users', ['email'=>$payload['email']]);
+    }
+
+    public function test_email_diagnostic_api_255_without_label_error(): void
+    {
+        $payload = $this->registration();
+        $payload['email'] = str_repeat('a',64).'@'.str_repeat('b',63).'.'.str_repeat('c',62).'.'.str_repeat('d',59).'.com';
+        $this->assertSame(255, strlen($payload['email']));
+        $before = $this->counts();
+        $response = $this->postJson('/api/v1/auth/register', $payload);
+        fwrite(STDERR, 'EMAIL-API-255 status='.$response->status().' persisted='.(int) User::where('email',$payload['email'])->exists()."\n");
+        $response->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->assertSame($before, $this->counts());
+    }
 }
