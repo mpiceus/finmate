@@ -190,6 +190,10 @@ FR-[GROUP]-[NN] giữ nguyên nhóm và số của Function List; NFR-[GROUP]-[N
 | NFR-USA-02 | Thông báo dữ liệu sai | Quan trọng | Thông báo xác định trường hoặc nguyên nhân lỗi để người dùng sửa. | NFR-SEC-06 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-USA-03 | Nhất quán trình bày | Quan trọng | Cùng giá trị tiền, ngày và trạng thái nghiệp vụ được hiển thị nhất quán giữa danh sách, chi tiết và báo cáo liên quan theo quy ước định dạng của ứng dụng; không đổi giá trị, ngày hoặc ý nghĩa trạng thái khi chuyển màn hình. | FR-RPT-01 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-USA-04 | Kiểm soát kết quả AI | Bắt buộc | 100% kết quả AI cần người dùng xác nhận trước ghi nhận. | BR-TXN-18 | Nhóm đề xuất | Chưa đánh giá |
+| NFR-USA-05 | Xác nhận thao tác ảnh hưởng dữ liệu | Quan trọng | Hiển thị nội dung xác nhận và chỉ thực hiện khi người dùng đồng ý. | — | Đối chiếu source | Chưa đánh giá |
+| NFR-USA-06 | Phân biệt trạng thái dữ liệu | Quan trọng | Phân biệt đang tải, không có dữ liệu và tải thất bại; hỗ trợ thử lại khi phù hợp. | — | Đối chiếu source | Chưa đánh giá |
+| NFR-USA-07 | Nhất quán điều hướng | Quan trọng | Sau thao tác thành công hoặc quay lại, người dùng được đưa về màn hình phù hợp. | — | Đối chiếu source | Chưa đánh giá |
+| NFR-USA-08 | Hướng dẫn khi kết quả chưa xác định | Quan trọng | Thông báo rõ kết quả chưa được xác nhận và hướng dẫn kiểm tra dữ liệu trước khi thử lại. | — | Đối chiếu source | Chưa đánh giá |
 | NFR-COM-01 | Tương thích Android 7.0–16 (API 24–36) | Bắt buộc | APK cài đặt và khởi chạy trên API 24, 30, 33, 36; 100% ca tương thích bắt buộc đạt, không crash hoặc chặn nghiệp vụ cốt lõi; API 23 từ chối cài đặt. | FR-AUT-05, FR-TXN-01 | TR-16; APK 1.0.0 code 1, minSdk 24, targetSdk 36; nhóm thống nhất | Chưa đánh giá |
 | NFR-COM-02 | Tương thích hợp đồng REST | Bắt buộc | Flutter gửi và nhận đúng hợp đồng API, xử lý lỗi hợp lệ. | FR-TXN-01 | TR-01, TR-02 | Chưa đánh giá |
 | NFR-MAI-01 | Truy vết phiên bản | Quan trọng | Xác định được commit, phiên bản APK và môi trường của mỗi đợt kiểm thử. | NFR-COM-01 | Nhóm đề xuất | Chưa đánh giá |
