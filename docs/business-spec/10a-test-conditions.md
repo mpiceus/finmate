@@ -255,135 +255,135 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-TXN-001 | TXN | Ghi nhận INCOME | INCOME hợp lệ tạo đúng một giao dịch | FR-TXN-01 | BR-TXN-01, BR-TXN-06 | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-002 | TXN | Ghi nhận INCOME | INCOME cập nhật đúng số dư nguồn liên quan | FR-TXN-01 | BR-TXN-01, BR-TXN-06 | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-003 | TXN | Ghi nhận EXPENSE | EXPENSE hợp lệ tạo đúng một giao dịch | FR-TXN-02 | BR-TXN-01, BR-TXN-07 | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-004 | TXN | Ghi nhận EXPENSE | EXPENSE cập nhật đúng số dư nguồn liên quan | FR-TXN-02 | BR-TXN-01, BR-TXN-07 | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-005 | TXN | Ghi nhận TRANSFER | TRANSFER hợp lệ tạo đúng một giao dịch | FR-TXN-03 | BR-TXN-01, BR-TXN-08, BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12 | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-006 | TXN | Ghi nhận TRANSFER | TRANSFER cập nhật đúng số dư nguồn liên quan | FR-TXN-03 | BR-TXN-01, BR-TXN-08, BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12 | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-007 | TXN | Kiểm tra Số tiền | Số tiền: 0.01 — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-008 | TXN | Kiểm tra Số tiền | Số tiền: 1 — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-009 | TXN | Kiểm tra Số tiền | Số tiền: 9999999999999.99 — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-010 | TXN | Kiểm tra Số tiền | Số tiền: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-011 | TXN | Kiểm tra Số tiền | Số tiền: 0 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-012 | TXN | Kiểm tra Số tiền | Số tiền: -0.01 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-013 | TXN | Kiểm tra Số tiền | Số tiền: 0.001 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-014 | TXN | Kiểm tra Số tiền | Số tiền: 10000000000000 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-015 | TXN | Kiểm tra Số tiền | Số tiền: chuỗi không phải số — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-016 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: ID nguyên dương hợp lệ — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-017 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-018 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: 0 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-019 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: -1 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-020 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: 1.5 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-021 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: không tồn tại — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-022 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: khác chủ — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-023 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-024 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: INCOME — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-025 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: EXPENSE — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-026 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: TRANSFER — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-027 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-028 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-029 | TXN | Kiểm tra Danh mục | Danh mục: đúng chủ và loại — chấp nhận | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-030 | TXN | Kiểm tra Danh mục | Danh mục: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-031 | TXN | Kiểm tra Danh mục | Danh mục: 0 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-032 | TXN | Kiểm tra Danh mục | Danh mục: -1 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-033 | TXN | Kiểm tra Danh mục | Danh mục: không tồn tại — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-034 | TXN | Kiểm tra Danh mục | Danh mục: khác chủ — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-035 | TXN | Kiểm tra Danh mục | Danh mục: sai loại — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-036 | TXN | Kiểm tra Danh mục | Danh mục: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-037 | TXN | Kiểm tra Nguồn đích | Nguồn đích: khác nguồn đi và hợp lệ — chấp nhận | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P2 | I | FUN |
-| COND-TXN-038 | TXN | Kiểm tra Nguồn đích | Nguồn đích: thiếu — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P2 | I | FUN |
-| COND-TXN-039 | TXN | Kiểm tra Nguồn đích | Nguồn đích: 0 — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P2 | I | FUN |
-| COND-TXN-040 | TXN | Kiểm tra Nguồn đích | Nguồn đích: -1 — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P2 | I | FUN |
-| COND-TXN-041 | TXN | Kiểm tra Nguồn đích | Nguồn đích: khác chủ — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P2 | I | FUN |
-| COND-TXN-042 | TXN | Kiểm tra Nguồn đích | Nguồn đích: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P2 | I | FUN |
-| COND-TXN-043 | TXN | Kiểm tra Nguồn đích | Nguồn đích: trùng nguồn đi — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P2 | I | FUN |
+| COND-TXN-001 | TXN | Ghi nhận INCOME | INCOME hợp lệ tạo đúng một giao dịch | FR-TXN-01 | BR-TXN-01, BR-TXN-06 | DC-TXN-02 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-002 | TXN | Ghi nhận INCOME | INCOME cập nhật đúng số dư nguồn liên quan | FR-TXN-01 | BR-TXN-01, BR-TXN-06 | DC-TXN-02 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-003 | TXN | Ghi nhận EXPENSE | EXPENSE hợp lệ tạo đúng một giao dịch | FR-TXN-02 | BR-TXN-01, BR-TXN-07 | DC-TXN-02 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-004 | TXN | Ghi nhận EXPENSE | EXPENSE cập nhật đúng số dư nguồn liên quan | FR-TXN-02 | BR-TXN-01, BR-TXN-07 | DC-TXN-02 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-005 | TXN | Ghi nhận TRANSFER | TRANSFER hợp lệ tạo đúng một giao dịch | FR-TXN-03 | BR-TXN-01, BR-TXN-08, BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12 | DC-TXN-02 | — | RSK-TXN-02 | P1 | I | FUN |
+| COND-TXN-006 | TXN | Ghi nhận TRANSFER | TRANSFER cập nhật đúng số dư nguồn liên quan | FR-TXN-03 | BR-TXN-01, BR-TXN-08, BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12 | DC-TXN-02 | — | RSK-TXN-02 | P1 | I | FUN |
+| COND-TXN-007 | TXN | Kiểm tra Số tiền | Số tiền: 0.01 — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-008 | TXN | Kiểm tra Số tiền | Số tiền: 1 — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-009 | TXN | Kiểm tra Số tiền | Số tiền: 9999999999999.99 — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-010 | TXN | Kiểm tra Số tiền | Số tiền: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-011 | TXN | Kiểm tra Số tiền | Số tiền: 0 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-012 | TXN | Kiểm tra Số tiền | Số tiền: -0.01 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-013 | TXN | Kiểm tra Số tiền | Số tiền: 0.001 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-014 | TXN | Kiểm tra Số tiền | Số tiền: 10000000000000 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-015 | TXN | Kiểm tra Số tiền | Số tiền: chuỗi không phải số — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-016 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: ID nguyên dương hợp lệ — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-017 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-018 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: 0 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-019 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: -1 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-020 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: 1.5 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-021 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: không tồn tại — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-022 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: khác chủ — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-SEC-01 | P1 | I | FUN |
+| COND-TXN-023 | TXN | Kiểm tra Nguồn tiền | Nguồn tiền: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-03 | DC-TXN-01 | — | RSK-ACC-03 | P2 | I | FUN |
+| COND-TXN-024 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: INCOME — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-025 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: EXPENSE — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-026 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: TRANSFER — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-027 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-028 | TXN | Kiểm tra Loại giao dịch | Loại giao dịch: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-029 | TXN | Kiểm tra Danh mục | Danh mục: đúng chủ và loại — chấp nhận | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-030 | TXN | Kiểm tra Danh mục | Danh mục: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-031 | TXN | Kiểm tra Danh mục | Danh mục: 0 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-032 | TXN | Kiểm tra Danh mục | Danh mục: -1 — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-033 | TXN | Kiểm tra Danh mục | Danh mục: không tồn tại — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-034 | TXN | Kiểm tra Danh mục | Danh mục: khác chủ — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-SEC-01 | P1 | I | FUN |
+| COND-TXN-035 | TXN | Kiểm tra Danh mục | Danh mục: sai loại — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-036 | TXN | Kiểm tra Danh mục | Danh mục: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02 | BR-TXN-04, BR-TXN-05 | DC-TXN-05, DC-TXN-06 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-TXN-037 | TXN | Kiểm tra Nguồn đích | Nguồn đích: khác nguồn đi và hợp lệ — chấp nhận | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P1 | I | FUN |
+| COND-TXN-038 | TXN | Kiểm tra Nguồn đích | Nguồn đích: thiếu — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-039 | TXN | Kiểm tra Nguồn đích | Nguồn đích: 0 — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-040 | TXN | Kiểm tra Nguồn đích | Nguồn đích: -1 — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-041 | TXN | Kiểm tra Nguồn đích | Nguồn đích: khác chủ — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-SEC-01 | P1 | I | FUN |
+| COND-TXN-042 | TXN | Kiểm tra Nguồn đích | Nguồn đích: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-ACC-03 | P2 | I | FUN |
+| COND-TXN-043 | TXN | Kiểm tra Nguồn đích | Nguồn đích: trùng nguồn đi — từ chối, không đổi dữ liệu | FR-TXN-03 | BR-TXN-08 | DC-TXN-07, DC-TXN-08 | — | RSK-TXN-02 | P1 | I | FUN |
 | COND-TXN-044 | TXN | Chuyển tiền | Không gắn danh mục cho chuyển tiền | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
-| COND-TXN-045 | TXN | Chuyển tiền | Chuyển bằng số dư nguồn hợp lệ | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
-| COND-TXN-046 | TXN | Chuyển tiền | Chuyển vượt số dư 0.01 bị từ chối | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
+| COND-TXN-045 | TXN | Chuyển tiền | Chuyển bằng số dư nguồn hợp lệ | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-03 | P1 | I | FUN |
+| COND-TXN-046 | TXN | Chuyển tiền | Chuyển vượt số dư 0.01 bị từ chối | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-03 | P1 | I | FUN |
 | COND-TXN-047 | TXN | Chuyển tiền | Tổng tài sản không đổi | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
 | COND-TXN-048 | TXN | Chuyển tiền | Chuyển tiền thất bại không tạo bản ghi giao dịch và không làm thay đổi số dư hai nguồn | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
-| COND-TXN-049 | TXN | Chuyển tiền | Hai chuyển đồng thời không chi vượt số dư | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | I | FUN |
-| COND-TXN-050 | TXN | Kiểm tra Ngày giao dịch | Ngày giao dịch: ngày hợp lệ — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-051 | TXN | Kiểm tra Ngày giao dịch | Ngày giao dịch: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-052 | TXN | Kiểm tra Ngày giao dịch | Ngày giao dịch: sai định dạng — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-053 | TXN | Kiểm tra Ngày giao dịch | Ngày giao dịch: ngày không tồn tại — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-054 | TXN | Hiệu lực | Ngày quá khứ có hiệu lực | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
-| COND-TXN-055 | TXN | Hiệu lực | Ngày hiện tại có hiệu lực | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
-| COND-TXN-056 | TXN | Hiệu lực | Ngày tương lai chưa đổi số dư | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
-| COND-TXN-057 | TXN | Hiệu lực | Giao dịch tương lai được tính vào số dư khi đến thời điểm phát sinh | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
-| COND-TXN-058 | TXN | Hiệu lực | Truy vấn số dư nhiều lần sau thời điểm giao dịch có hiệu lực không làm tính trùng giá trị giao dịch | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-03 | P2 | I | FUN |
-| COND-TXN-059 | TXN | Hiệu lực | Tạo giao dịch chuyển tiền tương lai làm âm số dư theo dòng thời gian bị từ chối; không tạo bản ghi và không thay đổi số dư | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24, BR-TXN-25 | — | — | RSK-TXN-03 | P2 | I | FUN |
-| COND-TXN-060 | TXN | Kiểm tra Ghi chú | Ghi chú: bỏ trống — chấp nhận | FR-TXN-05 | — | DC-TXN-09 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-061 | TXN | Kiểm tra Ghi chú | Ghi chú: chuỗi — chấp nhận | FR-TXN-05 | — | DC-TXN-09 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-062 | TXN | Kiểm tra Ghi chú | Ghi chú: số — từ chối, không đổi dữ liệu | FR-TXN-05 | — | DC-TXN-09 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-063 | TXN | Kiểm tra Ghi chú | Ghi chú: mảng — từ chối, không đổi dữ liệu | FR-TXN-05 | — | DC-TXN-09 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-064 | TXN | Kiểm tra Địa điểm | Địa điểm: bỏ trống — chấp nhận | FR-TXN-05 | — | DC-TXN-10 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-065 | TXN | Kiểm tra Địa điểm | Địa điểm: 255 ký tự — chấp nhận | FR-TXN-05 | — | DC-TXN-10 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-066 | TXN | Kiểm tra Địa điểm | Địa điểm: 256 ký tự — từ chối, không đổi dữ liệu | FR-TXN-05 | — | DC-TXN-10 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-067 | TXN | Kiểm tra Địa điểm | Địa điểm: số — từ chối, không đổi dữ liệu | FR-TXN-05 | — | DC-TXN-10 | — | RSK-TXN-01 | P2 | I | FUN |
-| COND-TXN-068 | TXN | Sửa giao dịch | Tăng số tiền thay thế hiệu lực cũ | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
-| COND-TXN-069 | TXN | Sửa giao dịch | Giảm số tiền thay thế hiệu lực cũ | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
-| COND-TXN-070 | TXN | Sửa giao dịch | Đổi nguồn cập nhật cả nguồn cũ và mới | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
-| COND-TXN-071 | TXN | Sửa giao dịch | Đổi ngày từ thực tế sang tương lai | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
-| COND-TXN-072 | TXN | Sửa giao dịch | Đổi ngày từ tương lai sang thực tế | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
-| COND-TXN-073 | TXN | Sửa giao dịch | Đổi loại bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
-| COND-TXN-074 | TXN | Sửa giao dịch | Sửa giao dịch đã hủy bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
-| COND-TXN-075 | TXN | Sửa giao dịch | Sửa giao dịch hoàn thành mục tiêu bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
-| COND-TXN-076 | TXN | Hủy giao dịch | Hủy thu hoàn lại hiệu lực | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
-| COND-TXN-077 | TXN | Hủy giao dịch | Hủy chi hoàn lại hiệu lực | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
-| COND-TXN-078 | TXN | Hủy giao dịch | Hủy chuyển hoàn lại hai nguồn | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
-| COND-TXN-079 | TXN | Hủy giao dịch | Hủy tương lai không đổi số dư | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
-| COND-TXN-080 | TXN | Hủy giao dịch | Hủy lần hai không đổi dữ liệu | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
-| COND-TXN-081 | TXN | Hủy giao dịch | Hủy giao dịch hoàn thành mục tiêu bị từ chối | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
-| COND-TXN-082 | TXN | Hủy giao dịch | Hủy giao dịch định kỳ đưa kỳ về pending | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P2 | I | FUN |
+| COND-TXN-049 | TXN | Chuyển tiền | Hai chuyển đồng thời không chi vượt số dư | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02, RSK-TXN-03, RSK-REL-04 | P1 | I | FUN |
+| COND-TXN-050 | TXN | Kiểm tra Ngày giao dịch | Ngày giao dịch: ngày hợp lệ — chấp nhận | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | RSK-TXN-05 | P1 | I | FUN |
+| COND-TXN-051 | TXN | Kiểm tra Ngày giao dịch | Ngày giao dịch: thiếu — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | RSK-TXN-05 | P1 | I | FUN |
+| COND-TXN-052 | TXN | Kiểm tra Ngày giao dịch | Ngày giao dịch: sai định dạng — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | RSK-TXN-05 | P1 | I | FUN |
+| COND-TXN-053 | TXN | Kiểm tra Ngày giao dịch | Ngày giao dịch: ngày không tồn tại — từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | RSK-TXN-05 | P1 | I | FUN |
+| COND-TXN-054 | TXN | Hiệu lực | Ngày quá khứ có hiệu lực | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-05 | P1 | I | FUN |
+| COND-TXN-055 | TXN | Hiệu lực | Ngày hiện tại có hiệu lực | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-05 | P1 | I | FUN |
+| COND-TXN-056 | TXN | Hiệu lực | Ngày tương lai chưa đổi số dư | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-05 | P1 | I | FUN |
+| COND-TXN-057 | TXN | Hiệu lực | Giao dịch tương lai được tính vào số dư khi đến thời điểm phát sinh | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-05 | P1 | I | FUN |
+| COND-TXN-058 | TXN | Hiệu lực | Truy vấn số dư nhiều lần sau thời điểm giao dịch có hiệu lực không làm tính trùng giá trị giao dịch | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-05 | P1 | I | FUN |
+| COND-TXN-059 | TXN | Hiệu lực | Tạo giao dịch chuyển tiền tương lai làm âm số dư theo dòng thời gian bị từ chối; không tạo bản ghi và không thay đổi số dư | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24, BR-TXN-25 | — | — | RSK-TXN-03 | P1 | I | FUN |
+| COND-TXN-060 | TXN | Kiểm tra Ghi chú | Ghi chú: bỏ trống — chấp nhận | FR-TXN-05 | — | DC-TXN-09 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-061 | TXN | Kiểm tra Ghi chú | Ghi chú: chuỗi — chấp nhận | FR-TXN-05 | — | DC-TXN-09 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-062 | TXN | Kiểm tra Ghi chú | Ghi chú: số — từ chối, không đổi dữ liệu | FR-TXN-05 | — | DC-TXN-09 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-063 | TXN | Kiểm tra Ghi chú | Ghi chú: mảng — từ chối, không đổi dữ liệu | FR-TXN-05 | — | DC-TXN-09 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-064 | TXN | Kiểm tra Địa điểm | Địa điểm: bỏ trống — chấp nhận | FR-TXN-05 | — | DC-TXN-10 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-065 | TXN | Kiểm tra Địa điểm | Địa điểm: 255 ký tự — chấp nhận | FR-TXN-05 | — | DC-TXN-10 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-066 | TXN | Kiểm tra Địa điểm | Địa điểm: 256 ký tự — từ chối, không đổi dữ liệu | FR-TXN-05 | — | DC-TXN-10 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-067 | TXN | Kiểm tra Địa điểm | Địa điểm: số — từ chối, không đổi dữ liệu | FR-TXN-05 | — | DC-TXN-10 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-068 | TXN | Sửa giao dịch | Tăng số tiền thay thế hiệu lực cũ | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-069 | TXN | Sửa giao dịch | Giảm số tiền thay thế hiệu lực cũ | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-070 | TXN | Sửa giao dịch | Đổi nguồn cập nhật cả nguồn cũ và mới | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-071 | TXN | Sửa giao dịch | Đổi ngày từ thực tế sang tương lai | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-072 | TXN | Sửa giao dịch | Đổi ngày từ tương lai sang thực tế | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-073 | TXN | Sửa giao dịch | Đổi loại bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-074 | TXN | Sửa giao dịch | Sửa giao dịch đã hủy bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-075 | TXN | Sửa giao dịch | Sửa giao dịch hoàn thành mục tiêu bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-076 | TXN | Hủy giao dịch | Hủy thu hoàn lại hiệu lực | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-077 | TXN | Hủy giao dịch | Hủy chi hoàn lại hiệu lực | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-078 | TXN | Hủy giao dịch | Hủy chuyển hoàn lại hai nguồn | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-079 | TXN | Hủy giao dịch | Hủy tương lai không đổi số dư | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-080 | TXN | Hủy giao dịch | Hủy lần hai không đổi dữ liệu | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-081 | TXN | Hủy giao dịch | Hủy giao dịch hoàn thành mục tiêu bị từ chối | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-082 | TXN | Hủy giao dịch | Hủy giao dịch định kỳ đưa kỳ về pending | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P1 | I | FUN |
 | COND-TXN-083 | TXN | Tra cứu | Danh sách chỉ có giao dịch bản thân | FR-TXN-11, FR-TXN-12 | BR-TXN-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
-| COND-TXN-084 | TXN | Tra cứu | Chi tiết đúng dữ liệu | FR-TXN-11, FR-TXN-12 | BR-TXN-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-TXN-084 | TXN | Tra cứu | Chi tiết đúng dữ liệu | FR-TXN-11, FR-TXN-12 | BR-TXN-03 | — | NFR-SEC-02 | RSK-TXN-06 | P3 | I | FUN |
 | COND-TXN-085 | TXN | Tra cứu | Chi tiết ID người khác bị từ chối | FR-TXN-11, FR-TXN-12 | BR-TXN-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
 | COND-TXN-086 | TXN | Tra cứu | Sửa ID người khác bị từ chối | FR-TXN-11, FR-TXN-12 | BR-TXN-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
 | COND-TXN-087 | TXN | Tra cứu | Hủy ID người khác bị từ chối | FR-TXN-11, FR-TXN-12 | BR-TXN-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
-| COND-TXN-088 | TXN | Kiểm tra Lọc loại | Lọc loại: INCOME — chấp nhận | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-089 | TXN | Kiểm tra Lọc loại | Lọc loại: EXPENSE — chấp nhận | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-090 | TXN | Kiểm tra Lọc loại | Lọc loại: TRANSFER — chấp nhận | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-091 | TXN | Kiểm tra Lọc loại | Lọc loại: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-092 | TXN | Kiểm tra Lọc trạng thái | Lọc trạng thái: COMPLETED — chấp nhận | FR-TXN-13 | — | DC-TXN-15 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-093 | TXN | Kiểm tra Lọc trạng thái | Lọc trạng thái: CANCELLED — chấp nhận | FR-TXN-13 | — | DC-TXN-15 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-094 | TXN | Kiểm tra Lọc trạng thái | Lọc trạng thái: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-13 | — | DC-TXN-15 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-095 | TXN | Lọc ngày | Khoảng cùng ngày | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-096 | TXN | Lọc ngày | Khoảng nhiều ngày | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-097 | TXN | Lọc ngày | Ngày cuối trước ngày đầu bị từ chối | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-098 | TXN | Lọc ngày | Kết hợp loại và khoảng ngày | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-099 | TXN | Lọc ngày | Không có kết quả trả danh sách rỗng | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-100 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: date — chấp nhận | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-101 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: amount — chấp nhận | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-102 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: id — chấp nhận | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-103 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-104 | TXN | Kiểm tra Chiều sắp xếp | Chiều sắp xếp: asc — chấp nhận | FR-TXN-14 | — | DC-TXN-18 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-105 | TXN | Kiểm tra Chiều sắp xếp | Chiều sắp xếp: desc — chấp nhận | FR-TXN-14 | — | DC-TXN-18 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-106 | TXN | Kiểm tra Chiều sắp xếp | Chiều sắp xếp: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-14 | — | DC-TXN-18 | — | RSK-TXN-05 | P2 | I | FUN |
-| COND-TXN-107 | TXN | Kiểm tra Ảnh chọn thư viện | Ảnh chọn thư viện: JPEG — chấp nhận | FR-TXN-06 | — | DC-TXN-11 | — | RSK-TXN-06 | P2 | I | FUN |
-| COND-TXN-108 | TXN | Kiểm tra Ảnh chọn thư viện | Ảnh chọn thư viện: PNG — chấp nhận | FR-TXN-06 | — | DC-TXN-11 | — | RSK-TXN-06 | P2 | I | FUN |
-| COND-TXN-109 | TXN | Kiểm tra Ảnh chọn thư viện | Ảnh chọn thư viện: định dạng khác — từ chối, không đổi dữ liệu | FR-TXN-06 | — | DC-TXN-11 | — | RSK-TXN-06 | P2 | I | FUN |
-| COND-TXN-110 | TXN | Kiểm tra Ảnh chọn thư viện | Ảnh chọn thư viện: ảnh hỏng — từ chối, không đổi dữ liệu | FR-TXN-06 | — | DC-TXN-11 | — | RSK-TXN-06 | P2 | I | FUN |
-| COND-TXN-111 | TXN | Kiểm tra Kích thước sau xử lý | Kích thước sau xử lý: 999999 byte — chấp nhận | FR-TXN-06 | — | DC-TXN-12 | — | RSK-TXN-06 | P2 | I | FUN |
-| COND-TXN-112 | TXN | Kiểm tra Kích thước sau xử lý | Kích thước sau xử lý: 1000000 byte — chấp nhận | FR-TXN-06 | — | DC-TXN-12 | — | RSK-TXN-06 | P2 | I | FUN |
-| COND-TXN-113 | TXN | Kiểm tra Kích thước sau xử lý | Kích thước sau xử lý: 1000001 byte — từ chối, không đổi dữ liệu | FR-TXN-06 | — | DC-TXN-12 | — | RSK-TXN-06 | P2 | I | FUN |
-| COND-TXN-114 | TXN | Kiểm tra Số pixel | Số pixel: 12000000 — chấp nhận | FR-TXN-06 | — | DC-TXN-13 | — | RSK-TXN-06 | P2 | I | FUN |
-| COND-TXN-115 | TXN | Kiểm tra Số pixel | Số pixel: 12000001 — từ chối, không đổi dữ liệu | FR-TXN-06 | — | DC-TXN-13 | — | RSK-TXN-06 | P2 | I | FUN |
+| COND-TXN-088 | TXN | Kiểm tra Lọc loại | Lọc loại: INCOME — chấp nhận | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-089 | TXN | Kiểm tra Lọc loại | Lọc loại: EXPENSE — chấp nhận | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-090 | TXN | Kiểm tra Lọc loại | Lọc loại: TRANSFER — chấp nhận | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-091 | TXN | Kiểm tra Lọc loại | Lọc loại: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-13 | — | DC-TXN-14 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-092 | TXN | Kiểm tra Lọc trạng thái | Lọc trạng thái: COMPLETED — chấp nhận | FR-TXN-13 | — | DC-TXN-15 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-093 | TXN | Kiểm tra Lọc trạng thái | Lọc trạng thái: CANCELLED — chấp nhận | FR-TXN-13 | — | DC-TXN-15 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-094 | TXN | Kiểm tra Lọc trạng thái | Lọc trạng thái: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-13 | — | DC-TXN-15 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-095 | TXN | Lọc ngày | Khoảng cùng ngày | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-096 | TXN | Lọc ngày | Khoảng nhiều ngày | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-097 | TXN | Lọc ngày | Ngày cuối trước ngày đầu bị từ chối | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-098 | TXN | Lọc ngày | Kết hợp loại và khoảng ngày | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-099 | TXN | Lọc ngày | Không có kết quả trả danh sách rỗng | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-100 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: date — chấp nhận | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-101 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: amount — chấp nhận | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-102 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: id — chấp nhận | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-103 | TXN | Kiểm tra Trường sắp xếp | Trường sắp xếp: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-14 | — | DC-TXN-17 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-104 | TXN | Kiểm tra Chiều sắp xếp | Chiều sắp xếp: asc — chấp nhận | FR-TXN-14 | — | DC-TXN-18 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-105 | TXN | Kiểm tra Chiều sắp xếp | Chiều sắp xếp: desc — chấp nhận | FR-TXN-14 | — | DC-TXN-18 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-106 | TXN | Kiểm tra Chiều sắp xếp | Chiều sắp xếp: ngoài enum — từ chối, không đổi dữ liệu | FR-TXN-14 | — | DC-TXN-18 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-107 | TXN | Kiểm tra Ảnh chọn thư viện | Ảnh chọn thư viện: JPEG — chấp nhận | FR-TXN-06 | — | DC-TXN-11 | — | RSK-TXN-07, RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-108 | TXN | Kiểm tra Ảnh chọn thư viện | Ảnh chọn thư viện: PNG — chấp nhận | FR-TXN-06 | — | DC-TXN-11 | — | RSK-TXN-07, RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-109 | TXN | Kiểm tra Ảnh chọn thư viện | Ảnh chọn thư viện: định dạng khác — từ chối, không đổi dữ liệu | FR-TXN-06 | — | DC-TXN-11 | — | RSK-TXN-07, RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-110 | TXN | Kiểm tra Ảnh chọn thư viện | Ảnh chọn thư viện: ảnh hỏng — từ chối, không đổi dữ liệu | FR-TXN-06 | — | DC-TXN-11 | — | RSK-TXN-07, RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-111 | TXN | Kiểm tra Kích thước sau xử lý | Kích thước sau xử lý: 999999 byte — chấp nhận | FR-TXN-06 | — | DC-TXN-12 | — | RSK-TXN-07, RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-112 | TXN | Kiểm tra Kích thước sau xử lý | Kích thước sau xử lý: 1000000 byte — chấp nhận | FR-TXN-06 | — | DC-TXN-12 | — | RSK-TXN-07, RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-113 | TXN | Kiểm tra Kích thước sau xử lý | Kích thước sau xử lý: 1000001 byte — từ chối, không đổi dữ liệu | FR-TXN-06 | — | DC-TXN-12 | — | RSK-TXN-07, RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-114 | TXN | Kiểm tra Số pixel | Số pixel: 12000000 — chấp nhận | FR-TXN-06 | — | DC-TXN-13 | — | RSK-TXN-07, RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-115 | TXN | Kiểm tra Số pixel | Số pixel: 12000001 — từ chối, không đổi dữ liệu | FR-TXN-06 | — | DC-TXN-13 | — | RSK-TXN-07, RSK-SEC-03 | P2 | I | FUN |
 | COND-TXN-116 | TXN | AI trích xuất | Trích xuất số tiền từ ảnh chuyển khoản | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
 | COND-TXN-117 | TXN | AI trích xuất | Trích xuất ngày | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
 | COND-TXN-118 | TXN | AI trích xuất | Trích xuất loại giao dịch | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
 | COND-TXN-119 | TXN | AI trích xuất | Trích xuất nội dung | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
-| COND-TXN-120 | TXN | AI trích xuất | Đề xuất danh mục đúng chủ đúng loại đang hoạt động | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
-| COND-TXN-121 | TXN | AI trích xuất | Không đề xuất danh mục người khác | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
+| COND-TXN-120 | TXN | AI trích xuất | Đề xuất danh mục đúng chủ đúng loại đang hoạt động | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-08 | P2 | I | FUN |
+| COND-TXN-121 | TXN | AI trích xuất | Không đề xuất danh mục người khác | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-08 | P2 | I | FUN |
 | COND-TXN-122 | TXN | AI trích xuất | Ảnh thiếu căn cứ không tự tạo giao dịch | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07, RSK-TXN-09 | P2 | I | FUN |
 | COND-TXN-123 | TXN | AI trích xuất | Lỗi AI không thay đổi dữ liệu | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07, RSK-TXN-09 | P2 | I | FUN |
-| COND-TXN-124 | TXN | Xác nhận AI | Xem đề xuất trước ghi nhận | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08, RSK-TXN-09 | P2 | S | FUN |
-| COND-TXN-125 | TXN | Xác nhận AI | Sửa số tiền đề xuất | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
-| COND-TXN-126 | TXN | Xác nhận AI | Sửa ngày đề xuất | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
-| COND-TXN-127 | TXN | Xác nhận AI | Sửa danh mục đề xuất | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
-| COND-TXN-128 | TXN | Xác nhận AI | Hủy đề xuất không tạo giao dịch | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08, RSK-TXN-09 | P2 | S | FUN |
-| COND-TXN-129 | TXN | Xác nhận AI | Xác nhận hợp lệ tạo giao dịch | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08, RSK-TXN-09 | P2 | S | FUN |
+| COND-TXN-124 | TXN | Xác nhận AI | Xem đề xuất trước ghi nhận | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | S | FUN |
+| COND-TXN-125 | TXN | Xác nhận AI | Sửa số tiền đề xuất | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | S | FUN |
+| COND-TXN-126 | TXN | Xác nhận AI | Sửa ngày đề xuất | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | S | FUN |
+| COND-TXN-127 | TXN | Xác nhận AI | Sửa danh mục đề xuất | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | S | FUN |
+| COND-TXN-128 | TXN | Xác nhận AI | Hủy đề xuất không tạo giao dịch | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | S | FUN |
+| COND-TXN-129 | TXN | Xác nhận AI | Xác nhận hợp lệ tạo giao dịch | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | S | FUN |
 | COND-TXN-130 | TXN | Kiểm tra page | page: bỏ trống — chấp nhận | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-TXN-131 | TXN | Kiểm tra page | page: 1 — chấp nhận | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-TXN-132 | TXN | Kiểm tra page | page: 0 — từ chối, không đổi dữ liệu | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
@@ -399,8 +399,8 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-TXN-142 | TXN | Kiểm tra per_page | per_page: 101 — từ chối, không đổi dữ liệu | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-TXN-143 | TXN | Kiểm tra per_page | per_page: 1.5 — từ chối, không đổi dữ liệu | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-TXN-144 | TXN | Kiểm tra per_page | per_page: abc — từ chối, không đổi dữ liệu | FR-TXN-11 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
-| COND-TXN-145 | TXN | Phân trang | Trang kế tiếp không trùng bản ghi | FR-TXN-11 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
-| COND-TXN-146 | TXN | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-TXN-11 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-TXN-145 | TXN | Phân trang | Trang kế tiếp không trùng bản ghi | FR-TXN-11 | — | DC-COM-04, DC-COM-05 | — | RSK-TXN-06 | P3 | I | FUN |
+| COND-TXN-146 | TXN | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-TXN-11 | — | DC-COM-04, DC-COM-05 | — | RSK-TXN-06 | P3 | I | FUN |
 | COND-TXN-147 | TXN | Trường hệ thống | Tạo đối tượng với user_id do client tự gán bị từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-COM-02 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
 | COND-TXN-148 | TXN | Trường hệ thống | Tạo đối tượng với status do client tự gán bị từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-COM-06 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
 | COND-TXN-149 | TXN | Trường hệ thống | Tạo đối tượng với transaction_id do client tự gán bị từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-COM-03 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
@@ -413,13 +413,13 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-TXN-156 | TXN | Xác thực API | Không token bị từ chối | FR-TXN-11 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-TXN-157 | TXN | Xác thực API | Token không hợp lệ bị từ chối | FR-TXN-11 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-TXN-158 | TXN | Xác thực API | Token thu hồi bị từ chối | FR-TXN-11 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
-| COND-TXN-159 | TXN | Hiệu lực | Giao dịch tương lai hợp lệ được lưu với trạng thái COMPLETED ngay khi tạo | FR-TXN-15 | BR-TXN-14 | — | — | RSK-TXN-03 | P2 | I | FUN |
-| COND-TXN-160 | TXN | Số dư theo dòng thời gian | Giao dịch quá khứ làm âm số dư tại thời điểm tiếp theo bị từ chối | FR-TXN-02, FR-TXN-03 | BR-TXN-25 | — | — | RSK-TXN-02 | P1 | I | FUN |
+| COND-TXN-159 | TXN | Hiệu lực | Giao dịch tương lai hợp lệ được lưu với trạng thái COMPLETED ngay khi tạo | FR-TXN-15 | BR-TXN-14 | — | — | RSK-TXN-05 | P1 | I | FUN |
+| COND-TXN-160 | TXN | Số dư theo dòng thời gian | Giao dịch quá khứ làm âm số dư tại thời điểm tiếp theo bị từ chối | FR-TXN-02, FR-TXN-03 | BR-TXN-25 | — | — | RSK-TXN-03 | P1 | I | FUN |
 | COND-TXN-161 | TXN | Số dư theo dòng thời gian | Tạo khoản chi tương lai làm khoản chi tương lai đã tồn tại không đủ số dư bị từ chối | FR-TXN-02, FR-TXN-15 | BR-TXN-25 | — | — | RSK-TXN-03 | P1 | I | FUN |
-| COND-TXN-162 | TXN | Sửa giao dịch | Sửa nguồn tiền của giao dịch làm nguồn mới âm số dư bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-25 | — | — | RSK-TXN-04 | P1 | I | FUN |
-| COND-TXN-163 | TXN | Hủy giao dịch | Hủy khoản thu làm số dư âm tại thời điểm tiếp theo bị từ chối | FR-TXN-17 | BR-TXN-16, BR-TXN-25 | — | — | RSK-TXN-04 | P1 | I | FUN |
-| COND-TXN-164 | TXN | Số dư theo dòng thời gian | Giao dịch cùng thời điểm được tính theo thứ tự transaction_id | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-25 | — | — | RSK-TXN-02 | P1 | I | FUN |
-| COND-TXN-165 | TXN | Sửa giao dịch | Cập nhật số tiền hoặc ngày giao dịch làm âm số dư theo dòng thời gian bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-25 | — | — | RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-162 | TXN | Sửa giao dịch | Sửa nguồn tiền của giao dịch làm nguồn mới âm số dư bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-25 | — | — | RSK-TXN-03, RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-163 | TXN | Hủy giao dịch | Hủy khoản thu làm số dư âm tại thời điểm tiếp theo bị từ chối | FR-TXN-17 | BR-TXN-16, BR-TXN-25 | — | — | RSK-TXN-03, RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-164 | TXN | Số dư theo dòng thời gian | Giao dịch cùng thời điểm được tính theo thứ tự transaction_id | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-25 | — | — | RSK-TXN-05 | P1 | I | FUN |
+| COND-TXN-165 | TXN | Sửa giao dịch | Cập nhật số tiền hoặc ngày giao dịch làm âm số dư theo dòng thời gian bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-25 | — | — | RSK-TXN-03, RSK-TXN-04 | P1 | I | FUN |
 
 ### REC
 
