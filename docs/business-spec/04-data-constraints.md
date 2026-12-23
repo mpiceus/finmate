@@ -1,6 +1,6 @@
 # FINMATE – RÀNG BUỘC DỮ LIỆU (DATA CONSTRAINTS)
 
-**Phiên bản:** v0.06  
+**Phiên bản:** v0.07  
 **Tham chiếu:** [BRS](00-brs.md), [BL](01-business-list.md), [FL](02-function-list.md), [BR](03-business-rules.md).
 
 ## 1. Mục đích
@@ -13,14 +13,23 @@ Xác định điều kiện hợp lệ của dữ liệu, làm cơ sở phân l�
 
 Mức ưu tiên: Bắt buộc (điều kiện tối thiểu để chấp nhận), Quan trọng (ảnh hưởng đáng kể, có thể trì hoãn nếu được chấp thuận), Bổ sung (nâng cao tiện ích), Mở rộng (ngoài phạm vi hiện tại). Trường tùy chọn vẫn phải đáp ứng ràng buộc khi được cung cấp. Khi cập nhật từng phần, trường không gửi giữ nguyên giá trị hiện tại. Tiêu chí chấp nhận là kết quả mong đợi, không phải kết quả kiểm thử.
 
+### 2.1. Quy ước kiểm thử dữ liệu
+
+- Chuỗi bắt buộc: phân biệt trường thiếu, null, chuỗi rỗng, chuỗi chỉ có khoảng trắng và sai kiểu. Với giới hạn N ký tự, kiểm tra N-1, N, N+1; nếu bắt buộc kiểm tra 0 và 1. Quy tắc chuẩn hóa riêng của từng trường được ưu tiên. Chuỗi tùy chọn phân biệt không truyền, null và chuỗi rỗng; chưa mặc định chúng tương đương.
+- Số tiền có tối đa 2 chữ số thập phân: bước biên 0,01; số tiền dương nhỏ nhất 0,01; số dư không âm nhỏ nhất 0; giá trị lớn nhất 9999999999999.99 theo các DC tương ứng. Kiểm tra sai kiểu, âm, 0, vượt biên và quá độ chính xác. Không tự suy ra quy tắc làm tròn đầu vào.
+- Ngày tháng: lịch Gregorian; tháng 1–12, ngày 1 đến số ngày thực tế của tháng (28/29/30/31); năm nhuận chia hết cho 4, trừ năm chia hết cho 100 nhưng không chia hết cho 400. Kiểm tra ngày không tồn tại, ngày nhuận, thứ tự ngày bắt đầu/kết thúc. Định dạng dữ liệu trao đổi đề xuất ISO 8601 (YYYY-MM-DD đối với ngày); định dạng ngày giờ được xác nhận theo hợp đồng API. Múi giờ nghiệp vụ Asia/Ho_Chi_Minh đã được nêu tại FR-BUD-13; phạm vi áp dụng chung và giới hạn năm cần xác nhận, không tự đặt giới hạn quá khứ/tương lai.
+- Enum: kiểm tra từng giá trị được liệt kê và giá trị ngoài tập; phân biệt chữ hoa/thường nếu hợp đồng quy định.
+- Tham chiếu: kiểm tra mã 0, âm, sai kiểu, không tồn tại, thuộc người dùng khác và đối tượng hợp lệ; trạng thái hoặc loại đối tượng phải thỏa BR liên quan.
+- Ràng buộc chưa xác định không được dùng làm expected định lượng; ghi nhận điểm chưa rõ và chỉ thiết kế TC cho phần đã xác định.
+
 ## 3. Danh sách ràng buộc
 
 ### AUT – Quản lý người dùng
 
 | ID | Trường dữ liệu | Kiểu | Ràng buộc | Mức ưu tiên | ID chức năng | Tiêu chí chấp nhận |
 |---|---|---|---|---|---|---|
-| DC-AUT-01 | Họ tên (full_name) | Chuỗi | Bắt buộc khi đăng ký; tối đa 100 ký tự | Bắt buộc | F-AUT-01, F-AUT-09 | Chấp nhận họ tên (full_name) đáp ứng điều kiện: bắt buộc khi đăng ký; tối đa 100 ký tự. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-AUT-02 | Email (email) | Chuỗi | Bắt buộc; đúng định dạng email; tối đa 255 ký tự | Bắt buộc | F-AUT-01, F-AUT-05 | Chấp nhận email (email) đáp ứng điều kiện: bắt buộc; đúng định dạng email; tối đa 255 ký tự. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-AUT-01 | Họ tên (full_name) | Chuỗi | Bắt buộc khi đăng ký; sau loại bỏ khoảng trắng đầu cuối, độ dài từ 1 đến 100 ký tự | Bắt buộc | F-AUT-01, F-AUT-09 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
+| DC-AUT-02 | Email (email) | Chuỗi | Bắt buộc; địa chỉ email hợp lệ theo RFC 5321/5322, phạm vi kiểm thử ASCII; toàn địa chỉ tối đa 254 octet, local-part tối đa 64 octet, mỗi nhãn tên miền tối đa 63 octet; chuẩn hóa theo DC-AUT-04 trước kiểm tra | Bắt buộc | F-AUT-01, F-AUT-05 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-AUT-03 | Email đăng ký | Chuỗi | Không trùng email đã tồn tại | Bắt buộc | F-AUT-01 | Từ chối email đã tồn tại; không tạo tài khoản trùng. |
 | DC-AUT-04 | Chuẩn hóa email | Chuỗi | Loại bỏ khoảng trắng đầu cuối và chuyển chữ thường | Bắt buộc | F-AUT-01, F-AUT-05 | Email có chữ hoa hoặc khoảng trắng đầu cuối được chuẩn hóa trước xử lý. |
 | DC-AUT-05 | Mật khẩu đăng ký (password) | Chuỗi | Bắt buộc; tối thiểu 8 ký tự | Bắt buộc | F-AUT-01 | Chấp nhận mật khẩu đăng ký (password) đáp ứng điều kiện: bắt buộc; tối thiểu 8 ký tự. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
@@ -35,7 +44,7 @@ Mức ưu tiên: Bắt buộc (điều kiện tối thiểu để chấp nhận)
 
 | ID | Trường dữ liệu | Kiểu | Ràng buộc | Mức ưu tiên | ID chức năng | Tiêu chí chấp nhận |
 |---|---|---|---|---|---|---|
-| DC-ACC-01 | Tên nguồn tiền (account_name) | Chuỗi | Bắt buộc khi tạo; tối đa 100 ký tự | Bắt buộc | F-ACC-02, F-ACC-06 | Chấp nhận tên nguồn tiền (account_name) đáp ứng điều kiện: bắt buộc khi tạo; tối đa 100 ký tự. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-ACC-01 | Tên nguồn tiền (account_name) | Chuỗi | Bắt buộc khi tạo; chuỗi không rỗng, độ dài từ 1 đến 100 ký tự | Bắt buộc | F-ACC-02, F-ACC-06 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-ACC-02 | Loại nguồn tiền (account_type) | Enum | CASH, REGULAR hoặc SAVINGS | Bắt buộc | F-ACC-01, F-ACC-02 | Chấp nhận loại nguồn tiền (account_type) đáp ứng điều kiện: cash, regular hoặc savings. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-ACC-03 | Tên ngân hàng (bank_name) | Chuỗi | Bắt buộc với nguồn ngân hàng; tối đa 100 ký tự | Bắt buộc | F-ACC-02, F-ACC-06 | Chấp nhận tên ngân hàng (bank_name) đáp ứng điều kiện: bắt buộc với nguồn ngân hàng; tối đa 100 ký tự. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-ACC-04 | Số tài khoản (bank_account_number) | Chuỗi | Bắt buộc với nguồn ngân hàng; tối đa 50 ký tự | Bắt buộc | F-ACC-02, F-ACC-06 | Chấp nhận số tài khoản (bank_account_number) đáp ứng điều kiện: bắt buộc với nguồn ngân hàng; tối đa 50 ký tự. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
@@ -49,7 +58,7 @@ Mức ưu tiên: Bắt buộc (điều kiện tối thiểu để chấp nhận)
 
 | ID | Trường dữ liệu | Kiểu | Ràng buộc | Mức ưu tiên | ID chức năng | Tiêu chí chấp nhận |
 |---|---|---|---|---|---|---|
-| DC-CAT-01 | Tên danh mục (category_name) | Chuỗi | Bắt buộc khi tạo; tối đa 100 ký tự | Bắt buộc | F-CAT-02, F-CAT-03, F-CAT-04 | Chấp nhận tên danh mục (category_name) đáp ứng điều kiện: bắt buộc khi tạo; tối đa 100 ký tự. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-CAT-01 | Tên danh mục (category_name) | Chuỗi | Bắt buộc khi tạo; chuỗi không rỗng, độ dài từ 1 đến 100 ký tự | Bắt buộc | F-CAT-02, F-CAT-03, F-CAT-04 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-CAT-02 | Loại danh mục (category_type) | Enum | INCOME hoặc EXPENSE | Bắt buộc | F-CAT-02, F-CAT-03 | Chấp nhận loại danh mục (category_type) đáp ứng điều kiện: INCOME hoặc EXPENSE. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-CAT-03 | Biểu tượng (icon) | Chuỗi | Có thể bỏ trống; tối đa 100 ký tự | Bắt buộc | F-CAT-02, F-CAT-03, F-CAT-04 | Chấp nhận biểu tượng (icon) đáp ứng điều kiện: có thể bỏ trống; tối đa 100 ký tự. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-CAT-04 | Tính chất chi tiêu (need_type) | Enum | REQUIRED, ESSENTIAL, WANT hoặc NULL | Bắt buộc | F-CAT-02, F-CAT-03, F-CAT-04 | Chấp nhận tính chất chi tiêu (need_type) đáp ứng điều kiện: required, essential, want hoặc null. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
@@ -63,15 +72,15 @@ Mức ưu tiên: Bắt buộc (điều kiện tối thiểu để chấp nhận)
 
 | ID | Trường dữ liệu | Kiểu | Ràng buộc | Mức ưu tiên | ID chức năng | Tiêu chí chấp nhận |
 |---|---|---|---|---|---|---|
-| DC-TXN-01 | Mã nguồn tiền (account_id) | Số nguyên | Bắt buộc khi tạo; số nguyên dương; tham chiếu hợp lệ | Bắt buộc | F-TXN-01, F-TXN-02, F-TXN-03, F-TXN-10 | Chấp nhận mã nguồn tiền (account_id) đáp ứng điều kiện: bắt buộc khi tạo; số nguyên dương; tham chiếu hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-TXN-01 | Mã nguồn tiền (account_id) | Số nguyên | Bắt buộc khi tạo; số nguyên >= 1; nguồn tiền tồn tại và thuộc người dùng thực hiện | Bắt buộc | F-TXN-01, F-TXN-02, F-TXN-03, F-TXN-10 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-TXN-02 | Loại giao dịch (transaction_type) | Enum | INCOME, EXPENSE hoặc TRANSFER | Bắt buộc | F-TXN-01, F-TXN-02, F-TXN-03 | Chấp nhận loại giao dịch (transaction_type) đáp ứng điều kiện: income, expense hoặc transfer. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-TXN-03 | Số tiền (amount) | Số thập phân | Bắt buộc khi tạo; lớn hơn 0; tối đa 9999999999999.99; tối đa 2 chữ số thập phân | Bắt buộc | F-TXN-01, F-TXN-02, F-TXN-03, F-TXN-10 | Chấp nhận số tiền (amount) đáp ứng điều kiện: bắt buộc khi tạo; lớn hơn 0; tối đa 9999999999999.99; tối đa 2 chữ số thập phân. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-TXN-04 | Thời điểm giao dịch (transaction_date) | Ngày giờ | Bắt buộc khi tạo; ngày hợp lệ | Bắt buộc | F-TXN-01, F-TXN-02, F-TXN-03, F-TXN-15 | Chấp nhận thời điểm giao dịch (transaction_date) đáp ứng điều kiện: bắt buộc khi tạo; ngày hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-TXN-04 | Thời điểm giao dịch (transaction_date) | Ngày giờ | Bắt buộc khi tạo; ngày/giờ hợp lệ theo quy ước ngày tháng tại mục 2 | Bắt buộc | F-TXN-01, F-TXN-02, F-TXN-03, F-TXN-15 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-TXN-05 | Mã danh mục (category_id) | Số nguyên | Bắt buộc với thu nhập và chi tiêu; số nguyên dương nếu có giá trị | Bắt buộc | F-TXN-01, F-TXN-02 | Chấp nhận mã danh mục (category_id) đáp ứng điều kiện: bắt buộc với thu nhập và chi tiêu; số nguyên dương nếu có giá trị. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-TXN-06 | Danh mục giao dịch | Tham chiếu | Tồn tại, thuộc người dùng và phù hợp loại giao dịch | Bắt buộc | F-TXN-01, F-TXN-02, F-TXN-10 | Chấp nhận danh mục giao dịch đáp ứng điều kiện: tồn tại, thuộc người dùng và phù hợp loại giao dịch. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-TXN-07 | Nguồn tiền đích (destination_account_id) | Số nguyên | Bắt buộc với chuyển tiền; số nguyên dương | Bắt buộc | F-TXN-03 | Chấp nhận nguồn tiền đích (destination_account_id) đáp ứng điều kiện: bắt buộc với chuyển tiền; số nguyên dương. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-TXN-08 | Nguồn đi và nguồn đến | Phụ thuộc | Hai mã nguồn tiền khác nhau | Bắt buộc | F-TXN-03, F-TXN-10 | Chấp nhận nguồn đi và nguồn đến đáp ứng điều kiện: hai mã nguồn tiền khác nhau. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-TXN-09 | Ghi chú (note) | Chuỗi | Có thể bỏ trống | Bắt buộc | F-TXN-05 | Chấp nhận ghi chú (note) đáp ứng điều kiện: có thể bỏ trống. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-TXN-09 | Ghi chú (note) | Chuỗi | Không bắt buộc; nếu có giá trị khác null phải là chuỗi; giới hạn độ dài chưa được đặc tả (xem mục 4) | Bắt buộc | F-TXN-05 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-TXN-10 | Địa điểm (location) | Chuỗi | Có thể bỏ trống; tối đa 255 ký tự | Bắt buộc | F-TXN-05 | Chấp nhận địa điểm (location) đáp ứng điều kiện: có thể bỏ trống; tối đa 255 ký tự. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-TXN-11 | Ảnh phân tích | Tệp | JPEG hoặc PNG; giải mã được | Bắt buộc | F-TXN-06, F-TXN-07 | Chấp nhận ảnh phân tích đáp ứng điều kiện: jpeg hoặc png; giải mã được. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-TXN-12 | Dung lượng ảnh gửi phân tích | Số nguyên | Tối đa 1000000 byte sau xử lý | Bắt buộc | F-TXN-06, F-TXN-07 | Ảnh sau xử lý không vượt 1000000 byte; nếu không thể đạt giới hạn thì không gửi. |
@@ -87,16 +96,16 @@ Mức ưu tiên: Bắt buộc (điều kiện tối thiểu để chấp nhận)
 
 | ID | Trường dữ liệu | Kiểu | Ràng buộc | Mức ưu tiên | ID chức năng | Tiêu chí chấp nhận |
 |---|---|---|---|---|---|---|
-| DC-REC-01 | Tên lịch (name) | Chuỗi | Bắt buộc khi tạo; tối đa 100 ký tự | Bắt buộc | F-REC-01, F-REC-06 | Chấp nhận tên lịch (name) đáp ứng điều kiện: bắt buộc khi tạo; tối đa 100 ký tự. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-REC-01 | Tên lịch (name) | Chuỗi | Bắt buộc khi tạo; chuỗi không rỗng, độ dài từ 1 đến 100 ký tự | Bắt buộc | F-REC-01, F-REC-06 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-REC-02 | Loại giao dịch (transaction_type) | Enum | INCOME hoặc EXPENSE | Bắt buộc | F-REC-01 | Chấp nhận loại giao dịch (transaction_type) đáp ứng điều kiện: income hoặc expense. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-REC-03 | Số tiền (amount) | Số thập phân | Bắt buộc khi tạo; lớn hơn 0; tối đa 9999999999999.99; tối đa 2 chữ số thập phân | Bắt buộc | F-REC-01, F-REC-03, F-REC-06 | Chấp nhận số tiền (amount) đáp ứng điều kiện: bắt buộc khi tạo; lớn hơn 0; tối đa 9999999999999.99; tối đa 2 chữ số thập phân. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-REC-04 | Nguồn tiền (account_id) | Số nguyên | Bắt buộc khi tạo; số nguyên dương; tham chiếu hợp lệ | Bắt buộc | F-REC-01, F-REC-06 | Chấp nhận nguồn tiền (account_id) đáp ứng điều kiện: bắt buộc khi tạo; số nguyên dương; tham chiếu hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-REC-05 | Danh mục (category_id) | Số nguyên | Bắt buộc khi tạo; số nguyên dương; tham chiếu hợp lệ | Bắt buộc | F-REC-01, F-REC-06 | Chấp nhận danh mục (category_id) đáp ứng điều kiện: bắt buộc khi tạo; số nguyên dương; tham chiếu hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-REC-04 | Nguồn tiền (account_id) | Số nguyên | Bắt buộc khi tạo; số nguyên >= 1; nguồn tiền tồn tại và thuộc người dùng thực hiện | Bắt buộc | F-REC-01, F-REC-06 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
+| DC-REC-05 | Danh mục (category_id) | Số nguyên | Bắt buộc khi tạo; số nguyên >= 1; danh mục tồn tại, thuộc người dùng và cùng loại thu/chi của lịch | Bắt buộc | F-REC-01, F-REC-06 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-REC-06 | Chu kỳ (frequency) | Enum | DAILY, WEEKLY, MONTHLY hoặc YEARLY | Bắt buộc | F-REC-01, F-REC-06 | Chấp nhận chu kỳ (frequency) đáp ứng điều kiện: daily, weekly, monthly hoặc yearly. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-REC-07 | Ngày bắt đầu (start_date) | Ngày | Bắt buộc khi tạo; ngày hợp lệ | Bắt buộc | F-REC-01, F-REC-06 | Chấp nhận ngày bắt đầu (start_date) đáp ứng điều kiện: bắt buộc khi tạo; ngày hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-REC-07 | Ngày bắt đầu (start_date) | Ngày | Bắt buộc khi tạo; ngày/giờ hợp lệ theo quy ước ngày tháng tại mục 2 | Bắt buộc | F-REC-01, F-REC-06 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-REC-08 | Ngày kết thúc (end_date) | Ngày | Không bắt buộc; nếu có không trước ngày bắt đầu | Bắt buộc | F-REC-01, F-REC-06 | Chấp nhận ngày kết thúc (end_date) đáp ứng điều kiện: không bắt buộc; nếu có không trước ngày bắt đầu. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-REC-09 | Ngày giao dịch (transaction_date) | Ngày giờ | Nếu cung cấp khi xác nhận kỳ phải là ngày hợp lệ | Bắt buộc | F-REC-03 | Chấp nhận ngày giao dịch (transaction_date) đáp ứng điều kiện: nếu cung cấp khi xác nhận kỳ phải là ngày hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-REC-10 | Ghi chú (note) | Chuỗi | Có thể bỏ trống | Bắt buộc | F-REC-03 | Chấp nhận ghi chú (note) đáp ứng điều kiện: có thể bỏ trống. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-REC-09 | Ngày giao dịch (transaction_date) | Ngày giờ | Nếu cung cấp khi xác nhận kỳ phải là ngày/giờ hợp lệ theo quy ước ngày tháng tại mục 2 | Bắt buộc | F-REC-03 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
+| DC-REC-10 | Ghi chú (note) | Chuỗi | Không bắt buộc; nếu có giá trị khác null phải là chuỗi; giới hạn độ dài chưa được đặc tả (xem mục 4) | Bắt buộc | F-REC-03 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-REC-11 | Loại giao dịch và danh mục khi xác nhận | Phụ thuộc | Không được truyền giá trị thay thế | Bắt buộc | F-REC-03 | Từ chối yêu cầu chứa giá trị bị cấm; giữ nguyên dữ liệu. |
 | DC-REC-12 | Loại giao dịch khi cập nhật | Enum | Không thay đổi sau khi tạo lịch | Bắt buộc | F-REC-06 | Từ chối yêu cầu chứa giá trị bị cấm; giữ nguyên dữ liệu. |
 
@@ -104,9 +113,9 @@ Mức ưu tiên: Bắt buộc (điều kiện tối thiểu để chấp nhận)
 
 | ID | Trường dữ liệu | Kiểu | Ràng buộc | Mức ưu tiên | ID chức năng | Tiêu chí chấp nhận |
 |---|---|---|---|---|---|---|
-| DC-BUD-01 | Tên ngân sách (name) | Chuỗi | Bắt buộc khi tạo; tối đa 100 ký tự | Bắt buộc | F-BUD-01, F-BUD-10 | Chấp nhận tên ngân sách (name) đáp ứng điều kiện: bắt buộc khi tạo; tối đa 100 ký tự. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-BUD-01 | Tên ngân sách (name) | Chuỗi | Bắt buộc khi tạo; chuỗi không rỗng, độ dài từ 1 đến 100 ký tự | Bắt buộc | F-BUD-01, F-BUD-10 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-BUD-02 | Hạn mức (limit_amount) | Số thập phân | Bắt buộc khi tạo; lớn hơn 0; tối đa 9999999999999.99; tối đa 2 chữ số thập phân | Bắt buộc | F-BUD-01, F-BUD-10 | Chấp nhận hạn mức (limit_amount) đáp ứng điều kiện: bắt buộc khi tạo; lớn hơn 0; tối đa 9999999999999.99; tối đa 2 chữ số thập phân. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-BUD-03 | Ngày bắt đầu (start_date) | Ngày | Bắt buộc khi tạo; ngày hợp lệ | Bắt buộc | F-BUD-01, F-BUD-10 | Chấp nhận ngày bắt đầu (start_date) đáp ứng điều kiện: bắt buộc khi tạo; ngày hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-BUD-03 | Ngày bắt đầu (start_date) | Ngày | Bắt buộc khi tạo; ngày/giờ hợp lệ theo quy ước ngày tháng tại mục 2 | Bắt buộc | F-BUD-01, F-BUD-10 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-BUD-04 | Ngày kết thúc (end_date) | Ngày | Bắt buộc khi tạo; không trước ngày bắt đầu | Bắt buộc | F-BUD-01, F-BUD-10 | Chấp nhận ngày kết thúc (end_date) đáp ứng điều kiện: bắt buộc khi tạo; không trước ngày bắt đầu. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-BUD-05 | Ngưỡng cảnh báo (alert_threshold) | Số thập phân | Không bắt buộc; nếu truyền phải khác null, từ 0 đến 100; tối đa 2 chữ số thập phân | Bắt buộc | F-BUD-01, F-BUD-09, F-BUD-10 | Chấp nhận ngưỡng cảnh báo (alert_threshold) đáp ứng điều kiện: Không bắt buộc; nếu truyền phải khác null, từ 0 đến 100; tối đa 2 chữ số thập phân. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-BUD-06 | Số tiền đã chi (spent_amount) | Số thập phân | Không được tự gán | Bắt buộc | F-BUD-01, F-BUD-06 | Từ chối yêu cầu chứa giá trị bị cấm; giữ nguyên dữ liệu. |
@@ -116,15 +125,15 @@ Mức ưu tiên: Bắt buộc (điều kiện tối thiểu để chấp nhận)
 
 | ID | Trường dữ liệu | Kiểu | Ràng buộc | Mức ưu tiên | ID chức năng | Tiêu chí chấp nhận |
 |---|---|---|---|---|---|---|
-| DC-SAV-01 | Tên mục tiêu (name) | Chuỗi | Bắt buộc khi tạo; tối đa 100 ký tự | Bắt buộc | F-SAV-01, F-SAV-08 | Chấp nhận tên mục tiêu (name) đáp ứng điều kiện: bắt buộc khi tạo; tối đa 100 ký tự. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-SAV-01 | Tên mục tiêu (name) | Chuỗi | Bắt buộc khi tạo; chuỗi không rỗng, độ dài từ 1 đến 100 ký tự | Bắt buộc | F-SAV-01, F-SAV-08 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-SAV-02 | Số tiền mục tiêu (target_amount) | Số thập phân | Bắt buộc khi tạo; lớn hơn 0; tối đa 9999999999999.99; tối đa 2 chữ số thập phân | Bắt buộc | F-SAV-01, F-SAV-08 | Chấp nhận số tiền mục tiêu (target_amount) đáp ứng điều kiện: bắt buộc khi tạo; lớn hơn 0; tối đa 9999999999999.99; tối đa 2 chữ số thập phân. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-SAV-03 | Ngày bắt đầu (start_date) | Ngày | Bắt buộc khi tạo; ngày hợp lệ | Bắt buộc | F-SAV-01, F-SAV-08 | Chấp nhận ngày bắt đầu (start_date) đáp ứng điều kiện: bắt buộc khi tạo; ngày hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-SAV-03 | Ngày bắt đầu (start_date) | Ngày | Bắt buộc khi tạo; ngày/giờ hợp lệ theo quy ước ngày tháng tại mục 2 | Bắt buộc | F-SAV-01, F-SAV-08 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-SAV-04 | Thời hạn (deadline) | Ngày | Không bắt buộc; nếu có không trước ngày bắt đầu | Bắt buộc | F-SAV-01, F-SAV-08 | Chấp nhận thời hạn (deadline) đáp ứng điều kiện: không bắt buộc; nếu có không trước ngày bắt đầu. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-SAV-05 | Mô tả (description) | Chuỗi | Có thể bỏ trống | Bắt buộc | F-SAV-01, F-SAV-08 | Chấp nhận mô tả (description) đáp ứng điều kiện: có thể bỏ trống. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-SAV-06 | Nguồn đóng góp (account_id) | Số nguyên | Bắt buộc; số nguyên dương; tham chiếu hợp lệ | Bắt buộc | F-SAV-02 | Chấp nhận nguồn đóng góp (account_id) đáp ứng điều kiện: bắt buộc; số nguyên dương; tham chiếu hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-SAV-05 | Mô tả (description) | Chuỗi | Không bắt buộc; nếu có giá trị khác null phải là chuỗi; giới hạn độ dài chưa được đặc tả (xem mục 4) | Bắt buộc | F-SAV-01, F-SAV-08 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
+| DC-SAV-06 | Nguồn đóng góp (account_id) | Số nguyên | Bắt buộc; số nguyên >= 1; nguồn đóng góp tồn tại và thuộc người dùng thực hiện | Bắt buộc | F-SAV-02 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-SAV-07 | Số tiền đóng góp (amount) | Số thập phân | Bắt buộc; lớn hơn 0; tối đa 9999999999999.99; tối đa 2 chữ số thập phân | Bắt buộc | F-SAV-02 | Chấp nhận số tiền đóng góp (amount) đáp ứng điều kiện: bắt buộc; lớn hơn 0; tối đa 9999999999999.99; tối đa 2 chữ số thập phân. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-SAV-08 | Ngày đóng góp hoặc giải phóng (contribution_date) | Ngày giờ | Không bắt buộc; nếu cung cấp phải là ngày hợp lệ | Bắt buộc | F-SAV-02, F-SAV-03 | Chấp nhận ngày đóng góp hoặc giải phóng (contribution_date) đáp ứng điều kiện: không bắt buộc; nếu cung cấp phải là ngày hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-SAV-09 | Ghi chú (note) | Chuỗi | Có thể bỏ trống | Bắt buộc | F-SAV-02, F-SAV-03 | Chấp nhận ghi chú (note) đáp ứng điều kiện: có thể bỏ trống. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-SAV-08 | Ngày đóng góp hoặc giải phóng (contribution_date) | Ngày giờ | Không bắt buộc; nếu cung cấp phải là ngày/giờ hợp lệ theo quy ước ngày tháng tại mục 2 | Bắt buộc | F-SAV-02, F-SAV-03 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
+| DC-SAV-09 | Ghi chú (note) | Chuỗi | Không bắt buộc; nếu có giá trị khác null phải là chuỗi; giới hạn độ dài chưa được đặc tả (xem mục 4) | Bắt buộc | F-SAV-02, F-SAV-03 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-SAV-10 | Số tiền giải phóng (amount) | Số thập phân | Bắt buộc; lớn hơn 0; tối đa 9999999999999.99; tối đa 2 chữ số thập phân | Bắt buộc | F-SAV-03 | Chấp nhận số tiền giải phóng (amount) đáp ứng điều kiện: bắt buộc; lớn hơn 0; tối đa 9999999999999.99; tối đa 2 chữ số thập phân. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-SAV-11 | Nguồn tiền giải phóng | Tham chiếu | Không được truyền mã nguồn thay thế | Bắt buộc | F-SAV-03 | Từ chối yêu cầu chứa giá trị bị cấm; giữ nguyên dữ liệu. |
 | DC-SAV-12 | Số tiền tích lũy (saved_amount) | Số thập phân | Không được tự gán | Bắt buộc | F-SAV-01, F-SAV-05 | Từ chối yêu cầu chứa giá trị bị cấm; giữ nguyên dữ liệu. |
@@ -132,15 +141,15 @@ Mức ưu tiên: Bắt buộc (điều kiện tối thiểu để chấp nhận)
 | DC-SAV-14 | Nguồn tiền khoản chi | Số nguyên | Bắt buộc; số nguyên dương | Bắt buộc | F-SAV-14 | Chấp nhận nguồn tiền khoản chi đáp ứng điều kiện: bắt buộc; số nguyên dương. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-SAV-15 | Danh mục khoản chi | Số nguyên | Bắt buộc; số nguyên dương | Bắt buộc | F-SAV-14 | Chấp nhận danh mục khoản chi đáp ứng điều kiện: bắt buộc; số nguyên dương. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-SAV-16 | Số tiền khoản chi | Số thập phân | Bắt buộc; lớn hơn 0; tối đa 9999999999999.99; tối đa 2 chữ số thập phân | Bắt buộc | F-SAV-14 | Chấp nhận số tiền khoản chi đáp ứng điều kiện: bắt buộc; lớn hơn 0; tối đa 9999999999999.99; tối đa 2 chữ số thập phân. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-SAV-17 | Ngày khoản chi | Ngày giờ | Không bắt buộc; nếu cung cấp phải là ngày hợp lệ | Bắt buộc | F-SAV-14 | Chấp nhận ngày khoản chi đáp ứng điều kiện: không bắt buộc; nếu cung cấp phải là ngày hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-SAV-18 | Ghi chú khoản chi | Chuỗi | Có thể bỏ trống | Bắt buộc | F-SAV-14 | Chấp nhận ghi chú khoản chi đáp ứng điều kiện: có thể bỏ trống. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-SAV-17 | Ngày khoản chi | Ngày giờ | Không bắt buộc; nếu cung cấp phải là ngày/giờ hợp lệ theo quy ước ngày tháng tại mục 2 | Bắt buộc | F-SAV-14 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
+| DC-SAV-18 | Ghi chú khoản chi | Chuỗi | Không bắt buộc; nếu có giá trị khác null phải là chuỗi; giới hạn độ dài chưa được đặc tả (xem mục 4) | Bắt buộc | F-SAV-14 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 
 ### RPT – Theo dõi và phân tích tài chính
 
 | ID | Trường dữ liệu | Kiểu | Ràng buộc | Mức ưu tiên | ID chức năng | Tiêu chí chấp nhận |
 |---|---|---|---|---|---|---|
-| DC-RPT-01 | Ngày bắt đầu (date_from) | Ngày | Nếu cung cấp phải là ngày hợp lệ; mặc định đầu tháng hiện tại | Bắt buộc | F-RPT-08 | Chấp nhận ngày bắt đầu (date_from) đáp ứng điều kiện: nếu cung cấp phải là ngày hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-RPT-02 | Ngày kết thúc (date_to) | Ngày | Ngày hợp lệ nếu cung cấp; mặc định ngày hiện tại; sau áp dụng mặc định không trước ngày bắt đầu | Bắt buộc | F-RPT-08 | Chấp nhận ngày kết thúc (date_to) đáp ứng điều kiện: nếu cung cấp phải hợp lệ và không trước ngày bắt đầu. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-RPT-01 | Ngày bắt đầu (date_from) | Ngày | Nếu cung cấp phải là ngày/giờ hợp lệ theo quy ước ngày tháng tại mục 2; mặc định đầu tháng hiện tại | Bắt buộc | F-RPT-08 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
+| DC-RPT-02 | Ngày kết thúc (date_to) | Ngày | ngày/giờ hợp lệ theo quy ước ngày tháng tại mục 2 nếu cung cấp; mặc định ngày hiện tại; sau áp dụng mặc định không trước ngày bắt đầu | Bắt buộc | F-RPT-08 | Chấp nhận dữ liệu đáp ứng ràng buộc tại cột Ràng buộc và các BR liên quan; từ chối dữ liệu vi phạm, không ghi nhận thay đổi không hợp lệ. |
 | DC-RPT-03 | Đơn vị tổng hợp (group_by) | Enum | Không bắt buộc; day, month hoặc year; mặc định day | Bắt buộc | F-RPT-05 | Chấp nhận đơn vị tổng hợp (group_by) đáp ứng điều kiện: day, month hoặc year. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-RPT-04 | Loại giao dịch (type) | Enum | Không bắt buộc; INCOME hoặc EXPENSE; mặc định EXPENSE | Bắt buộc | F-RPT-06 | Chấp nhận loại giao dịch (type) đáp ứng điều kiện: income hoặc expense. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-RPT-05 | Khoảng báo cáo | Khoảng ngày | Chênh lệch tối đa 3660 ngày sau áp dụng mặc định | Bắt buộc | F-RPT-08 | Từ chối khoảng vượt 3660 ngày. |
@@ -161,6 +170,21 @@ Mức ưu tiên: Bắt buộc (điều kiện tối thiểu để chấp nhận)
 
 REQUIRED: bắt buộc; ESSENTIAL: thiết yếu; WANT: mong muốn. Ảnh gốc vượt giới hạn có thể được thu nhỏ trước khi gửi phân tích. Đơn vị tổng hợp API khác bộ chọn kỳ báo cáo trên giao diện.
 
+### 4.1. Điểm cần xác nhận trước khi thiết kế thêm TC biên
+
+| DC | Nội dung chưa xác định | Cách xử lý |
+|---|---|---|
+| DC-AUT-05, DC-AUT-09 | Độ dài tối đa và tập ký tự mật khẩu | Giữ min 8; xác nhận chính sách mật khẩu, không suy từ hành vi code |
+| DC-ACC-04 | Tập ký tự số tài khoản, số 0 đầu | Giữ max 50; xác nhận quy tắc nghiệp vụ ngân hàng |
+| DC-CAT-03 | Tập biểu tượng hợp lệ | Giữ max 100; xác nhận danh mục/định dạng icon |
+| DC-TXN-09, DC-REC-10, DC-SAV-05, DC-SAV-09, DC-SAV-18 | Giới hạn độ dài, null/rỗng | Xác nhận giới hạn nghiệp vụ hoặc tuyên bố không có giới hạn riêng |
+| DC-TXN-04, DC-REC-07, DC-REC-09, DC-BUD-03, DC-SAV-03, DC-SAV-08, DC-SAV-17, DC-RPT-01, DC-RPT-02 | Định dạng API, miền năm, múi giờ, ngày tương lai/quá khứ | Áp dụng quy ước lịch; đối chiếu BR và hợp đồng API trước khi chốt |
+| DC-SAV-13 | Số khoản chi tối đa | Giữ min 1; xác nhận có giới hạn nghiệp vụ hay không |
+| DC-ACC-06, DC-BUD-05, DC-COM-04, DC-COM-05 | Giá trị mặc định | Xác nhận theo yêu cầu/hợp đồng API |
+| DC-COM-01, DC-COM-02, DC-COM-03, DC-COM-07 | Danh sách trường và chức năng áp dụng | Lập ánh xạ cụ thể theo FL/BR/API; không suy rộng quy tắc cấm |
+
+DC-AUT-02 được điều chỉnh theo quyết định sử dụng giới hạn tiêu chuẩn SMTP (RFC 5321, mục 4.5.3.1; RFC 5322 về cú pháp). Giới hạn 254 octet suy từ đường dẫn SMTP 256 octet gồm hai dấu bao. Không dùng hành vi Laravel/Egulias để thay đổi expected. Kết quả thực thi cũ được giữ nguyên; cần đồng bộ điều kiện kiểm thử và RTM.
+
 ## 5. Tổng hợp
 
 | Nhóm | Số lượng |
@@ -172,6 +196,6 @@ REQUIRED: bắt buộc; ESSENTIAL: thiết yếu; WANT: mong muốn. Ảnh gốc
 | REC | 12 |
 | BUD | 7 |
 | SAV | 18 |
-| RPT | 4 |
-| COM | 6 |
-| **Tổng cộng** | **95** |
+| RPT | 5 |
+| COM | 7 |
+| **Tổng cộng** | **97** |
