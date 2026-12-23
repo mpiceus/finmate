@@ -1712,6 +1712,15 @@ class RecurringScheduleApiTest extends TestCase
             $this->assertCount(1, $rows);
         }
         fwrite(STDERR, 'REC confirm characterization '.json_encode(['status' => $response->status(), 'occurrence' => RecurringOccurrence::query()->findOrFail($id)->toArray(), 'transactions' => $rows->toArray()], JSON_UNESCAPED_UNICODE).PHP_EOL);
+        if ($retry !== null) {
+            $this->assertContains($response->status(), [200, 409]);
+            $this->assertCount(1, $rows);
+            $this->assertEquals(150000, $rows->first()->amount);
+            $this->assertEquals($tx, $rows->first()->transaction_id);
+            $this->assertSame('CONFIRMED', RecurringOccurrence::query()->findOrFail($id)->status);
+            $this->assertEquals(850000, app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance);
+            return;
+        }
         $this->markTestIncomplete('Characterization: contractual expected not established');
     }
 
@@ -1912,6 +1921,20 @@ class RecurringScheduleApiTest extends TestCase
             $this->assertEqualsCanonicalizing(['100000.00', '200000.00'], array_column($events, 'amount'));
             $this->assertEquals(1100000, $observed['data']['accounts'][0]['projected_balance']);
             return;
+        }
+        if (in_array($scenario, ['overdueExpense', 'overdueIncome', 'inactiveFilter', 'inactiveVirtual', 'inactivePending'], true)) {
+            $this->assertSame(200, $observed['status']);
+            $this->assertEquals(1000000, app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance);
+            $this->assertSame(0, Transaction::query()->where('account_id', $account->account_id)->count());
+            $events = $observed['data']['events'];
+            $this->assertLessThanOrEqual(1, count($events));
+            foreach ($events as $event) {
+                $this->assertSame('PROJECTED', $event['kind']);
+                $this->assertEquals($account->account_id, $event['account_id']);
+                $this->assertEquals(100000, $event['amount']);
+            }
+            // Inclusion of overdue/inactive events has no contractual oracle yet.
+            $this->markTestIncomplete('Invariants verified; inclusion policy requires specification');
         }
         $this->markTestIncomplete('Characterization: contractual expected not established');
     }
