@@ -198,6 +198,9 @@ FR-[GROUP]-[NN] giữ nguyên nhóm và số của Function List; NFR-[GROUP]-[N
 | NFR-COM-02 | Tương thích hợp đồng REST | Bắt buộc | Flutter gửi và nhận đúng hợp đồng API, xử lý lỗi hợp lệ. | FR-TXN-01 | TR-01, TR-02 | Chưa đánh giá |
 | NFR-MAI-01 | Truy vết phiên bản | Quan trọng | Xác định được commit, phiên bản APK và môi trường của mỗi đợt kiểm thử. | NFR-COM-01 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-MAI-02 | Kiểm thử hồi quy | Quan trọng | Bộ kiểm thử tự động chạy lại được và có kết quả lưu trữ. | NFR-REL-02 | TR-17 | Chưa đánh giá |
+| NFR-MAI-03 | Tái lập môi trường kiểm thử | Quan trọng | Có cấu hình, phiên bản công cụ, dependencies và dữ liệu kiểm thử để chạy lại. | — | Nhóm đề xuất | Chưa đánh giá |
+| NFR-MAI-04 | Kiểm soát chất lượng mã nguồn | Quan trọng | Có công cụ kiểm tra mã nguồn; lỗi kiểm tra được phát hiện và báo cáo. | — | Nhóm đề xuất | Chưa đánh giá |
+| NFR-MAI-05 | Cô lập môi trường kiểm thử | Bắt buộc | Kiểm thử tự động không ghi dữ liệu vào database production hoặc triển khai ứng dụng ngoài ý muốn. | — | Nhóm đề xuất | Chưa đánh giá |
 | NFR-AIQ-01 | Độ chính xác trích xuất ảnh chuyển khoản | Quan trọng | Số tiền ≥ 95%; ngày ≥ 90%; loại giao dịch ≥ 90%; nội dung ≥ 85%. | FR-TXN-07 | Nhóm thống nhất | Chưa đánh giá |
 | NFR-AIQ-02 | Độ chính xác phân loại danh mục | Quan trọng | Danh mục đúng ≥ 85% trên ảnh có đủ căn cứ phân loại. | FR-TXN-08 | Nhóm thống nhất | Chưa đánh giá |
 
