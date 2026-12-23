@@ -582,3 +582,148 @@ Bằng chứng AUT-074: [Log](https://github.com/mpiceus/finmate/actions/runs/51
 | TC-IT-AUT-082 | DC-AUT-02 | PASS | — |
 | TC-IT-AUT-083 | DC-AUT-02 | FAIL | DEF-AUT-005 (đề xuất) |
 [Log](https://github.com/mpiceus/finmate/actions/runs/51285050019/job/158421824591), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51285050019/artifacts/17641639610)
+
+
+## REC — Truy vết thiết kế backend
+
+| Condition | Yêu cầu | TC | Bao phủ thiết kế | Lý do |
+|---|---|---|---|---|
+| COND-REC-001 | FR-REC-01, DC-REC-01 | TC-IT-REC-001 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-002 | FR-REC-01, DC-REC-01 | TC-IT-REC-002 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-003 | FR-REC-01, DC-REC-01 | TC-IT-REC-003 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-004 | FR-REC-01, DC-REC-01 | TC-IT-REC-004 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-005 | FR-REC-01, DC-REC-01 | TC-IT-REC-005 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-006 | FR-REC-01, BR-REC-03, DC-REC-02 | TC-IT-REC-011 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-007 | FR-REC-01, BR-REC-03, DC-REC-02 | TC-IT-REC-012 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-008 | FR-REC-01, BR-REC-03, DC-REC-02 | TC-IT-REC-013 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-009 | FR-REC-01, BR-REC-03, DC-REC-02 | TC-IT-REC-014 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-010 | FR-REC-01, DC-REC-03 | TC-IT-REC-020 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-011 | FR-REC-01, DC-REC-03 | TC-IT-REC-021 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-012 | FR-REC-01, DC-REC-03 | TC-IT-REC-022 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-013 | FR-REC-01, DC-REC-03 | TC-IT-REC-023 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-014 | FR-REC-01, DC-REC-03 | TC-IT-REC-024 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-015 | FR-REC-01, DC-REC-03 | TC-IT-REC-025 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-016 | FR-REC-01, DC-REC-03 | TC-IT-REC-026 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-017 | FR-REC-01, BR-REC-04, DC-REC-04 | TC-IT-REC-037 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-018 | FR-REC-01, BR-REC-04, DC-REC-04 | TC-IT-REC-038 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-019 | FR-REC-01, BR-REC-04, DC-REC-04 | TC-IT-REC-039 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-020 | FR-REC-01, BR-REC-04, DC-REC-04 | TC-IT-REC-040 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-021 | FR-REC-01, BR-REC-04, DC-REC-04 | TC-IT-REC-041 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-022 | FR-REC-01, BR-REC-04, DC-REC-05 | TC-IT-REC-049 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-023 | FR-REC-01, BR-REC-04, DC-REC-05 | TC-IT-REC-050 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-024 | FR-REC-01, BR-REC-04, DC-REC-05 | TC-IT-REC-051 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-025 | FR-REC-01, BR-REC-04, DC-REC-05 | TC-IT-REC-052 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-026 | FR-REC-01, BR-REC-04, DC-REC-05 | TC-IT-REC-053 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-027 | FR-REC-01, BR-REC-04, DC-REC-05 | TC-IT-REC-054 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-028 | FR-REC-01, BR-REC-01, DC-REC-06 | TC-IT-REC-062 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-029 | FR-REC-01, BR-REC-01, DC-REC-06 | TC-IT-REC-063 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-030 | FR-REC-01, BR-REC-01, DC-REC-06 | TC-IT-REC-064 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-031 | FR-REC-01, BR-REC-01, DC-REC-06 | TC-IT-REC-065 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-032 | FR-REC-01, BR-REC-01, DC-REC-06 | TC-IT-REC-066 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-033 | FR-REC-01, BR-REC-01, DC-REC-06 | TC-IT-REC-067 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-034 | FR-REC-01, DC-REC-07 | TC-IT-REC-072 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-035 | FR-REC-01, DC-REC-07 | TC-IT-REC-073 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-036 | FR-REC-01, DC-REC-07 | TC-IT-REC-074 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-037 | FR-REC-01, BR-REC-02, DC-REC-08 | TC-IT-REC-082 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-038 | FR-REC-01, BR-REC-02, DC-REC-08 | TC-IT-REC-084 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-039 | FR-REC-01, BR-REC-02, DC-REC-08 | TC-IT-REC-085 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-040 | FR-REC-01, BR-REC-02, DC-REC-08 | TC-IT-REC-086 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-041 | FR-REC-01, BR-REC-02, DC-REC-08 | TC-IT-REC-087 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-042 | FR-REC-02, BR-REC-01, BR-REC-05, BR-REC-06, NFR-REL-03 | TC-IT-REC-098 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-043 | FR-REC-02, BR-REC-01, BR-REC-05, BR-REC-06, NFR-REL-03 | TC-IT-REC-099 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-044 | FR-REC-02, BR-REC-01, BR-REC-05, BR-REC-06, NFR-REL-03 | TC-IT-REC-100 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-045 | FR-REC-02, BR-REC-01, BR-REC-05, BR-REC-06, NFR-REL-03 | TC-IT-REC-101 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-046 | FR-REC-02, BR-REC-01, BR-REC-05, BR-REC-06, NFR-REL-03 | TC-IT-REC-102 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-047 | FR-REC-02, BR-REC-01, BR-REC-05, BR-REC-06, NFR-REL-03 | TC-IT-REC-103 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-048 | FR-REC-02, BR-REC-01, BR-REC-05, BR-REC-06, NFR-REL-03 | TC-IT-REC-107 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-049 | FR-REC-02, BR-REC-01, BR-REC-05, BR-REC-06, NFR-REL-03 | TC-IT-REC-113 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-050 | FR-REC-02, BR-REC-01, BR-REC-05, BR-REC-06, NFR-REL-03 | TC-IT-REC-121 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-051 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-151 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-052 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-230 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-053 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-239 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-054 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-207 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-055 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-208 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-056 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-194 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-057 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-201 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-058 | FR-REC-04, FR-REC-05, BR-REC-09, BR-REC-10 | TC-IT-REC-266 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-059 | FR-REC-04, FR-REC-05, BR-REC-09, BR-REC-10 | TC-IT-REC-270 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-060 | FR-REC-04, FR-REC-05, BR-REC-09, BR-REC-10 | TC-IT-REC-271 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-061 | FR-REC-04, FR-REC-05, BR-REC-09, BR-REC-10 | TC-IT-REC-278 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-062 | FR-REC-04, FR-REC-05, BR-REC-09, BR-REC-10 | TC-IT-REC-282 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-063 | FR-REC-06, BR-REC-11, BR-REC-16, DC-REC-12 | TC-IT-REC-320 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-064 | FR-REC-06, BR-REC-11, BR-REC-16, DC-REC-12 | TC-IT-REC-344 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-065 | FR-REC-06, BR-REC-11, BR-REC-16, DC-REC-12 | TC-IT-REC-321 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-066 | FR-REC-06, BR-REC-11, BR-REC-16, DC-REC-12 | TC-IT-REC-392 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-067 | FR-REC-06, BR-REC-11, BR-REC-16, DC-REC-12 | TC-IT-REC-334 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-068 | FR-REC-07, FR-REC-08, BR-REC-12, BR-REC-13 | TC-IT-REC-427 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-069 | FR-REC-07, FR-REC-08, BR-REC-12, BR-REC-13 | TC-IT-REC-448 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-070 | FR-REC-07, FR-REC-08, BR-REC-12, BR-REC-13 | TC-IT-REC-453 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-071 | FR-REC-07, FR-REC-08, BR-REC-12, BR-REC-13 | TC-IT-REC-440 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-072 | FR-REC-07, FR-REC-08, BR-REC-12, BR-REC-13 | TC-IT-REC-466 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-073 | FR-REC-09, FR-REC-10, FR-REC-11, BR-REC-04, NFR-SEC-02 | TC-IT-REC-504 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-074 | FR-REC-09, FR-REC-10, FR-REC-11, BR-REC-04, NFR-SEC-02 | TC-IT-REC-557 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-075 | FR-REC-09, FR-REC-10, FR-REC-11, BR-REC-04, NFR-SEC-02 | TC-IT-REC-579 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-076 | FR-REC-09, FR-REC-10, FR-REC-11, BR-REC-04, NFR-SEC-02 | TC-IT-REC-560 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-077 | FR-REC-09, FR-REC-10, FR-REC-11, BR-REC-04, NFR-SEC-02 | TC-IT-REC-646 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-078 | FR-REC-03, BR-REC-14 | TC-IT-REC-251 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-079 | FR-REC-03, BR-REC-14 | TC-IT-REC-253 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-080 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-659 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-081 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-694 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-082 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-696 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-083 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-725 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-084 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-672 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-085 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-671 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-086 | FR-REC-09, DC-COM-04 | TC-IT-REC-537 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-087 | FR-REC-09, DC-COM-04 | TC-IT-REC-538 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-088 | FR-REC-09, DC-COM-04 | TC-IT-REC-539 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-089 | FR-REC-09, DC-COM-04 | — | Chưa bao phủ | NC-05: biến thể phân trang mở rộng |
+| COND-REC-090 | FR-REC-09, DC-COM-04 | — | Chưa bao phủ | NC-05: biến thể phân trang mở rộng |
+| COND-REC-091 | FR-REC-09, DC-COM-04 | — | Chưa bao phủ | NC-05: biến thể phân trang mở rộng |
+| COND-REC-092 | FR-REC-09, DC-COM-05 | TC-IT-REC-543 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-093 | FR-REC-09, DC-COM-05 | TC-IT-REC-544 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-094 | FR-REC-09, DC-COM-05 | TC-IT-REC-545 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-095 | FR-REC-09, DC-COM-05 | TC-IT-REC-546 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-096 | FR-REC-09, DC-COM-05 | TC-IT-REC-547 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-097 | FR-REC-09, DC-COM-05 | — | Chưa bao phủ | NC-05: biến thể phân trang mở rộng |
+| COND-REC-098 | FR-REC-09, DC-COM-05 | TC-IT-REC-549 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-099 | FR-REC-09, DC-COM-05 | — | Chưa bao phủ | NC-05: biến thể phân trang mở rộng |
+| COND-REC-100 | FR-REC-09, DC-COM-05 | — | Chưa bao phủ | NC-05: biến thể phân trang mở rộng |
+| COND-REC-101 | FR-REC-09, DC-COM-04, DC-COM-05 | TC-IT-REC-552 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-102 | FR-REC-09, DC-COM-04, DC-COM-05 | TC-IT-REC-553 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-103 | FR-REC-11, DC-COM-04 | TC-IT-REC-621 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-104 | FR-REC-11, DC-COM-04 | TC-IT-REC-622 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-105 | FR-REC-11, DC-COM-04 | TC-IT-REC-623 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-106 | FR-REC-11, DC-COM-04 | — | Chưa bao phủ | NC-05: biến thể phân trang mở rộng |
+| COND-REC-107 | FR-REC-11, DC-COM-04 | — | Chưa bao phủ | NC-05: biến thể phân trang mở rộng |
+| COND-REC-108 | FR-REC-11, DC-COM-04 | — | Chưa bao phủ | NC-05: biến thể phân trang mở rộng |
+| COND-REC-109 | FR-REC-11, DC-COM-05 | TC-IT-REC-627 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-110 | FR-REC-11, DC-COM-05 | TC-IT-REC-628 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-111 | FR-REC-11, DC-COM-05 | TC-IT-REC-629 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-112 | FR-REC-11, DC-COM-05 | TC-IT-REC-630 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-113 | FR-REC-11, DC-COM-05 | TC-IT-REC-631 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-114 | FR-REC-11, DC-COM-05 | — | Chưa bao phủ | NC-05: biến thể phân trang mở rộng |
+| COND-REC-115 | FR-REC-11, DC-COM-05 | TC-IT-REC-633 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-116 | FR-REC-11, DC-COM-05 | — | Chưa bao phủ | NC-05: biến thể phân trang mở rộng |
+| COND-REC-117 | FR-REC-11, DC-COM-05 | — | Chưa bao phủ | NC-05: biến thể phân trang mở rộng |
+| COND-REC-118 | FR-REC-11, DC-COM-04, DC-COM-05 | TC-IT-REC-636 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-119 | FR-REC-11, DC-COM-04, DC-COM-05 | TC-IT-REC-637 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-120 | FR-REC-01, DC-COM-02, NFR-SEC-06 | TC-IT-REC-095 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-121 | FR-REC-01, DC-COM-06, NFR-SEC-06 | TC-IT-REC-091 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-122 | FR-REC-01, DC-COM-03, NFR-SEC-06 | TC-IT-REC-094 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-123 | FR-REC-01, DC-COM-07, NFR-SEC-06 | TC-IT-REC-092 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-124 | FR-REC-01, DC-COM-07, NFR-SEC-06 | TC-IT-REC-093 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-125 | FR-REC-09, NFR-SEC-01, NFR-SEC-05 | TC-IT-REC-096 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-126 | FR-REC-09, NFR-SEC-01, NFR-SEC-05 | TC-IT-REC-097 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-127 | FR-REC-09, NFR-SEC-01, NFR-SEC-05 | TC-IT-REC-765 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-128 | FR-REC-02, BR-REC-01 | TC-IT-REC-105 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-129 | FR-REC-02, BR-REC-01 | TC-IT-REC-106 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-130 | FR-REC-02, BR-REC-17 | TC-IT-REC-117 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-131 | FR-REC-07, BR-REC-12 | TC-IT-REC-428 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-132 | FR-REC-07, BR-REC-12 | TC-IT-REC-430 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-133 | FR-REC-08, BR-REC-13 | TC-IT-REC-454 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-134 | FR-REC-06, BR-REC-11 | TC-IT-REC-331 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-135 | FR-REC-03, BR-REC-08 | TC-IT-REC-233 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-136 | FR-REC-03, BR-REC-07, BR-TXN-25 | TC-IT-REC-221 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-137 | FR-REC-12, BR-REC-15 | TC-IT-REC-699 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-138 | FR-REC-13, BR-REC-15 | TC-IT-REC-731 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-139 | FR-REC-12, BR-REC-18 | TC-IT-REC-680 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
