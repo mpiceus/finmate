@@ -66,4 +66,28 @@ class EmailValidationDiagnosticTest extends TestCase
         }
         $this->assertTrue(Validator::make(['email' => 'user@example.com'], ['email' => 'email'])->passes());
     }
+
+    public function test_local_part_diagnostic(): void
+    {
+        foreach ([63, 64, 65, 66, 100] as $length) {
+            $email = str_repeat('a', $length).'@example.com';
+            $v = new EmailValidator;
+            $rfc = $v->isValid($email, new RFCValidation);
+            $strict = $v->isValid($email, new \\Egulias\\EmailValidator\\Validation\\NoRFCWarningsValidation);
+            $v->isValid($email, new RFCValidation);
+            fwrite(STDERR, 'LOCAL-DIAG '.json_encode([
+                'local'=>$length, 'total'=>strlen($email), 'rfc'=>$rfc, 'strict'=>$strict,
+                'laravel'=>Validator::make(['email'=>$email], ['email'=>'email'])->passes(),
+                'warnings'=>array_map(fn ($w)=>get_class($w), $v->getWarnings()),
+                'error'=>$v->getError()?->description(),
+            ]).PHP_EOL);
+        }
+        foreach ([\\Egulias\\EmailValidator\\Parser\\LocalPart::class, RFCValidation::class, \\Egulias\\EmailValidator\\Validation\\NoRFCWarningsValidation::class] as $class) {
+            $lines = file((new \\ReflectionClass($class))->getFileName());
+            foreach ($lines as $i=>$line) {
+                fwrite(STDERR, 'LOCAL-SOURCE '.$class.' '.($i+1).': '.trim($line).PHP_EOL);
+            }
+        }
+        $this->assertTrue(Validator::make(['email'=>'user@example.com'], ['email'=>'email'])->passes());
+    }
 }
