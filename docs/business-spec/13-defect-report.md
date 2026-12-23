@@ -22,7 +22,7 @@
 
 ## DEF-AUT-002 — Từ chối email hợp lệ có nhãn DNS 63 octet sau dấu chấm
 
-- Trạng thái: Open; Severity S3, Priority P3 (đề xuất, phạm vi ảnh hưởng hẹp); người xử lý chưa phân công; ngày 23/12/2026.
+- Trạng thái: Open; Severity S3 (Minor), Priority P3 (Medium), đã duyệt 23/12/2026; người xử lý chưa phân công; ngày 23/12/2026.
 - Yêu cầu: FR-AUT-01, DC-AUT-02 v0.07; TC-IT-AUT-061, TC-IT-AUT-072.
 - Môi trường: CI testing/backend, Ubuntu 24.04, PHP 8.2, Laravel 12.70.1, Egulias 4.0.4, PostgreSQL test; build e5b1750.
 - Tái hiện: POST /api/v1/auth/register với fixture đăng ký hợp lệ, email ASCII local-part 64 ký tự, các nhãn domain 63,63,57,3 ký tự (tổng 254); email mới.
@@ -35,7 +35,7 @@
 
 ## DEF-AUT-003 — Validation chấp nhận email vượt 254 octet
 
-- Trạng thái: Open (đã xác nhận tại API và DB); Severity S3, Priority P3 đề xuất; ngày 23/12/2026; chưa phân công.
+- Trạng thái: Open (đã xác nhận tại API và DB); Severity S3 (Minor), Priority P3 (Medium), đã duyệt 23/12/2026; ngày 23/12/2026; chưa phân công.
 - Yêu cầu: DC-AUT-02 v0.07, FR-AUT-01; liên quan TC-IT-AUT-073.
 - Môi trường/build: như DEF-AUT-002.
 - Dữ liệu: local-part 64 ASCII, nhãn domain 63,62,59,3 (tổng 255); đối chứng 63,62,58,3 (254).
@@ -47,3 +47,7 @@
 ### Xác nhận thực thi email — run 51270637308
 
 Build 884b8b7e611f8ccef723ab5acdcff9d353000cb9: 247 tests, 1725 assertions, 4 failures, không execution error. AUT006,061,072 và diagnostic API 255 FAIL; diagnostic API 254 không kích hoạt lỗi parser PASS. DEF-AUT-003 xác nhận HTTP 201 và persisted=1. [Log](https://github.com/mpiceus/finmate/actions/runs/51270637308/job/158374318504), [artifact](https://github.com/mpiceus/finmate/actions/runs/51270637308/artifacts/17636552490) hết hạn 22/01/2027; screenshot step thành công, chưa xem ảnh trực quan. Diagnostic chưa cấp TC ID chính thức; giữ lịch sử và chờ đồng bộ RTM.
+
+### Quyết định phân loại lỗi email (23/12/2026)
+
+DEF-AUT-002 và DEF-AUT-003: Severity S3 (Minor), Priority P3 (Medium), đã thống nhất. Dữ liệu sát giới hạn SMTP 254 octet hiếm gặp; chưa có số liệu tần suất người dùng thực tế. DEF-AUT-002 cản đăng ký bằng địa chỉ hợp lệ ở biên; DEF-AUT-003 cho phép lưu địa chỉ vượt chuẩn SMTP, không chứng minh khả năng gửi nhận thư. Hai lỗi ảnh hưởng tính đúng đắn của validation và toàn vẹn dữ liệu, chưa có bằng chứng mất dữ liệu hoặc gián đoạn diện rộng. Giữ Open, chưa sửa sản phẩm; bảo toàn kết quả FAIL và bằng chứng. Retest sau sửa với các biên tổng 253/254/255/256 và nhãn 62/63/64 ở vị trí đầu và sau dấu chấm; kiểm tra HTTP và DB.
