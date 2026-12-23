@@ -317,6 +317,21 @@ Theo [FR/NFR](05-requirements.md), mục 4:
 
 p95 là phân vị thứ 95: ngưỡng thời gian phản hồi mà ít nhất 95% số quan sát không vượt quá theo phương pháp nearest-rank. JMeter: ramp-up 30 giây, duy trì 5 phút mỗi mức tải, 3 lần lặp; đo đầu cuối tối thiểu 30 lần/thao tác/môi trường. Ghi p50, p95, p99, trung bình, lớn nhất, thông lượng và tỷ lệ lỗi; tách cold start và AI khỏi API thông thường. Độ chính xác AI tính trên ảnh đủ căn cứ từng trường; bỏ sót trường có căn cứ tính sai. 100% đầu vào lỗi không gây crash hoặc tự ghi nhận giao dịch.
 
+**Giả lập phụ thuộc bên ngoài (Mock) trong kiểm thử xác thực Google**
+
+Mock là đối tượng thay thế phụ thuộc thật trong môi trường kiểm thử, cho phép kiểm soát dữ liệu trả về, ngoại lệ và số lần gọi mà không cần gửi yêu cầu tới dịch vụ Google thực tế. Mục đích là kiểm thử logic xử lý của FinMate một cách lặp lại được, không phụ thuộc mạng, tài khoản Google hoặc token thật.
+
+| Mức kiểm thử | Đối tượng giả lập | Phạm vi xác minh |
+|---|---|---|
+| Integration Test | Interface GoogleIdTokenVerifier, thay thế qua Laravel service container | API, validation, tạo người dùng, dữ liệu mặc định, token phiên và xử lý lỗi xác thực |
+| Unit Test | Google SDK Client::verifyIdToken | Logic GoogleTokenVerifier xử lý payload và ngoại lệ SDK |
+
+GoogleTokenVerifier.php hiện khởi tạo trực tiếp new Google\\Client(...) bên trong verify(), không nhận SDK qua constructor. Vì vậy việc thay thế interface GoogleIdTokenVerifier chỉ phù hợp với kiểm thử tích hợp API, không đủ để xác minh logic bên trong GoogleTokenVerifier. Đối với TC-UT-AUT-001 đến TC-UT-AUT-008, ưu tiên thử mock overload của Mockery trong tiến trình PHP cô lập, trước khi class Google\\Client được nạp; kiểm soát cấu hình client_id, fixture payload, thời hạn exp và kỳ vọng lời gọi verifyIdToken. Không sửa mã nguồn sản phẩm để tạo điểm tiêm phụ thuộc chỉ nhằm làm test chạy được.
+
+Các fixture gồm payload hợp lệ, SDK trả false, SDK ném RuntimeException, audience không khớp, token hết hạn, issuer không hợp lệ, email chưa xác minh và thiếu subject. Đối chiếu GoogleIdentity hoặc InvalidGoogleToken theo expected từng TC. Không sử dụng token, thông tin tài khoản hoặc secret thật. Ghi rõ phương pháp mock, dữ liệu đầu vào, kết quả thực tế, run ID và giới hạn trong execution record. Nếu mock không thể cô lập do class đã được nạp hoặc hạn chế môi trường, ghi BLOCKED sau khi xác minh nguyên nhân; không thay expected, không ghi PASS giả định. Lỗi assertion do logic sản phẩm phải được phân tích riêng, không tự động coi là BLOCKED.
+
+Mock SDK không chứng minh chữ ký token thật, kết nối Google hay luồng đăng nhập trên thiết bị hoạt động end-to-end. Các nội dung này cần minh chứng riêng khi thực thi kiểm thử tích hợp thực tế. Phương án mock SDK cho tám UT trên hiện là kế hoạch kỹ thuật, chưa xác nhận thực thi thành công.
+
 ### 2.4. Phân công và tiến độ
 
 **a. Phân công**
