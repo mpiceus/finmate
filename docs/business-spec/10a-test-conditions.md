@@ -969,11 +969,11 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-RPT-046 | RPT | Kiểm tra group_by | group_by: day — chấp nhận | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03 | P2 | I | FUN |
 | COND-RPT-047 | RPT | Kiểm tra group_by | group_by: month — chấp nhận | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03 | P2 | I | FUN |
 | COND-RPT-048 | RPT | Kiểm tra group_by | group_by: year — chấp nhận | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03 | P2 | I | FUN |
-| COND-RPT-049 | RPT | Kiểm tra group_by | group_by: bỏ trống — chấp nhận | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-049 | RPT | Kiểm tra group_by | Không truyền group_by sử dụng mặc định day | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03 | P2 | I | FUN |
 | COND-RPT-050 | RPT | Kiểm tra group_by | group_by: ngoài enum — từ chối, không đổi dữ liệu | FR-RPT-05 | — | DC-RPT-03 | — | RSK-RPT-03 | P2 | I | FUN |
 | COND-RPT-051 | RPT | Kiểm tra type | type: INCOME — chấp nhận | FR-RPT-06 | — | DC-RPT-04 | — | RSK-RPT-02 | P2 | I | FUN |
 | COND-RPT-052 | RPT | Kiểm tra type | type: EXPENSE — chấp nhận | FR-RPT-06 | — | DC-RPT-04 | — | RSK-RPT-02 | P2 | I | FUN |
-| COND-RPT-053 | RPT | Kiểm tra type | type: bỏ trống — chấp nhận | FR-RPT-06 | — | DC-RPT-04 | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-053 | RPT | Kiểm tra type | Không truyền type sử dụng mặc định EXPENSE | FR-RPT-06 | — | DC-RPT-04 | — | RSK-RPT-02 | P2 | I | FUN |
 | COND-RPT-054 | RPT | Kiểm tra type | type: TRANSFER — từ chối, không đổi dữ liệu | FR-RPT-06 | — | DC-RPT-04 | — | RSK-RPT-02 | P2 | I | FUN |
 | COND-RPT-055 | RPT | Kiểm tra type | type: ngoài enum — từ chối, không đổi dữ liệu | FR-RPT-06 | — | DC-RPT-04 | — | RSK-RPT-02 | P2 | I | FUN |
 | COND-RPT-056 | RPT | Kiểm tra Khoảng ngày đủ hai mốc | Khoảng ngày đủ hai mốc: 3659 ngày — chấp nhận | FR-RPT-08 | — | DC-RPT-05 | — | RSK-RPT-03 | P2 | I | FUN |
@@ -1012,10 +1012,29 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-RPT-089 | RPT | Cảnh báo | Cảnh báo mục tiêu | FR-RPT-18 | BR-RPT-23 | — | — | RSK-RPT-04 | P3 | I | FUN |
 | COND-RPT-090 | RPT | Cảnh báo | Cảnh báo thiếu hụt định kỳ | FR-RPT-18 | BR-RPT-23 | — | — | RSK-RPT-04 | P3 | I | FUN |
 | COND-RPT-091 | RPT | Cảnh báo | Cảnh báo thiếu hụt dành riêng | FR-RPT-18 | BR-RPT-23 | — | — | RSK-RPT-04 | P3 | I | FUN |
-| COND-RPT-092 | RPT | Cảnh báo | Không có cảnh báo trả rỗng | FR-RPT-18 | BR-RPT-23 | — | — | RSK-RPT-04 | P3 | I | FUN |
+| COND-RPT-092 | RPT | Cảnh báo | Không có cảnh báo thì số lượng từng nhóm bằng 0 | FR-RPT-18 | BR-RPT-23 | — | — | RSK-RPT-04 | P3 | I | FUN |
 | COND-RPT-093 | RPT | Xác thực API | Không token bị từ chối | FR-RPT-01 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-RPT-094 | RPT | Xác thực API | Token không hợp lệ bị từ chối | FR-RPT-01 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-RPT-095 | RPT | Xác thực API | Token thu hồi bị từ chối | FR-RPT-01 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-RPT-96 | RPT | Danh mục | Tổng hợp danh mục từ ba cấp trở lên không cộng trùng | FR-RPT-06 | BR-RPT-08 | — | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-97 | RPT | Danh mục | Danh mục không phát sinh giao dịch có giá trị bằng 0 | FR-RPT-06 | BR-RPT-08 | — | — | RSK-RPT-02 | P2 | I | FUN |
+| COND-RPT-98 | RPT | Thu chi | Kỳ hoàn toàn trong tương lai có thu chi thực tế bằng 0 | FR-RPT-02, FR-RPT-03 | BR-RPT-03 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-99 | RPT | Thu chi | Đếm riêng giao dịch thu chi tương lai chưa có hiệu lực | FR-RPT-02, FR-RPT-03 | BR-RPT-03 | — | — | RSK-RPT-01 | P2 | I | FUN |
+| COND-RPT-100 | RPT | Nguồn | Báo cáo theo nguồn bao gồm nguồn INACTIVE | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-04 | P2 | I | FUN |
+| COND-RPT-101 | RPT | Nguồn | Đổi kỳ báo cáo nguồn không làm thay đổi số dư hiện tại | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-04 | P2 | I | FUN |
+| COND-RPT-102 | RPT | Ngân sách | Báo cáo bao gồm ngân sách INACTIVE giao với kỳ chọn | FR-RPT-09 | BR-RPT-24 | — | — | RSK-RPT-04 | P2 | I | FUN |
+| COND-RPT-103 | RPT | Định kỳ | Đổi kỳ không làm thay đổi số kỳ đến hạn và quá hạn hiện tại | FR-RPT-16 | BR-RPT-21 | — | — | RSK-RPT-04 | P2 | I | FUN |
+| COND-RPT-104 | RPT | Định kỳ | Đổi kỳ không làm thay đổi dự báo định kỳ hiện tại | FR-RPT-16 | BR-RPT-21 | — | — | RSK-RPT-04 | P2 | I | FUN |
+| COND-RPT-105 | RPT | Tích lũy | Đóng góp ngày tương lai tính vào tích lũy hiện tại nhưng không xuất hiện trước ngày ghi nhận trên biểu đồ | FR-RPT-17 | BR-RPT-22 | — | — | RSK-RPT-04 | P2 | I | FUN |
+| COND-RPT-106 | RPT | Giao diện | Phản hồi kỳ cũ không ghi đè dữ liệu kỳ mới | FR-RPT-08 | BR-RPT-02 | — | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-107 | RPT | Validation | Ngày báo cáo không hợp lệ bị từ chối | FR-RPT-08 | BR-RPT-02 | DC-RPT-01, DC-RPT-02 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-108 | RPT | Trang chủ | Không bỏ sót giao dịch gần đây hợp lệ ở trang tiếp theo | FR-RPT-13 | BR-RPT-18 | — | — | RSK-RPT-04 | P2 | I,S | FUN |
+| COND-RPT-109 | RPT | Trang chủ | Không bỏ sót kỳ định kỳ hợp lệ ở trang tiếp theo | FR-RPT-14 | BR-RPT-19 | — | — | RSK-RPT-04 | P2 | I,S | FUN |
+| COND-RPT-110 | RPT | Cảnh báo | Tổng hợp đầy đủ cảnh báo ngưỡng chi tiêu ngân sách | FR-RPT-18 | BR-RPT-23 | — | — | RSK-RPT-04 | P2 | I | FUN |
+| COND-RPT-111 | RPT | Validation | Khoảng ngày sau áp dụng mặc định phải hợp lệ | FR-RPT-08 | BR-RPT-02 | DC-RPT-02 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-112 | RPT | Validation | Khoảng ngày sau áp dụng mặc định không vượt giới hạn | FR-RPT-08 | BR-RPT-02 | DC-RPT-05 | — | RSK-RPT-03 | P2 | I | FUN |
+| COND-RPT-113 | RPT | Thu chi | Tổng nhiều giao dịch vượt giới hạn một giao dịch vẫn xử lý chính xác | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-04, BR-RPT-05, BR-RPT-07 | — | — | RSK-RPT-01 | P1 | I | FUN |
+| COND-RPT-114 | RPT | Tích lũy | Phân biệt tiến độ hoàn thành 100% và số tiền đang tích lũy bằng 0 | FR-RPT-10, FR-RPT-17 | BR-RPT-11, BR-RPT-22 | — | — | RSK-RPT-04 | P2 | I | FUN |
 
 ### SEC
 
