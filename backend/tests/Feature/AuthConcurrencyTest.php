@@ -10,6 +10,16 @@ class AuthConcurrencyTest extends TestCase
 {
     public function test_tc_it_aut_004(): void
     {
+        $this->runConcurrentRegistration(false);
+    }
+
+    public function test_tc_it_aut_074(): void
+    {
+        $this->runConcurrentRegistration(true);
+    }
+
+    private function runConcurrentRegistration(bool $checkResponse): void
+    {
         if (config('database.connections.pgsql.database') !== 'finmate_auth_test' || ! app()->environment('testing')) {
             throw new \RuntimeException('Unsafe concurrency cleanup environment');
         }
@@ -39,7 +49,8 @@ class AuthConcurrencyTest extends TestCase
         });
         $response = $kernel->handle($request);
         $kernel->terminate($request, $response);
-        echo json_encode(['status'=>$response->getStatusCode()]);
+        $body = json_decode($response->getContent(), true);
+        echo json_encode(['status'=>$response->getStatusCode(), 'email_error'=>isset($body['errors']['email'])]);
         PHP;
         $processes = [];
         try {
@@ -56,13 +67,16 @@ class AuthConcurrencyTest extends TestCase
             }
             touch($dir.'/go');
             $statuses = [];
+            $results = [];
             foreach ($processes as $process) {
                 $process->wait();
                 foreach (explode(PHP_EOL, $process->getErrorOutput()) as $line) {
                     if (str_starts_with($line, 'AUT-RACE-EXCEPTION ')) fwrite(STDERR, $line.PHP_EOL);
                 }
                 $this->assertTrue($process->isSuccessful(), $process->getErrorOutput());
-                $statuses[] = json_decode($process->getOutput(), true, 512, JSON_THROW_ON_ERROR)['status'];
+                $result = json_decode($process->getOutput(), true, 512, JSON_THROW_ON_ERROR);
+                $results[] = $result;
+                $statuses[] = $result['status'];
             }
             fwrite(STDERR, 'AUT-004 HTTP statuses: '.json_encode($statuses).PHP_EOL);
             $this->assertSame(1, DB::table('users')->where('email', $email)->count());
@@ -70,6 +84,13 @@ class AuthConcurrencyTest extends TestCase
             $this->assertSame(1, DB::table('accounts')->where('user_id', $id)->count());
             $this->assertSame(1, DB::table('accounts')->where('user_id', $id)->where('account_type', 'CASH')->count());
             $this->assertSame(57, DB::table('categories')->where('user_id', $id)->count());
+            if ($checkResponse) {
+                sort($statuses);
+                $this->assertSame([201, 422], $statuses);
+                foreach ($results as $result) {
+                    if ($result['status'] === 422) $this->assertTrue($result['email_error']);
+                }
+            }
         } finally {
             foreach ($processes as $process) {
                 if ($process->isRunning()) $process->stop();
