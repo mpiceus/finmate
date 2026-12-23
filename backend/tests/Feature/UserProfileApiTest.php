@@ -421,4 +421,17 @@ class UserProfileApiTest extends TestCase
         $this->assertTrue(Hash::check('FinMate123!', $user->fresh()->password_hash));
         $this->assertDatabaseHas('personal_access_tokens', ['id' => $token->accessToken->getKey()]);
     }
+
+    public function test_tc_it_aut_025(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $token = $user->createToken('test');
+        $this->withToken($token->plainTextToken)->patchJson('/api/v1/users/me/password', [
+            'current_password' => 'Wrong123',
+            'password' => 'NewPassword456!',
+            'password_confirmation' => 'NewPassword456!',
+        ])->assertUnprocessable()->assertJsonValidationErrors('current_password');
+        $this->assertTrue(Hash::check('FinMate123!', $user->fresh()->password_hash));
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $token->accessToken->getKey()]);
+    }
 }
