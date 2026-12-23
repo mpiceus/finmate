@@ -269,3 +269,93 @@ Run [51252386506-1](https://github.com/mpiceus/finmate/actions/runs/51252386506)
 | COND-CAT-067 | FR-CAT-06, NFR-SEC-01, NFR-SEC-05 | TC-IT-CAT-177 | Đã ánh xạ | — |
 
 66/67 ánh xạ backend, 1 chờ System Test. Chưa thực thi. Các quy tắc CAT-01/02 chưa đồng bộ BR/DC không tính thêm vào mẫu số 67.
+
+### AUT — Truy vết thực thi đợt 51260242722
+
+Kết quả tạm thời theo Test Execution: 69 PASS, 2 FAIL, 12 chờ đối soát fixture test cũ. Không thay đổi ánh xạ yêu cầu thiết kế. [Bằng chứng](https://github.com/mpiceus/finmate/actions/runs/51260242722/artifacts/17632590768).
+
+| TC | Trạng thái | Ghi chú |
+|---|---|---|
+| TC-UT-AUT-001 | PASS | — |
+| TC-UT-AUT-002 | PASS | — |
+| TC-UT-AUT-003 | PASS | — |
+| TC-UT-AUT-004 | PASS | — |
+| TC-UT-AUT-005 | PASS | — |
+| TC-UT-AUT-006 | PASS | — |
+| TC-UT-AUT-007 | PASS | — |
+| TC-UT-AUT-008 | PASS | — |
+| TC-UT-AUT-009 | PASS | — |
+| TC-UT-AUT-010 | PASS | — |
+| TC-UT-AUT-011 | PASS | — |
+| TC-UT-AUT-012 | PASS | — |
+| TC-IT-AUT-001 | Chờ đối soát fixture | — |
+| TC-IT-AUT-002 | PASS | — |
+| TC-IT-AUT-003 | PASS | — |
+| TC-IT-AUT-004 | PASS | Assertion dữ liệu đạt; HTTP 500 cần điều tra |
+| TC-IT-AUT-005 | PASS | — |
+| TC-IT-AUT-006 | FAIL | DEF-AUT-001 |
+| TC-IT-AUT-007 | PASS | — |
+| TC-IT-AUT-008 | PASS | — |
+| TC-IT-AUT-009 | PASS | — |
+| TC-IT-AUT-010 | Chờ đối soát fixture | — |
+| TC-IT-AUT-011 | Chờ đối soát fixture | — |
+| TC-IT-AUT-012 | Chờ đối soát fixture | — |
+| TC-IT-AUT-013 | Chờ đối soát fixture | — |
+| TC-IT-AUT-014 | Chờ đối soát fixture | — |
+| TC-IT-AUT-015 | PASS | — |
+| TC-IT-AUT-016 | Chờ đối soát fixture | — |
+| TC-IT-AUT-017 | PASS | — |
+| TC-IT-AUT-018 | PASS | — |
+| TC-IT-AUT-019 | PASS | — |
+| TC-IT-AUT-020 | Chờ đối soát fixture | — |
+| TC-IT-AUT-021 | Chờ đối soát fixture | — |
+| TC-IT-AUT-022 | PASS | — |
+| TC-IT-AUT-023 | PASS | — |
+| TC-IT-AUT-024 | PASS | — |
+| TC-IT-AUT-025 | PASS | — |
+| TC-IT-AUT-026 | PASS | — |
+| TC-IT-AUT-027 | PASS | — |
+| TC-IT-AUT-028 | Chờ đối soát fixture | — |
+| TC-IT-AUT-029 | PASS | — |
+| TC-IT-AUT-030 | PASS | — |
+| TC-IT-AUT-031 | PASS | — |
+| TC-IT-AUT-032 | PASS | — |
+| TC-IT-AUT-033 | PASS | — |
+| TC-IT-AUT-034 | PASS | — |
+| TC-IT-AUT-035 | PASS | — |
+| TC-IT-AUT-036 | PASS | — |
+| TC-IT-AUT-037 | PASS | — |
+| TC-IT-AUT-038 | PASS | — |
+| TC-IT-AUT-039 | PASS | — |
+| TC-IT-AUT-040 | PASS | — |
+| TC-IT-AUT-041 | PASS | — |
+| TC-IT-AUT-042 | PASS | — |
+| TC-IT-AUT-043 | PASS | — |
+| TC-IT-AUT-044 | PASS | — |
+| TC-IT-AUT-045 | PASS | — |
+| TC-IT-AUT-046 | PASS | — |
+| TC-IT-AUT-047 | PASS | — |
+| TC-IT-AUT-048 | Chờ đối soát fixture | — |
+| TC-IT-AUT-049 | PASS | — |
+| TC-IT-AUT-050 | PASS | — |
+| TC-IT-AUT-051 | PASS | — |
+| TC-IT-AUT-052 | PASS | — |
+| TC-IT-AUT-053 | PASS | — |
+| TC-IT-AUT-054 | PASS | — |
+| TC-IT-AUT-055 | PASS | — |
+| TC-IT-AUT-056 | PASS | — |
+| TC-IT-AUT-057 | PASS | — |
+| TC-IT-AUT-058 | PASS | — |
+| TC-IT-AUT-059 | Chờ đối soát fixture | — |
+| TC-IT-AUT-060 | PASS | — |
+| TC-IT-AUT-061 | FAIL | Chờ đối chiếu đặc tả email |
+| TC-IT-AUT-062 | PASS | — |
+| TC-IT-AUT-063 | PASS | — |
+| TC-IT-AUT-064 | PASS | — |
+| TC-IT-AUT-065 | PASS | — |
+| TC-IT-AUT-066 | PASS | — |
+| TC-IT-AUT-067 | PASS | — |
+| TC-IT-AUT-068 | PASS | — |
+| TC-IT-AUT-069 | PASS | — |
+| TC-IT-AUT-070 | PASS | — |
+| TC-IT-AUT-071 | PASS | — |
