@@ -358,3 +358,13 @@ Severity và Priority được đánh giá riêng. Defect Priority không đồn
 **c. Quy trình**
 
 New → Open → In Progress → Fixed → Retest → Closed. Người kiểm thử ghi nhận, xác minh tái hiện, phân loại và chuyển người phụ trách. Sau sửa lỗi, kiểm thử lại trên phiên bản xác định và thực hiện hồi quy các phần bị ảnh hưởng. Nếu không đạt, chuyển Reopened rồi xử lý lại. Các trạng thái Rejected, Duplicate, Deferred, Cannot Reproduce phải có lý do. Chỉ đóng lỗi đã sửa khi xác nhận đạt tiêu chí liên quan. Bảng lỗi thực tế, bằng chứng và kết quả thuộc Chương 3 của báo cáo.
+
+
+### Giao thức đo hiệu năng (PER)
+
+- Môi trường kiểm thử riêng: Laravel, PostgreSQL với dữ liệu giả lập; Flutter release trên Android Emulator hoặc thiết bị Android. Không chạy tải trên production. Môi trường riêng chưa được xác nhận.
+- Tải cơ sở: 1 người dùng. Tải đồng thời: 10 người dùng, tăng tải 30 giây, duy trì 5 phút, giảm tải 30 giây; 3 lần chạy mỗi kịch bản.
+- Đo đầu cuối tối thiểu 30 lần mỗi kịch bản; ghi p95, trung bình, throughput, tỷ lệ lỗi và đối soát dữ liệu. Ghi rõ thiết bị, cấu hình, phiên bản, dữ liệu, mạng và thời điểm đo.
+- Công cụ dự kiến: k6, Flutter DevTools, Flutter Integration Test. Chưa có script tải hoặc integration test riêng trong repo tại thời điểm rà soát.
+- Ghi riêng cold start và warm; không tự ý loại kết quả hoặc thay đổi ngưỡng NFR. Dùng token cấp trước cho tải nghiệp vụ; không tính request chuẩn bị vào cửa sổ đo.
+- PER-001, PER-002, PER-005 là điều kiện tổng quát; liên kết các điều kiện chi tiết để tránh thực thi trùng. PER-006 tạm hoãn cùng AI.
