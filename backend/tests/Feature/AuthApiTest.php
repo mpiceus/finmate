@@ -179,6 +179,7 @@ class AuthApiTest extends TestCase
             ->assertExactJson(['success' => false, 'message' => 'Invalid Google ID token.']);
         $this->assertDatabaseCount('users', 0);
         $this->assertDatabaseCount('accounts', 0);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
     public function test_google_login_requires_an_id_token(): void
@@ -225,6 +226,8 @@ class AuthApiTest extends TestCase
 
         $this->assertDatabaseMissing('users', ['email' => 'rollback@example.com']);
         $this->assertDatabaseCount('accounts', 0);
+        $this->assertDatabaseCount('categories', 0);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
     public function test_private_route_and_wrong_http_methods_return_consistent_errors(): void
