@@ -15,6 +15,31 @@
 
 ## Sai lệch chờ phân tích AUT
 
-- TC-IT-AUT-061: fixture 255 ký tự, expected 201, actual 422 email không hợp lệ. Cần đối chiếu DC và tiêu chuẩn email; chưa cấp DEF chính thức, không sửa expected.
+- TC-IT-AUT-061: lịch sử fixture 255 ký tự thuộc đặc tả cũ; sau quyết định DC-AUT-02 v0.07, fixture 254 ký tự vẫn bị từ chối. Xem DEF-AUT-002 và DEF-AUT-003; giữ nguyên lịch sử thực thi.
 - TC-IT-AUT-004: hai worker trả 500 và 201, assertion một user, một CASH, 57 danh mục đạt; cleanup thành công. Cần xác định nguyên nhân HTTP 500 và quy định phản hồi khi tranh chấp; chưa cấp DEF chính thức.
 - Bằng chứng chung: [run 51260242722](https://github.com/mpiceus/finmate/actions/runs/51260242722), [artifact](https://github.com/mpiceus/finmate/actions/runs/51260242722/artifacts/17632590768).
+
+
+## DEF-AUT-002 — Từ chối email hợp lệ có nhãn DNS 63 octet sau dấu chấm
+
+- Trạng thái: Open; Severity S3, Priority P3 (đề xuất, phạm vi ảnh hưởng hẹp); người xử lý chưa phân công; ngày 23/12/2026.
+- Yêu cầu: FR-AUT-01, DC-AUT-02 v0.07; TC-IT-AUT-061, TC-IT-AUT-072.
+- Môi trường: CI testing/backend, Ubuntu 24.04, PHP 8.2, Laravel 12.70.1, Egulias 4.0.4, PostgreSQL test; build e5b1750.
+- Tái hiện: POST /api/v1/auth/register với fixture đăng ký hợp lệ, email ASCII local-part 64 ký tự, các nhãn domain 63,63,57,3 ký tự (tổng 254); email mới.
+- Expected: HTTP 201, người dùng được tạo. Actual: HTTP 422, lỗi email; TC 061/072 thất bại trước assertion lưu DB.
+- Đối chứng: cùng tổng 254, nhãn 63,62,58,3 được validator chấp nhận; nhãn 62,63,58,3 hoặc 63,57,63,3 bị từ chối. Egulias trả LabelTooLong, code 245.
+- RCA: DomainPart.php dòng 293–313; sau khi kiểm tra nhãn tại dấu chấm và reset label ở dòng 299, dòng 301 nối token hiện tại (dấu chấm) vào label. Nhãn ASCII tiếp theo dài 63 bị tính thành 64. Điều kiện strlen(label)>63 tự nó đúng, lỗi nằm ở tích lũy dấu phân cách. Kết luận từ mã nguồn cài đặt trên CI và đối chứng, không phải giới hạn tổng chiều dài.
+- Ảnh hưởng: từ chối dữ liệu hợp lệ, người dùng bị cản đăng ký; chưa đo tần suất thực tế.
+- Đề xuất: đánh giá phiên bản thư viện đã khắc phục hoặc giải pháp validation phù hợp tiêu chuẩn; không sửa vendor trực tiếp trong sản phẩm; retest cả nhãn đầu/sau dấu chấm 62/63/64 và tổng 253/254/255.
+- Bằng chứng: [run 51262172942](https://github.com/mpiceus/finmate/actions/runs/51262172942), [run 51266154049](https://github.com/mpiceus/finmate/actions/runs/51266154049), [run 51268324786](https://github.com/mpiceus/finmate/actions/runs/51268324786), log EMAIL-CONTROL, EMAIL-SOURCE. Chưa sửa, chưa retest sau sửa.
+
+## DEF-AUT-003 — Validation chấp nhận email vượt 254 octet
+
+- Trạng thái: New (xác nhận ở tầng validation; chờ kết quả API); Severity S3, Priority P3 đề xuất; ngày 23/12/2026; chưa phân công.
+- Yêu cầu: DC-AUT-02 v0.07, FR-AUT-01; liên quan TC-IT-AUT-073.
+- Môi trường/build: như DEF-AUT-002.
+- Dữ liệu: local-part 64 ASCII, nhãn domain 63,62,59,3 (tổng 255); đối chứng 63,62,58,3 (254).
+- Expected: 255 bị từ chối. Actual: Egulias RFCValidation và Laravel rule email chấp nhận 255; rule max:255 cho phép độ dài này. Chưa xác nhận HTTP 201 hay dữ liệu lưu ở API.
+- Nguyên nhân: giới hạn max:255 của RegisterRequest không tương ứng giới hạn SMTP 254 octet đã thống nhất. TC 073 cũ dùng hai nhãn 63 nên bị từ chối vì DEF-AUT-002, không chứng minh kiểm tra tổng độ dài đúng.
+- Đề xuất: kiểm tra giới hạn octet độc lập với cú pháp; kiểm thử lại cả đăng ký/đăng nhập theo DC; không thay đổi expected.
+- Bằng chứng: [run 51268324786](https://github.com/mpiceus/finmate/actions/runs/51268324786), EMAIL-CONTROL; [run API 51270637308](https://github.com/mpiceus/finmate/actions/runs/51270637308) đang chạy khi ghi nhận. Chưa sửa, chưa retest sau sửa.
