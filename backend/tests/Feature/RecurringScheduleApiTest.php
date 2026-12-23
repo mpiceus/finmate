@@ -597,6 +597,116 @@ class RecurringScheduleApiTest extends TestCase
         ];
     }
 
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recAuthCases')]
+    public function test_rec_authentication(?string $token): void
+    {
+        [$user] = $this->userWithToken();
+        $this->travelToLocal('2026-11-15');
+        $this->recSeedSchedule($user, 'DAILY', '2026-11-15');
+        $snapshot = static fn () => array_map(static fn ($table) => DB::table($table)->orderByRaw('1')->get()->toArray(), ['recurring_schedules', 'recurring_occurrences', 'transactions', 'accounts']);
+        $before = $snapshot();
+        if ($token !== null) {
+            $this->withToken($token);
+        }
+        $response = $this->getJson('/api/v1/recurring-schedules')->assertUnauthorized();
+        $this->assertNull($response->json('data.schedules'));
+        $this->assertEquals($before, $snapshot());
+    }
+
+    public static function recAuthCases(): array
+    {
+        return [
+            'TC-IT-REC-096' => [null],
+            'TC-IT-REC-097' => ['invalid-token'],
+        ];
+    }
+
+    private function recSeedSchedule(User $user, string $frequency, string $anchor, ?string $end = null): RecurringSchedule
+    {
+        return RecurringSchedule::query()->create([
+            ...$this->schedulePayload($this->account($user, '1000000.00'), $this->category($user, 'EXPENSE'), [
+                'name' => 'Tiền thuê nhà', 'amount' => '100000', 'frequency' => $frequency,
+                'start_date' => $anchor, 'end_date' => $end,
+            ]),
+            'next_occurrence' => $anchor, 'status' => 'ACTIVE', 'revision' => 1,
+        ]);
+    }
+
+    private function recAssertMaterialized(RecurringSchedule $schedule, array $expected): void
+    {
+        $rows = RecurringOccurrence::query()->where('schedule_id', $schedule->schedule_id)->orderBy('occurrence_date')->get();
+        $this->assertSame($expected, $rows->map(fn ($row) => CarbonImmutable::parse($row->occurrence_date)->toDateString())->all());
+        foreach ($rows as $row) {
+            $this->assertSame('PENDING', $row->status);
+        }
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recMaterializationCases')]
+    public function test_rec_materialization(string $frequency, string $anchor, string $through, ?string $end, array $expected): void
+    {
+        [$user] = $this->userWithToken();
+        $schedule = $this->recSeedSchedule($user, $frequency, $anchor, $end);
+        $account = Account::query()->findOrFail($schedule->account_id);
+        $balance = app(AccountBalanceService::class)->attachOne($account)->current_balance;
+        $count = Transaction::query()->count();
+        $created = app(\App\Services\OccurrenceMaterializationService::class)->materializeForUser($user->user_id, CarbonImmutable::parse($through, config('finmate.business_timezone')));
+        $this->assertSame(count($expected), $created);
+        $this->recAssertMaterialized($schedule, $expected);
+        $this->assertSame($count, Transaction::query()->count());
+        $this->assertSame($balance, app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance);
+    }
+
+    public static function recMaterializationCases(): array
+    {
+        return [
+            'TC-IT-REC-098' => ['DAILY', '2026-01-01', '2026-01-05', null, ['2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04', '2026-01-05']],
+            'TC-IT-REC-099' => ['WEEKLY', '2026-01-01', '2026-01-31', null, ['2026-01-01', '2026-01-08', '2026-01-15', '2026-01-22', '2026-01-29']],
+            'TC-IT-REC-100' => ['MONTHLY', '2026-01-15', '2026-03-31', null, ['2026-01-15', '2026-02-15', '2026-03-15']],
+            'TC-IT-REC-101' => ['YEARLY', '2026-01-15', '2028-12-31', null, ['2026-01-15', '2027-01-15', '2028-01-15']],
+            'TC-IT-REC-102' => ['DAILY', '2026-01-05', '2026-01-04', null, []],
+            'TC-IT-REC-103' => ['DAILY', '2026-01-01', '2026-01-05', '2026-01-03', ['2026-01-01', '2026-01-02', '2026-01-03']],
+            'TC-IT-REC-105' => ['MONTHLY', '2026-01-31', '2026-05-31', null, ['2026-01-31', '2026-02-28', '2026-03-31', '2026-04-30', '2026-05-31']],
+            'TC-IT-REC-106' => ['YEARLY', '2024-02-29', '2028-12-31', null, ['2024-02-29', '2025-02-28', '2026-02-28', '2027-02-28', '2028-02-29']],
+            'TC-IT-REC-107' => ['DAILY', '2026-11-15', '2026-11-15', null, ['2026-11-15']],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recSchedulerCases')]
+    public function test_rec_scheduler_retry(string $anchor, string $today, array $expected): void
+    {
+        config(['services.scheduler.secret' => 'test-scheduler-secret-that-is-long', 'finmate.recurring_forecast_days' => 1]);
+        $this->travelToLocal($today);
+        [$user] = $this->userWithToken();
+        $schedule = $this->recSeedSchedule($user, 'DAILY', $anchor);
+        $count = Transaction::query()->count();
+        $this->withHeader('X-Scheduler-Secret', 'test-scheduler-secret-that-is-long')->postJson('/api/v1/internal/scheduler/recurring-materialization')->assertOk()->assertJsonPath('data.created_count', count($expected));
+        $this->recAssertMaterialized($schedule, $expected);
+        $this->postJson('/api/v1/internal/scheduler/recurring-materialization')->assertOk()->assertJsonPath('data.created_count', 0);
+        $this->recAssertMaterialized($schedule, $expected);
+        $this->assertSame($count, Transaction::query()->count());
+    }
+
+    public static function recSchedulerCases(): array
+    {
+        return [
+            'TC-IT-REC-113' => ['2026-11-15', '2026-11-15', ['2026-11-15', '2026-11-16']],
+            'TC-IT-REC-117' => ['2026-11-01', '2026-11-10', array_map(fn ($day) => sprintf('2026-11-%02d', $day), range(1, 11))],
+        ];
+    }
+
+    public function test_TC_IT_REC_114(): void
+    {
+        $this->travelToLocal('2026-11-15');
+        config(['finmate.recurring_forecast_days' => 1]);
+        [$user] = $this->userWithToken();
+        $schedule = $this->recSeedSchedule($user, 'DAILY', '2026-11-15');
+        $this->assertSame(0, Artisan::call('finmate:materialize-recurring'));
+        $this->recAssertMaterialized($schedule, ['2026-11-15', '2026-11-16']);
+        $this->assertSame(0, Artisan::call('finmate:materialize-recurring'));
+        $this->recAssertMaterialized($schedule, ['2026-11-15', '2026-11-16']);
+    }
+
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
     {
         $this->app['auth']->forgetGuards();
