@@ -50,7 +50,7 @@ Mức ưu tiên: Bắt buộc (điều kiện tối thiểu để chấp nhận)
 | ID | Trường dữ liệu | Kiểu | Ràng buộc | Mức ưu tiên | ID chức năng | Tiêu chí chấp nhận |
 |---|---|---|---|---|---|---|
 | DC-CAT-01 | Tên danh mục (category_name) | Chuỗi | Bắt buộc khi tạo; tối đa 100 ký tự | Bắt buộc | F-CAT-02, F-CAT-03, F-CAT-04 | Chấp nhận tên danh mục (category_name) đáp ứng điều kiện: bắt buộc khi tạo; tối đa 100 ký tự. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-CAT-02 | Loại danh mục (category_type) | Enum | INCOME hoặc EXPENSE | Bắt buộc | F-CAT-02, F-CAT-03 | Chấp nhận loại danh mục (category_type) đáp ứng điều kiện: income hoặc expense. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-CAT-02 | Loại danh mục (category_type) | Enum | INCOME hoặc EXPENSE | Bắt buộc | F-CAT-02, F-CAT-03 | Chấp nhận loại danh mục (category_type) đáp ứng điều kiện: INCOME hoặc EXPENSE. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-CAT-03 | Biểu tượng (icon) | Chuỗi | Có thể bỏ trống; tối đa 100 ký tự | Bắt buộc | F-CAT-02, F-CAT-03, F-CAT-04 | Chấp nhận biểu tượng (icon) đáp ứng điều kiện: có thể bỏ trống; tối đa 100 ký tự. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-CAT-04 | Tính chất chi tiêu (need_type) | Enum | REQUIRED, ESSENTIAL, WANT hoặc NULL | Bắt buộc | F-CAT-02, F-CAT-03, F-CAT-04 | Chấp nhận tính chất chi tiêu (need_type) đáp ứng điều kiện: required, essential, want hoặc null. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-CAT-05 | Mã danh mục cha (parent_category_id) | Số nguyên | Có thể bỏ trống; nếu có giá trị phải lớn hơn hoặc bằng 1 | Bắt buộc | F-CAT-03, F-CAT-04 | Chấp nhận mã danh mục cha (parent_category_id) đáp ứng điều kiện: có thể bỏ trống; nếu có giá trị phải lớn hơn hoặc bằng 1. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
@@ -140,10 +140,10 @@ Mức ưu tiên: Bắt buộc (điều kiện tối thiểu để chấp nhận)
 | ID | Trường dữ liệu | Kiểu | Ràng buộc | Mức ưu tiên | ID chức năng | Tiêu chí chấp nhận |
 |---|---|---|---|---|---|---|
 | DC-RPT-01 | Ngày bắt đầu (date_from) | Ngày | Nếu cung cấp phải là ngày hợp lệ; mặc định đầu tháng hiện tại | Bắt buộc | F-RPT-08 | Chấp nhận ngày bắt đầu (date_from) đáp ứng điều kiện: nếu cung cấp phải là ngày hợp lệ. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-RPT-02 | Ngày kết thúc (date_to) | Ngày | Nếu cung cấp phải hợp lệ và không trước ngày bắt đầu; mặc định ngày hiện tại | Bắt buộc | F-RPT-08 | Chấp nhận ngày kết thúc (date_to) đáp ứng điều kiện: nếu cung cấp phải hợp lệ và không trước ngày bắt đầu. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
+| DC-RPT-02 | Ngày kết thúc (date_to) | Ngày | Ngày hợp lệ nếu cung cấp; mặc định ngày hiện tại; sau áp dụng mặc định không trước ngày bắt đầu | Bắt buộc | F-RPT-08 | Chấp nhận ngày kết thúc (date_to) đáp ứng điều kiện: nếu cung cấp phải hợp lệ và không trước ngày bắt đầu. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-RPT-03 | Đơn vị tổng hợp (group_by) | Enum | Không bắt buộc; day, month hoặc year; mặc định day | Bắt buộc | F-RPT-05 | Chấp nhận đơn vị tổng hợp (group_by) đáp ứng điều kiện: day, month hoặc year. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
 | DC-RPT-04 | Loại giao dịch (type) | Enum | Không bắt buộc; INCOME hoặc EXPENSE; mặc định EXPENSE | Bắt buộc | F-RPT-06 | Chấp nhận loại giao dịch (type) đáp ứng điều kiện: income hoặc expense. Từ chối giá trị vi phạm; không ghi nhận thay đổi không hợp lệ. |
-| DC-RPT-05 | Khoảng báo cáo | Khoảng ngày | Khi cung cấp cả hai mốc, chênh lệch tối đa 3660 ngày | Bắt buộc | F-RPT-08 | Từ chối khoảng vượt 3660 ngày. |
+| DC-RPT-05 | Khoảng báo cáo | Khoảng ngày | Chênh lệch tối đa 3660 ngày sau áp dụng mặc định | Bắt buộc | F-RPT-08 | Từ chối khoảng vượt 3660 ngày. |
 
 ### COM – Ràng buộc dùng chung
 
