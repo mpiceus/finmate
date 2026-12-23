@@ -194,4 +194,49 @@ class AccountUpdateCasesTest extends TestCase
     {
         $this->checkUpdate(['initial_balance' => '0.01'], 200);
     }
+
+    public function test_tc_it_acc_090(): void
+    {
+        $this->checkUpdate(['initial_balance' => '9999999999999.99'], 200);
+    }
+
+    public function test_tc_it_acc_091(): void
+    {
+        $this->checkUpdate(['initial_balance' => '-0.01'], 422);
+    }
+
+    public function test_tc_it_acc_092(): void
+    {
+        $this->checkUpdate(['initial_balance' => '10000000000000'], 422);
+    }
+
+    public function test_tc_it_acc_093(): void
+    {
+        $this->checkUpdate(['initial_balance' => '0.001'], 422);
+    }
+
+    public function test_tc_it_acc_094(): void
+    {
+        $this->checkUpdate(['initial_balance' => 'abc'], 422);
+    }
+
+    public function test_tc_it_acc_095(): void
+    {
+        $this->checkUpdate(['status' => 'DELETED'], 422);
+    }
+
+    public function test_tc_it_acc_096(): void
+    {
+        $this->checkUpdate(['user_id' => User::factory()->create()->user_id], 422);
+    }
+
+    public function test_tc_it_acc_097(): void
+    {
+        $this->checkUpdate(['account_id' => 999999], 422);
+    }
+
+    public function test_tc_it_acc_099(): void
+    {
+        $this->checkUpdate(['status' => 'INACTIVE'], 409, cash: true);
+    }
 }
