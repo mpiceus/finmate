@@ -1,65 +1,123 @@
-# DEF-AUT-001 — Đăng ký chấp nhận họ tên kiểu số
+# Báo cáo lỗi (Defect Report)
 
-- Trạng thái: Open; TC-IT-AUT-006 FAIL; P2 theo TC.
-- Yêu cầu: FR-AUT-01, DC-AUT-01; COND-AUT-011.
-- Build: 4d308af866c5aea99d34206410ccb37fcea04cc2; testing/backend.
-- Môi trường: GitHub Actions Ubuntu 24.04, PHP 8.2.37, PostgreSQL test độc lập; 23/12/2026.
-- Tái hiện: fixture R, POST /api/v1/auth/register với email mới hợp lệ, mật khẩu và xác nhận hợp lệ, full_name là JSON number 123.
-- Expected: HTTP 422, lỗi full_name.
-- Actual: HTTP 201; assertion HTTP thất bại trước khi kiểm tra DB, chưa xác minh trực tiếp dữ liệu lưu.
-- Nguyên nhân: RegisterRequest::prepareForValidation ép (string) trước rule string; số 123 thành chuỗi "123".
-- Ảnh hưởng: chấp nhận sai kiểu dữ liệu đầu vào; chưa đánh giá trên production.
-- Đề xuất: chỉ chuẩn hóa chuỗi khi is_string, giữ kiểu gốc để validation; chưa sửa sản phẩm.
-- Minh chứng: [log](https://github.com/mpiceus/finmate/actions/runs/51252386506/job/158314631768), [artifact HTML/JUnit/PNG](https://github.com/mpiceus/finmate/actions/runs/51252386506/artifacts/17629625321); ảnh đã tạo theo workflow, chưa xem trực quan; hết hạn 22/01/2027.
-- Chạy lại trên build a0c0206 (chưa sửa sản phẩm): vẫn HTTP 201 thay vì 422; [run 51260242722](https://github.com/mpiceus/finmate/actions/runs/51260242722). Chưa retest sau sửa lỗi.
+## 1. Tổng hợp
 
-## Sai lệch chờ phân tích AUT
+| Tổng | Open | Closed | S2 | S3 |
+|---|---|---|---|---|
+| 4 | 4 | 0 | 1 | 3 |
 
-- TC-IT-AUT-061: lịch sử fixture 255 ký tự thuộc đặc tả cũ; sau quyết định DC-AUT-02 v0.07, fixture 254 ký tự vẫn bị từ chối. Xem DEF-AUT-002 và DEF-AUT-003; giữ nguyên lịch sử thực thi.
-- TC-IT-AUT-004: hai worker trả 500 và 201, assertion một user, một CASH, 57 danh mục đạt; cleanup thành công. Đã xác nhận UniqueConstraintViolationException (SQLSTATE 23505); xem phân tích AUT-004 bên dưới. Đã duyệt expected phản hồi đồng thời và DEF-AUT-004.
-- Bằng chứng chung: [run 51260242722](https://github.com/mpiceus/finmate/actions/runs/51260242722), [artifact](https://github.com/mpiceus/finmate/actions/runs/51260242722/artifacts/17632590768).
+## 2. Defect Register
+
+| Defect ID | Module | Tên lỗi | Test Case | Severity | Priority | Status |
+|---|---|---|---|---|---|---|
+| DEF-AUT-001 | AUT | Đăng ký chấp nhận họ tên kiểu số | TC-IT-AUT-006 | S2 Major | P2 High | Open |
+| DEF-AUT-002 | AUT | Từ chối email hợp lệ có nhãn DNS 63 octet sau dấu chấm | TC-IT-AUT-061, TC-IT-AUT-072 | S3 Minor | P3 Medium | Open |
+| DEF-AUT-003 | AUT | Validation chấp nhận email vượt 254 octet | TC-IT-AUT-073 | S3 Minor | P3 Medium | Open |
+| DEF-AUT-004 | AUT | HTTP 500 khi đăng ký đồng thời cùng email | TC-IT-AUT-074 | S3 Minor | P3 Medium | Open |
+
+## 3. Chi tiết lỗi và lịch sử phân tích
 
 
-## DEF-AUT-002 — Từ chối email hợp lệ có nhãn DNS 63 octet sau dấu chấm
+### DEF-AUT-001 — Đăng ký chấp nhận họ tên kiểu số
 
-- Trạng thái: Open; Severity S3 (Minor), Priority P3 (Medium), đã duyệt 23/12/2026; người xử lý chưa phân công; ngày 23/12/2026.
-- Yêu cầu: FR-AUT-01, DC-AUT-02 v0.07; TC-IT-AUT-061, TC-IT-AUT-072.
-- Môi trường: CI testing/backend, Ubuntu 24.04, PHP 8.2, Laravel 12.70.1, Egulias 4.0.4, PostgreSQL test; build e5b1750.
-- Tái hiện: POST /api/v1/auth/register với fixture đăng ký hợp lệ, email ASCII local-part 64 ký tự, các nhãn domain 63,63,57,3 ký tự (tổng 254); email mới.
-- Expected: HTTP 201, người dùng được tạo. Actual: HTTP 422, lỗi email; TC 061/072 thất bại trước assertion lưu DB.
-- Đối chứng: cùng tổng 254, nhãn 63,62,58,3 được validator chấp nhận; nhãn 62,63,58,3 hoặc 63,57,63,3 bị từ chối. Egulias trả LabelTooLong, code 245.
-- RCA: DomainPart.php dòng 293–313; sau khi kiểm tra nhãn tại dấu chấm và reset label ở dòng 299, dòng 301 nối token hiện tại (dấu chấm) vào label. Nhãn ASCII tiếp theo dài 63 bị tính thành 64. Điều kiện strlen(label)>63 tự nó đúng, lỗi nằm ở tích lũy dấu phân cách. Kết luận từ mã nguồn cài đặt trên CI và đối chứng, không phải giới hạn tổng chiều dài.
-- Ảnh hưởng: từ chối dữ liệu hợp lệ, người dùng bị cản đăng ký; chưa đo tần suất thực tế.
-- Đề xuất: đánh giá phiên bản thư viện đã khắc phục hoặc giải pháp validation phù hợp tiêu chuẩn; không sửa vendor trực tiếp trong sản phẩm; retest cả nhãn đầu/sau dấu chấm 62/63/64 và tổng 253/254/255.
-- Bằng chứng: [run 51262172942](https://github.com/mpiceus/finmate/actions/runs/51262172942), [run 51266154049](https://github.com/mpiceus/finmate/actions/runs/51266154049), [run 51268324786](https://github.com/mpiceus/finmate/actions/runs/51268324786), log EMAIL-CONTROL, EMAIL-SOURCE. Chưa sửa, chưa retest sau sửa.
+| Trường thông tin | Nội dung |
+|---|---|
+| Trạng thái | Open; TC-IT-AUT-006 FAIL; P2 theo TC.; Severity S2 (Major), Priority P2 (High), đã duyệt 23/12/2026. |
+| Yêu cầu | FR-AUT-01, DC-AUT-01; COND-AUT-011. |
+| Build | 4d308af866c5aea99d34206410ccb37fcea04cc2; testing/backend. |
+| Môi trường | GitHub Actions Ubuntu 24.04, PHP 8.2.37, PostgreSQL test độc lập; 23/12/2026. |
+| Tái hiện | fixture R, POST /api/v1/auth/register với email mới hợp lệ, mật khẩu và xác nhận hợp lệ, full_name là JSON number 123. |
+| Expected | HTTP 422, lỗi full_name. |
+| Actual | HTTP 201; assertion HTTP thất bại trước khi kiểm tra DB, chưa xác minh trực tiếp dữ liệu lưu. |
+| Nguyên nhân | RegisterRequest::prepareForValidation ép (string) trước rule string; số 123 thành chuỗi "123". |
+| Ảnh hưởng | chấp nhận sai kiểu dữ liệu đầu vào; chưa đánh giá trên production. |
+| Đề xuất | chỉ chuẩn hóa chuỗi khi is_string, giữ kiểu gốc để validation; chưa sửa sản phẩm. |
+| Minh chứng | [log](https://github.com/mpiceus/finmate/actions/runs/51252386506/job/158314631768), [artifact HTML/JUnit/PNG](https://github.com/mpiceus/finmate/actions/runs/51252386506/artifacts/17629625321); ảnh đã tạo theo workflow, chưa xem trực quan; hết hạn 22/01/2027. |
+| Chạy lại trên build a0c0206 (chưa sửa sản phẩm) | vẫn HTTP 201 thay vì 422; [run 51260242722](https://github.com/mpiceus/finmate/actions/runs/51260242722). Chưa retest sau sửa lỗi. |
 
-## DEF-AUT-003 — Validation chấp nhận email vượt 254 octet
+### Sai lệch chờ phân tích AUT
 
-- Trạng thái: Open (đã xác nhận tại API và DB); Severity S3 (Minor), Priority P3 (Medium), đã duyệt 23/12/2026; ngày 23/12/2026; chưa phân công.
-- Yêu cầu: DC-AUT-02 v0.07, FR-AUT-01; liên quan TC-IT-AUT-073.
-- Môi trường/build: như DEF-AUT-002.
-- Dữ liệu: local-part 64 ASCII, nhãn domain 63,62,59,3 (tổng 255); đối chứng 63,62,58,3 (254).
-- Expected: 255 bị từ chối. Actual: Egulias RFCValidation và Laravel rule email chấp nhận 255; rule max:255 cho phép độ dài này. API trả HTTP 201 và truy vấn DB xác nhận user tồn tại (EMAIL-API-255 status=201 persisted=1).
-- Nguyên nhân: giới hạn max:255 của RegisterRequest không tương ứng giới hạn SMTP 254 octet đã thống nhất. TC 073 cũ dùng hai nhãn 63 nên bị từ chối vì DEF-AUT-002, không chứng minh kiểm tra tổng độ dài đúng.
-- Đề xuất: kiểm tra giới hạn octet độc lập với cú pháp; kiểm thử lại cả đăng ký/đăng nhập theo DC; không thay đổi expected.
-- Bằng chứng: [run 51268324786](https://github.com/mpiceus/finmate/actions/runs/51268324786), EMAIL-CONTROL; [run API 51270637308](https://github.com/mpiceus/finmate/actions/runs/51270637308) đã hoàn tất. Chưa sửa, chưa retest sau sửa.
+| Trường thông tin | Nội dung |
+|---|---|
+| TC-IT-AUT-061 | lịch sử fixture 255 ký tự thuộc đặc tả cũ; sau quyết định DC-AUT-02 v0.07, fixture 254 ký tự vẫn bị từ chối. Xem DEF-AUT-002 và DEF-AUT-003; giữ nguyên lịch sử thực thi. |
+| TC-IT-AUT-004 | hai worker trả 500 và 201, assertion một user, một CASH, 57 danh mục đạt; cleanup thành công. Đã xác nhận UniqueConstraintViolationException (SQLSTATE 23505); xem phân tích AUT-004 bên dưới. Đã duyệt expected phản hồi đồng thời và DEF-AUT-004. |
+| Bằng chứng chung | [run 51260242722](https://github.com/mpiceus/finmate/actions/runs/51260242722), [artifact](https://github.com/mpiceus/finmate/actions/runs/51260242722/artifacts/17632590768). |
+
+### DEF-AUT-002 — Từ chối email hợp lệ có nhãn DNS 63 octet sau dấu chấm
+
+| Trường thông tin | Nội dung |
+|---|---|
+| Trạng thái | Open; Severity S3 (Minor), Priority P3 (Medium), đã duyệt 23/12/2026; người xử lý chưa phân công; ngày 23/12/2026. |
+| Yêu cầu | FR-AUT-01, DC-AUT-02 v0.07; TC-IT-AUT-061, TC-IT-AUT-072. |
+| Môi trường | CI testing/backend, Ubuntu 24.04, PHP 8.2, Laravel 12.70.1, Egulias 4.0.4, PostgreSQL test; build e5b1750. |
+| Tái hiện | POST /api/v1/auth/register với fixture đăng ký hợp lệ, email ASCII local-part 64 ký tự, các nhãn domain 63,63,57,3 ký tự (tổng 254); email mới. |
+| Expected | HTTP 201, người dùng được tạo. Actual: HTTP 422, lỗi email; TC 061/072 thất bại trước assertion lưu DB. |
+| Đối chứng | cùng tổng 254, nhãn 63,62,58,3 được validator chấp nhận; nhãn 62,63,58,3 hoặc 63,57,63,3 bị từ chối. Egulias trả LabelTooLong, code 245. |
+| RCA | DomainPart.php dòng 293–313; sau khi kiểm tra nhãn tại dấu chấm và reset label ở dòng 299, dòng 301 nối token hiện tại (dấu chấm) vào label. Nhãn ASCII tiếp theo dài 63 bị tính thành 64. Điều kiện strlen(label)>63 tự nó đúng, lỗi nằm ở tích lũy dấu phân cách. Kết luận từ mã nguồn cài đặt trên CI và đối chứng, không phải giới hạn tổng chiều dài. |
+| Ảnh hưởng | từ chối dữ liệu hợp lệ, người dùng bị cản đăng ký; chưa đo tần suất thực tế. |
+| Đề xuất | đánh giá phiên bản thư viện đã khắc phục hoặc giải pháp validation phù hợp tiêu chuẩn; không sửa vendor trực tiếp trong sản phẩm; retest cả nhãn đầu/sau dấu chấm 62/63/64 và tổng 253/254/255. |
+| Bằng chứng | [run 51262172942](https://github.com/mpiceus/finmate/actions/runs/51262172942), [run 51266154049](https://github.com/mpiceus/finmate/actions/runs/51266154049), [run 51268324786](https://github.com/mpiceus/finmate/actions/runs/51268324786), log EMAIL-CONTROL, EMAIL-SOURCE. Chưa sửa, chưa retest sau sửa. |
+
+### DEF-AUT-003 — Validation chấp nhận email vượt 254 octet
+
+| Trường thông tin | Nội dung |
+|---|---|
+| Trạng thái | Open (đã xác nhận tại API và DB); Severity S3 (Minor), Priority P3 (Medium), đã duyệt 23/12/2026; ngày 23/12/2026; chưa phân công. |
+| Yêu cầu | DC-AUT-02 v0.07, FR-AUT-01; liên quan TC-IT-AUT-073. |
+| Môi trường/build | như DEF-AUT-002. |
+| Dữ liệu | local-part 64 ASCII, nhãn domain 63,62,59,3 (tổng 255); đối chứng 63,62,58,3 (254). |
+| Expected | 255 bị từ chối. Actual: Egulias RFCValidation và Laravel rule email chấp nhận 255; rule max:255 cho phép độ dài này. API trả HTTP 201 và truy vấn DB xác nhận user tồn tại (EMAIL-API-255 status=201 persisted=1). |
+| Nguyên nhân | giới hạn max:255 của RegisterRequest không tương ứng giới hạn SMTP 254 octet đã thống nhất. TC 073 cũ dùng hai nhãn 63 nên bị từ chối vì DEF-AUT-002, không chứng minh kiểm tra tổng độ dài đúng. |
+| Đề xuất | kiểm tra giới hạn octet độc lập với cú pháp; kiểm thử lại cả đăng ký/đăng nhập theo DC; không thay đổi expected. |
+| Bằng chứng | [run 51268324786](https://github.com/mpiceus/finmate/actions/runs/51268324786), EMAIL-CONTROL; [run API 51270637308](https://github.com/mpiceus/finmate/actions/runs/51270637308) đã hoàn tất. Chưa sửa, chưa retest sau sửa. |
 
 ### Xác nhận thực thi email — run 51270637308
 
-Build 884b8b7e611f8ccef723ab5acdcff9d353000cb9: 247 tests, 1725 assertions, 4 failures, không execution error. AUT006,061,072 và diagnostic API 255 FAIL; diagnostic API 254 không kích hoạt lỗi parser PASS. DEF-AUT-003 xác nhận HTTP 201 và persisted=1. [Log](https://github.com/mpiceus/finmate/actions/runs/51270637308/job/158374318504), [artifact](https://github.com/mpiceus/finmate/actions/runs/51270637308/artifacts/17636552490) hết hạn 22/01/2027; screenshot step thành công, chưa xem ảnh trực quan. Diagnostic chưa cấp TC ID chính thức; giữ lịch sử và chờ đồng bộ RTM.
+| Trường thông tin | Nội dung |
+|---|---|
+| Build 884b8b7e611f8ccef723ab5acdcff9d353000cb9 | 247 tests, 1725 assertions, 4 failures, không execution error. AUT006,061,072 và diagnostic API 255 FAIL; diagnostic API 254 không kích hoạt lỗi parser PASS. DEF-AUT-003 xác nhận HTTP 201 và persisted=1. [Log](https://github.com/mpiceus/finmate/actions/runs/51270637308/job/158374318504), [artifact](https://github.com/mpiceus/finmate/actions/runs/51270637308/artifacts/17636552490) hết hạn 22/01/2027; screenshot step thành công, chưa xem ảnh trực quan. Diagnostic chưa cấp TC ID chính thức; giữ lịch sử và chờ đồng bộ RTM. |
 
 ### Quyết định phân loại lỗi email (23/12/2026)
 
-DEF-AUT-002 và DEF-AUT-003: Severity S3 (Minor), Priority P3 (Medium), đã thống nhất. Dữ liệu sát giới hạn SMTP 254 octet hiếm gặp; chưa có số liệu tần suất người dùng thực tế. DEF-AUT-002 cản đăng ký bằng địa chỉ hợp lệ ở biên; DEF-AUT-003 cho phép lưu địa chỉ vượt chuẩn SMTP, không chứng minh khả năng gửi nhận thư. Hai lỗi ảnh hưởng tính đúng đắn của validation và toàn vẹn dữ liệu, chưa có bằng chứng mất dữ liệu hoặc gián đoạn diện rộng. Giữ Open, chưa sửa sản phẩm; bảo toàn kết quả FAIL và bằng chứng. Retest sau sửa với các biên tổng 253/254/255/256 và nhãn 62/63/64 ở vị trí đầu và sau dấu chấm; kiểm tra HTTP và DB.
+| Trường thông tin | Nội dung |
+|---|---|
+| DEF-AUT-002 và DEF-AUT-003 | Severity S3 (Minor), Priority P3 (Medium), đã thống nhất. Dữ liệu sát giới hạn SMTP 254 octet hiếm gặp; chưa có số liệu tần suất người dùng thực tế. DEF-AUT-002 cản đăng ký bằng địa chỉ hợp lệ ở biên; DEF-AUT-003 cho phép lưu địa chỉ vượt chuẩn SMTP, không chứng minh khả năng gửi nhận thư. Hai lỗi ảnh hưởng tính đúng đắn của validation và toàn vẹn dữ liệu, chưa có bằng chứng mất dữ liệu hoặc gián đoạn diện rộng. Giữ Open, chưa sửa sản phẩm; bảo toàn kết quả FAIL và bằng chứng. Retest sau sửa với các biên tổng 253/254/255/256 và nhãn 62/63/64 ở vị trí đầu và sau dấu chấm; kiểm tra HTTP và DB. |
 
-## AUT-004 — Xác nhận ngoại lệ khi đăng ký đồng thời (23/12/2026)
+### AUT-004 — Xác nhận ngoại lệ khi đăng ký đồng thời (23/12/2026)
 
-Build 0f117c7, run 51277795383: hai worker trả [201,500]; log AUT-RACE-EXCEPTION ghi Illuminate\\Database\\UniqueConstraintViolationException, SQLSTATE 23505. Các assertion một user, một CASH, 57 danh mục đạt. RegisterRequest kiểm tra unique:users,email trước khi AuthController gọi provisioning; controller không bắt ngoại lệ unique tại register. Bằng chứng phù hợp tranh chấp giữa kiểm tra và ghi; chưa ghi nhận tên constraint cụ thể. TC-IT-AUT-004 vẫn PASS theo expected dữ liệu hiện hành. TC-IT-AUT-002 yêu cầu 422 email cho email đã tồn tại, nhưng chưa quy định rõ phản hồi đồng thời. Đề xuất bổ sung điều kiện riêng: một request 201, request còn lại 422 email, không 500, dữ liệu mặc định duy nhất; đã duyệt, không đổi expected hồi tố. Cấp DEF-AUT-004. [Log](https://github.com/mpiceus/finmate/actions/runs/51277795383/job/158397769295), [artifact](https://github.com/mpiceus/finmate/actions/runs/51277795383/artifacts/17638364067), hết hạn 22/01/2027. Toàn suite 247 tests, 1720 assertions, 5 failures (4 lỗi test email/họ tên đã biết, 1 TXN cần điều tra riêng). Không sửa sản phẩm.
+| Trường thông tin | Nội dung |
+|---|---|
+| Build 0f117c7, run 51277795383 | hai worker trả [201,500]; log AUT-RACE-EXCEPTION ghi Illuminate\\Database\\UniqueConstraintViolationException, SQLSTATE 23505. Các assertion một user, một CASH, 57 danh mục đạt. RegisterRequest kiểm tra unique:users,email trước khi AuthController gọi provisioning; controller không bắt ngoại lệ unique tại register. Bằng chứng phù hợp tranh chấp giữa kiểm tra và ghi; chưa ghi nhận tên constraint cụ thể. TC-IT-AUT-004 vẫn PASS theo expected dữ liệu hiện hành. TC-IT-AUT-002 yêu cầu 422 email cho email đã tồn tại, nhưng chưa quy định rõ phản hồi đồng thời. Đề xuất bổ sung điều kiện riêng: một request 201, request còn lại 422 email, không 500, dữ liệu mặc định duy nhất; đã duyệt, không đổi expected hồi tố. Cấp DEF-AUT-004. [Log](https://github.com/mpiceus/finmate/actions/runs/51277795383/job/158397769295), [artifact](https://github.com/mpiceus/finmate/actions/runs/51277795383/artifacts/17638364067), hết hạn 22/01/2027. Toàn suite 247 tests, 1720 assertions, 5 failures (4 lỗi test email/họ tên đã biết, 1 TXN cần điều tra riêng). Không sửa sản phẩm. |
 
-## DEF-AUT-004 — HTTP 500 khi đăng ký đồng thời cùng email
+### DEF-AUT-004 — HTTP 500 khi đăng ký đồng thời cùng email
 
-Open; S3 Minor / P3 Medium, duyệt 23/12/2026. FR-AUT-01, BR-AUT-01, DC-AUT-03/04; TC-IT-AUT-074. Expected một 201, một 422 lỗi email; actual 201/500 (diagnostic run 51277795383, SQLSTATE 23505). Dữ liệu vẫn duy nhất; ngoại lệ tranh chấp chưa được chuyển thành lỗi nghiệp vụ. Đề xuất xử lý riêng vi phạm unique email sau rollback; không bắt chung mọi lỗi DB. Chưa sửa sản phẩm. TC mới commit 401c5bf, đã thực thi chính thức và FAIL tại run 51280425636. Bằng chứng diagnostic ở mục AUT-004 trên.
+| Trường thông tin | Nội dung |
+|---|---|
+| Ghi nhận | Open; S3 Minor / P3 Medium, duyệt 23/12/2026. FR-AUT-01, BR-AUT-01, DC-AUT-03/04; TC-IT-AUT-074. Expected một 201, một 422 lỗi email; actual 201/500 (diagnostic run 51277795383, SQLSTATE 23505). Dữ liệu vẫn duy nhất; ngoại lệ tranh chấp chưa được chuyển thành lỗi nghiệp vụ. Đề xuất xử lý riêng vi phạm unique email sau rollback; không bắt chung mọi lỗi DB. Chưa sửa sản phẩm. TC mới commit 401c5bf, đã thực thi chính thức và FAIL tại run 51280425636. Bằng chứng diagnostic ở mục AUT-004 trên. |
 
 ### Xác nhận DEF-AUT-004 bằng TC chính thức
 
-23/12/2026, build 401c5bfd3c39b247b5b09c29af7dc3e0778bcfe6. TC-IT-AUT-074 FAIL: expected [201,422], actual [201,500]; SQLSTATE 23505. TC-IT-AUT-004 PASS. [Log](https://github.com/mpiceus/finmate/actions/runs/51280425636/job/158406473669), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51280425636/artifacts/17640378385). Artifact hết hạn 22/01/2027; chưa kiểm tra trực quan ảnh. Open S3/P3, chưa sửa và chưa retest sau sửa. Toàn suite 248 tests, 1732 assertions, 5 failures, không execution error; TXN không tái hiện lần này.
+| Trường thông tin | Nội dung |
+|---|---|
+| Ghi nhận | 23/12/2026, build 401c5bfd3c39b247b5b09c29af7dc3e0778bcfe6. TC-IT-AUT-074 FAIL: expected [201,422], actual [201,500]; SQLSTATE 23505. TC-IT-AUT-004 PASS. [Log](https://github.com/mpiceus/finmate/actions/runs/51280425636/job/158406473669), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51280425636/artifacts/17640378385). Artifact hết hạn 22/01/2027; chưa kiểm tra trực quan ảnh. Open S3/P3, chưa sửa và chưa retest sau sửa. Toàn suite 248 tests, 1732 assertions, 5 failures, không execution error; TXN không tái hiện lần này. |
+
+## 4. Lịch sử thực thi tiêu biểu
+
+| Defect ID | Build | Run ID | Kết quả | Ghi chú |
+|---|---|---|---|---|
+| DEF-AUT-001 | 4d308af | 51252386506 | FAIL | Phát hiện |
+| DEF-AUT-001 | a0c0206 | 51260242722 | FAIL | Tái hiện |
+| DEF-AUT-002 | e5b1750 | 51268324786 | Đối chứng | Chi tiết tại mục 3 |
+| DEF-AUT-003 | 884b8b7 | 51270637308 | FAIL | Diagnostic API 255; xác nhận DB |
+| DEF-AUT-004 | 0f117c7 | 51277795383 | Tái hiện | Diagnostic; AUT-004 PASS |
+| DEF-AUT-004 | 401c5bf | 51280425636 | FAIL | TC-IT-AUT-074 chính thức |
+
+Chưa sửa sản phẩm; chưa retest sau sửa. Các bằng chứng và lịch sử chi tiết được giữ tại mục 3.
+
+## 5. Quyết định phân loại DEF-AUT-001
+
+| Trường | Nội dung |
+|---|---|
+| Ngày duyệt | 23/12/2026 |
+| Severity / Priority | S2 Major / P2 High |
+| Căn cứ | Vi phạm DC-AUT-01 tại chức năng đăng ký; tái hiện được qua API; chưa xác minh trực tiếp dữ liệu lưu DB, chưa có bằng chứng mất dữ liệu hoặc vượt quyền. |
