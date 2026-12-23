@@ -257,6 +257,7 @@ class RecurringScheduleApiTest extends TestCase
         $this->withToken($token)->deleteJson("/api/v1/transactions/{$incomeTransaction}")->assertConflict();
         $this->assertDatabaseHas('transactions', ['transaction_id' => $incomeTransaction, 'status' => 'COMPLETED']);
         $this->assertDatabaseHas('recurring_occurrences', ['occurrence_id' => $occurrence, 'status' => 'CONFIRMED']);
+        $this->travelToLocal('2026-11-16');
         $this->assertEquals(0, app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance);
     }
 
@@ -1351,7 +1352,7 @@ class RecurringScheduleApiTest extends TestCase
     public function test_rec_resume_end(string $date, array $expected): void
     {
         $this->travelToLocal('2026-11-01');
-        config(['finmate.recurring_forecast_days' => 30]);
+        config(['finmate.recurring_forecast_days' => 1]);
         [$user, $token] = $this->userWithToken();
         $account = $this->account($user, '1000000');
         $category = $this->category($user, 'EXPENSE');
@@ -1360,6 +1361,7 @@ class RecurringScheduleApiTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withToken($token)->postJson("/api/v1/recurring-schedules/{$id}/pause")->assertOk();
         $this->travelToLocal($date);
+        config(['finmate.recurring_forecast_days' => 30]);
         $this->app['auth']->forgetGuards();
         $response = $this->withToken($token)->postJson("/api/v1/recurring-schedules/{$id}/resume");
         if ($expected !== []) {
@@ -1451,7 +1453,11 @@ class RecurringScheduleApiTest extends TestCase
             $this->assertSame(array_map(fn ($day) => sprintf('2026-11-%02d', $day), range(16, 25)), $future->map(fn ($row) => $row->occurrence_date->toDateString())->all());
         } else {
             foreach ($future as $row) {
-                $this->assertEquals($value, $row->{'snapshot_'.$field});
+                if ($field === 'amount') {
+                    $this->assertSame(0, bccomp((string) $value, (string) $row->snapshot_amount, 2));
+                } else {
+                    $this->assertEquals($value, $row->{'snapshot_'.$field});
+                }
             }
         }
         $this->assertSame($transactions, Transaction::query()->count());
