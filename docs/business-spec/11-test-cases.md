@@ -1292,3 +1292,40 @@ Fixture chung REC, mỗi dòng độc lập; IT, P1, FUN/REL/SEC, NOT RUN. Dùng
 | TC-IT-REC-316 | Reopen SKIPPED trên lịch COMPLETED | 200 PENDING, lịch COMPLETED không đổi | BR-REC-10 |
 | TC-IT-REC-317 | Skip PENDING trên lịch PAUSED | 200 SKIPPED, lịch PAUSED không đổi | BR-REC-09 |
 | TC-IT-REC-318 | Skip PENDING trên lịch COMPLETED | 200 SKIPPED, lịch COMPLETED không đổi | BR-REC-09 |
+
+
+### REC — Bổ sung validation và hoàn tất mục tiêu tái sử dụng
+
+IT, NOT RUN; fixture chung REC. Mỗi dòng độc lập. Với phân trang: GET /api/v1/recurring-schedules hoặc /api/v1/recurring-occurrences, token A hợp lệ, 105 bản ghi thuộc A và 5 thuộc B; expected HTTP 422, lỗi đúng trường, DB không đổi. EP/BVA, FUN, P2.
+
+| TC | Endpoint | Query | Điều kiện |
+|---|---|---|---|
+| TC-IT-REC-540 | recurring-schedules | page=-1 | COND-REC-089 |
+| TC-IT-REC-541 | recurring-schedules | page=1.5 | COND-REC-090 |
+| TC-IT-REC-542 | recurring-schedules | page=abc | COND-REC-091 |
+| TC-IT-REC-548 | recurring-schedules | per_page=-1 | COND-REC-097 |
+| TC-IT-REC-550 | recurring-schedules | per_page=1.5 | COND-REC-099 |
+| TC-IT-REC-551 | recurring-schedules | per_page=abc | COND-REC-100 |
+| TC-IT-REC-624 | recurring-occurrences | page=-1 | COND-REC-106 |
+| TC-IT-REC-625 | recurring-occurrences | page=1.5 | COND-REC-107 |
+| TC-IT-REC-626 | recurring-occurrences | page=abc | COND-REC-108 |
+| TC-IT-REC-632 | recurring-occurrences | per_page=-1 | COND-REC-114 |
+| TC-IT-REC-634 | recurring-occurrences | per_page=1.5 | COND-REC-116 |
+| TC-IT-REC-635 | recurring-occurrences | per_page=abc | COND-REC-117 |
+
+| TC | Dữ liệu và bước | Expected | Kỹ thuật / ưu tiên | Căn cứ |
+|---|---|---|---|---|
+| TC-IT-REC-429 | DAILY, kỳ 15/11 PENDING; pause 15/11 | Kỳ 15/11 giữ PENDING và snapshot; lịch PAUSED | Chuyển trạng thái/P2 | BR-REC-12 |
+| TC-IT-REC-455 | DAILY, pause 15/11, resume 20/11 | Kỳ 20/11 PENDING đúng một bản ghi; 16–19/11 không được khôi phục | Chuyển trạng thái/P2 | BR-REC-13 |
+| TC-IT-REC-332 | DAILY amount 100000 rev1; PATCH amount 200000 ngày 15/11 | Kỳ 15/11 giữ 100000 rev1 | BVA/P2 | BR-REC-11 |
+| TC-IT-REC-333 | Fixture 332, đọc kỳ 16/11 | PENDING amount 200000 rev2 | BVA/P2 | BR-REC-11 |
+| TC-IT-REC-349 | DAILY anchor 01/11; PATCH WEEKLY ngày 15/11 | Kỳ 16/11 SUPPRESSED, lịch sử giữ nguyên | Chuyển trạng thái/P2 | BR-REC-11 |
+| TC-IT-REC-350 | Fixture 349, kỳ 22/11 đã PENDING | Giữ ID kỳ 22/11, cập nhật revision và snapshot mới | Chuyển trạng thái/P2 | BR-REC-11 |
+| TC-IT-REC-351 | WEEKLY anchor 01/11; PATCH DAILY ngày 15/11 | Tạo đúng một kỳ 16/11 PENDING | Chuyển trạng thái/P2 | BR-REC-11 |
+| TC-IT-REC-157 | Confirm expense snapshot 100000; override A2, amount 150000, date 14/11, note Đã trả | 201, một transaction đúng override, A2 còn 350000, A1 không đổi, CONFIRMED | Bảng quyết định/P1 | BR-REC-07 |
+| TC-IT-REC-695 | A1 1000000, lịch expense 100000 ngày 20/11 chưa materialize, GET forecast | Một PROJECTED event 100000; projected balance 900000, DB không đổi | EP/P2 | BR-REC-15 |
+| TC-IT-REC-698 | Confirm expense tương lai 100000 ngày 20/11 rồi GET forecast | Một ACTUAL event, không PROJECTED trùng; projected balance 900000 | Bảng quyết định/P1 | BR-REC-15 |
+| TC-IT-REC-114 | DAILY cursor 15/11 horizon 1; chạy command materialize hai lần | Exit 0 cả hai; đúng một kỳ mỗi ngày 15,16/11; lần hai không tăng count | Idempotence/P1 | BR-REC-05 |
+| TC-IT-REC-133 | Scheduler secret config null; POST internal scheduler endpoint | 503, không tạo kỳ hoặc giao dịch | EP/P1 | COND-SEC-021 |
+| TC-IT-REC-138 | Secret config 32 ký tự hợp lệ; POST không header secret | 401, DB không đổi | EP/P1 | COND-SEC-022 |
+| TC-IT-REC-139 | Secret config 32 ký tự hợp lệ; POST header sai một ký tự | 401, DB không đổi | EP/P1 | COND-SEC-022 |
