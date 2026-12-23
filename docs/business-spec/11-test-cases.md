@@ -1549,8 +1549,8 @@ Nhánh testing/backend-rec, build 6f7ba619f583fea5fac18f4732c02d21a7727c93. [Run
 | TC-IT-REC-138 | PASS | — |
 | TC-IT-REC-139 | PASS | — |
 | TC-IT-REC-146 | OBSERVED | Characterization; xem log |
-| TC-IT-REC-147 | OBSERVED | Characterization; xem log |
-| TC-IT-REC-148 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-147 | PASS | Retest 51322081207 |
+| TC-IT-REC-148 | PASS | Retest 51322081207 |
 | TC-IT-REC-149 | OBSERVED | Characterization; xem log |
 | TC-IT-REC-150 | OBSERVED | Characterization; xem log |
 | TC-IT-REC-151 | PASS | — |
@@ -1576,8 +1576,8 @@ Nhánh testing/backend-rec, build 6f7ba619f583fea5fac18f4732c02d21a7727c93. [Run
 | TC-IT-REC-261 | OBSERVED | Characterization; xem log |
 | TC-IT-REC-262 | OBSERVED | Characterization; xem log |
 | TC-IT-REC-263 | OBSERVED | Characterization; xem log |
-| TC-IT-REC-264 | OBSERVED | Characterization; xem log |
-| TC-IT-REC-265 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-264 | PASS | Retest 51322081207 |
+| TC-IT-REC-265 | PASS | Retest 51322081207 |
 | TC-IT-REC-266 | PASS | — |
 | TC-IT-REC-270 | PASS | — |
 | TC-IT-REC-271 | PASS | — |
@@ -1633,10 +1633,10 @@ Nhánh testing/backend-rec, build 6f7ba619f583fea5fac18f4732c02d21a7727c93. [Run
 | TC-IT-REC-497 | PASS | — |
 | TC-IT-REC-498 | PASS | — |
 | TC-IT-REC-499 | PASS | — |
-| TC-IT-REC-500 | OBSERVED | Characterization; xem log |
-| TC-IT-REC-501 | OBSERVED | Characterization; xem log |
-| TC-IT-REC-502 | OBSERVED | Characterization; xem log |
-| TC-IT-REC-503 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-500 | PASS | Retest 51322081207 |
+| TC-IT-REC-501 | PASS | Retest 51322081207 |
+| TC-IT-REC-502 | PASS | Retest 51322081207 |
+| TC-IT-REC-503 | PASS | Retest 51322081207 |
 | TC-IT-REC-504 | PASS | — |
 | TC-IT-REC-537 | PASS | — |
 | TC-IT-REC-538 | PASS | — |
@@ -1679,16 +1679,16 @@ Nhánh testing/backend-rec, build 6f7ba619f583fea5fac18f4732c02d21a7727c93. [Run
 | TC-IT-REC-699 | PASS | — |
 | TC-IT-REC-725 | PASS | — |
 | TC-IT-REC-731 | PASS | — |
-| TC-IT-REC-751 | OBSERVED | Characterization; xem log |
-| TC-IT-REC-752 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-751 | PASS | Retest 51322081207 |
+| TC-IT-REC-752 | PASS | Retest 51322081207 |
 | TC-IT-REC-753 | OBSERVED | Characterization; xem log |
 | TC-IT-REC-754 | OBSERVED | Characterization; xem log |
 | TC-IT-REC-755 | OBSERVED | Characterization; xem log |
 | TC-IT-REC-756 | OBSERVED | Characterization; xem log |
 | TC-IT-REC-757 | OBSERVED | Characterization; xem log |
-| TC-IT-REC-758 | OBSERVED | Characterization; xem log |
-| TC-IT-REC-759 | OBSERVED | Characterization; xem log |
-| TC-IT-REC-760 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-758 | PASS | Retest 51322081207 |
+| TC-IT-REC-759 | PASS | Retest 51322081207 |
+| TC-IT-REC-760 | PASS | Retest 51322081207 |
 | TC-IT-REC-761 | FAIL | DEF-REC-001 |
 | TC-IT-REC-762 | FAIL | DEF-REC-001 |
 | TC-IT-REC-763 | FAIL | DEF-REC-001 |
@@ -1712,18 +1712,18 @@ Nhánh testing/backend-rec, build 6f7ba619f583fea5fac18f4732c02d21a7727c93. [Run
 | TC-UT-REC-027 | PASS | — |
 | TC-UT-REC-029 | OBSERVED | Characterization; xem log |
 | TC-UT-REC-030 | OBSERVED | Characterization; xem log |
-| TC-IT-REC-540 | NOT RUN | NC-05 |
-| TC-IT-REC-541 | NOT RUN | NC-05 |
-| TC-IT-REC-542 | NOT RUN | NC-05 |
-| TC-IT-REC-548 | NOT RUN | NC-05 |
-| TC-IT-REC-550 | NOT RUN | NC-05 |
-| TC-IT-REC-551 | NOT RUN | NC-05 |
-| TC-IT-REC-624 | NOT RUN | NC-05 |
-| TC-IT-REC-625 | NOT RUN | NC-05 |
-| TC-IT-REC-626 | NOT RUN | NC-05 |
-| TC-IT-REC-632 | NOT RUN | NC-05 |
-| TC-IT-REC-634 | NOT RUN | NC-05 |
-| TC-IT-REC-635 | NOT RUN | NC-05 |
+| TC-IT-REC-540 | PASS | Retest 51322081207 |
+| TC-IT-REC-541 | PASS | Retest 51322081207 |
+| TC-IT-REC-542 | PASS | Retest 51322081207 |
+| TC-IT-REC-548 | PASS | Retest 51322081207 |
+| TC-IT-REC-550 | PASS | Retest 51322081207 |
+| TC-IT-REC-551 | PASS | Retest 51322081207 |
+| TC-IT-REC-624 | PASS | Retest 51322081207 |
+| TC-IT-REC-625 | PASS | Retest 51322081207 |
+| TC-IT-REC-626 | PASS | Retest 51322081207 |
+| TC-IT-REC-632 | PASS | Retest 51322081207 |
+| TC-IT-REC-634 | PASS | Retest 51322081207 |
+| TC-IT-REC-635 | PASS | Retest 51322081207 |
 
 TC-424 retest xác thực đúng: HTTP 200, revision 1→2, ACTIVE; chưa quy định no-op. TC-255,415,496–499,731 đã PASS sau sửa fixture/assertion. 37 characterization giữ OBSERVED theo thiết kế; không tự suy diễn contract. Bao phủ thiết kế giữ nguyên.
 
