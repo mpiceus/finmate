@@ -1,3 +1,17 @@
+# Tổng quan các lỗi AUT
+
+Các mô tả dưới đây giải thích biểu hiện, kết quả mong đợi, kết quả thực tế và ảnh hưởng bằng ngôn ngữ dễ hiểu. Chi tiết kỹ thuật, lịch sử thực thi và bằng chứng được giữ ở các mục tiếp theo.
+
+| Mã lỗi | Mô tả dễ hiểu | Mong đợi | Thực tế | Nguyên nhân và ảnh hưởng |
+|---|---|---|---|---|
+| DEF-AUT-001 | Gửi họ tên kiểu số (JSON number 123) qua API đăng ký | Từ chối kiểu số, HTTP 422 | HTTP 201 | Ép số thành chuỗi trước validation; chấp nhận sai kiểu dữ liệu. Không đồng nghĩa cấm chuỗi chứa chữ số. |
+| DEF-AUT-002 | Email hợp lệ có nhãn tên miền dài 63 octet sau dấu chấm bị từ chối. Ví dụ user@mail.example.com có các nhãn mail, example, com. | HTTP 201 | HTTP 422 | Egulias tính thừa dấu chấm vào nhãn tiếp theo (Off-by-one); cản đăng ký bằng email hợp lệ. |
+| DEF-AUT-003 | Email có tổng độ dài 255 octet vượt giới hạn SMTP 254 octet | HTTP 422 | HTTP 201, DB có user | max:255 cho phép vượt chuẩn; rủi ro dữ liệu email không phù hợp để gửi thư. Chưa kiểm thử gửi thư thực tế. |
+| DEF-AUT-004 | Hai yêu cầu đăng ký cùng email gửi đồng thời | Một HTTP 201, một HTTP 422 lỗi email | Một HTTP 201, một HTTP 500 | Tranh chấp giữa kiểm tra và ghi, PostgreSQL báo 23505; ngoại lệ chưa được xử lý thành lỗi nghiệp vụ. DB vẫn chỉ có một user, một CASH, 57 danh mục. |
+| DEF-AUT-005 (đề xuất) | Phần trước dấu @ (local-part, ví dụ nguyenvana trong nguyenvana@gmail.com) dài 65 octet, vượt giới hạn 64 | HTTP 422 | HTTP 201 | Chưa xác minh nguyên nhân gốc hoặc persistence trực tiếp; chấp nhận email vượt giới hạn thành phần. S3/P3 đề xuất, chưa duyệt. |
+
+Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên miền, tổng độ dài địa chỉ, độ dài local-part. Với fixture ASCII, số ký tự bằng số octet. Không suy diễn khả năng gửi nhận thư hoặc tần suất xảy ra trên production từ các test này.
+
 # Báo cáo lỗi (Defect Report)
 
 ## 1. Tổng hợp
