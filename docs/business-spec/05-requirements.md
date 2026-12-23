@@ -170,6 +170,9 @@ FR-[GROUP]-[NN] giữ nguyên nhóm và số của Function List; NFR-[GROUP]-[N
 | NFR-SEC-11 | Lưu trữ token an toàn | Bắt buộc | Token thiết bị lưu bằng Secure Storage; token máy chủ không lưu bản rõ; xóa phiên cục bộ khi đăng xuất thành công hoặc nhận 401. | NFR-SEC-05 | Đối chiếu code | Chưa đánh giá |
 | NFR-SEC-12 | Phiên khi đổi mật khẩu | Bắt buộc | Thu hồi token phiên khác, giữ token phiên hiện tại. | FR-AUT-12 | Đối chiếu code | Chưa đánh giá |
 | NFR-SEC-13 | Bảo vệ scheduler | Bắt buộc | Secret hợp lệ mới được thực thi; giới hạn 6 request/phút. | FR-REC-02 | Đối chiếu code | Chưa đánh giá |
+| NFR-SEC-14 | Chống chỉ dẫn không tin cậy | Bắt buộc | Nội dung OCR và tên danh mục không ghi đè quy tắc xử lý AI. | FR-TXN-07, FR-TXN-08 | Đối chiếu code | Chưa đánh giá |
+| NFR-SEC-15 | Bảo vệ dữ liệu phân tích | Bắt buộc | Giảm thiểu thông tin nhạy cảm gửi Gemini; log và lỗi không lộ bí mật hoặc dữ liệu nhạy cảm. | FR-TXN-07, NFR-SEC-08 | Đối chiếu code | Chưa đánh giá |
+| NFR-SEC-16 | Giới hạn phân tích ảnh | Bắt buộc | Giới hạn độc lập theo người dùng, mặc định 5 lượt/phút; vượt giới hạn trả 429 và Retry-After. | FR-TXN-06 | Đối chiếu code | Chưa đánh giá |
 | NFR-PER-01 | Phản hồi thao tác thông thường | Bắt buộc | p95 ≤ 3 giây đầu cuối ở tải cơ sở. | FR-TXN-11 | TR-06; p95 nhóm đề xuất | Chưa đánh giá |
 | NFR-PER-02 | Phản hồi REST API thông thường | Quan trọng | p95 ≤ 500 ms ở tải cơ sở. | FR-TXN-11 | TR-06; p95 nhóm đề xuất | Chưa đánh giá |
 | NFR-PER-03 | Tải tổng quan sau xác thực | Quan trọng | p95 ≤ 2 giây từ xác thực thành công đến tổng quan đầy đủ. | FR-RPT-01 | TR-07; p95 nhóm đề xuất | Chưa đánh giá |
@@ -186,6 +189,7 @@ FR-[GROUP]-[NN] giữ nguyên nhóm và số của Function List; NFR-[GROUP]-[N
 | NFR-REL-08 | An toàn khi xử lý đồng thời | Bắt buộc | Không phát sinh số dư âm, mất cập nhật hoặc dữ liệu tài chính không nhất quán. | NFR-REL-02 | Đối chiếu source | Chưa đánh giá |
 | NFR-REL-09 | Phục hồi scheduler | Bắt buộc | Sinh đủ kỳ hợp lệ bị bỏ lỡ, không tạo kỳ trùng khi chạy lại. | NFR-REL-03 | Đối chiếu source | Chưa đánh giá |
 | NFR-REL-10 | Bảo toàn dữ liệu nhập khi lỗi | Quan trọng | Giữ dữ liệu nhập khi request thất bại để kiểm tra và thử lại. | NFR-REL-05 | Đối chiếu source | Chưa đánh giá |
+| NFR-REL-11 | An toàn khi lỗi AI | Bắt buộc | Lỗi phân tích, timeout hoặc phản hồi sai cấu trúc không đổi dữ liệu tài chính. | FR-TXN-09 | Đối chiếu code | Chưa đánh giá |
 | NFR-USA-01 | Phản hồi trạng thái thao tác | Quan trọng | Hiển thị trạng thái đang xử lý, thành công hoặc thất bại phù hợp. | FR-TXN-01 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-USA-02 | Thông báo dữ liệu sai | Quan trọng | Thông báo xác định trường hoặc nguyên nhân lỗi để người dùng sửa. | NFR-SEC-06 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-USA-03 | Nhất quán trình bày | Quan trọng | Cùng giá trị tiền, ngày và trạng thái nghiệp vụ được hiển thị nhất quán giữa danh sách, chi tiết và báo cáo liên quan theo quy ước định dạng của ứng dụng; không đổi giá trị, ngày hoặc ý nghĩa trạng thái khi chuyển màn hình. | FR-RPT-01 | Nhóm đề xuất | Chưa đánh giá |
