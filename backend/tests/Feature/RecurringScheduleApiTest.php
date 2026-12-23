@@ -1620,6 +1620,21 @@ class RecurringScheduleApiTest extends TestCase
             $observed['transactions'] = Transaction::query()->where('schedule_id', $id)->count();
         }
         fwrite(STDERR, 'REC characterization '.json_encode($observed, JSON_UNESCAPED_UNICODE).PHP_EOL);
+        if ($action === 'pause') {
+            $this->assertSame(201, $observed['create_status']);
+            $this->assertSame(409, $observed['action_status']);
+            $this->assertSame('COMPLETED', $observed['schedule_after']);
+            $this->assertSame($observed['before'], $observed['after']);
+            $this->assertSame(0, $observed['transactions']);
+            return;
+        }
+        if ($action === 'confirm') {
+            $this->assertSame(201, $observed['action_status']);
+            $this->assertSame(1, $observed['transactions']);
+            $this->assertCount(1, $observed['after']);
+            $this->assertSame('CONFIRMED', $observed['after'][0]['status']);
+            return;
+        }
         $this->markTestIncomplete('Characterization: contractual expected not established');
     }
 
@@ -1868,6 +1883,16 @@ class RecurringScheduleApiTest extends TestCase
             $observed = $forecast($scenario === 'inactiveFilter' || $overdue);
         }
         fwrite(STDERR, 'REC forecast characterization '.json_encode($observed, JSON_UNESCAPED_UNICODE).PHP_EOL);
+        if (in_array($scenario, ['warningVirtual', 'warningMaterialized', 'warningReverse'], true)) {
+            foreach ($observed as $result) {
+                $this->assertSame(200, $result['status']);
+                $this->assertCount(2, $result['data']['events']);
+                $this->assertCount(1, $result['data']['warnings']);
+                $this->assertEquals(100000, $result['data']['warnings'][0]['deficit_amount']);
+                $this->assertEquals(-100000, $result['data']['warnings'][0]['projected_balance']);
+            }
+            return;
+        }
         $this->markTestIncomplete('Characterization: contractual expected not established');
     }
 
