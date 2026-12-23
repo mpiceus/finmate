@@ -804,7 +804,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-SAV-078 | SAV | Tiến độ | Tích lũy bằng đóng góp trừ giải phóng | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
 | COND-SAV-079 | SAV | Tiến độ | Thiếu bằng mục tiêu trừ tích lũy | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
 | COND-SAV-080 | SAV | Tiến độ | Tỷ lệ cắt phần dư hai chữ số | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
-| COND-SAV-081 | SAV | Tiến độ | Hoàn thành có tiến độ 100% | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
+| COND-SAV-081 | SAV | Tiến độ | Hoàn thành có saved_amount và remaining_amount bằng 0, tiến độ 100% | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
 | COND-SAV-082 | SAV | Tiến độ | Không tự gán saved_amount | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | I | FUN |
 | COND-SAV-083 | SAV | Tra cứu | Danh sách đúng chủ | FR-SAV-06, FR-SAV-07 | BR-SAV-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
 | COND-SAV-084 | SAV | Tra cứu | Chi tiết đúng mục tiêu | FR-SAV-06, FR-SAV-07 | BR-SAV-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
@@ -906,6 +906,16 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-SAV-180 | SAV | Xác thực API | Không token bị từ chối | FR-SAV-06 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-SAV-181 | SAV | Xác thực API | Token không hợp lệ bị từ chối | FR-SAV-06 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-SAV-182 | SAV | Xác thực API | Token thu hồi bị từ chối | FR-SAV-06 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-SAV-183 | SAV | Thiếu hụt | Chi tiêu hợp lệ gây thiếu hụt nhưng không giảm đóng góp | FR-SAV-02, FR-ACC-04 | BR-SAV-33 | — | — | RSK-SAV-01 | P1 | I | FUN |
+| COND-SAV-184 | SAV | Thiếu hụt | Khả dụng âm được giữ nguyên và tính đúng thiếu hụt | FR-ACC-04, FR-SAV-02 | BR-SAV-33 | — | — | RSK-ACC-02 | P1 | I | FUN |
+| COND-SAV-185 | SAV | Khả thi | Tạo mục tiêu không khả thi vẫn thành công | FR-SAV-01 | BR-SAV-34 | — | — | RSK-SAV-04 | P2 | I | FUN |
+| COND-SAV-186 | SAV | Khả thi | Cập nhật mục tiêu không khả thi vẫn thành công nếu hợp lệ | FR-SAV-08 | BR-SAV-34 | — | — | RSK-SAV-04 | P2 | I | FUN |
+| COND-SAV-187 | SAV | Hoàn thành | Xác nhận lại với payload hợp lệ khác trả về giao dịch cũ | FR-SAV-14 | BR-SAV-27 | — | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-188 | SAV | Giải phóng | Giải phóng từ bản ghi RELEASE bị từ chối | FR-SAV-03 | BR-SAV-35 | — | — | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-189 | SAV | Giải phóng | Giải phóng khoản đóng góp thuộc mục tiêu khác bị từ chối | FR-SAV-03 | BR-SAV-35 | — | — | RSK-SAV-02 | P1 | I | FUN |
+| COND-SAV-190 | SAV | Phân bổ | Mục tiêu đã hủy hoặc hoàn thành không còn phân bổ kế hoạch tương lai | FR-SAV-11, FR-BUD-12 | BR-SAV-19, BR-BUD-16 | — | — | RSK-BUD-02 | P1 | I | FUN |
+| COND-SAV-191 | SAV | Lịch sử | Lịch sử sắp xếp theo ngày rồi contribution_id | FR-SAV-04 | BR-SAV-31 | — | — | RSK-SAV-02 | P2 | I | FUN |
+| COND-SAV-192 | SAV | Hoàn thành | Hoàn thành mục tiêu đã hủy bị từ chối | FR-SAV-14 | BR-SAV-21 | — | — | RSK-SAV-05 | P1 | I | FUN |
 
 ### RPT
 
