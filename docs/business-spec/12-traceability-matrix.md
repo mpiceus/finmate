@@ -921,3 +921,19 @@ Xem bảng từng mã TC tại [kết quả REC](11-test-cases.md#rec--kết-qu�
 
 
 REC — xác nhận cuối: [artifact JUnit/HTML/PNG](https://github.com/mpiceus/finmate/actions/runs/51318943799/artifacts/17655762908), hết hạn 22/01/2027. Đóng đợt thực thi backend, DEF-REC-001 vẫn Open; 12 NC-05 NOT RUN, 37 OBSERVED không tính PASS. Không merge sản phẩm.
+
+
+## REC — Quyết định phạm vi retest ưu tiên
+
+Đợt trước đã chạy đủ 242/242 TC tại [run 51320313517](https://github.com/mpiceus/finmate/actions/runs/51320313517): 201 PASS, 4 FAIL, 37 OBSERVED theo log/script; 12 ca phân trang trước đây NOT RUN đều PASS. Không còn NOT RUN lần đầu. Retest ưu tiên theo quyết định người dùng: 11 ca 147,148,500–503,751,752,758–760 đã bổ sung assertion; 7 ca 264,265,753–757 bổ sung kiểm tra bất biến tài chính. Build 373cccf; chờ CI xác nhận. BR-REC-08 không xác định mốc so sánh retry sau sửa; kiểm tra không tạo trùng, không đổi số tiền/ID, số dư đúng. BR-REC-15/BR-ACC-10 chưa quy định inclusion forecast quá hạn/INACTIVE; 5 ca vẫn OBSERVED về chính sách inclusion, không tự đặt oracle.
+
+| TC-REC | Trạng thái retest sâu | Lý do không chọn |
+|---|---|---|
+| UT-029,030 | NOT SELECTED (đã chạy khảo sát) | Hàm nội bộ; API đã kiểm tra enum. |
+| IT-146,149,150 | NOT SELECTED (đã chạy khảo sát) | Chưa rõ quy tắc sinh kỳ khi tạo lịch quá khứ/hoàn tất. |
+| IT-260–263 | NOT SELECTED (đã chạy khảo sát) | Null/rỗng không đổi snapshot; ưu tiên thấp. |
+| IT-421–426 | NOT SELECTED (đã chạy khảo sát) | Chưa rõ contract sửa lịch hoàn tất/no-op; ưu tiên thấp. |
+| IT-494,495 | NOT SELECTED (đã chạy khảo sát) | Đã khảo sát mở lại kỳ; không mở rộng kiểm tra. |
+| IT-593,655 | NOT SELECTED (đã chạy khảo sát) | Đã khảo sát truy vấn; ưu tiên thấp. |
+
+19 ca trên giữ OBSERVED ở lượt thực thi trước; chưa thực hiện retest sâu, không tính PASS/FAIL. Không thay đổi thiết kế hoặc logic sản phẩm.
