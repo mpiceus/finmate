@@ -1089,6 +1089,139 @@ class RecurringScheduleApiTest extends TestCase
         ];
     }
 
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recPaginationCases')]
+    public function test_rec_pagination(string $kind, array $query, int $status, ?string $error, int $page, int $size, bool $twoPages = false): void
+    {
+        $this->travelToLocal('2026-11-15');
+        [$user, $token] = $this->userWithToken();
+        [$other] = $this->userWithToken();
+        $ids = [];
+        foreach ([[$user, 105], [$other, 5]] as [$owner, $count]) {
+            if ($kind === 'schedules') {
+                $seed = $this->recSeedSchedule($owner, 'DAILY', '2026-11-15');
+                for ($i = 0; $i < $count; $i++) {
+                    $row = $i === 0 ? $seed : $seed->replicate();
+                    if ($i !== 0) {
+                        $row->save();
+                    }
+                    if ($owner->user_id === $user->user_id) {
+                        $ids[] = $row->schedule_id;
+                    }
+                }
+            } else {
+                $seed = $this->recSeedSchedule($owner, 'DAILY', '2026-11-15');
+                app(\App\Services\OccurrenceMaterializationService::class)->materializeForUser($owner->user_id, CarbonImmutable::parse('2026-11-15')->addDays($count - 1));
+                if ($owner->user_id === $user->user_id) {
+                    $ids = RecurringOccurrence::query()->where('schedule_id', $seed->schedule_id)->orderBy('occurrence_id')->pluck('occurrence_id')->all();
+                }
+            }
+        }
+        $key = $kind === 'schedules' ? 'schedule_id' : 'occurrence_id';
+        $snapshot = static fn () => array_map(static fn ($table) => DB::table($table)->orderByRaw('1')->get()->toArray(), ['recurring_schedules', 'recurring_occurrences', 'transactions', 'accounts']);
+        $before = $snapshot();
+        $get = function (array $params) use ($kind, $key, $token) {
+            $this->app['auth']->forgetGuards();
+            return $this->withToken($token)->getJson('/api/v1/recurring-'.$kind.'?'.http_build_query(['sort' => $key, 'direction' => 'asc', ...$params]));
+        };
+        $response = $get($query)->assertStatus($status);
+        if ($status === 422) {
+            $response->assertJsonValidationErrors([$error]);
+        } else {
+            $assertPage = function ($response, int $number) use ($kind, $key, $ids, $size) {
+                $response->assertJsonPath('data.pagination.current_page', $number)->assertJsonPath('data.pagination.per_page', $size)->assertJsonPath('data.pagination.total', 105)->assertJsonPath('data.pagination.last_page', (int) ceil(105 / $size));
+                $this->assertSame(array_slice($ids, ($number - 1) * $size, $size), array_column($response->json('data.'.$kind), $key));
+            };
+            $assertPage($response, $page);
+            if ($twoPages) {
+                $assertPage($get([...$query, 'page' => 2])->assertOk(), 2);
+            }
+        }
+        $this->assertEquals($before, $snapshot());
+    }
+
+    public static function recPaginationCases(): array
+    {
+        return [
+            'TC-IT-REC-537' => ['schedules', [], 200, null, 1, 15],
+            'TC-IT-REC-538' => ['schedules', ['page' => 1], 200, null, 1, 15],
+            'TC-IT-REC-539' => ['schedules', ['page' => 0], 422, 'page', 1, 15],
+            'TC-IT-REC-543' => ['schedules', [], 200, null, 1, 15],
+            'TC-IT-REC-544' => ['schedules', ['per_page' => 1], 200, null, 1, 1],
+            'TC-IT-REC-545' => ['schedules', ['per_page' => 50], 200, null, 1, 50],
+            'TC-IT-REC-546' => ['schedules', ['per_page' => 100], 200, null, 1, 100],
+            'TC-IT-REC-547' => ['schedules', ['per_page' => 0], 422, 'per_page', 1, 15],
+            'TC-IT-REC-549' => ['schedules', ['per_page' => 101], 422, 'per_page', 1, 15],
+            'TC-IT-REC-552' => ['schedules', ['per_page' => 50, 'page' => 1], 200, null, 1, 50, true],
+            'TC-IT-REC-553' => ['schedules', ['per_page' => 50, 'page' => 4], 200, null, 4, 50],
+            'TC-IT-REC-621' => ['occurrences', [], 200, null, 1, 15],
+            'TC-IT-REC-622' => ['occurrences', ['page' => 1], 200, null, 1, 15],
+            'TC-IT-REC-623' => ['occurrences', ['page' => 0], 422, 'page', 1, 15],
+            'TC-IT-REC-627' => ['occurrences', [], 200, null, 1, 15],
+            'TC-IT-REC-628' => ['occurrences', ['per_page' => 1], 200, null, 1, 1],
+            'TC-IT-REC-629' => ['occurrences', ['per_page' => 50], 200, null, 1, 50],
+            'TC-IT-REC-630' => ['occurrences', ['per_page' => 100], 200, null, 1, 100],
+            'TC-IT-REC-631' => ['occurrences', ['per_page' => 0], 422, 'per_page', 1, 15],
+            'TC-IT-REC-633' => ['occurrences', ['per_page' => 101], 422, 'per_page', 1, 15],
+            'TC-IT-REC-636' => ['occurrences', ['per_page' => 50, 'page' => 1], 200, null, 1, 50, true],
+            'TC-IT-REC-637' => ['occurrences', ['per_page' => 50, 'page' => 4], 200, null, 4, 50],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recReadCases')]
+    public function test_rec_read_ownership(string $scenario): void
+    {
+        $this->travelToLocal('2026-11-15');
+        [$user, $token] = $this->userWithToken();
+        [$other] = $this->userWithToken();
+        $s1 = $this->recSeedSchedule($user, 'DAILY', '2026-11-15');
+        $s2 = $this->recSeedSchedule($user, 'DAILY', '2026-11-16');
+        $s3 = $this->recSeedSchedule($other, 'DAILY', '2026-11-16');
+        $service = app(\App\Services\OccurrenceMaterializationService::class);
+        foreach ([$user, $other] as $owner) {
+            $service->materializeForUser($owner->user_id, CarbonImmutable::parse('2026-11-16'));
+        }
+        $ids = RecurringOccurrence::query()->where('schedule_id', $s1->schedule_id)->orderBy('occurrence_id')->pluck('occurrence_id')->all();
+        $foreign = RecurringOccurrence::query()->where('schedule_id', $s3->schedule_id)->value('occurrence_id');
+        $snapshot = static fn () => array_map(static fn ($table) => DB::table($table)->orderByRaw('1')->get()->toArray(), ['recurring_schedules', 'recurring_occurrences', 'transactions', 'accounts']);
+        $before = $snapshot();
+        $url = match ($scenario) {
+            'list' => '/api/v1/recurring-schedules?sort=schedule_id&direction=asc',
+            'show' => '/api/v1/recurring-schedules/'.$s1->schedule_id,
+            'foreignSchedule' => '/api/v1/recurring-schedules/'.$s3->schedule_id,
+            'filter' => '/api/v1/recurring-occurrences?schedule_id='.$s1->schedule_id.'&sort=occurrence_id&direction=asc',
+            'foreignOccurrence' => '/api/v1/recurring-occurrences/'.$foreign,
+        };
+        $response = $this->withToken($token)->getJson($url);
+        if (in_array($scenario, ['foreignSchedule', 'foreignOccurrence'], true)) {
+            $response->assertNotFound();
+            $this->assertNull($response->json('data'));
+        } else {
+            $response->assertOk();
+            if ($scenario === 'list') {
+                $response->assertJsonPath('data.pagination.total', 2);
+                $this->assertSame([$s1->schedule_id, $s2->schedule_id], array_column($response->json('data.schedules'), 'schedule_id'));
+            } elseif ($scenario === 'show') {
+                $response->assertJsonPath('data.schedule.schedule_id', $s1->schedule_id)->assertJsonPath('data.schedule.name', $s1->name)->assertJsonPath('data.schedule.frequency', 'DAILY')->assertJsonPath('data.schedule.account_id', $s1->account_id);
+                $this->assertEquals(100000, $response->json('data.schedule.amount'));
+            } else {
+                $this->assertSame($ids, array_column($response->json('data.occurrences'), 'occurrence_id'));
+            }
+        }
+        $this->assertEquals($before, $snapshot());
+    }
+
+    public static function recReadCases(): array
+    {
+        return [
+            'TC-IT-REC-504' => ['list'],
+            'TC-IT-REC-557' => ['show'],
+            'TC-IT-REC-560' => ['foreignSchedule'],
+            'TC-IT-REC-579' => ['filter'],
+            'TC-IT-REC-646' => ['foreignOccurrence'],
+        ];
+    }
+
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
     {
         $this->app['auth']->forgetGuards();
