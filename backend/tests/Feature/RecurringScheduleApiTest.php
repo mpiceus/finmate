@@ -1334,6 +1334,88 @@ class RecurringScheduleApiTest extends TestCase
         ];
     }
 
+
+    public function test_TC_IT_REC_765_revoked_token(): void
+    {
+        [$user, $token] = $this->userWithToken();
+        $this->recSeedSchedule($user, 'DAILY', '2026-11-15');
+        $user->tokens()->delete();
+        $before = DB::table('recurring_schedules')->get()->toArray();
+        $this->app['auth']->forgetGuards();
+        $response = $this->withToken($token)->getJson('/api/v1/recurring-schedules')->assertUnauthorized();
+        $this->assertNull($response->json('data.schedules'));
+        $this->assertEquals($before, DB::table('recurring_schedules')->get()->toArray());
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recResumeEndCases')]
+    public function test_rec_resume_end(string $date, array $expected): void
+    {
+        $this->travelToLocal('2026-11-01');
+        config(['finmate.recurring_forecast_days' => 30]);
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '1000000');
+        $category = $this->category($user, 'EXPENSE');
+        $id = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $this->schedulePayload($account, $category, ['frequency' => 'DAILY', 'start_date' => '2026-11-01', 'end_date' => '2026-11-25', 'amount' => '100000']))->assertCreated()->json('data.schedule.schedule_id');
+        $this->travelToLocal('2026-11-15');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/recurring-schedules/{$id}/pause")->assertOk();
+        $this->travelToLocal($date);
+        $this->app['auth']->forgetGuards();
+        $response = $this->withToken($token)->postJson("/api/v1/recurring-schedules/{$id}/resume");
+        if ($expected !== []) {
+            $response->assertOk();
+        }
+        $rows = RecurringOccurrence::query()->where('schedule_id', $id)->whereDate('occurrence_date', '>', '2026-11-15')->where('status', 'PENDING')->orderBy('occurrence_date')->get();
+        $this->assertSame($expected, $rows->map(fn ($row) => $row->occurrence_date->toDateString())->all());
+        $this->assertSame(0, RecurringOccurrence::query()->where('schedule_id', $id)->whereDate('occurrence_date', '>', '2026-11-25')->count());
+        $this->assertEquals(1000000, app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance);
+    }
+
+    public static function recResumeEndCases(): array
+    {
+        return [
+            'TC-IT-REC-496' => ['2026-11-24', ['2026-11-24', '2026-11-25']],
+            'TC-IT-REC-497' => ['2026-11-25', ['2026-11-25']],
+            'TC-IT-REC-498' => ['2026-11-26', []],
+            'TC-IT-REC-499' => ['2026-12-25', []],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recBacklogReadCases')]
+    public function test_rec_backlog_read(bool $materialize): void
+    {
+        $this->travelToLocal('2026-11-01');
+        config(['finmate.recurring_forecast_days' => 1]);
+        [$user, $token] = $this->userWithToken();
+        $schedule = $this->recSeedSchedule($user, 'DAILY', '2026-11-01');
+        $this->travelToLocal('2026-11-15');
+        $snapshot = static fn () => array_map(static fn ($table) => DB::table($table)->orderByRaw('1')->get()->toArray(), ['recurring_schedules', 'recurring_occurrences', 'transactions', 'accounts']);
+        $get = function () use ($token, $schedule, $snapshot) {
+            $before = $snapshot();
+            $this->app['auth']->forgetGuards();
+            $response = $this->withToken($token)->getJson('/api/v1/recurring-occurrences?schedule_id='.$schedule->schedule_id.'&per_page=100')->assertOk()->json('data');
+            $this->assertEquals($before, $snapshot());
+            return $response;
+        };
+        $before = $get();
+        if ($materialize) {
+            $this->app['auth']->forgetGuards();
+            $this->withToken($token)->postJson('/api/v1/recurring-occurrences/materialization')->assertOk();
+            $after = $get();
+            $this->assertSame(1, collect($after['occurrences'])->where('occurrence_date', '2026-11-15')->count());
+        } else {
+            $this->assertEquals($before, $get());
+        }
+    }
+
+    public static function recBacklogReadCases(): array
+    {
+        return [
+            'TC-IT-REC-656' => [true],
+            'TC-IT-REC-657' => [false],
+        ];
+    }
+
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
     {
         $this->app['auth']->forgetGuards();
