@@ -122,6 +122,10 @@ class AuthApiTest extends TestCase
 
         $first = $this->postJson('/api/v1/auth/google', ['id_token' => 'signed-id-token'])
             ->assertOk()->assertJsonPath('data.user.has_password', false);
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('personal_access_tokens', 1);
+        $this->assertDatabaseCount('accounts', 1);
+        $this->assertDatabaseCount('categories', 57);
         $second = $this->postJson('/api/v1/auth/google', ['id_token' => 'signed-id-token'])
             ->assertOk()->assertJsonPath('data.user.has_password', false);
 
@@ -321,6 +325,15 @@ class AuthApiTest extends TestCase
         $this->app->instance(GoogleIdTokenVerifier::class, $verifier);
         $this->postJson('/api/v1/auth/google', ['id_token' => str_repeat('x', 8192)])
             ->assertOk()->assertJsonPath('data.user.email', 'boundary@example.com');
+    }
+
+    public function test_tc_it_aut_058(): void
+    {
+        User::factory()->create(['email' => 'google@example.com', 'password_hash' => null, 'google_id' => 'google-sub']);
+        $before = DB::table('personal_access_tokens')->count();
+        $this->postJson('/api/v1/auth/login', ['email' => 'google@example.com', 'password' => 'FinMate123!'])
+            ->assertUnauthorized();
+        $this->assertDatabaseCount('personal_access_tokens', $before);
     }
 
     private function fakeGoogleIdentity(GoogleIdentity $identity): void
