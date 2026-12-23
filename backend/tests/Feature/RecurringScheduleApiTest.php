@@ -1471,6 +1471,70 @@ class RecurringScheduleApiTest extends TestCase
         ];
     }
 
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recRollbackCases')]
+    public function test_rec_fault_rollback(string $scenario): void
+    {
+        $this->travelToLocal('2026-11-01');
+        config(['finmate.recurring_forecast_days' => 30]);
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '1000000');
+        $category = $this->category($user, 'EXPENSE');
+        $id = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $this->schedulePayload($account, $category, ['frequency' => 'DAILY', 'start_date' => '2026-11-01', 'amount' => '100000']))->assertCreated()->json('data.schedule.schedule_id');
+        $this->travelToLocal('2026-11-15');
+        $schedule = RecurringSchedule::query()->findOrFail($id);
+        $occurrence = RecurringOccurrence::query()->where('schedule_id', $id)->whereDate('occurrence_date', '2026-11-15')->firstOrFail();
+        $service = app(\App\Services\RecurringScheduleService::class);
+        if ($scenario === 'resume') {
+            $service->pause($user, $schedule);
+            $this->travelToLocal('2026-11-20');
+        }
+        $snapshot = static fn () => array_map(static fn ($table) => DB::table($table)->orderByRaw('1')->get()->toArray(), ['recurring_schedules', 'recurring_occurrences', 'recurring_schedule_pauses', 'transactions', 'accounts']);
+        $before = $snapshot();
+        $armed = true;
+        $hit = false;
+        DB::listen(function (QueryExecuted $query) use (&$armed, &$hit, $scenario): void {
+            if (! $armed) {
+                return;
+            }
+            $sql = strtolower($query->sql);
+            $match = match ($scenario) {
+                'confirm' => str_contains($sql, 'insert into "transactions"'),
+                'edit' => str_contains($sql, 'update "recurring_occurrences"') && str_contains($sql, 'snapshot_amount'),
+                'resume' => str_contains($sql, 'update "recurring_schedule_pauses"') && str_contains($sql, 'resumed_at'),
+            };
+            if ($match) {
+                $hit = true;
+                $armed = false;
+                throw new \RuntimeException('REC injected failure after SQL write');
+            }
+        });
+        try {
+            match ($scenario) {
+                'confirm' => app(\App\Services\TransactionService::class)->confirmOccurrence($user, $occurrence->occurrence_id, []),
+                'edit' => $service->update($user, $schedule, ['amount' => '200000']),
+                'resume' => $service->resume($user, $schedule),
+            };
+            $this->fail('Expected injected failure');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame('REC injected failure after SQL write', $exception->getMessage());
+        } finally {
+            $armed = false;
+        }
+        $this->assertTrue($hit, 'Fault injection must reach the intended SQL write');
+        $this->assertEquals($before, $snapshot());
+        $this->assertEquals(1000000, app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance);
+    }
+
+    public static function recRollbackCases(): array
+    {
+        return [
+            'TC-IT-REC-228' => ['confirm'],
+            'TC-IT-REC-407' => ['edit'],
+            'TC-IT-REC-489' => ['resume'],
+        ];
+    }
+
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
     {
         $this->app['auth']->forgetGuards();
