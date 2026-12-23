@@ -913,3 +913,8 @@ Evidence: [log](https://github.com/mpiceus/finmate/actions/runs/51271139690/job/
 | COND-BUD-150 | FR-BUD-08, FR-BUD-11, BR-BUD-14 | TC-IT-BUD-048 | Một phần | Chưa có S; không tính đủ mọi mức |
 
 123 TC (15 UT, 108 IT), 150 điều kiện: 91 đầy đủ, 46 một phần, 13 chưa bao phủ; 5 characterization ngoài coverage. NOT RUN toàn bộ.
+
+
+## REC — Truy vết thực thi
+
+Xem bảng từng mã TC tại [kết quả REC](11-test-cases.md#rec--kết-quả-thực-thi-backend-23122026). 230/242 mã có script, 12 NOT RUN (NC-05); 189 PASS theo đối soát script/log, 37 OBSERVED, 4 FAIL (TC-IT-REC-761–764 → [DEF-REC-001](13-defect-report.md)). Chưa đối chiếu JUnit từng dòng. Không thay đổi coverage thiết kế. [Run cuối](https://github.com/mpiceus/finmate/actions/runs/51318943799).
