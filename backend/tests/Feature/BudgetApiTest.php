@@ -204,4 +204,65 @@ class BudgetApiTest extends TestCase
             $response->assertJsonPath('data.summary.remaining_amount', $remaining);
         }
     }
+
+    public function test_tc_it_bud_069(): void
+    {
+        \Carbon\CarbonImmutable::setTestNow(\Carbon\CarbonImmutable::parse('2026-12-22 12:00:00','Asia/Ho_Chi_Minh'));
+        try {
+            [$u,$token]=$this->userWithToken();
+            $a=$this->account($u,'10000000.00'); $c=$this->category($u,'EXPENSE');
+            $id=$this->withToken($token)->postJson('/api/v1/budgets',$this->payload(['limit_amount'=>'5000000.00','start_date'=>'2026-12-01','end_date'=>'2026-12-31']))->assertCreated()->json('data.budget.budget_id');
+            $txn=$this->postExpense($token,$a,$c,'500000.00','2026-12-10 12:00:00')->assertCreated()->json('data.transaction.transaction_id');
+            $steps=[
+                [null,'500000.00','4500000.00','10.00','NORMAL','450000.00'],
+                [['amount'=>'4500000.00'],'4500000.00','500000.00','90.00','WARNING','50000.00'],
+                [['amount'=>'200000.00'],'200000.00','4800000.00','4.00','NORMAL','480000.00'],
+                [['transaction_date'=>'2026-11-30 12:00:00'],'0.00','5000000.00','0.00','NORMAL','500000.00'],
+                [['transaction_date'=>'2026-12-10 12:00:00'],'200000.00','4800000.00','4.00','NORMAL','480000.00'],
+                ['delete','0.00','5000000.00','0.00','NORMAL','500000.00'],
+            ];
+            foreach($steps as [$change,$spent,$remaining,$usage,$warning,$daily]){
+                $this->app['auth']->forgetGuards();
+                if($change==='delete') $this->withToken($token)->deleteJson("/api/v1/transactions/{$txn}")->assertNoContent();
+                elseif($change!==null) $this->withToken($token)->patchJson("/api/v1/transactions/{$txn}",$change)->assertOk();
+                $this->app['auth']->forgetGuards();
+                $this->withToken($token)->getJson("/api/v1/budgets/{$id}/summary")->assertOk()->assertJsonPath('data.summary.spent_amount',$spent)->assertJsonPath('data.summary.remaining_amount',$remaining)->assertJsonPath('data.summary.usage_percentage',$usage)->assertJsonPath('data.summary.warning_status',$warning)->assertJsonPath('data.summary.daily_spending_capacity',$daily);
+            }
+        } finally { \Carbon\CarbonImmutable::setTestNow(); }
+    }
+
+    public function test_tc_it_bud_071(): void
+    {
+        \Carbon\CarbonImmutable::setTestNow(\Carbon\CarbonImmutable::parse('2026-12-22 12:00:00','Asia/Ho_Chi_Minh'));
+        try {
+            [$u,$token]=$this->userWithToken();
+            $a=$this->account($u,'10000000.00'); $c=$this->category($u,'EXPENSE');
+            $id=$this->withToken($token)->postJson('/api/v1/budgets',$this->payload(['limit_amount'=>'5000000.00','start_date'=>'2026-12-01','end_date'=>'2026-12-31']))->assertCreated()->json('data.budget.budget_id');
+            $this->app['auth']->forgetGuards();
+            $schedule=$this->withToken($token)->postJson('/api/v1/recurring-schedules',['account_id'=>$a->account_id,'category_id'=>$c->category_id,'name'=>'Recurring','transaction_type'=>'EXPENSE','amount'=>'100000.00','frequency'=>'MONTHLY','start_date'=>'2026-12-15'])->assertCreated()->json('data.schedule.schedule_id');
+            $occ=DB::table('recurring_occurrences')->where('schedule_id',$schedule)->value('occurrence_id');
+            $this->assertNotNull($occ);
+            $this->app['auth']->forgetGuards();
+            $this->withToken($token)->getJson("/api/v1/budgets/{$id}/summary")->assertOk()->assertJsonPath('data.summary.spent_amount','0.00')->assertJsonPath('data.summary.remaining_effective_budget','5000000.00');
+            $this->app['auth']->forgetGuards();
+            $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occ}/confirmation",['transaction_date'=>'2026-12-15 12:00:00'])->assertCreated();
+            for($i=0;$i<2;$i++){
+                $this->app['auth']->forgetGuards();
+                $this->withToken($token)->getJson("/api/v1/budgets/{$id}/summary")->assertOk()->assertJsonPath('data.summary.spent_amount','100000.00')->assertJsonPath('data.summary.remaining_effective_budget','4900000.00');
+            }
+        } finally { \Carbon\CarbonImmutable::setTestNow(); }
+    }
+
+    public function test_tc_it_bud_106(): void
+    {
+        \Carbon\CarbonImmutable::setTestNow(\Carbon\CarbonImmutable::parse('2026-12-22 12:00:00','Asia/Ho_Chi_Minh'));
+        try {
+            [$u,$token]=$this->userWithToken();
+            $a=$this->account($u,'7000000000000.00'); $b=$this->account($u,'7000000000000.00'); $c=$this->category($u,'EXPENSE');
+            $id=$this->withToken($token)->postJson('/api/v1/budgets',$this->payload(['limit_amount'=>'9999999999999.99','start_date'=>'2026-12-01','end_date'=>'2026-12-31']))->assertCreated()->json('data.budget.budget_id');
+            foreach([$a,$b] as $account) $this->postExpense($token,$account,$c,'6000000000000.00','2026-12-10 12:00:00')->assertCreated();
+            $this->app['auth']->forgetGuards();
+            $this->withToken($token)->getJson("/api/v1/budgets/{$id}/summary")->assertOk()->assertJsonPath('data.summary.spent_amount','12000000000000.00')->assertJsonPath('data.summary.remaining_amount','-2000000000000.01')->assertJsonPath('data.summary.usage_percentage','120.00')->assertJsonPath('data.summary.warning_status','EXCEEDED')->assertJsonPath('data.summary.daily_spending_capacity','-200000000000.00');
+        } finally { \Carbon\CarbonImmutable::setTestNow(); }
+    }
 }
