@@ -263,4 +263,162 @@ class UserProfileApiTest extends TestCase
                 ->assertExactJson(['success' => false, 'message' => 'Method not allowed.']);
         }
     }
+
+    public function test_tc_it_aut_051(): void
+    {
+        $user = User::factory()->create(['full_name' => 'Old Name']);
+        $name = 'A';
+        $this->withToken($user->createToken('test')->plainTextToken)
+            ->patchJson('/api/v1/users/me', ['full_name' => $name])
+            ->assertOk()->assertJsonPath('data.user.full_name', $name);
+        $this->assertSame($name, $user->fresh()->full_name);
+    }
+
+    public function test_tc_it_aut_052(): void
+    {
+        $user = User::factory()->create(['full_name' => 'Old Name']);
+        $name = str_repeat('A', 100);
+        $this->withToken($user->createToken('test')->plainTextToken)
+            ->patchJson('/api/v1/users/me', ['full_name' => $name])
+            ->assertOk()->assertJsonPath('data.user.full_name', $name);
+        $this->assertSame($name, $user->fresh()->full_name);
+    }
+
+    public function test_tc_it_aut_053(): void
+    {
+        $user = User::factory()->create(['full_name' => 'Old Name']);
+        $name = str_repeat('A', 101);
+        $this->withToken($user->createToken('test')->plainTextToken)
+            ->patchJson('/api/v1/users/me', ['full_name' => $name])
+            ->assertUnprocessable()->assertJsonValidationErrors('full_name');
+        $this->assertSame('Old Name', $user->fresh()->full_name);
+    }
+
+    public function test_tc_it_aut_054(): void
+    {
+        $user = User::factory()->create(['full_name' => 'Old Name']);
+        $name = '';
+        $this->withToken($user->createToken('test')->plainTextToken)
+            ->patchJson('/api/v1/users/me', ['full_name' => $name])
+            ->assertUnprocessable()->assertJsonValidationErrors('full_name');
+        $this->assertSame('Old Name', $user->fresh()->full_name);
+    }
+
+    public function test_tc_it_aut_055(): void
+    {
+        $user = User::factory()->create(['full_name' => 'Old Name']);
+        $name = 123;
+        $this->withToken($user->createToken('test')->plainTextToken)
+            ->patchJson('/api/v1/users/me', ['full_name' => $name])
+            ->assertUnprocessable()->assertJsonValidationErrors('full_name');
+        $this->assertSame('Old Name', $user->fresh()->full_name);
+    }
+
+    public function test_tc_it_aut_044(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $token = $user->createToken('test');
+        $payload = ['current_password' => 'FinMate123!', 'password' => 'NewPassword456!', 'password_confirmation' => 'NewPassword456!'];
+        unset($payload['current_password']);
+        $this->withToken($token->plainTextToken)->patchJson('/api/v1/users/me/password', $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('current_password');
+        $this->assertTrue(Hash::check('FinMate123!', $user->fresh()->password_hash));
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $token->accessToken->getKey()]);
+    }
+
+    public function test_tc_it_aut_045(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $token = $user->createToken('test');
+        $payload = ['current_password' => 'FinMate123!', 'password' => 'NewPassword456!', 'password_confirmation' => 'NewPassword456!'];
+        $payload['current_password'] = 12345678;
+        $this->withToken($token->plainTextToken)->patchJson('/api/v1/users/me/password', $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('current_password');
+        $this->assertTrue(Hash::check('FinMate123!', $user->fresh()->password_hash));
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $token->accessToken->getKey()]);
+    }
+
+    public function test_tc_it_aut_046(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $token = $user->createToken('test');
+        $payload = ['current_password' => 'FinMate123!', 'password' => 'NewPassword456!', 'password_confirmation' => 'NewPassword456!'];
+        $payload['password'] = $payload['password_confirmation'] = 'Abcd123';
+        $this->withToken($token->plainTextToken)->patchJson('/api/v1/users/me/password', $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->assertTrue(Hash::check('FinMate123!', $user->fresh()->password_hash));
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $token->accessToken->getKey()]);
+    }
+
+    public function test_tc_it_aut_047(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $token = $user->createToken('test');
+        $payload = ['current_password' => 'FinMate123!', 'password' => 'NewPassword456!', 'password_confirmation' => 'NewPassword456!'];
+        unset($payload['password']);
+        $this->withToken($token->plainTextToken)->patchJson('/api/v1/users/me/password', $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->assertTrue(Hash::check('FinMate123!', $user->fresh()->password_hash));
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $token->accessToken->getKey()]);
+    }
+
+    public function test_tc_it_aut_056(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $token = $user->createToken('test');
+        $payload = ['current_password' => 'FinMate123!', 'password' => 'NewPassword456!', 'password_confirmation' => 'NewPassword456!'];
+        unset($payload['password_confirmation']);
+        $this->withToken($token->plainTextToken)->patchJson('/api/v1/users/me/password', $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->assertTrue(Hash::check('FinMate123!', $user->fresh()->password_hash));
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $token->accessToken->getKey()]);
+    }
+
+    public function test_tc_it_aut_057(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $token = $user->createToken('test');
+        $payload = ['current_password' => 'FinMate123!', 'password' => 'NewPassword456!', 'password_confirmation' => 'NewPassword456!'];
+        $payload['password_confirmation'] = 'Other123';
+        $this->withToken($token->plainTextToken)->patchJson('/api/v1/users/me/password', $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->assertTrue(Hash::check('FinMate123!', $user->fresh()->password_hash));
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $token->accessToken->getKey()]);
+    }
+
+    public function test_tc_it_aut_068(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $token = $user->createToken('test');
+        $payload = ['current_password' => 'FinMate123!', 'password' => 'NewPassword456!', 'password_confirmation' => 'NewPassword456!'];
+        $payload['current_password'] = '';
+        $this->withToken($token->plainTextToken)->patchJson('/api/v1/users/me/password', $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('current_password');
+        $this->assertTrue(Hash::check('FinMate123!', $user->fresh()->password_hash));
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $token->accessToken->getKey()]);
+    }
+
+    public function test_tc_it_aut_069(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $token = $user->createToken('test');
+        $payload = ['current_password' => 'FinMate123!', 'password' => 'NewPassword456!', 'password_confirmation' => 'NewPassword456!'];
+        $payload['password'] = '';
+        $this->withToken($token->plainTextToken)->patchJson('/api/v1/users/me/password', $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->assertTrue(Hash::check('FinMate123!', $user->fresh()->password_hash));
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $token->accessToken->getKey()]);
+    }
+
+    public function test_tc_it_aut_070(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $token = $user->createToken('test');
+        $payload = ['current_password' => 'FinMate123!', 'password' => 'NewPassword456!', 'password_confirmation' => 'NewPassword456!'];
+        $payload['password'] = $payload['password_confirmation'] = 12345678;
+        $this->withToken($token->plainTextToken)->patchJson('/api/v1/users/me/password', $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->assertTrue(Hash::check('FinMate123!', $user->fresh()->password_hash));
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $token->accessToken->getKey()]);
+    }
 }
