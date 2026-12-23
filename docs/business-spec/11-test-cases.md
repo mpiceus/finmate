@@ -33,6 +33,8 @@ Sử dụng phân vùng tương đương, giá trị biên, bảng quyết đị
 
 Không sử dụng các lý do trên để loại bỏ máy móc ca Core. Điều kiện được TC module khác bao phủ phải tham chiếu ID TC đó, không tính là chưa bao phủ.
 
+Mọi nghi vấn phát hiện khi rà soát mã nguồn phải có TC kiểm chứng hoặc tham chiếu TC hiện có; ghi vị trí source, căn cứ expected và ưu tiên theo rủi ro. Không loại bỏ TC nghi vấn để giảm số lượng; nếu đặc tả chưa rõ, ghi characterization và không kết luận BUG khi chưa xác nhận căn cứ.
+
 ## Quy trình bàn giao và thực thi
 
 Hoàn thiện từng module: thiết kế TC, loại trùng, đối chiếu test hiện có, cập nhật RTM, duyệt và commit tài liệu trước khi bàn giao module cho session thực thi. Các module có thể thực hiện song song sau khi bàn giao. Tài liệu trên docs/business-spec; PHPUnit và cấu hình kiểm thử trên testing/backend; không sửa hoặc merge vào feature phục vụ demo. Session thực thi đọc bản tài liệu đã duyệt, chạy baseline trước khi thêm test mới, dùng DB kiểm thử cô lập và GitHub Actions; không kiểm thử phá hoại trên production/Render. Ghi nhận kết quả và bằng chứng thực tế, lập bug khi xác nhận sai lệch; không tự sửa logic sản phẩm. Các thay đổi đặc tả hoặc expected cần được duyệt riêng.
@@ -350,6 +352,230 @@ UT gọi prepareForValidation của StoreAccountRequest hoặc UpdateAccountRequ
 | TC-IT-ACC-155 | BR-ACC-12 | I/FUN | — | initial 1000, reserved 800, không txn; patch initial 500 | Fixture risk; thực hiện thao tác; kiểm tra response/DB | characterization: nếu thành công available=-300 shortfall=300 | P1 | EP/WB |
 | TC-IT-ACC-156 | BR-ACC-05 | I/FUN | — | A=1000; thu 10 trước t, 20 tại t, 40 sau t; đồng bộ PHP/DB | Fixture risk; thực hiện thao tác; kiểm tra response/DB | tại t current=1030, summary nhất quán | P1 | EP/WB |
 | TC-IT-ACC-157 | BR-ACC-06 | I/FUN | — | hai nguồn 6000000000000 mỗi nguồn | Fixture risk; thực hiện thao tác; kiểm tra response/DB | characterization: ghi response và khả năng biểu diễn tổng 12000000000000; không mất dữ liệu | P1 | EP/WB |
+
+
+## CAT — Bộ bàn giao backend (33 UT, 181 IT)
+
+Fixture độc lập A/B, token Sanctum thật; reset guard giữa request. create POST /api/v1/categories mặc định category_name Ăn uống cá nhân, category_type EXPENSE, icon food, need_type ESSENTIAL, parent_category_id null. patch PATCH /api/v1/categories/{id}, danh mục ACTIVE của A; name/icon/need/type/status là các trường category_name/icon/need_type/category_type/status. hierarchy cây A→B→C cùng chủ và loại, thêm gốc khác khi cần; create hoặc patch theo mô tả. unique tạo trước danh mục tên Ăn uống trong phạm vi nêu, thử tạo/rename/reparent cùng tên; parent-risk tạo cây có trạng thái nêu. concurrent dùng hai kết nối độc lập, fixture committed, barrier và kiểm tra DB cuối; không transaction bao ngoài. status dùng DELETE để ngừng, PATCH status ACTIVE để kích hoạt, GET detail kiểm tra availability. txn dùng nguồn ACTIVE 1000, giao dịch 100, payload hợp lệ theo TXN; báo cáo cùng kỳ có giao dịch chi 100. list GET /api/v1/categories với 105 danh mục A, đủ loại/trạng thái, tree=false; tree fixture theo mô tả, GET tree=true trừ khi nêu khác. security dùng endpoint theo thao tác, token thật hoặc token lỗi. Mọi 422 kiểm tra trường lỗi; mọi từ chối kiểm tra DB không đổi; thành công kiểm tra response, ID, DB. UT activeParentPath dùng Eloquent Collection keyed by ID trong bộ nhớ, A→B→C và D nhánh khác; FormRequest gọi prepareForValidation không DB. Không chạy production.
+
+CAT-01/02: expected nghiệp vụ đã trao đổi nhưng BR-CAT-10–15/DC-CAT-10 chưa có trong đặc tả hiện tại; giữ TC kiểm chứng, chưa kết luận FAIL nghiệp vụ cho đến khi xác nhận căn cứ. CAT-03/04: kiểm chứng đồng thời và cây lọc, characterization nếu chưa có quy tắc. Tái sử dụng 9 methods CategoryApiTest; không coi là PASS trước thực thi. COND-CAT-034 chờ System Test. Các biến thể boolean yes/no/on/off và tổ hợp trạng thái dư thừa NC-05. Các TC liên module tham chiếu lại tại TXN/RPT.
+
+| TC | Yêu cầu | Mức/loại | Condition | Dữ liệu | Bước | Expected | Ưu tiên | Kỹ thuật |
+|---|---|---|---|---|---|---|---|---|
+| TC-UT-CAT-001 | BR-CAT-06 | U/FUN | — | A ACTIVE gốc | Gọi activeParentPath với fixture UT | [] | P2 | EP/WB |
+| TC-UT-CAT-002 | BR-CAT-06 | U/FUN | — | A INACTIVE | Gọi activeParentPath với fixture UT | null | P2 | EP/WB |
+| TC-UT-CAT-003 | BR-CAT-06 | U/FUN | — | B ACTIVE dưới A ACTIVE | Gọi activeParentPath với fixture UT | [A] | P2 | EP/WB |
+| TC-UT-CAT-004 | BR-CAT-06 | U/FUN | — | C ACTIVE dưới B,A ACTIVE | Gọi activeParentPath với fixture UT | [A,B] | P2 | EP/WB |
+| TC-UT-CAT-005 | BR-CAT-06 | U/FUN | — | C INACTIVE | Gọi activeParentPath với fixture UT | null | P2 | EP/WB |
+| TC-UT-CAT-006 | BR-CAT-06 | U/FUN | — | B INACTIVE, C ACTIVE | Gọi activeParentPath với fixture UT | null | P2 | EP/WB |
+| TC-UT-CAT-007 | BR-CAT-06 | U/FUN | — | A INACTIVE, B,C ACTIVE | Gọi activeParentPath với fixture UT | null | P2 | EP/WB |
+| TC-UT-CAT-008 | BR-CAT-06 | U/FUN | — | D nhánh khác INACTIVE; kiểm tra C | Gọi activeParentPath với fixture UT | [A,B] | P2 | EP/WB |
+| TC-UT-CAT-009 | BR-CAT-06 | U/FUN | — | A ACTIVE có con | Gọi activeParentPath với fixture UT | [] | P2 | EP/WB |
+| TC-UT-CAT-010 | BR-CAT-06 | U/FUN | — | ID không tồn tại | Gọi activeParentPath với fixture UT | null | P2 | EP/WB |
+| TC-UT-CAT-011 | BR-CAT-06 | U/FUN | — | cha thiếu trong collection | Gọi activeParentPath với fixture UT | null | P2 | EP/WB |
+| TC-UT-CAT-012 | BR-CAT-06 | U/FUN | — | A tự tham chiếu | Gọi activeParentPath với fixture UT | null | P2 | EP/WB |
+| TC-UT-CAT-013 | BR-CAT-06 | U/FUN | — | A→B→A | Gọi activeParentPath với fixture UT | null | P2 | EP/WB |
+| TC-UT-CAT-014 | BR-CAT-06 | U/FUN | — | A→B→C→A | Gọi activeParentPath với fixture UT | null | P2 | EP/WB |
+| TC-UT-CAT-015 | BR-CAT-06 | U/FUN | — | collection rỗng | Gọi activeParentPath với fixture UT | null | P2 | EP/WB |
+| TC-UT-CAT-016 | DC-CAT-01 | U/FUN | — | name ' Ăn uống ' | Gọi StoreCategoryRequest với fixture UT | Ăn uống | P2 | EP/WB |
+| TC-UT-CAT-017 | DC-CAT-03 | U/FUN | — | icon ' food ' | Gọi StoreCategoryRequest với fixture UT | food | P2 | EP/WB |
+| TC-UT-CAT-018 | DC-CAT-01 | U/FUN | — | name số | Gọi StoreCategoryRequest với fixture UT | giữ số | P2 | EP/WB |
+| TC-UT-CAT-019 | DC-CAT-03 | U/FUN | — | icon số | Gọi StoreCategoryRequest với fixture UT | giữ số | P2 | EP/WB |
+| TC-UT-CAT-020 | DC-CAT-03 | U/FUN | — | icon null | Gọi StoreCategoryRequest với fixture UT | null | P2 | EP/WB |
+| TC-UT-CAT-021 | DC-CAT-01 | U/FUN | — | name ' Ăn uống ' | Gọi UpdateCategoryRequest với fixture UT | Ăn uống | P2 | EP/WB |
+| TC-UT-CAT-022 | DC-CAT-03 | U/FUN | — | icon ' food ' | Gọi UpdateCategoryRequest với fixture UT | food | P2 | EP/WB |
+| TC-UT-CAT-023 | DC-CAT-01 | U/FUN | — | name số | Gọi UpdateCategoryRequest với fixture UT | giữ số | P2 | EP/WB |
+| TC-UT-CAT-024 | DC-CAT-03 | U/FUN | — | icon số | Gọi UpdateCategoryRequest với fixture UT | giữ số | P2 | EP/WB |
+| TC-UT-CAT-025 | DC-CAT-03 | U/FUN | — | icon null | Gọi UpdateCategoryRequest với fixture UT | null | P2 | EP/WB |
+| TC-UT-CAT-026 | FR-CAT-06 | U/FUN | — | true | Gọi IndexCategoryRequest với fixture UT | true | P2 | EP/WB |
+| TC-UT-CAT-027 | FR-CAT-06 | U/FUN | — | false | Gọi IndexCategoryRequest với fixture UT | false | P2 | EP/WB |
+| TC-UT-CAT-028 | FR-CAT-06 | U/FUN | — | 'true' | Gọi IndexCategoryRequest với fixture UT | true | P2 | EP/WB |
+| TC-UT-CAT-029 | FR-CAT-06 | U/FUN | — | 'false' | Gọi IndexCategoryRequest với fixture UT | false | P2 | EP/WB |
+| TC-UT-CAT-030 | FR-CAT-06 | U/FUN | — | '1' | Gọi IndexCategoryRequest với fixture UT | true | P2 | EP/WB |
+| TC-UT-CAT-031 | FR-CAT-06 | U/FUN | — | '0' | Gọi IndexCategoryRequest với fixture UT | false | P2 | EP/WB |
+| TC-UT-CAT-032 | FR-CAT-06 | U/FUN | — | 'abc' | Gọi IndexCategoryRequest với fixture UT | null | P2 | EP/WB |
+| TC-UT-CAT-033 | FR-CAT-06 | U/FUN | — | thiếu tree | Gọi IndexCategoryRequest với fixture UT | không bổ sung | P2 | EP/WB |
+| TC-IT-CAT-001 | FR-CAT-01, BR-CAT-01 | I/FUN | COND-CAT-002 | login lại hai lần | Fixture default; thực hiện thao tác; kiểm tra response/DB | số lượng và ID danh mục không đổi | P2 | EP/WB |
+| TC-IT-CAT-002 | FR-CAT-01, BR-CAT-01 | I/FUN | COND-CAT-003 | đăng ký A và B | Fixture default; thực hiện thao tác; kiểm tra response/DB | mỗi bộ đúng chủ, đủ thu chi | P1 | EP/WB |
+| TC-IT-CAT-003 | BR-CAT-01 | I/FUN | — | ngừng một danh mục mặc định | Fixture default; thực hiện thao tác; kiểm tra response/DB | 57 bản ghi giữ nguyên, một INACTIVE | P2 | EP/WB |
+| TC-IT-CAT-004 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | I/FUN | COND-CAT-004 | name A | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201 | P2 | EP/WB |
+| TC-IT-CAT-005 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | I/FUN | COND-CAT-005 | name 100 ký tự | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201 | P2 | EP/WB |
+| TC-IT-CAT-006 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | I/FUN | COND-CAT-006 | thiếu name | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-007 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | I/FUN | COND-CAT-007 | name rỗng | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-008 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | I/FUN | COND-CAT-008 | name 101 ký tự | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-009 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | I/FUN | COND-CAT-009 | name số 123 | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-010 | DC-CAT-01 | I/FUN | — | name toàn khoảng trắng | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-011 | DC-CAT-01 | I/FUN | — | name ' Ăn uống ' | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201; lưu Ăn uống | P2 | EP/WB |
+| TC-IT-CAT-012 | FR-CAT-02, FR-CAT-03, BR-CAT-02, DC-CAT-02, FR-CAT-02, FR-CAT-04, BR-CAT-05, DC-CAT-07 | I/FUN | COND-CAT-010, COND-CAT-035 | type INCOME, need=null | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201 | P2 | EP/WB |
+| TC-IT-CAT-013 | FR-CAT-02, FR-CAT-03, BR-CAT-02, DC-CAT-02, FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/FUN | COND-CAT-011, COND-CAT-025 | type EXPENSE, parent=null | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201 | P2 | EP/WB |
+| TC-IT-CAT-014 | FR-CAT-02, FR-CAT-03, BR-CAT-02, DC-CAT-02 | I/FUN | COND-CAT-012 | thiếu type | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-015 | FR-CAT-02, FR-CAT-03, BR-CAT-02, DC-CAT-02 | I/FUN | COND-CAT-013 | type TRANSFER | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-016 | FR-CAT-02, FR-CAT-03, BR-CAT-02, DC-CAT-02 | I/FUN | COND-CAT-014 | type INVALID | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-017 | FR-CAT-02, FR-CAT-03, DC-CAT-03 | I/FUN | COND-CAT-015 | bỏ icon | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201 | P2 | EP/WB |
+| TC-IT-CAT-018 | FR-CAT-02, FR-CAT-03, DC-CAT-03 | I/FUN | COND-CAT-015 | icon null | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201 | P2 | EP/WB |
+| TC-IT-CAT-019 | FR-CAT-02, FR-CAT-03, DC-CAT-03 | I/FUN | COND-CAT-016 | icon 100 ký tự | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201 | P2 | EP/WB |
+| TC-IT-CAT-020 | FR-CAT-02, FR-CAT-03, DC-CAT-03 | I/FUN | COND-CAT-017 | icon 101 ký tự | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-021 | FR-CAT-02, FR-CAT-03, DC-CAT-03 | I/FUN | COND-CAT-018 | icon số | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-022 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | I/FUN | COND-CAT-019 | need REQUIRED | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201 | P2 | EP/WB |
+| TC-IT-CAT-023 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | I/FUN | COND-CAT-020 | need ESSENTIAL | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201 | P2 | EP/WB |
+| TC-IT-CAT-024 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | I/FUN | COND-CAT-021 | need WANT | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201 | P2 | EP/WB |
+| TC-IT-CAT-025 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | I/FUN | COND-CAT-022 | need null | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201 | P2 | EP/WB |
+| TC-IT-CAT-026 | DC-CAT-04 | I/FUN | — | bỏ need | Fixture create; thực hiện thao tác; kiểm tra response/DB | 201; null | P2 | EP/WB |
+| TC-IT-CAT-027 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | I/FUN | COND-CAT-023 | need INVALID | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-028 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | I/FUN | COND-CAT-024 | need số | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-029 | FR-CAT-02, FR-CAT-04, BR-CAT-05, DC-CAT-07 | I/FUN | COND-CAT-036 | INCOME need REQUIRED | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-030 | FR-CAT-02, FR-CAT-04, BR-CAT-05, DC-CAT-07 | I/FUN | COND-CAT-036 | INCOME need ESSENTIAL | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-031 | FR-CAT-02, FR-CAT-04, BR-CAT-05, DC-CAT-07 | I/FUN | COND-CAT-036 | INCOME need WANT | Fixture create; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-032 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/FUN | COND-CAT-026 | tạo con cùng chủ cùng loại | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 201 | P2 | EP/WB |
+| TC-IT-CAT-033 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/FUN | COND-CAT-027 | tạo con dưới cha B | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 422 | P1 | EP/WB |
+| TC-IT-CAT-034 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/FUN | COND-CAT-028 | EXPENSE dưới INCOME | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-035 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/FUN | COND-CAT-029 | cha không tồn tại | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-036 | DC-CAT-05 | I/FUN | — | cha ID 0 | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-037 | DC-CAT-05 | I/FUN | — | cha ID -1 | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-038 | DC-CAT-05 | I/FUN | — | cha ID 1.5 | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-039 | DC-CAT-05 | I/FUN | — | cha ID abc | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-040 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/FUN | COND-CAT-032 | tạo lần lượt cấp 3 và 4 | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 201 mỗi lần; đúng liên kết | P2 | EP/WB |
+| TC-IT-CAT-041 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/FUN | COND-CAT-030 | patch cha thành chính nó | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-042 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/FUN | COND-CAT-031 | patch cha thành con trực tiếp | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-043 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/FUN | COND-CAT-031 | patch cha thành cháu | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-044 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/FUN | COND-CAT-033 | chuyển nhánh sang gốc khác | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 200; giữ quan hệ con | P2 | EP/WB |
+| TC-IT-CAT-045 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/FUN | COND-CAT-027 | patch cha khác chủ | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 422 | P1 | EP/WB |
+| TC-IT-CAT-046 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/FUN | COND-CAT-028 | patch cha khác loại | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-047 | BR-CAT-09 | I/FUN | — | patch parent=null | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 200; thành gốc | P2 | EP/WB |
+| TC-IT-CAT-048 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/FUN | COND-CAT-029 | patch cha không tồn tại | Fixture hierarchy; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-049 | Nghi vấn CAT-01; quy tắc duy nhất đã trao đổi, chưa đồng bộ BR/DC | I/FUN | — | hai gốc cùng tên loại chủ | Fixture unique; thực hiện thao tác; kiểm tra response/DB | từ chối bản ghi thứ hai | P1 | EP/WB |
+| TC-IT-CAT-050 | Nghi vấn CAT-01; quy tắc duy nhất đã trao đổi, chưa đồng bộ BR/DC | I/FUN | — | hai con cùng tên cùng cha | Fixture unique; thực hiện thao tác; kiểm tra response/DB | từ chối | P1 | EP/WB |
+| TC-IT-CAT-051 | Nghi vấn CAT-01; quy tắc duy nhất đã trao đổi, chưa đồng bộ BR/DC | I/FUN | — | khác hoa thường | Fixture unique; thực hiện thao tác; kiểm tra response/DB | từ chối | P1 | EP/WB |
+| TC-IT-CAT-052 | Nghi vấn CAT-01; quy tắc duy nhất đã trao đổi, chưa đồng bộ BR/DC | I/FUN | — | khác khoảng trắng đầu cuối | Fixture unique; thực hiện thao tác; kiểm tra response/DB | từ chối | P1 | EP/WB |
+| TC-IT-CAT-053 | Nghi vấn CAT-01; quy tắc duy nhất đã trao đổi, chưa đồng bộ BR/DC | I/FUN | — | trùng tên INACTIVE | Fixture unique; thực hiện thao tác; kiểm tra response/DB | từ chối | P1 | EP/WB |
+| TC-IT-CAT-054 | Nghi vấn CAT-01; quy tắc duy nhất đã trao đổi, chưa đồng bộ BR/DC | I/FUN | — | cùng tên khác cha | Fixture unique; thực hiện thao tác; kiểm tra response/DB | chấp nhận | P1 | EP/WB |
+| TC-IT-CAT-055 | Nghi vấn CAT-01; quy tắc duy nhất đã trao đổi, chưa đồng bộ BR/DC | I/FUN | — | cùng tên khác loại | Fixture unique; thực hiện thao tác; kiểm tra response/DB | chấp nhận | P1 | EP/WB |
+| TC-IT-CAT-056 | Nghi vấn CAT-01; quy tắc duy nhất đã trao đổi, chưa đồng bộ BR/DC | I/FUN | — | cùng tên khác user | Fixture unique; thực hiện thao tác; kiểm tra response/DB | chấp nhận | P1 | EP/WB |
+| TC-IT-CAT-057 | Nghi vấn CAT-01; quy tắc duy nhất đã trao đổi, chưa đồng bộ BR/DC | I/FUN | — | rename trùng | Fixture unique; thực hiện thao tác; kiểm tra response/DB | từ chối | P1 | EP/WB |
+| TC-IT-CAT-058 | Nghi vấn CAT-01; quy tắc duy nhất đã trao đổi, chưa đồng bộ BR/DC | I/FUN | — | reparent gây trùng | Fixture unique; thực hiện thao tác; kiểm tra response/DB | từ chối | P1 | EP/WB |
+| TC-IT-CAT-059 | Nghi vấn CAT-01; quy tắc duy nhất đã trao đổi, chưa đồng bộ BR/DC | I/FUN | — | giữ tên chính nó | Fixture unique; thực hiện thao tác; kiểm tra response/DB | chấp nhận | P1 | EP/WB |
+| TC-IT-CAT-060 | Nghi vấn CAT-01; quy tắc duy nhất đã trao đổi, chưa đồng bộ BR/DC | I/FUN | — | hai create đồng thời cùng tên | Fixture unique; thực hiện thao tác; kiểm tra response/DB | chỉ một bản ghi | P1 | EP/WB |
+| TC-IT-CAT-061 | Nghi vấn CAT-02; quy tắc cha khả dụng chưa đồng bộ BR/DC | I/FUN | — | tạo con dưới cha INACTIVE | Fixture parent-risk; thực hiện thao tác; kiểm tra response/DB | từ chối | P1 | EP/WB |
+| TC-IT-CAT-062 | Nghi vấn CAT-02; quy tắc cha khả dụng chưa đồng bộ BR/DC | I/FUN | — | tạo con dưới cha ACTIVE ông INACTIVE | Fixture parent-risk; thực hiện thao tác; kiểm tra response/DB | từ chối | P1 | EP/WB |
+| TC-IT-CAT-063 | Nghi vấn CAT-02; quy tắc cha khả dụng chưa đồng bộ BR/DC | I/FUN | — | reparent sang cha INACTIVE | Fixture parent-risk; thực hiện thao tác; kiểm tra response/DB | từ chối | P1 | EP/WB |
+| TC-IT-CAT-064 | Nghi vấn CAT-02; quy tắc cha khả dụng chưa đồng bộ BR/DC | I/FUN | — | reparent sang cha ACTIVE tổ tiên INACTIVE | Fixture parent-risk; thực hiện thao tác; kiểm tra response/DB | từ chối | P1 | EP/WB |
+| TC-IT-CAT-065 | Nghi vấn CAT-02; quy tắc cha khả dụng chưa đồng bộ BR/DC | I/FUN | — | reactivate toàn tổ tiên rồi tạo con | Fixture parent-risk; thực hiện thao tác; kiểm tra response/DB | chấp nhận | P1 | EP/WB |
+| TC-IT-CAT-066 | Nghi vấn CAT-02; quy tắc cha khả dụng chưa đồng bộ BR/DC | I/FUN | — | rename con dưới cha INACTIVE, không đổi cha | Fixture parent-risk; thực hiện thao tác; kiểm tra response/DB | chấp nhận; vẫn unavailable | P1 | EP/WB |
+| TC-IT-CAT-067 | CAT-03; characterization | I/REL | — | ngừng cha đồng thời tạo con | Fixture concurrent; thực hiện thao tác; kiểm tra response/DB | kết quả tương ứng một thứ tự hợp lệ | P1 | EP/WB |
+| TC-IT-CAT-068 | CAT-03; characterization | I/REL | — | ngừng cha đồng thời reparent | Fixture concurrent; thực hiện thao tác; kiểm tra response/DB | kết quả tương ứng một thứ tự hợp lệ | P1 | EP/WB |
+| TC-IT-CAT-069 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/REL | COND-CAT-031 | A thành con B đồng thời B thành con A | Fixture concurrent; thực hiện thao tác; kiểm tra response/DB | không chu trình | P1 | EP/WB |
+| TC-IT-CAT-070 | BR-CAT-06, NFR-REL-04 | I/REL | — | ngừng danh mục đồng thời tạo giao dịch | Fixture concurrent; thực hiện thao tác; kiểm tra response/DB | kết quả nhất quán thứ tự, không mất dữ liệu | P1 | EP/WB |
+| TC-IT-CAT-071 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | I/FUN | COND-CAT-004 | name 1 ký tự | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 200 | P2 | EP/WB |
+| TC-IT-CAT-072 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | I/FUN | COND-CAT-005 | name 100 ký tự | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 200 | P2 | EP/WB |
+| TC-IT-CAT-073 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | I/FUN | COND-CAT-008 | name 101 ký tự | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-074 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | I/FUN | COND-CAT-007 | name rỗng | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-075 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | I/FUN | COND-CAT-009 | name số | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-076 | FR-CAT-02, FR-CAT-03, DC-CAT-03 | I/FUN | COND-CAT-016 | icon 100 ký tự | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 200 | P2 | EP/WB |
+| TC-IT-CAT-077 | FR-CAT-02, FR-CAT-03, DC-CAT-03 | I/FUN | COND-CAT-017 | icon 101 ký tự | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-078 | FR-CAT-02, FR-CAT-03, DC-CAT-03 | I/FUN | COND-CAT-018 | icon số | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-079 | FR-CAT-02, FR-CAT-03, DC-CAT-03 | I/FUN | COND-CAT-015 | icon null | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 200; null | P2 | EP/WB |
+| TC-IT-CAT-080 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | I/FUN | COND-CAT-019 | need REQUIRED | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 200 | P2 | EP/WB |
+| TC-IT-CAT-081 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | I/FUN | COND-CAT-020 | need ESSENTIAL | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 200 | P2 | EP/WB |
+| TC-IT-CAT-082 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | I/FUN | COND-CAT-021 | need WANT | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 200 | P2 | EP/WB |
+| TC-IT-CAT-083 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | I/FUN | COND-CAT-022 | need null | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 200 | P2 | EP/WB |
+| TC-IT-CAT-084 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | I/FUN | COND-CAT-023 | need INVALID | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-085 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | I/FUN | COND-CAT-024 | need số | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-086 | FR-CAT-04, BR-CAT-08, DC-CAT-08 | I/FUN | COND-CAT-038 | EXPENSE đổi INCOME | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-087 | FR-CAT-04, BR-CAT-08, DC-CAT-08 | I/FUN | COND-CAT-038 | INCOME đổi EXPENSE | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-088 | FR-CAT-02, FR-CAT-04, BR-CAT-05, DC-CAT-07 | I/FUN | COND-CAT-036 | INCOME gán need ESSENTIAL | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-089 | DC-CAT-09 | I/FUN | — | status INVALID | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-090 | NFR-SEC-06 | I/FUN | — | user_id B | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-091 | NFR-SEC-06 | I/FUN | — | category_id khác | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-092 | FR-CAT-04, BR-CAT-08, DC-CAT-08 | I/FUN | COND-CAT-037 | name mới và icon mới | Fixture patch; thực hiện thao tác; kiểm tra response/DB | 200; lưu cả hai | P2 | EP/WB |
+| TC-IT-CAT-093 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-039 | ngừng chưa có txn | Fixture status; thực hiện thao tác; kiểm tra response/DB | 204; INACTIVE, còn bản ghi | P2 | EP/WB |
+| TC-IT-CAT-094 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-039 | ngừng có txn; đọc lại txn | Fixture status; thực hiện thao tác; kiểm tra response/DB | 204; giữ ID, số tiền, phân loại lịch sử | P2 | EP/WB |
+| TC-IT-CAT-095 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-040 | ngừng A | Fixture status; thực hiện thao tác; kiểm tra response/DB | A INACTIVE; B,C ACTIVE unavailable | P2 | EP/WB |
+| TC-IT-CAT-096 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-040 | ngừng B | Fixture status; thực hiện thao tác; kiểm tra response/DB | A available; B,C unavailable | P2 | EP/WB |
+| TC-IT-CAT-097 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-040 | ngừng C | Fixture status; thực hiện thao tác; kiểm tra response/DB | A,B available | P2 | EP/WB |
+| TC-IT-CAT-098 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-040 | reactivate A khi B,C ACTIVE | Fixture status; thực hiện thao tác; kiểm tra response/DB | cả ba available | P2 | EP/WB |
+| TC-IT-CAT-099 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-040 | reactivate A khi B INACTIVE | Fixture status; thực hiện thao tác; kiểm tra response/DB | A available; B,C unavailable | P2 | EP/WB |
+| TC-IT-CAT-100 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-040 | reactivate B khi A INACTIVE | Fixture status; thực hiện thao tác; kiểm tra response/DB | B ACTIVE unavailable | P2 | EP/WB |
+| TC-IT-CAT-101 | BR-CAT-07; characterization | I/FUN | — | ngừng lại INACTIVE | Fixture status; thực hiện thao tác; kiểm tra response/DB | 204; giữ bản ghi | P2 | EP/WB |
+| TC-IT-CAT-102 | DC-CAT-09; characterization | I/FUN | — | reactivate ACTIVE | Fixture status; thực hiện thao tác; kiểm tra response/DB | 200; giữ trạng thái | P2 | EP/WB |
+| TC-IT-CAT-103 | FR-CAT-06, FR-CAT-07, BR-CAT-03, BR-CAT-09 | I/FUN | COND-CAT-043 | GET INACTIVE | Fixture status; thực hiện thao tác; kiểm tra response/DB | 200; unavailable | P2 | EP/WB |
+| TC-IT-CAT-104 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | I/FUN | COND-CAT-033 | chuyển C sang cha khả dụng | Fixture status; thực hiện thao tác; kiểm tra response/DB | 200; available | P2 | EP/WB |
+| TC-IT-CAT-105 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-041 | thu với INCOME khả dụng | Fixture txn; thực hiện thao tác; kiểm tra response/DB | thành công; số dư 1100 | P2 | EP/WB |
+| TC-IT-CAT-106 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-040 | chi với EXPENSE khả dụng | Fixture txn; thực hiện thao tác; kiểm tra response/DB | thành công; số dư 900 | P2 | EP/WB |
+| TC-IT-CAT-107 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-040 | chi với danh mục cha có con | Fixture txn; thực hiện thao tác; kiểm tra response/DB | thành công; số dư 900 | P2 | EP/WB |
+| TC-IT-CAT-108 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-040 | chi với danh mục cấp 3 | Fixture txn; thực hiện thao tác; kiểm tra response/DB | thành công; số dư 900 | P2 | EP/WB |
+| TC-IT-CAT-109 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-041 | thu với EXPENSE | Fixture txn; thực hiện thao tác; kiểm tra response/DB | từ chối | P2 | EP/WB |
+| TC-IT-CAT-110 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-041 | chi với INCOME | Fixture txn; thực hiện thao tác; kiểm tra response/DB | từ chối | P2 | EP/WB |
+| TC-IT-CAT-111 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-040 | chi với INACTIVE | Fixture txn; thực hiện thao tác; kiểm tra response/DB | từ chối | P2 | EP/WB |
+| TC-IT-CAT-112 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-040 | chi với ACTIVE dưới cha INACTIVE | Fixture txn; thực hiện thao tác; kiểm tra response/DB | từ chối | P2 | EP/WB |
+| TC-IT-CAT-113 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-040 | chi với ACTIVE dưới ông INACTIVE | Fixture txn; thực hiện thao tác; kiểm tra response/DB | từ chối | P2 | EP/WB |
+| TC-IT-CAT-114 | BR-CAT-03, NFR-SEC-02 | I/FUN | — | chi với danh mục B | Fixture txn; thực hiện thao tác; kiểm tra response/DB | từ chối | P2 | EP/WB |
+| TC-IT-CAT-115 | BR-CAT-06 | I/FUN | — | chi với ID không tồn tại | Fixture txn; thực hiện thao tác; kiểm tra response/DB | từ chối | P2 | EP/WB |
+| TC-IT-CAT-116 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-040 | chi sau reactivate toàn tổ tiên | Fixture txn; thực hiện thao tác; kiểm tra response/DB | thành công; số dư 900 | P2 | EP/WB |
+| TC-IT-CAT-117 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-040 | patch txn sang danh mục unavailable | Fixture txn; thực hiện thao tác; kiểm tra response/DB | từ chối; txn cũ không đổi | P2 | EP/WB |
+| TC-IT-CAT-118 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-039 | rename danh mục đã có txn | Fixture txn; thực hiện thao tác; kiểm tra response/DB | giữ ID, số tiền, lịch sử | P2 | EP/WB |
+| TC-IT-CAT-119 | FR-CAT-05, BR-CAT-06, BR-CAT-07, DC-CAT-09, NFR-REL-04 | I/FUN | COND-CAT-039 | báo cáo sau ngừng | Fixture txn; thực hiện thao tác; kiểm tra response/DB | chi lịch sử 100 vẫn được tính | P2 | EP/WB |
+| TC-IT-CAT-120 | FR-CAT-06, FR-CAT-07, BR-CAT-03, BR-CAT-09 | I/FUN | COND-CAT-042 | một gốc rồi thêm gốc và nhánh | Fixture tree; thực hiện thao tác; kiểm tra response/DB | đúng cây từng lần | P2 | EP/WB |
+| TC-IT-CAT-121 | FR-CAT-06, FR-CAT-07, BR-CAT-03, BR-CAT-09 | I/FUN | COND-CAT-042 | cây bốn cấp | Fixture tree; thực hiện thao tác; kiểm tra response/DB | đủ cấp, không mất ID | P2 | EP/WB |
+| TC-IT-CAT-122 | FR-CAT-06, FR-CAT-07, BR-CAT-03, BR-CAT-09 | I/FUN | COND-CAT-042 | nhánh INACTIVE | Fixture tree; thực hiện thao tác; kiểm tra response/DB | đúng status và availability | P2 | EP/WB |
+| TC-IT-CAT-123 | FR-CAT-06, FR-CAT-07, BR-CAT-03, BR-CAT-09 | I/FUN | COND-CAT-043 | GET chi tiết con | Fixture tree; thực hiện thao tác; kiểm tra response/DB | đúng cha, loại, status | P2 | EP/WB |
+| TC-IT-CAT-124 | FR-CAT-06, FR-CAT-07, BR-CAT-03, BR-CAT-09 | I/FUN | COND-CAT-042 | cây rỗng | Fixture tree; thực hiện thao tác; kiểm tra response/DB | rỗng | P2 | EP/WB |
+| TC-IT-CAT-125 | FR-CAT-06, FR-CAT-07, BR-CAT-03, BR-CAT-09 | I/FUN | COND-CAT-042 | tree=false | Fixture tree; thực hiện thao tác; kiểm tra response/DB | phẳng, pagination | P2 | EP/WB |
+| TC-IT-CAT-126 | FR-CAT-06, FR-CAT-07, BR-CAT-03, BR-CAT-09 | I/FUN | COND-CAT-042 | tree=true | Fixture tree; thực hiện thao tác; kiểm tra response/DB | children, không pagination | P2 | EP/WB |
+| TC-IT-CAT-127 | FR-CAT-06 | I/FUN | — | tree=abc | Fixture tree; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-128 | CAT-04; characterization | I/FUN | — | tree=true status=ACTIVE cha INACTIVE | Fixture tree; thực hiện thao tác; kiểm tra response/DB | ghi nhận con lên gốc kết quả; giữ parent ID, unavailable | P2 | EP/WB |
+| TC-IT-CAT-129 | CAT-04; characterization | I/FUN | — | tree=true parent_id=A | Fixture tree; thực hiện thao tác; kiểm tra response/DB | ghi nhận con trực tiếp, giữ parent ID | P2 | EP/WB |
+| TC-IT-CAT-130 | CAT-04; characterization | I/FUN | — | tree=true per_page=1 | Fixture tree; thực hiện thao tác; kiểm tra response/DB | ghi nhận bỏ qua pagination | P2 | EP/WB |
+| TC-IT-CAT-131 | FR-CAT-06, DC-COM-04, FR-CAT-06, DC-COM-05 | I/FUN | COND-CAT-045, COND-CAT-051 | bỏ page/per_page/sort/direction | Fixture list; thực hiện thao tác; kiểm tra response/DB | page1, 15 records, tên tăng | P2 | EP/WB |
+| TC-IT-CAT-132 | FR-CAT-06, DC-COM-04 | I/FUN | COND-CAT-046 | page=1 | Fixture list; thực hiện thao tác; kiểm tra response/DB | 200 | P2 | EP/WB |
+| TC-IT-CAT-133 | FR-CAT-06, DC-COM-04 | I/FUN | COND-CAT-047 | page=0 | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-134 | FR-CAT-06, DC-COM-04 | I/FUN | COND-CAT-048 | page=-1 | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-135 | FR-CAT-06, DC-COM-04 | I/FUN | COND-CAT-049 | page=1.5 | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-136 | FR-CAT-06, DC-COM-04 | I/FUN | COND-CAT-050 | page=abc | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-137 | FR-CAT-06, DC-COM-05 | I/FUN | COND-CAT-052 | per_page=1 | Fixture list; thực hiện thao tác; kiểm tra response/DB | 1 record | P2 | EP/WB |
+| TC-IT-CAT-138 | FR-CAT-06, DC-COM-05 | I/FUN | COND-CAT-053 | per_page=50 | Fixture list; thực hiện thao tác; kiểm tra response/DB | 50 records | P2 | EP/WB |
+| TC-IT-CAT-139 | FR-CAT-06, DC-COM-05 | I/FUN | COND-CAT-054 | per_page=100 | Fixture list; thực hiện thao tác; kiểm tra response/DB | 100 records | P2 | EP/WB |
+| TC-IT-CAT-140 | FR-CAT-06, DC-COM-05 | I/FUN | COND-CAT-055 | per_page=0 | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-141 | FR-CAT-06, DC-COM-05 | I/FUN | COND-CAT-056 | per_page=-1 | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-142 | FR-CAT-06, DC-COM-05 | I/FUN | COND-CAT-057 | per_page=101 | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-143 | FR-CAT-06, DC-COM-05 | I/FUN | COND-CAT-058 | per_page=1.5 | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-144 | FR-CAT-06, DC-COM-05 | I/FUN | COND-CAT-059 | per_page=abc | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-145 | FR-CAT-06, DC-COM-04, DC-COM-05 | I/FUN | COND-CAT-060 | page1 và 2 per_page50 | Fixture list; thực hiện thao tác; kiểm tra response/DB | không trùng ID | P2 | EP/WB |
+| TC-IT-CAT-146 | FR-CAT-06, DC-COM-04, DC-COM-05 | I/FUN | COND-CAT-061 | page4 per_page50 | Fixture list; thực hiện thao tác; kiểm tra response/DB | rỗng | P2 | EP/WB |
+| TC-IT-CAT-147 | DC-COM-05 | I/FUN | — | page3 per_page50 | Fixture list; thực hiện thao tác; kiểm tra response/DB | 5 records total105 | P2 | EP/WB |
+| TC-IT-CAT-148 | DC-COM-04 | I/FUN | — | nhiều giá trị sort bằng nhau | Fixture list; thực hiện thao tác; kiểm tra response/DB | ổn định, không trùng/mất ID | P2 | EP/WB |
+| TC-IT-CAT-149 | FR-CAT-06 | I/FUN | — | type=INCOME | Fixture list; thực hiện thao tác; kiểm tra response/DB | chỉ INCOME | P2 | EP/WB |
+| TC-IT-CAT-150 | FR-CAT-06 | I/FUN | — | type=EXPENSE | Fixture list; thực hiện thao tác; kiểm tra response/DB | chỉ EXPENSE | P2 | EP/WB |
+| TC-IT-CAT-151 | FR-CAT-06 | I/FUN | — | type=TRANSFER | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-152 | FR-CAT-06 | I/FUN | — | status=ACTIVE | Fixture list; thực hiện thao tác; kiểm tra response/DB | chỉ ACTIVE, gồm con unavailable | P2 | EP/WB |
+| TC-IT-CAT-153 | FR-CAT-06 | I/FUN | — | status=INACTIVE | Fixture list; thực hiện thao tác; kiểm tra response/DB | chỉ INACTIVE | P2 | EP/WB |
+| TC-IT-CAT-154 | FR-CAT-06 | I/FUN | — | status=INVALID | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-155 | FR-CAT-06 | I/FUN | — | parent_id=A | Fixture list; thực hiện thao tác; kiểm tra response/DB | chỉ con trực tiếp | P2 | EP/WB |
+| TC-IT-CAT-156 | FR-CAT-06 | I/FUN | — | parent_id null (query rỗng chuẩn hóa null) | Fixture list; thực hiện thao tác; kiểm tra response/DB | chỉ gốc | P2 | EP/WB |
+| TC-IT-CAT-157 | FR-CAT-06 | I/FUN | — | parent_id không tồn tại | Fixture list; thực hiện thao tác; kiểm tra response/DB | rỗng | P2 | EP/WB |
+| TC-IT-CAT-158 | FR-CAT-06 | I/FUN | — | parent_id=0 | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-159 | FR-CAT-06 | I/FUN | — | parent_id=abc | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-160 | FR-CAT-06 | I/FUN | — | type=EXPENSE&status=ACTIVE | Fixture list; thực hiện thao tác; kiểm tra response/DB | thỏa cả hai | P2 | EP/WB |
+| TC-IT-CAT-161 | FR-CAT-06 | I/FUN | — | sort=category_name&direction=asc | Fixture list; thực hiện thao tác; kiểm tra response/DB | tên tăng | P2 | EP/WB |
+| TC-IT-CAT-162 | FR-CAT-06 | I/FUN | — | sort=category_name&direction=desc | Fixture list; thực hiện thao tác; kiểm tra response/DB | tên giảm | P2 | EP/WB |
+| TC-IT-CAT-163 | FR-CAT-06 | I/FUN | — | sort=category_id&direction=desc | Fixture list; thực hiện thao tác; kiểm tra response/DB | ID giảm | P2 | EP/WB |
+| TC-IT-CAT-164 | FR-CAT-06 | I/FUN | — | sort=category_type | Fixture list; thực hiện thao tác; kiểm tra response/DB | loại tăng | P2 | EP/WB |
+| TC-IT-CAT-165 | FR-CAT-06 | I/FUN | — | sort=status | Fixture list; thực hiện thao tác; kiểm tra response/DB | status tăng | P2 | EP/WB |
+| TC-IT-CAT-166 | FR-CAT-06 | I/FUN | — | sort=INVALID | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-167 | FR-CAT-06 | I/FUN | — | direction=INVALID | Fixture list; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-168 | FR-CAT-06, FR-CAT-07, BR-CAT-03, BR-CAT-09 | I/SEC | COND-CAT-044 | A GET list và tree có danh mục B | Fixture security; thực hiện thao tác; kiểm tra response/DB | không chứa B | P1 | EP/WB |
+| TC-IT-CAT-169 | FR-CAT-06, FR-CAT-07, BR-CAT-03, BR-CAT-09 | I/SEC | COND-CAT-044 | A GET detail B | Fixture security; thực hiện thao tác; kiểm tra response/DB | 404 | P1 | EP/WB |
+| TC-IT-CAT-170 | NFR-SEC-02 | I/SEC | — | A PATCH B | Fixture security; thực hiện thao tác; kiểm tra response/DB | 404; không đổi | P2 | EP/WB |
+| TC-IT-CAT-171 | NFR-SEC-02 | I/SEC | — | A DELETE B | Fixture security; thực hiện thao tác; kiểm tra response/DB | 404; không đổi | P2 | EP/WB |
+| TC-IT-CAT-172 | FR-CAT-02, DC-COM-02, NFR-SEC-06 | I/SEC | COND-CAT-062 | POST user_id B | Fixture security; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-173 | FR-CAT-02, DC-COM-06, NFR-SEC-06 | I/SEC | COND-CAT-063 | POST status INACTIVE | Fixture security; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-174 | FR-CAT-02, DC-COM-03, NFR-SEC-06 | I/SEC | COND-CAT-064 | POST category_id tự gán | Fixture security; thực hiện thao tác; kiểm tra response/DB | 422 | P2 | EP/WB |
+| TC-IT-CAT-175 | FR-CAT-06, NFR-SEC-01, NFR-SEC-05 | I/SEC | COND-CAT-065 | GET list không token | Fixture security; thực hiện thao tác; kiểm tra response/DB | 401 | P1 | EP/WB |
+| TC-IT-CAT-176 | FR-CAT-06, NFR-SEC-01, NFR-SEC-05 | I/SEC | COND-CAT-066 | GET list token sai | Fixture security; thực hiện thao tác; kiểm tra response/DB | 401 | P1 | EP/WB |
+| TC-IT-CAT-177 | FR-CAT-06, NFR-SEC-01, NFR-SEC-05 | I/SEC | COND-CAT-067 | GET list token thu hồi | Fixture security; thực hiện thao tác; kiểm tra response/DB | 401 | P1 | EP/WB |
+| TC-IT-CAT-178 | NFR-SEC-01 | I/SEC | — | POST không token | Fixture security; thực hiện thao tác; kiểm tra response/DB | 401 | P2 | EP/WB |
+| TC-IT-CAT-179 | NFR-SEC-01 | I/SEC | — | PATCH không token | Fixture security; thực hiện thao tác; kiểm tra response/DB | 401 | P2 | EP/WB |
+| TC-IT-CAT-180 | NFR-SEC-01 | I/SEC | — | DELETE không token | Fixture security; thực hiện thao tác; kiểm tra response/DB | 401 | P2 | EP/WB |
+| TC-IT-CAT-181 | NFR-SEC-01 | I/SEC | — | GET detail không token | Fixture security; thực hiện thao tác; kiểm tra response/DB | 401 | P2 | EP/WB |
 
 ## Lần thực thi
 
