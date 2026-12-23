@@ -1277,11 +1277,11 @@ Giới hạn: chưa xác nhận độ bao phủ ngữ nghĩa tuyệt đối ho�
 | FR | 105 | 11 | 94 |
 | BR | 148 | 3 | 145 |
 | DC | 97 | 0 | 97 |
-| NFR | 54 | 0 | 54 |
+| NFR | 46 | 0 | 46 |
 | RSK | 69 | 0 | 69 |
-| Tổng | 473 | 14 | 459 |
+| Tổng | 465 | 14 | 451 |
 
-Độ bao phủ tham chiếu trong phạm vi: 459/459. Không đồng nghĩa với độ bao phủ test case hoặc kết quả thực thi.
+Độ bao phủ tham chiếu trong phạm vi: 451/451. Không đồng nghĩa với độ bao phủ test case hoặc kết quả thực thi.
 
 
 ### Rà soát điều kiện có thể dùng chung ca kiểm thử
