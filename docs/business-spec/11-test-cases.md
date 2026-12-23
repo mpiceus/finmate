@@ -159,7 +159,9 @@ UT: mock Google SDK, config client_id test-client; payload chuẩn sub subject-1
 | TC-IT-AUT-058 | BR-AUT-02 | I/FUN | — | user Google không có hash | Chuẩn bị fixture L; gửi request L; kiểm tra response và DB | 401; không tạo token | P2 | EP/WB |
 | TC-IT-AUT-059 | BR-AUT-05 | I/FUN | — | user Google không có hash | Chuẩn bị fixture W; gửi request W; kiểm tra response và DB | 422 current_password | P2 | EP/WB |
 | TC-IT-AUT-060 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04 | I/FUN | COND-AUT-003 | email đã tồn tại viết hoa | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 email | P2 | EP/WB |
-| TC-IT-AUT-061 | DC-AUT-02 | I/FUN | — | email hợp lệ dài 255 ký tự | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 201 | P2 | BVA |
+| TC-IT-AUT-061 | DC-AUT-02 | I/FUN | — | email hợp lệ dài 254 ký tự | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 201 | P2 | BVA |
+| TC-IT-AUT-072 | DC-AUT-02 | I/FUN | — | email hợp lệ dài 253 ký tự | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 201 | P2 | BVA |
+| TC-IT-AUT-073 | DC-AUT-02 | I/FUN | — | email ASCII dài 255 ký tự | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 email | P2 | BVA |
 | TC-IT-AUT-062 | DC-AUT-05 | I/FUN | — | password rỗng | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 password | P2 | EP/WB |
 | TC-IT-AUT-063 | DC-AUT-02 | I/FUN | — | bỏ email | Chuẩn bị fixture L; gửi request L; kiểm tra response và DB | 422 email | P2 | EP/WB |
 | TC-IT-AUT-064 | DC-AUT-02 | I/FUN | — | email rỗng | Chuẩn bị fixture L; gửi request L; kiểm tra response và DB | 422 email | P2 | EP/WB |
@@ -699,3 +701,7 @@ Các phương thức có mã TC trực tiếp được ghi nhận theo log tổn
 | 51260242722-1 | TC-IT-AUT-069 | 23/12/2026 | CI PostgreSQL test | a0c0206 | Automatic | Phương thức không báo lỗi; assertion đạt | PASS | [Log](https://github.com/mpiceus/finmate/actions/runs/51260242722/job/158340360732), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51260242722/artifacts/17632590768) | — | test_tc_it_aut_069; kết quả suy từ tổng hợp PHPUnit; ảnh chưa xem trực quan |
 | 51260242722-1 | TC-IT-AUT-070 | 23/12/2026 | CI PostgreSQL test | a0c0206 | Automatic | Phương thức không báo lỗi; assertion đạt | PASS | [Log](https://github.com/mpiceus/finmate/actions/runs/51260242722/job/158340360732), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51260242722/artifacts/17632590768) | — | test_tc_it_aut_070; kết quả suy từ tổng hợp PHPUnit; ảnh chưa xem trực quan |
 | 51260242722-1 | TC-IT-AUT-071 | 23/12/2026 | CI PostgreSQL test | a0c0206 | Automatic | Phương thức không báo lỗi; assertion đạt | PASS | [Log](https://github.com/mpiceus/finmate/actions/runs/51260242722/job/158340360732), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51260242722/artifacts/17632590768) | — | test_tc_it_aut_071; kết quả suy từ tổng hợp PHPUnit; ảnh chưa xem trực quan |
+
+### Điều chỉnh BVA email — 23/12/2026
+
+Theo phê duyệt của người dùng, AUT-061 phiên bản mới kiểm tra 254 ký tự ASCII (expected 201); bổ sung AUT-072 (253, 201), AUT-073 (255, 422); giữ AUT-038 (256, 422). Lý do: điều kiện email hợp lệ độc lập với max:255 của trường. Kết quả FAIL AUT-061 phiên bản 255 được giữ nguyên trong lịch sử, không dùng làm kết quả phiên bản mới. Chờ chạy lại; chưa thay đổi logic sản phẩm hoặc DC-AUT-02. Tổng thiết kế AUT mới 85 TC (12 UT, 73 IT).
