@@ -1694,6 +1694,104 @@ class RecurringScheduleApiTest extends TestCase
         ];
     }
 
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recPauseObservationCases')]
+    public function test_rec_pause_observation(string $scenario): void
+    {
+        $this->travelToLocal('2026-11-15');
+        config(['finmate.recurring_forecast_days' => 30]);
+        [$user, $token] = $this->userWithToken();
+        $schedule = $this->recSeedSchedule($user, 'DAILY', in_array($scenario, ['past', 'pastResume'], true) ? '2026-11-14' : '2026-11-15', match ($scenario) {
+            'today' => '2026-11-15',
+            'past', 'pastResume' => '2026-11-14',
+            'expiredResume' => '2026-11-25',
+            default => null,
+        });
+        $id = $schedule->schedule_id;
+        $account = Account::query()->findOrFail($schedule->account_id);
+        $url = "/api/v1/recurring-schedules/{$id}";
+        $rows = fn () => RecurringOccurrence::query()->where('schedule_id', $id)->orderBy('occurrence_date')->get()->toArray();
+        $post = function ($path) use ($token) {
+            $this->app['auth']->forgetGuards();
+            return $this->withToken($token)->postJson($path);
+        };
+        $observed = [];
+        if (in_array($scenario, ['confirmReopened', 'editReopened', 'expiredResume'], true)) {
+            app(\App\Services\OccurrenceMaterializationService::class)->materializeForUser($user->user_id, CarbonImmutable::parse('2026-11-21', config('finmate.business_timezone')));
+            if ($scenario !== 'expiredResume') {
+                $occ = RecurringOccurrence::query()->where('schedule_id', $id)->whereDate('occurrence_date', '2026-11-21')->value('occurrence_id');
+                $post("/api/v1/recurring-occurrences/{$occ}/skip")->assertOk();
+            }
+        }
+        $observed['before'] = $rows();
+        $observed['pause'] = $post($url.'/pause')->status();
+        if (in_array($scenario, ['confirmReopened', 'editReopened'], true)) {
+            $post("/api/v1/recurring-occurrences/{$occ}/reopen")->assertOk();
+            if ($scenario === 'confirmReopened') {
+                $observed['action'] = $post("/api/v1/recurring-occurrences/{$occ}/confirmation")->status();
+            } else {
+                $this->app['auth']->forgetGuards();
+                $observed['action'] = $this->withToken($token)->patchJson($url, ['amount' => '200000'])->status();
+            }
+        } elseif (in_array($scenario, ['pastResume', 'expiredResume'], true)) {
+            $this->travelToLocal($scenario === 'pastResume' ? '2026-11-20' : '2026-11-26');
+            $observed['resume'] = $post($url.'/resume')->status();
+        }
+        $observed['after'] = $rows();
+        $observed['schedule'] = $schedule->fresh()->toArray();
+        $observed['balance'] = app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance;
+        $observed['transactions'] = Transaction::query()->where('schedule_id', $id)->get()->toArray();
+        if ($scenario !== 'confirmReopened') {
+            $this->assertEmpty($observed['transactions']);
+            $this->assertEquals(1000000, $observed['balance']);
+        }
+        if (in_array($scenario, ['today', 'past', 'pastResume', 'expiredResume'], true)) {
+            $this->assertSame(0, RecurringOccurrence::query()->where('schedule_id', $id)->whereDate('occurrence_date', '>', $schedule->end_date->toDateString())->count());
+        }
+        if (in_array($scenario, ['today', 'past', 'pastResume'], true)) {
+            $this->assertSame(1, RecurringOccurrence::query()->where('schedule_id', $id)->whereDate('occurrence_date', $schedule->end_date->toDateString())->count());
+        }
+        fwrite(STDERR, 'REC pause characterization '.json_encode($observed, JSON_UNESCAPED_UNICODE).PHP_EOL);
+        $this->markTestIncomplete('Characterization: contractual expected not established');
+    }
+
+    public static function recPauseObservationCases(): array
+    {
+        return [
+            'TC-IT-REC-494' => ['confirmReopened'],
+            'TC-IT-REC-495' => ['editReopened'],
+            'TC-IT-REC-500' => ['expiredResume'],
+            'TC-IT-REC-501' => ['today'],
+            'TC-IT-REC-502' => ['past'],
+            'TC-IT-REC-503' => ['pastResume'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recReadObservationCases')]
+    public function test_rec_read_observation(bool $dateFilter): void
+    {
+        $this->travelToLocal('2026-11-15');
+        [$user, $token] = $this->userWithToken();
+        $schedule = $this->recSeedSchedule($user, 'DAILY', '2026-11-14');
+        if ($dateFilter) {
+            app(\App\Services\OccurrenceMaterializationService::class)->materializeForUser($user->user_id, CarbonImmutable::parse('2026-11-16', config('finmate.business_timezone')));
+        }
+        $snapshot = static fn () => array_map(static fn ($table) => DB::table($table)->orderByRaw('1')->get()->toArray(), ['recurring_schedules', 'recurring_occurrences', 'transactions', 'accounts']);
+        $before = $snapshot();
+        $response = $this->withToken($token)->getJson('/api/v1/recurring-occurrences?schedule_id='.$schedule->schedule_id.($dateFilter ? '&date_to=2026-11-15' : ''));
+        $this->assertEquals($before, $snapshot());
+        fwrite(STDERR, 'REC read characterization '.json_encode(['status' => $response->status(), 'data' => $response->json()], JSON_UNESCAPED_UNICODE).PHP_EOL);
+        $this->markTestIncomplete('Characterization: contractual expected not established');
+    }
+
+    public static function recReadObservationCases(): array
+    {
+        return [
+            'TC-IT-REC-593' => [true],
+            'TC-IT-REC-655' => [false],
+        ];
+    }
+
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
     {
         $this->app['auth']->forgetGuards();
