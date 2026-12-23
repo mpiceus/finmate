@@ -637,26 +637,26 @@ Bằng chứng AUT-074: [Log](https://github.com/mpiceus/finmate/actions/runs/51
 | COND-REC-047 | FR-REC-02, BR-REC-01, BR-REC-05, BR-REC-06, NFR-REL-03 | TC-IT-REC-103, TC-UT-REC-024 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
 | COND-REC-048 | FR-REC-02, BR-REC-01, BR-REC-05, BR-REC-06, NFR-REL-03 | TC-IT-REC-107 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-049 | FR-REC-02, BR-REC-01, BR-REC-05, BR-REC-06, NFR-REL-03 | TC-IT-REC-113, TC-IT-REC-114 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
-| COND-REC-050 | FR-REC-02, BR-REC-01, BR-REC-05, BR-REC-06, NFR-REL-03 | TC-IT-REC-121 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
-| COND-REC-051 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-151, TC-IT-REC-157 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
+| COND-REC-050 | FR-REC-02, BR-REC-01, BR-REC-05, BR-REC-06, NFR-REL-03 | TC-IT-REC-121, TC-IT-REC-122 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-051 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-151, TC-IT-REC-157, TC-IT-REC-228 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-052 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-230 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
-| COND-REC-053 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-239 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
-| COND-REC-054 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-207 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
-| COND-REC-055 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-208 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-053 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-239, TC-IT-REC-240 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-054 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-207, TC-IT-REC-261, TC-IT-REC-263 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-055 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-208, TC-IT-REC-260, TC-IT-REC-262 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
 | COND-REC-056 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-194 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
 | COND-REC-057 | FR-REC-03, BR-REC-07, BR-REC-08, DC-REC-09, DC-REC-10, DC-REC-11, NFR-REL-03 | TC-IT-REC-201 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
-| COND-REC-058 | FR-REC-04, FR-REC-05, BR-REC-09, BR-REC-10 | TC-IT-REC-266 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
-| COND-REC-059 | FR-REC-04, FR-REC-05, BR-REC-09, BR-REC-10 | TC-IT-REC-270 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
+| COND-REC-058 | FR-REC-04, FR-REC-05, BR-REC-09, BR-REC-10 | TC-IT-REC-266, TC-IT-REC-274 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
+| COND-REC-059 | FR-REC-04, FR-REC-05, BR-REC-09, BR-REC-10 | TC-IT-REC-270, TC-IT-REC-302, TC-IT-REC-317, TC-IT-REC-318 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-060 | FR-REC-04, FR-REC-05, BR-REC-09, BR-REC-10 | TC-IT-REC-271 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
-| COND-REC-061 | FR-REC-04, FR-REC-05, BR-REC-09, BR-REC-10 | TC-IT-REC-278 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
+| COND-REC-061 | FR-REC-04, FR-REC-05, BR-REC-09, BR-REC-10 | TC-IT-REC-278, TC-IT-REC-315, TC-IT-REC-316, TC-IT-REC-492 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-062 | FR-REC-04, FR-REC-05, BR-REC-09, BR-REC-10 | TC-IT-REC-282 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
-| COND-REC-063 | FR-REC-06, BR-REC-11, BR-REC-16, DC-REC-12 | TC-IT-REC-320, TC-IT-REC-332, TC-IT-REC-333, TC-IT-REC-350, TC-IT-REC-415 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
+| COND-REC-063 | FR-REC-06, BR-REC-11, BR-REC-16, DC-REC-12 | TC-IT-REC-320, TC-IT-REC-332, TC-IT-REC-333, TC-IT-REC-350, TC-IT-REC-415, TC-IT-REC-417, TC-IT-REC-418, TC-IT-REC-420, TC-IT-REC-407 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-064 | FR-REC-06, BR-REC-11, BR-REC-16, DC-REC-12 | TC-IT-REC-344, TC-IT-REC-349, TC-IT-REC-351, TC-IT-REC-419 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-065 | FR-REC-06, BR-REC-11, BR-REC-16, DC-REC-12 | TC-IT-REC-321, TC-IT-REC-416 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-066 | FR-REC-06, BR-REC-11, BR-REC-16, DC-REC-12 | TC-IT-REC-392 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-067 | FR-REC-06, BR-REC-11, BR-REC-16, DC-REC-12 | TC-IT-REC-334 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-068 | FR-REC-07, FR-REC-08, BR-REC-12, BR-REC-13 | TC-IT-REC-427, TC-IT-REC-429 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
-| COND-REC-069 | FR-REC-07, FR-REC-08, BR-REC-12, BR-REC-13 | TC-IT-REC-448 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-069 | FR-REC-07, FR-REC-08, BR-REC-12, BR-REC-13 | TC-IT-REC-448, TC-IT-REC-493 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
 | COND-REC-070 | FR-REC-07, FR-REC-08, BR-REC-12, BR-REC-13 | TC-IT-REC-453, TC-IT-REC-455 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-071 | FR-REC-07, FR-REC-08, BR-REC-12, BR-REC-13 | TC-IT-REC-440 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
 | COND-REC-072 | FR-REC-07, FR-REC-08, BR-REC-12, BR-REC-13 | TC-IT-REC-466 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
@@ -665,11 +665,11 @@ Bằng chứng AUT-074: [Log](https://github.com/mpiceus/finmate/actions/runs/51
 | COND-REC-075 | FR-REC-09, FR-REC-10, FR-REC-11, BR-REC-04, NFR-SEC-02 | TC-IT-REC-579 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-076 | FR-REC-09, FR-REC-10, FR-REC-11, BR-REC-04, NFR-SEC-02 | TC-IT-REC-560 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
 | COND-REC-077 | FR-REC-09, FR-REC-10, FR-REC-11, BR-REC-04, NFR-SEC-02 | TC-IT-REC-646 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
-| COND-REC-078 | FR-REC-03, BR-REC-14 | TC-IT-REC-251 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
+| COND-REC-078 | FR-REC-03, BR-REC-14 | TC-IT-REC-251, TC-IT-REC-255 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-079 | FR-REC-03, BR-REC-14 | TC-IT-REC-253 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-080 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-659 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-081 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-694, TC-IT-REC-695 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
-| COND-REC-082 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-696, TC-IT-REC-698 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
+| COND-REC-082 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-696, TC-IT-REC-698, TC-IT-REC-761, TC-IT-REC-762, TC-IT-REC-763, TC-IT-REC-764 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-083 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-725 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-084 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-672 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-085 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-671 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
@@ -717,13 +717,29 @@ Bằng chứng AUT-074: [Log](https://github.com/mpiceus/finmate/actions/runs/51
 | COND-REC-127 | FR-REC-09, NFR-SEC-01, NFR-SEC-05 | TC-IT-REC-765 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
 | COND-REC-128 | FR-REC-02, BR-REC-01 | TC-IT-REC-105, TC-UT-REC-012, TC-UT-REC-013, TC-UT-REC-014, TC-UT-REC-015, TC-UT-REC-020, TC-UT-REC-027 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
 | COND-REC-129 | FR-REC-02, BR-REC-01 | TC-IT-REC-106, TC-UT-REC-016, TC-UT-REC-017 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
-| COND-REC-130 | FR-REC-02, BR-REC-17 | TC-IT-REC-117 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-130 | FR-REC-02, BR-REC-17 | TC-IT-REC-117, TC-IT-REC-123, TC-IT-REC-656 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
 | COND-REC-131 | FR-REC-07, BR-REC-12 | TC-IT-REC-428, TC-IT-REC-429 | Một phần | Backend đã cụ thể hóa; còn System Test |
-| COND-REC-132 | FR-REC-07, BR-REC-12 | TC-IT-REC-430 | Một phần | Backend đã cụ thể hóa; còn System Test |
-| COND-REC-133 | FR-REC-08, BR-REC-13 | TC-IT-REC-454, TC-IT-REC-455 | Một phần | Backend đã cụ thể hóa; còn System Test |
+| COND-REC-132 | FR-REC-07, BR-REC-12 | TC-IT-REC-430, TC-IT-REC-482 | Một phần | Backend đã cụ thể hóa; còn System Test |
+| COND-REC-133 | FR-REC-08, BR-REC-13 | TC-IT-REC-454, TC-IT-REC-455, TC-IT-REC-489, TC-IT-REC-496, TC-IT-REC-497, TC-IT-REC-498, TC-IT-REC-499 | Một phần | Backend đã cụ thể hóa; còn System Test |
 | COND-REC-134 | FR-REC-06, BR-REC-11 | TC-IT-REC-331, TC-IT-REC-332 | Một phần | Backend đã cụ thể hóa; còn System Test |
-| COND-REC-135 | FR-REC-03, BR-REC-08 | TC-IT-REC-233 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
-| COND-REC-136 | FR-REC-03, BR-REC-07, BR-TXN-25 | TC-IT-REC-221 | Một phần | Backend đã cụ thể hóa; còn System Test |
+| COND-REC-135 | FR-REC-03, BR-REC-08 | TC-IT-REC-233, TC-IT-REC-264, TC-IT-REC-265 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-136 | FR-REC-03, BR-REC-07, BR-TXN-25 | TC-IT-REC-221, TC-IT-REC-188, TC-IT-REC-189, TC-IT-REC-190, TC-IT-REC-192 | Một phần | Backend đã cụ thể hóa; còn System Test |
 | COND-REC-137 | FR-REC-12, BR-REC-15 | TC-IT-REC-699 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
 | COND-REC-138 | FR-REC-13, BR-REC-15 | TC-IT-REC-731 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
 | COND-REC-139 | FR-REC-12, BR-REC-18 | TC-IT-REC-680 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+
+
+### REC — Truy vết bổ sung theo rủi ro và characterization
+
+Các liên kết dưới đây không làm tăng số điều kiện bao phủ. Characterization chưa có oracle đặc tả đầy đủ; không tự kết luận defect. Các ca SEC dùng chung ID REC, không nhân bản.
+
+| Căn cứ | TC | Mục đích |
+|---|---|---|
+| BR-REC-01 / RecurrenceCalculator | TC-UT-REC-029, TC-UT-REC-030 | Characterization / kiểm tra điểm chưa rõ |
+| BR-REC-02,13 / trạng thái hoàn tất | TC-IT-REC-146, TC-IT-REC-147, TC-IT-REC-148, TC-IT-REC-149, TC-IT-REC-150, TC-IT-REC-421, TC-IT-REC-422, TC-IT-REC-423, TC-IT-REC-500, TC-IT-REC-501, TC-IT-REC-502, TC-IT-REC-503 | Characterization / kiểm tra điểm chưa rõ |
+| BR-REC-11 / PATCH không đổi | TC-IT-REC-424, TC-IT-REC-425, TC-IT-REC-426 | Characterization / kiểm tra điểm chưa rõ |
+| BR-REC-07,11 / lịch paused | TC-IT-REC-494, TC-IT-REC-495 | Characterization / kiểm tra điểm chưa rõ |
+| FR-REC-10 / lọc ngày và read-only | TC-IT-REC-593, TC-IT-REC-655, TC-IT-REC-657 | Characterization / kiểm tra điểm chưa rõ |
+| BR-REC-15 / forecast | TC-IT-REC-751, TC-IT-REC-752, TC-IT-REC-753, TC-IT-REC-754, TC-IT-REC-755, TC-IT-REC-756, TC-IT-REC-757, TC-IT-REC-758, TC-IT-REC-759, TC-IT-REC-760 | Characterization / kiểm tra điểm chưa rõ |
+| COND-SEC-021 | TC-IT-REC-133 | Risk-based security |
+| COND-SEC-022 | TC-IT-REC-138, TC-IT-REC-139 | Risk-based security |
