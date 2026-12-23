@@ -183,6 +183,9 @@ FR-[GROUP]-[NN] giữ nguyên nhóm và số của Function List; NFR-[GROUP]-[N
 | NFR-REL-05 | Phục hồi lỗi mạng | Quan trọng | Không báo thành công giả; có thể thử lại và đọc trạng thái thực tế. | FR-TXN-01 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-REL-06 | Độ chính xác tiền tệ | Bắt buộc | Tính toán khớp giá trị thập phân và quy tắc làm tròn đã đặc tả. | BR-BUD-12, BR-SAV-18 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-REL-07 | Tính nguyên tử khi hoàn thành mục tiêu | Bắt buộc | Ghi nhận chi tiêu, giải phóng tiền dành riêng và chuyển trạng thái hoàn thành được thực hiện toàn bộ hoặc không thực hiện. | BR-SAV-29, FR-SAV-14 | Đối chiếu source và BR đã duyệt | Chưa đánh giá |
+| NFR-REL-08 | An toàn khi xử lý đồng thời | Bắt buộc | Không phát sinh số dư âm, mất cập nhật hoặc dữ liệu tài chính không nhất quán. | NFR-REL-02 | Đối chiếu source | Chưa đánh giá |
+| NFR-REL-09 | Phục hồi scheduler | Bắt buộc | Sinh đủ kỳ hợp lệ bị bỏ lỡ, không tạo kỳ trùng khi chạy lại. | NFR-REL-03 | Đối chiếu source | Chưa đánh giá |
+| NFR-REL-10 | Bảo toàn dữ liệu nhập khi lỗi | Quan trọng | Giữ dữ liệu nhập khi request thất bại để kiểm tra và thử lại. | NFR-REL-05 | Đối chiếu source | Chưa đánh giá |
 | NFR-USA-01 | Phản hồi trạng thái thao tác | Quan trọng | Hiển thị trạng thái đang xử lý, thành công hoặc thất bại phù hợp. | FR-TXN-01 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-USA-02 | Thông báo dữ liệu sai | Quan trọng | Thông báo xác định trường hoặc nguyên nhân lỗi để người dùng sửa. | NFR-SEC-06 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-USA-03 | Nhất quán trình bày | Quan trọng | Cùng giá trị tiền, ngày và trạng thái nghiệp vụ được hiển thị nhất quán giữa danh sách, chi tiết và báo cáo liên quan theo quy ước định dạng của ứng dụng; không đổi giá trị, ngày hoặc ý nghĩa trạng thái khi chuyển màn hình. | FR-RPT-01 | Nhóm đề xuất | Chưa đánh giá |
