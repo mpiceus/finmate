@@ -37,6 +37,41 @@ Không sử dụng các lý do trên để loại bỏ máy móc ca Core. Điề
 
 Hoàn thiện từng module: thiết kế TC, loại trùng, đối chiếu test hiện có, cập nhật RTM, duyệt và commit tài liệu trước khi bàn giao module cho session thực thi. Các module có thể thực hiện song song sau khi bàn giao. Tài liệu trên docs/business-spec; PHPUnit và cấu hình kiểm thử trên testing/backend; không sửa hoặc merge vào feature phục vụ demo. Session thực thi đọc bản tài liệu đã duyệt, chạy baseline trước khi thêm test mới, dùng DB kiểm thử cô lập và GitHub Actions; không kiểm thử phá hoại trên production/Render. Ghi nhận kết quả và bằng chứng thực tế, lập bug khi xác nhận sai lệch; không tự sửa logic sản phẩm. Các thay đổi đặc tả hoặc expected cần được duyệt riêng.
 
+## Quy tắc thu thập và quản lý bằng chứng kiểm thử (Test Evidence)
+
+Áp dụng thống nhất cho mọi module, mức kiểm thử, phiên thiết kế/thực thi và lần kiểm thử lại; đồng bộ với mục 2.3 của [Test Plan](10-test-plan.md). Ưu tiên tự động hóa thu thập bằng chứng, không yêu cầu người kiểm thử chụp thủ công nếu công cụ đã cung cấp minh chứng tương đương.
+
+| Trường hợp | Log/kết quả thực tế | Ảnh | Video |
+|---|---|---|---|
+| Baseline | Bắt buộc | Báo cáo tổng hợp bắt buộc | Không cần |
+| PASS thông thường | Bắt buộc | Không bắt buộc | Không cần |
+| PASS quan trọng | Bắt buộc | Bắt buộc | Khi cần |
+| FAIL hoặc phát hiện lỗi | Bắt buộc | Bắt buộc | Khi cần tái hiện luồng/trạng thái |
+| BLOCKED | Nguyên nhân và log nếu có | Bắt buộc, có thể là ảnh báo cáo lỗi môi trường | Khi cần |
+| NOT RUN | Lý do chưa chạy | Không cần | Không cần |
+| Retest | Bắt buộc, lần chạy mới | Bắt buộc | Khi cần |
+| Regression | Bắt buộc | Báo cáo tổng hợp; áp dụng quy tắc FAIL/ca quan trọng cho từng ca | Khi cần |
+
+Ca quan trọng gồm P1/P2 và các ca nghiệp vụ trọng yếu: xác thực, phân quyền, cách ly người dùng, số dư và tính toán tài chính, toàn vẹn dữ liệu, rollback, concurrency, giao dịch định kỳ, tiết kiệm và AI có ảnh hưởng đến ghi nhận giao dịch. Có thể dùng chung ảnh/báo cáo cho nhiều TC nếu từng mã TC và kết quả thực tế truy xuất được; không bắt buộc tạo ảnh trùng lặp.
+
+### Thu thập theo công cụ và môi trường
+
+- Backend UT/IT/API: PHPUnit/Laravel Testing; log, JUnit XML, assertion, dữ liệu kiểm thử và đối chiếu response/DB đã che thông tin nhạy cảm. Workflow riêng trên testing/backend tạo HTML, dùng Playwright chụp báo cáo, upload GitHub Artifacts kể cả khi test thất bại. Ảnh báo cáo không phải ảnh giao diện ứng dụng.
+- Frontend Android: Flutter Test/Integration Test, AVD hoặc thiết bị thật; ưu tiên screenshot, log và video tự động khi hỗ trợ; chụp/quay thủ công khi cần đánh giá trực quan hoặc không có cơ chế tự động.
+- AI: Pytest/PHPUnit và đánh giá theo đáp án tham chiếu; lưu đầu vào đã ẩn danh, đầu ra thực tế, cấu hình/phiên bản nếu biết, kết quả đối chiếu và ảnh báo cáo hoặc giao diện khi cần.
+- Hiệu năng: lưu script, cấu hình tải, số liệu thô và báo cáo; chỉ chạy tải trên môi trường riêng được phép.
+- Workflow backend hiện tạo ảnh báo cáo tổng hợp; khả năng chụp ảnh sau khi đổi runner Ubuntu 24.04 và ảnh riêng từng TC cần xác minh. Không ghi nhận bằng chứng chưa tạo. Nếu thiếu ảnh bắt buộc, ghi rõ thiếu minh chứng và bổ sung khi có thể; không tự đổi kết quả nghiệp vụ chỉ vì lỗi công cụ chụp ảnh.
+
+### Định danh, lưu trữ và truy vết
+
+Tên bằng chứng: `EV-{TC-ID}-{RUN}-{RESULT}-{STT}.{ext}`; baseline dùng BASELINE thay TC-ID. Ví dụ: EV-TC-IT-AUT-001-R01-PASS-01.png. RUN phải liên kết được với workflow run ID và attempt hoặc mã lần chạy thủ công duy nhất. Giữ nguyên tên artifact tự sinh nếu cần, lập chỉ mục ánh xạ tới mã EV; không đổi tên hoặc tạo bản sao không cần thiết.
+
+Mỗi bản ghi thực thi liên kết TC ID, lần chạy, ngày giờ, người/công cụ thực thi, môi trường, commit SHA hoặc phiên bản APK, test method/dataset nếu tự động, expected, actual, trạng thái, đường dẫn artifact/file/log và DEF-ID nếu có. Bảng Lần thực thi và RTM phải thống nhất; một test tự động chỉ được ánh xạ tới TC nếu assertion bao phủ expected tương ứng.
+
+PASS: expected được kiểm chứng; FAIL: sai lệch expected đã quan sát; BLOCKED: không thể hoàn thành do điều kiện cản trở; NOT RUN: chưa thực thi. Warning hoặc workflow đỏ/xanh không tự động quyết định trạng thái TC. Điều tra lỗi hạ tầng, mock, cấu hình và công cụ riêng với lỗi sản phẩm; chỉ lập defect sản phẩm khi xác nhận sai lệch. Không sửa expected hoặc logic để ép PASS.
+
+Giữ bằng chứng theo từng lần chạy, không ghi đè khi retest. GitHub Artifacts hiện cấu hình 30 ngày; lưu lâu dài bộ minh chứng cần nộp trước khi hết hạn. Không commit hàng loạt ảnh/video vào mã nguồn; commit chỉ mục, kết quả, RTM và bug report trên nhánh tài liệu/kiểm thử được phép. Không cấp quyền ghi repository cho workflow thu thập bằng chứng hiện tại. Không lưu token, mật khẩu thật, thông tin tài chính cá nhân hoặc secret; dùng dữ liệu giả lập/ẩn danh. Không deploy, merge nhánh sản phẩm hoặc gọi scheduler production để thu thập bằng chứng.
+
 ## Danh sách ca kiểm thử
 
 | TC | ID yêu cầu | Mức/loại | Điều kiện | Dữ liệu | Bước | Kết quả mong đợi | Ưu tiên |
