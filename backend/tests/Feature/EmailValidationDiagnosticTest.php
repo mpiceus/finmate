@@ -12,7 +12,7 @@ class EmailValidationDiagnosticTest extends TestCase
     public function test_email_validation_diagnostic(): void
     {
         foreach ([1, 32, 63, 64] as $localLength) {
-            foreach ([100, 200, 250, 252, 253, 254, 255, 256] as $length) {
+            foreach ([100, 120, 127, 128, 129, 130, 150, 180, 200, 250, 252, 253, 254, 255, 256] as $length) {
                 $remaining = $length - $localLength - 1 - 4;
                 $labels = [];
                 while ($remaining > 63) {
@@ -33,6 +33,8 @@ class EmailValidationDiagnosticTest extends TestCase
                     'laravel_email' => Validator::make(['email' => $email], ['email' => 'email'])->passes(),
                     'max255' => Validator::make(['email' => $email], ['email' => 'max:255'])->passes(),
                     'error' => $error ? get_class($error) : null,
+                    'description' => $error ? $error->description() : null,
+                    'code' => $error ? $error->code() : null,
                     'warnings' => array_map(fn ($w) => get_class($w), $validator->getWarnings()),
                 ])."\n");
             }
