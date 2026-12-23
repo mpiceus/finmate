@@ -237,26 +237,27 @@ class RecurringScheduleApiTest extends TestCase
         $this->assertSame(2, Transaction::query()->where('recurring_occurrence_id', $occurrence)->count());
     }
 
-    public function test_cancelling_confirmed_income_rolls_back_occurrence_when_later_expense_needs_it(): void
+    public function test_TC_IT_REC_255_cancelling_confirmed_income_rolls_back_occurrence_when_later_expense_needs_it(): void
     {
-        $this->travelToLocal('2026-11-01');
+        $this->travelToLocal('2026-11-15');
         [$user, $token] = $this->userWithToken();
         $account = $this->account($user, '0.00');
         $income = $this->category($user, 'INCOME');
         $expense = $this->category($user, 'EXPENSE');
-        $occurrence = $this->createOccurrence($token, $account, $income, ['amount' => '100.00', 'start_date' => '2026-11-01']);
+        $occurrence = $this->createOccurrence($token, $account, $income, ['amount' => '100000.00', 'start_date' => '2026-11-15']);
         $this->app['auth']->forgetGuards();
         $incomeTransaction = $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation")->assertCreated()->json('data.transaction.transaction_id');
         $this->app['auth']->forgetGuards();
         $this->withToken($token)->postJson('/api/v1/transactions', [
             'account_id' => $account->account_id, 'category_id' => $expense->category_id, 'transaction_type' => 'EXPENSE',
-            'amount' => '100.00', 'transaction_date' => '2026-11-02 00:00:00',
+            'amount' => '100000.00', 'transaction_date' => '2026-11-16 00:00:00',
         ])->assertCreated();
 
         $this->app['auth']->forgetGuards();
         $this->withToken($token)->deleteJson("/api/v1/transactions/{$incomeTransaction}")->assertConflict();
         $this->assertDatabaseHas('transactions', ['transaction_id' => $incomeTransaction, 'status' => 'COMPLETED']);
         $this->assertDatabaseHas('recurring_occurrences', ['occurrence_id' => $occurrence, 'status' => 'CONFIRMED']);
+        $this->assertEquals(0, app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance);
     }
 
     public function test_confirmation_rejects_inactive_or_foreign_references(): void
@@ -832,6 +833,84 @@ class RecurringScheduleApiTest extends TestCase
             'TC-IT-REC-133' => [null, null, 503],
             'TC-IT-REC-138' => [str_repeat('a', 32), null, 401],
             'TC-IT-REC-139' => [str_repeat('a', 32), str_repeat('a', 31).'b', 401],
+        ];
+    }
+
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recTransitionCases')]
+    public function test_rec_occurrence_transition(string $scenario): void
+    {
+        $this->travelToLocal('2026-11-15');
+        [$user, $token] = $this->userWithToken();
+        [, $otherToken] = $this->userWithToken();
+        $account = $this->account($user, '1000000.00');
+        $category = $this->category($user, 'EXPENSE');
+        $occurrence = $this->createOccurrence($token, $account, $category, ['amount' => '100000', 'start_date' => '2026-11-15', 'frequency' => 'DAILY']);
+        $url = "/api/v1/recurring-occurrences/{$occurrence}";
+        $post = function (string $url, string $auth) {
+            $this->app['auth']->forgetGuards();
+            return $this->withToken($auth)->postJson($url);
+        };
+        $balance = fn () => app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance;
+        $id = null;
+        if (in_array($scenario, ['skipConfirmed', 'reopenConfirmed', 'cancel', 'reconfirm'], true)) {
+            $id = $post($url.'/confirmation', $token)->assertCreated()->json('data.transaction.transaction_id');
+            $this->assertEquals(900000, $balance());
+        }
+        if ($scenario === 'skipSuppressed') {
+            $schedule = RecurringOccurrence::query()->findOrFail($occurrence)->schedule_id;
+            $post("/api/v1/recurring-schedules/{$schedule}/pause", $token)->assertOk();
+            $occurrence = RecurringOccurrence::query()->where('schedule_id', $schedule)->whereDate('occurrence_date', '2026-11-16')->value('occurrence_id');
+            $this->assertNotNull($occurrence);
+            $url = "/api/v1/recurring-occurrences/{$occurrence}";
+            $this->assertDatabaseHas('recurring_occurrences', ['occurrence_id' => $occurrence, 'status' => 'SUPPRESSED']);
+        }
+        if (in_array($scenario, ['cancel', 'reconfirm'], true)) {
+            $this->app['auth']->forgetGuards();
+            $this->withToken($token)->deleteJson("/api/v1/transactions/{$id}")->assertNoContent();
+            $this->assertDatabaseHas('transactions', ['transaction_id' => $id, 'status' => 'CANCELLED', 'recurring_occurrence_id' => $occurrence]);
+            $this->assertDatabaseHas('recurring_occurrences', ['occurrence_id' => $occurrence, 'status' => 'PENDING']);
+            $this->assertEquals(1000000, $balance());
+            if ($scenario === 'reconfirm') {
+                $new = $post($url.'/confirmation', $token)->assertCreated()->json('data.transaction.transaction_id');
+                $this->assertNotSame($id, $new);
+                $this->assertDatabaseHas('transactions', ['transaction_id' => $new, 'status' => 'COMPLETED', 'recurring_occurrence_id' => $occurrence]);
+                $this->assertSame(1, Transaction::query()->where('recurring_occurrence_id', $occurrence)->where('status', 'COMPLETED')->count());
+                $this->assertSame(1, Transaction::query()->where('recurring_occurrence_id', $occurrence)->where('status', 'CANCELLED')->count());
+                $this->assertEquals(900000, $balance());
+                $this->assertDatabaseHas('recurring_occurrences', ['occurrence_id' => $occurrence, 'status' => 'CONFIRMED']);
+            }
+            return;
+        }
+        if ($scenario === 'reopen') {
+            $post($url.'/skip', $token)->assertOk()->assertJsonPath('data.occurrence.status', 'SKIPPED');
+        }
+        [$action, $status, $state] = match ($scenario) {
+            'skip' => ['skip', 200, 'SKIPPED'],
+            'skipConfirmed' => ['skip', 409, 'CONFIRMED'],
+            'skipSuppressed' => ['skip', 409, 'SUPPRESSED'],
+            'foreignSkip' => ['skip', 404, 'PENDING'],
+            'reopen' => ['reopen', 200, 'PENDING'],
+            'reopenConfirmed' => ['reopen', 409, 'CONFIRMED'],
+        };
+        $before = Transaction::query()->orderBy('transaction_id')->get()->toArray();
+        $post($url.'/'.$action, $scenario === 'foreignSkip' ? $otherToken : $token)->assertStatus($status);
+        $this->assertDatabaseHas('recurring_occurrences', ['occurrence_id' => $occurrence, 'status' => $state]);
+        $this->assertEquals($before, Transaction::query()->orderBy('transaction_id')->get()->toArray());
+        $this->assertEquals($id === null ? 1000000 : 900000, $balance());
+    }
+
+    public static function recTransitionCases(): array
+    {
+        return [
+            'TC-IT-REC-251' => ['cancel'],
+            'TC-IT-REC-253' => ['reconfirm'],
+            'TC-IT-REC-266' => ['skip'],
+            'TC-IT-REC-270' => ['skipConfirmed'],
+            'TC-IT-REC-271' => ['skipSuppressed'],
+            'TC-IT-REC-274' => ['foreignSkip'],
+            'TC-IT-REC-278' => ['reopen'],
+            'TC-IT-REC-282' => ['reopenConfirmed'],
         ];
     }
 
