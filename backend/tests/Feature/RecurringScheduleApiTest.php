@@ -1792,6 +1792,83 @@ class RecurringScheduleApiTest extends TestCase
         ];
     }
 
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recForecastObservationCases')]
+    public function test_rec_forecast_observation(string $scenario): void
+    {
+        $this->travelToLocal('2026-11-15');
+        config(['finmate.recurring_forecast_days' => 10]);
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '1000000');
+        $expense = $this->category($user, 'EXPENSE');
+        $income = $this->category($user, 'INCOME');
+        $service = app(\App\Services\OccurrenceMaterializationService::class);
+        $seed = function ($category, $amount, $date) use ($account) {
+            return RecurringSchedule::query()->create([...$this->schedulePayload($account, $category, ['amount' => $amount, 'start_date' => $date, 'end_date' => $date]), 'next_occurrence' => $date, 'status' => 'ACTIVE', 'revision' => 1]);
+        };
+        $snapshot = static fn () => array_map(static fn ($table) => DB::table($table)->orderByRaw('1')->get()->toArray(), ['recurring_schedules', 'recurring_occurrences', 'transactions', 'accounts']);
+        $forecast = function (bool $filter = true) use ($token, $account, $snapshot) {
+            $before = $snapshot();
+            $this->app['auth']->forgetGuards();
+            $response = $this->withToken($token)->getJson('/api/v1/recurring-forecasts'.($filter ? '?account_id='.$account->account_id : ''));
+            $this->assertEquals($before, $snapshot());
+            return ['status' => $response->status(), 'data' => $response->json('data')];
+        };
+        $observed = [];
+        if (in_array($scenario, ['actualReverse', 'actualForward'], true)) {
+            $items = [[$expense, '100000', '2026-11-20 15:00:00'], [$income, '200000', '2026-11-20 09:00:00']];
+            if ($scenario === 'actualForward') {
+                $items = array_reverse($items);
+            }
+            foreach ($items as [$category, $amount, $date]) {
+                $this->app['auth']->forgetGuards();
+                $this->withToken($token)->postJson('/api/v1/transactions', ['account_id' => $account->account_id, 'category_id' => $category->category_id, 'transaction_type' => $category->category_type, 'amount' => $amount, 'transaction_date' => $date])->assertCreated();
+            }
+            $observed = $forecast();
+            $this->assertEquals(1100000, $observed['data']['accounts'][0]['projected_balance']);
+        } elseif (in_array($scenario, ['warningVirtual', 'warningMaterialized', 'warningReverse'], true)) {
+            $amounts = $scenario === 'warningReverse' ? ['500000', '600000'] : ['600000', '500000'];
+            foreach ($amounts as $amount) {
+                $seed($expense, $amount, '2026-11-20');
+            }
+            $observed['virtual'] = $forecast();
+            $this->assertEquals(-100000, $observed['virtual']['data']['accounts'][0]['projected_balance']);
+            if ($scenario === 'warningMaterialized') {
+                $service->materializeForUser($user->user_id);
+                $observed['materialized'] = $forecast();
+                $this->assertEquals(-100000, $observed['materialized']['data']['accounts'][0]['projected_balance']);
+            }
+        } else {
+            $overdue = in_array($scenario, ['overdueExpense', 'overdueIncome'], true);
+            $seed($scenario === 'overdueIncome' ? $income : $expense, '100000', $overdue ? '2026-11-14' : '2026-11-20');
+            if ($scenario !== 'inactiveVirtual') {
+                $service->materializeForUser($user->user_id);
+            }
+            if (! $overdue) {
+                $account->update(['status' => 'INACTIVE']);
+            }
+            $observed = $forecast($scenario === 'inactiveFilter' || $overdue);
+        }
+        fwrite(STDERR, 'REC forecast characterization '.json_encode($observed, JSON_UNESCAPED_UNICODE).PHP_EOL);
+        $this->markTestIncomplete('Characterization: contractual expected not established');
+    }
+
+    public static function recForecastObservationCases(): array
+    {
+        return [
+            'TC-IT-REC-751' => ['actualReverse'],
+            'TC-IT-REC-752' => ['actualForward'],
+            'TC-IT-REC-753' => ['overdueExpense'],
+            'TC-IT-REC-754' => ['overdueIncome'],
+            'TC-IT-REC-755' => ['inactivePending'],
+            'TC-IT-REC-756' => ['inactiveFilter'],
+            'TC-IT-REC-757' => ['inactiveVirtual'],
+            'TC-IT-REC-758' => ['warningVirtual'],
+            'TC-IT-REC-759' => ['warningMaterialized'],
+            'TC-IT-REC-760' => ['warningReverse'],
+        ];
+    }
+
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
     {
         $this->app['auth']->forgetGuards();
