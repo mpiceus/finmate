@@ -289,6 +289,40 @@ class AuthApiTest extends TestCase
         $this->withToken($old)->getJson('/api/v1/auth/me')->assertUnauthorized();
     }
 
+    public function test_tc_it_aut_015(): void
+    {
+        $this->postJson('/api/v1/auth/google', ['id_token' => str_repeat('x', 8193)])
+            ->assertUnprocessable()->assertJsonValidationErrors('id_token');
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_tc_it_aut_049(): void
+    {
+        $this->postJson('/api/v1/auth/google', ['id_token' => ''])
+            ->assertUnprocessable()->assertJsonValidationErrors('id_token');
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_tc_it_aut_050(): void
+    {
+        $this->postJson('/api/v1/auth/google', ['id_token' => 123])
+            ->assertUnprocessable()->assertJsonValidationErrors('id_token');
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_tc_it_aut_071(): void
+    {
+        $verifier = \Mockery::mock(GoogleIdTokenVerifier::class);
+        $verifier->shouldReceive('verify')->once()->with(str_repeat('x', 8192))
+            ->andReturn(new GoogleIdentity('boundary-subject', 'boundary@example.com', 'Boundary User'));
+        $this->app->instance(GoogleIdTokenVerifier::class, $verifier);
+        $this->postJson('/api/v1/auth/google', ['id_token' => str_repeat('x', 8192)])
+            ->assertOk()->assertJsonPath('data.user.email', 'boundary@example.com');
+    }
+
     private function fakeGoogleIdentity(GoogleIdentity $identity): void
     {
         $this->app->instance(GoogleIdTokenVerifier::class, new class($identity) implements GoogleIdTokenVerifier
