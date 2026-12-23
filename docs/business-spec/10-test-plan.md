@@ -108,6 +108,10 @@ R = I × L. P1: 17–25; P2: 10–16; P3: 5–9; P4: 1–4.
 | RSK-REL-06 | Mất dữ liệu nhập | Request thất bại | Người dùng phải nhập lại | FR-TXN-01 | — | — | NFR-REL-10 | 3 | 3 | 9 | P2 |
 | RSK-USA-01 | Thông báo lỗi không rõ | Ánh xạ lỗi thiếu | Không biết cách khắc phục | FR-AUT-01, FR-TXN-01, FR-SAV-02 | — | — | NFR-USA-01, NFR-USA-02 | 2 | 3 | 6 | P3 |
 | RSK-USA-02 | Trình bày không nhất quán | Định dạng khác nhau | Hiểu sai thông tin | FR-ACC-04, FR-TXN-12, FR-REC-11, FR-SAV-07 | — | — | NFR-USA-03 | 3 | 3 | 9 | P3 |
+| RSK-USA-03 | Thao tác ngoài ý muốn | Thiếu xác nhận | Thay đổi dữ liệu tài chính ngoài ý muốn | — | — | — | NFR-USA-05 | 5 | 4 | 20 | P1 |
+| RSK-USA-04 | Nhầm trạng thái dữ liệu | Không phân biệt lỗi và rỗng | Hiểu sai dữ liệu | — | — | — | NFR-USA-06 | 4 | 3 | 12 | P2 |
+| RSK-USA-05 | Điều hướng sai | Điều hướng không nhất quán | Gián đoạn thao tác | — | — | — | NFR-USA-07 | 3 | 3 | 9 | P3 |
+| RSK-USA-06 | Gửi lại khi chưa rõ kết quả | Thiếu hướng dẫn kiểm tra | Giao dịch trùng | — | — | — | NFR-USA-08, NFR-REL-05 | 5 | 4 | 20 | P1 |
 | RSK-COM-01 | APK không tương thích | Khác API Level hoặc CPU | Không cài hoặc sử dụng được | — | — | — | NFR-COM-01 | 4 | 3 | 12 | P2 |
 | RSK-COM-02 | Sai hợp đồng REST | Thay đổi cấu trúc hoặc kiểu dữ liệu | Chức năng lỗi | — | — | — | NFR-COM-02 | 4 | 4 | 16 | P2 |
 | RSK-MAI-01 | Không truy vết phiên bản | Thiếu commit APK cấu hình | Không tái hiện kết quả | — | — | — | NFR-MAI-01 | 3 | 2 | 6 | P3 |
