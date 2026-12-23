@@ -35,11 +35,15 @@
 
 ## DEF-AUT-003 — Validation chấp nhận email vượt 254 octet
 
-- Trạng thái: New (xác nhận ở tầng validation; chờ kết quả API); Severity S3, Priority P3 đề xuất; ngày 23/12/2026; chưa phân công.
+- Trạng thái: Open (đã xác nhận tại API và DB); Severity S3, Priority P3 đề xuất; ngày 23/12/2026; chưa phân công.
 - Yêu cầu: DC-AUT-02 v0.07, FR-AUT-01; liên quan TC-IT-AUT-073.
 - Môi trường/build: như DEF-AUT-002.
 - Dữ liệu: local-part 64 ASCII, nhãn domain 63,62,59,3 (tổng 255); đối chứng 63,62,58,3 (254).
-- Expected: 255 bị từ chối. Actual: Egulias RFCValidation và Laravel rule email chấp nhận 255; rule max:255 cho phép độ dài này. Chưa xác nhận HTTP 201 hay dữ liệu lưu ở API.
+- Expected: 255 bị từ chối. Actual: Egulias RFCValidation và Laravel rule email chấp nhận 255; rule max:255 cho phép độ dài này. API trả HTTP 201 và truy vấn DB xác nhận user tồn tại (EMAIL-API-255 status=201 persisted=1).
 - Nguyên nhân: giới hạn max:255 của RegisterRequest không tương ứng giới hạn SMTP 254 octet đã thống nhất. TC 073 cũ dùng hai nhãn 63 nên bị từ chối vì DEF-AUT-002, không chứng minh kiểm tra tổng độ dài đúng.
 - Đề xuất: kiểm tra giới hạn octet độc lập với cú pháp; kiểm thử lại cả đăng ký/đăng nhập theo DC; không thay đổi expected.
-- Bằng chứng: [run 51268324786](https://github.com/mpiceus/finmate/actions/runs/51268324786), EMAIL-CONTROL; [run API 51270637308](https://github.com/mpiceus/finmate/actions/runs/51270637308) đang chạy khi ghi nhận. Chưa sửa, chưa retest sau sửa.
+- Bằng chứng: [run 51268324786](https://github.com/mpiceus/finmate/actions/runs/51268324786), EMAIL-CONTROL; [run API 51270637308](https://github.com/mpiceus/finmate/actions/runs/51270637308) đã hoàn tất. Chưa sửa, chưa retest sau sửa.
+
+### Xác nhận thực thi email — run 51270637308
+
+Build 884b8b7e611f8ccef723ab5acdcff9d353000cb9: 247 tests, 1725 assertions, 4 failures, không execution error. AUT006,061,072 và diagnostic API 255 FAIL; diagnostic API 254 không kích hoạt lỗi parser PASS. DEF-AUT-003 xác nhận HTTP 201 và persisted=1. [Log](https://github.com/mpiceus/finmate/actions/runs/51270637308/job/158374318504), [artifact](https://github.com/mpiceus/finmate/actions/runs/51270637308/artifacts/17636552490) hết hạn 22/01/2027; screenshot step thành công, chưa xem ảnh trực quan. Diagnostic chưa cấp TC ID chính thức; giữ lịch sử và chờ đồng bộ RTM.
