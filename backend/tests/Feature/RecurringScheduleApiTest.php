@@ -1785,6 +1785,17 @@ class RecurringScheduleApiTest extends TestCase
             $this->assertSame(1, RecurringOccurrence::query()->where('schedule_id', $id)->whereDate('occurrence_date', $schedule->end_date->toDateString())->count());
         }
         fwrite(STDERR, 'REC pause characterization '.json_encode($observed, JSON_UNESCAPED_UNICODE).PHP_EOL);
+        if (in_array($scenario, ['today', 'past', 'pastResume', 'expiredResume'], true)) {
+            $this->assertSame(200, $observed['pause']);
+            if (in_array($scenario, ['pastResume', 'expiredResume'], true)) {
+                $this->assertSame(200, $observed['resume']);
+            }
+            $due = $scenario === 'past' || $scenario === 'pastResume' ? '2026-11-14' : '2026-11-15';
+            $kept = array_values(array_filter($observed['after'], static fn ($row) => substr($row['occurrence_date'], 0, 10) === $due));
+            $this->assertCount(1, $kept);
+            $this->assertSame('PENDING', $kept[0]['status']);
+            return;
+        }
         $this->markTestIncomplete('Characterization: contractual expected not established');
     }
 
@@ -1891,6 +1902,15 @@ class RecurringScheduleApiTest extends TestCase
                 $this->assertEquals(100000, $result['data']['warnings'][0]['deficit_amount']);
                 $this->assertEquals(-100000, $result['data']['warnings'][0]['projected_balance']);
             }
+            return;
+        }
+        if (in_array($scenario, ['actualReverse', 'actualForward'], true)) {
+            $this->assertSame(200, $observed['status']);
+            $events = $observed['data']['events'];
+            $this->assertCount(2, $events);
+            $this->assertSame(['ACTUAL', 'ACTUAL'], array_column($events, 'kind'));
+            $this->assertEqualsCanonicalizing(['100000.00', '200000.00'], array_column($events, 'amount'));
+            $this->assertEquals(1100000, $observed['data']['accounts'][0]['projected_balance']);
             return;
         }
         $this->markTestIncomplete('Characterization: contractual expected not established');
