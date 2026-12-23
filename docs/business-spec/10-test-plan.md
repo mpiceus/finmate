@@ -496,3 +496,19 @@ Giao dịch thường chưa thấy cơ chế idempotency key trong đường x�
 | BR-ACC-13, BR-TXN-21, BR-TXN-22 | Quy tắc thuộc chức năng đồng bộ ngân hàng ngoài phạm vi. |
 
 AI vẫn thuộc phạm vi đặc tả; thiết kế chi tiết và thực thi AI được tạm hoãn.
+
+
+### Nghiên cứu tình huống thực thi AUT: kiểm thử biên email và phân tích nguyên nhân gốc (23/12/2026)
+
+Mục tiêu: xác minh DC-AUT-02 theo RFC 5321/5322 và giới hạn nhãn DNS, không lấy hành vi thư viện làm oracle. Giới hạn SMTP 254 octet, local-part 64, nhãn DNS 63; dùng ASCII để số ký tự bằng số octet.
+
+| Giai đoạn | Kỹ thuật và cách thực hiện | Kết quả và quyết định |
+|---|---|---|
+| 1 | Kiểm thử hộp đen, phân tích giá trị biên (BVA): gửi email gần giới hạn vào API đăng ký, so sánh HTTP và DB với expected. | Fixture ban đầu sai độ dài, sửa dữ liệu đo bằng strlen; sau khi thống nhất chuẩn 254, email 253/254 vẫn trả 422. Không hạ giới hạn để đạt PASS. |
+| 2 | Kiểm thử chẩn đoán và cô lập lỗi (fault isolation): kiểm tra độc lập Egulias RFCValidation, Laravel email và max:255; thay đổi tổng độ dài và local-part. | Rule email từ chối trong khi max:255 đạt; mã lỗi 245 LabelTooLong dù từng nhãn không vượt 63. Run 51263397832. |
+| 3 | Thí nghiệm đối chứng (controlled experiment): cố định tổng 254 và local-part 64, thay đổi độ dài từng nhãn, ký tự giống/khác. | 63,63,57,3 bị từ chối; 63,62,58,3 được chấp nhận. Không phải giới hạn tổng thấp hơn 254. Run 51266154049. |
+| 4 | Phân tích hộp trắng hỗ trợ RCA: đọc parser thực tế trên CI bằng ReflectionClass, đối chiếu luồng xử lý với kết quả đối chứng. | DomainPart.php 293–313: reset label rồi nối dấu chấm ở dòng 301, khiến nhãn tiếp theo 63 thành 64 (off-by-one). Các cấu trúc 62,63,58,3 và 63,57,63,3 cũng bị từ chối. Run 51268324786. |
+| 5 | Kiểm tra giả thuyết ngược, cô lập biên tổng: dùng nhãn không kích hoạt lỗi parser, so sánh 254/255/256. | Laravel email chấp nhận 255 và 256 ở tầng cú pháp; max:255 chặn 256 nhưng không chặn 255. TC 073 cũ từ chối 255 vì lỗi nhãn, chưa chứng minh biên tổng đúng. |
+| 6 | Integration Test đối chứng: POST đăng ký 254 và 255 với nhãn 63,62,58/59,3, kiểm tra HTTP và tồn tại người dùng. | Commit 884b8b7, run 51270637308 đang chạy khi ghi nhận. Expected lần lượt 201 và 422; chưa ghi kết quả giả định. |
+
+Kết luận: một lỗi từ chối dữ liệu hợp lệ đã được xác nhận ở API và truy đến thư viện (DEF-AUT-002); sai lệch chấp nhận quá giới hạn đã xác nhận ở validation (DEF-AUT-003), chờ xác minh API. Hai lỗi có nguyên nhân độc lập. BVA cần kiểm soát các ràng buộc đồng thời để tránh một lỗi che khuất lỗi khác. Các thí nghiệm chẩn đoán không tự động tính là TC chính thức hoặc tăng độ bao phủ RTM; cần cập nhật thiết kế và kết quả sau đối soát. Không sửa logic sản phẩm, không xóa FAIL lịch sử. Severity/Priority đề xuất cần được duyệt. Xem 13-defect-report.md và các run liên kết.
