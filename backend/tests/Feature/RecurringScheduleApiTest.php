@@ -1637,7 +1637,7 @@ class RecurringScheduleApiTest extends TestCase
         $snapshot = fn () => ['schedule' => $schedule->fresh()->toArray(), 'occurrences' => RecurringOccurrence::query()->where('schedule_id', $id)->orderBy('occurrence_date')->get()->toArray()];
         $before = $snapshot();
         $this->app['auth']->forgetGuards();
-        $response = $payload === [] ? $this->withToken($token)->call('PATCH', "/api/v1/recurring-schedules/{$id}", [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'], '{}') : $this->withToken($token)->patchJson("/api/v1/recurring-schedules/{$id}", $payload);
+        $response = $payload === [] ? $this->withToken($token)->call('PATCH', "/api/v1/recurring-schedules/{$id}", [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer '.$token], '{}') : $this->withToken($token)->patchJson("/api/v1/recurring-schedules/{$id}", $payload);
         $after = $snapshot();
         $this->assertSame(0, Transaction::query()->where('schedule_id', $id)->count());
         $this->assertEquals(1000000, app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance);
