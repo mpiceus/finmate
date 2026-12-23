@@ -153,4 +153,65 @@ class BudgetAllocationCasesTest extends TestCase
             ->assertJsonPath('data.summary.daily_spending_capacity','-100000.00');
         $this->assertEqualsCanonicalizing(['GOAL_ALLOCATION_EXCEEDS_BUDGET','EFFECTIVE_BUDGET_EXCEEDED','NEGATIVE_DAILY_SPENDING_CAPACITY'],array_column($r->json('data.summary.planning_warnings'),'code'));
     }
+
+    public function test_tc_it_bud_086(): void
+    {
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-01 12:00:00','Asia/Ho_Chi_Minh'));
+        $u=User::factory()->create();
+        $token=$u->createToken('test')->plainTextToken;
+        $b=$this->budget($u,'2026-11-01','2026-11-30');
+        $account=$this->account($u);
+        $g=$this->goal($token,['target_amount'=>'3000000.00','start_date'=>'2026-11-01','deadline'=>'2026-12-30']);
+        $this->checkAllocation($token,$b,'1500000.00');
+        $this->clock();
+        \Illuminate\Support\Facades\Artisan::call('finmate:snapshot-budget-goals');
+        $snapshot=\App\Models\BudgetGoalAllocationSnapshot::query()->findOrFail($b->budget_id);
+        $before=$snapshot->getAttributes();
+        $c=$this->contribute($token,$g,$account,'1000000.00');
+        $this->requestAs($token,'POST',"/saving-goals/{$g}/contributions/{$c}/releases",['amount'=>'1000000.00'])->assertCreated();
+        $this->requestAs($token,'PATCH',"/saving-goals/{$g}",['target_amount'=>'4000000.00'])->assertOk();
+        $this->requestAs($token,'GET','/budgets/'.$b->budget_id.'/summary')->assertOk()->assertJsonPath('data.summary.total_goal_allocation','1500000.00')->assertJsonPath('data.summary.goal_allocation_historical_snapshot',true);
+        $this->assertSame($before,$snapshot->refresh()->getAttributes());
+    }
+
+    public function test_tc_it_bud_087(): void
+    {
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-01 12:00:00','Asia/Ho_Chi_Minh'));
+        $u=User::factory()->create();
+        $token=$u->createToken('test')->plainTextToken;
+        $b=$this->budget($u,'2026-11-01','2026-11-30');
+        $this->goal($token,['start_date'=>'2026-11-01','deadline'=>'2026-11-30']);
+        $this->clock();
+        $this->assertSame(0,\Illuminate\Support\Facades\Artisan::call('finmate:snapshot-budget-goals'));
+        $snapshot=\App\Models\BudgetGoalAllocationSnapshot::query()->findOrFail($b->budget_id);
+        $before=$snapshot->getAttributes();
+        $this->assertSame(0,\Illuminate\Support\Facades\Artisan::call('finmate:snapshot-budget-goals'));
+        $this->assertSame(1,\App\Models\BudgetGoalAllocationSnapshot::query()->where('budget_id',$b->budget_id)->count());
+        $this->assertSame($before,$snapshot->refresh()->getAttributes());
+    }
+
+    #[DataProvider('snapshotModes')]
+    public function test_snapshot_characterization(string $mode): void
+    {
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-01 12:00:00','Asia/Ho_Chi_Minh'));
+        $u=User::factory()->create();
+        $token=$u->createToken('test')->plainTextToken;
+        $b=$this->budget($u,'2026-11-01','2026-11-30');
+        $g=$this->goal($token,['start_date'=>'2026-11-01','deadline'=>'2026-12-30']);
+        $this->clock();
+        $query=fn()=>\App\Models\BudgetGoalAllocationSnapshot::query()->where('budget_id',$b->budget_id);
+        if($mode==='missing') $query()->delete();
+        else \Illuminate\Support\Facades\Artisan::call('finmate:snapshot-budget-goals');
+        $before=['budget'=>$b->fresh()->toArray(),'snapshot'=>$query()->get()->toArray(),'summary'=>$this->requestAs($token,'GET','/budgets/'.$b->budget_id.'/summary')->json()];
+        $mutation=$mode==='missing'
+            ? $this->requestAs($token,'PATCH',"/saving-goals/{$g}",['target_amount'=>'6000000.00'])
+            : $this->requestAs($token,'PATCH','/budgets/'.$b->budget_id,['end_date'=>$mode==='shorten'?'2026-11-20':'2026-12-20']);
+        $after=['budget'=>$b->fresh()->toArray(),'summary'=>$this->requestAs($token,'GET','/budgets/'.$b->budget_id.'/summary')->json(),'snapshot'=>$query()->get()->toArray()];
+        fwrite(STDERR,"\nBUD characterization ".json_encode(['mode'=>$mode,'before'=>$before,'http'=>$mutation->status(),'mutation'=>$mutation->json(),'after'=>$after],JSON_UNESCAPED_UNICODE)."\n");
+        $this->addToAssertionCount(1);
+    }
+    public static function snapshotModes(): array
+    {
+        return ['TC-IT-BUD-088'=>['missing'],'TC-IT-BUD-089'=>['shorten'],'TC-IT-BUD-090'=>['extend']];
+    }
 }
