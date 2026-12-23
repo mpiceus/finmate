@@ -458,6 +458,97 @@ class RecurringScheduleApiTest extends TestCase
         );
     }
 
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recCreateCoreCases')]
+    public function test_rec_create_core(string $field, mixed $value, bool $omit, bool $valid): void
+    {
+        $this->travelToLocal('2026-11-15');
+        [$user, $token] = $this->userWithToken();
+        [$other] = $this->userWithToken();
+        $account = $this->account($user, '1000000.00');
+        $second = $this->account($user, '500000.00', 'SAVINGS');
+        $foreign = $this->account($other, '1000000.00');
+        $expense = $this->category($user, 'EXPENSE');
+        $income = $this->category($user, 'INCOME');
+        $payload = $this->schedulePayload($account, $expense, [
+            'name' => 'Tiền thuê nhà', 'amount' => '100000', 'start_date' => '2026-11-20', 'end_date' => null,
+        ]);
+        if ($omit) {
+            unset($payload[$field]);
+        } else {
+            $payload[$field] = match ($value) {
+                '@A1' => $account->account_id,
+                '@B1' => $foreign->account_id,
+                default => $value,
+            };
+        }
+        if ($field === 'transaction_type' && $value === 'INCOME') {
+            $payload['category_id'] = $income->category_id;
+        }
+
+        $snapshot = static fn (string $table) => DB::table($table)->orderByRaw('1')->get()->toArray();
+        $tables = ['recurring_schedules', 'recurring_occurrences', 'transactions', 'accounts'];
+        $before = [];
+        foreach ($tables as $table) {
+            $before[$table] = $snapshot($table);
+        }
+        $balance = static fn (Account $a) => app(AccountBalanceService::class)->attachOne($a->fresh())->current_balance;
+        $balances = array_map($balance, [$account, $second, $foreign]);
+        $response = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $payload);
+
+        if (! $valid) {
+            $response->assertUnprocessable()->assertJsonValidationErrors([$field]);
+            foreach ($tables as $table) {
+                $this->assertEquals($before[$table], $snapshot($table), $table);
+            }
+        } else {
+            $response->assertCreated();
+            $id = $response->json('data.schedule.schedule_id');
+            $this->assertNotNull($id);
+            $this->assertDatabaseCount('recurring_schedules', count($before['recurring_schedules']) + 1);
+            $this->assertDatabaseHas('recurring_schedules', ['schedule_id' => $id, ...$payload]);
+            $this->assertEquals($before['transactions'], $snapshot('transactions'));
+            $this->assertEquals($before['accounts'], $snapshot('accounts'));
+            $this->assertEquals($before['recurring_schedules'], DB::table('recurring_schedules')->where('schedule_id', '!=', $id)->orderByRaw('1')->get()->toArray());
+            $this->assertEquals($before['recurring_occurrences'], DB::table('recurring_occurrences')->where('schedule_id', '!=', $id)->orderByRaw('1')->get()->toArray());
+            $dates = [];
+            foreach (RecurringOccurrence::query()->where('schedule_id', $id)->get() as $occurrence) {
+                $this->assertSame('PENDING', $occurrence->status);
+                $date = CarbonImmutable::parse($occurrence->occurrence_date);
+                $this->assertSame(20, $date->day);
+                $this->assertGreaterThanOrEqual('2026-11-20', $date->toDateString());
+                $dates[] = $date->toDateString();
+            }
+            $this->assertSame(count($dates), count(array_unique($dates)));
+        }
+        $this->assertSame($balances, array_map($balance, [$account, $second, $foreign]));
+    }
+
+    public static function recCreateCoreCases(): array
+    {
+        return [
+            'TC-IT-REC-001' => ['name', 'A', false, true],
+            'TC-IT-REC-002' => ['name', str_repeat('A', 100), false, true],
+            'TC-IT-REC-003' => ['name', null, true, false],
+            'TC-IT-REC-004' => ['name', '', false, false],
+            'TC-IT-REC-005' => ['name', str_repeat('A', 101), false, false],
+            'TC-IT-REC-011' => ['transaction_type', 'INCOME', false, true],
+            'TC-IT-REC-012' => ['transaction_type', 'EXPENSE', false, true],
+            'TC-IT-REC-013' => ['transaction_type', 'TRANSFER', false, false],
+            'TC-IT-REC-014' => ['transaction_type', null, true, false],
+            'TC-IT-REC-020' => ['amount', '0.01', false, true],
+            'TC-IT-REC-021' => ['amount', '9999999999999.99', false, true],
+            'TC-IT-REC-022' => ['amount', 0, false, false],
+            'TC-IT-REC-023' => ['amount', -1, false, false],
+            'TC-IT-REC-024' => ['amount', '0.001', false, false],
+            'TC-IT-REC-025' => ['amount', '10000000000000', false, false],
+            'TC-IT-REC-026' => ['amount', null, true, false],
+            'TC-IT-REC-037' => ['account_id', '@A1', false, true],
+            'TC-IT-REC-038' => ['account_id', 0, false, false],
+            'TC-IT-REC-039' => ['account_id', '@B1', false, false],
+        ];
+    }
+
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
     {
         $this->app['auth']->forgetGuards();
