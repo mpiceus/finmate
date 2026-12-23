@@ -914,6 +914,85 @@ class RecurringScheduleApiTest extends TestCase
         ];
     }
 
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recEditCases')]
+    public function test_rec_edit_schedule(string $scenario): void
+    {
+        $this->travelToLocal('2026-11-01');
+        config(['finmate.recurring_forecast_days' => 30]);
+        [$user, $token] = $this->userWithToken();
+        $a = $this->account($user, '1000000.00');
+        $b = $this->account($user, '500000.00', 'SAVINGS');
+        $category = $this->category($user, 'EXPENSE');
+        $id = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $this->schedulePayload($a, $category, [
+            'amount' => '100000', 'frequency' => $scenario === 'weeklyToDaily' ? 'WEEKLY' : 'DAILY', 'start_date' => '2026-11-01',
+        ]))->assertCreated()->json('data.schedule.schedule_id');
+        $this->travelToLocal('2026-11-15');
+        $rows = fn () => RecurringOccurrence::query()->where('schedule_id', $id)->orderBy('occurrence_date');
+        $occurrence = $rows()->whereDate('occurrence_date', '2026-11-15')->value('occurrence_id');
+        $transaction = null;
+        if (in_array($scenario, ['account', 'confirmedAmount'], true)) {
+            $this->app['auth']->forgetGuards();
+            $transaction = $this->withToken($token)->postJson("/api/v1/recurring-occurrences/{$occurrence}/confirmation")->assertCreated()->json('data.transaction.transaction_id');
+        }
+        $history = $rows()->whereDate('occurrence_date', '<=', '2026-11-15')->get()->toArray();
+        $all = $rows()->get()->toArray();
+        $schedule = RecurringSchedule::query()->findOrFail($id)->toArray();
+        $futureId = $rows()->whereDate('occurrence_date', '2026-11-22')->value('occurrence_id');
+        $payload = match ($scenario) {
+            'account' => ['account_id' => $b->account_id],
+            'type' => ['transaction_type' => 'INCOME'],
+            'weekly', 'suppressed', 'retainId' => ['frequency' => 'WEEKLY'],
+            'weeklyToDaily' => ['frequency' => 'DAILY'],
+            default => ['amount' => '200000'],
+        };
+        $this->app['auth']->forgetGuards();
+        $response = $this->withToken($token)->patchJson("/api/v1/recurring-schedules/{$id}", $payload);
+        if ($scenario === 'type') {
+            $response->assertUnprocessable()->assertJsonValidationErrors(['transaction_type']);
+            $this->assertEquals($schedule, RecurringSchedule::query()->findOrFail($id)->toArray());
+            $this->assertEquals($all, $rows()->get()->toArray());
+            return;
+        }
+        $response->assertOk()->assertJsonPath('data.schedule.revision', 2);
+        $this->assertEquals($history, $rows()->whereDate('occurrence_date', '<=', '2026-11-15')->get()->toArray());
+        if (in_array($scenario, ['weekly', 'suppressed', 'retainId'], true)) {
+            $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => '2026-11-16', 'status' => 'SUPPRESSED']);
+            $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => '2026-11-22', 'status' => 'PENDING', 'occurrence_id' => $futureId, 'schedule_revision' => 2]);
+        } elseif ($scenario === 'weeklyToDaily') {
+            $this->assertSame(1, $rows()->whereDate('occurrence_date', '2026-11-16')->where('status', 'PENDING')->count());
+        } elseif ($scenario === 'account') {
+            $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => '2026-11-16', 'snapshot_account_id' => $b->account_id]);
+        } else {
+            foreach (['2026-11-14', '2026-11-15'] as $date) {
+                $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => $date, 'snapshot_amount' => '100000', 'schedule_revision' => 1]);
+            }
+            $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => '2026-11-16', 'snapshot_amount' => '200000', 'schedule_revision' => 2, 'status' => 'PENDING']);
+        }
+        if ($transaction !== null) {
+            $this->assertDatabaseHas('transactions', ['transaction_id' => $transaction, 'account_id' => $a->account_id, 'amount' => '100000', 'status' => 'COMPLETED']);
+        }
+        $this->assertEquals($transaction === null ? 1000000 : 900000, app(AccountBalanceService::class)->attachOne($a->fresh())->current_balance);
+        $this->assertEquals(500000, app(AccountBalanceService::class)->attachOne($b->fresh())->current_balance);
+    }
+
+    public static function recEditCases(): array
+    {
+        return [
+            'TC-IT-REC-320' => ['amount'],
+            'TC-IT-REC-321' => ['account'],
+            'TC-IT-REC-331' => ['revision'],
+            'TC-IT-REC-332' => ['today'],
+            'TC-IT-REC-333' => ['future'],
+            'TC-IT-REC-334' => ['confirmedAmount'],
+            'TC-IT-REC-344' => ['weekly'],
+            'TC-IT-REC-349' => ['suppressed'],
+            'TC-IT-REC-350' => ['retainId'],
+            'TC-IT-REC-351' => ['weeklyToDaily'],
+            'TC-IT-REC-392' => ['type'],
+        ];
+    }
+
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
     {
         $this->app['auth']->forgetGuards();
