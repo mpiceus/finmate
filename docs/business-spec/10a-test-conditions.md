@@ -1160,6 +1160,17 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-COM-009 | COM | Hợp đồng REST | Flutter xử lý response sai cấu trúc | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
 | COND-COM-010 | COM | Hợp đồng REST | Flutter xử lý lỗi HTTP | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
 | COND-COM-011 | COM | Hợp đồng REST | Flutter xử lý trường sai kiểu | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
+| COND-COM-012 | COM | Android | APK có minSdk đúng yêu cầu | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | Tĩnh | COM |
+| COND-COM-013 | COM | Android | APK có targetSdk đúng yêu cầu | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | Tĩnh | COM |
+| COND-COM-014 | COM | Android | APK cài và chạy trên thiết bị ARM64 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | S | COM |
+| COND-COM-015 | COM | Android | APK cài và chạy trên emulator x86_64 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | S | COM |
+| COND-COM-016 | COM | Kích thước giao diện | Giao diện xác thực không tràn trên kích thước 360×800 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | S | COM |
+| COND-COM-017 | COM | Kích thước giao diện | Giao diện xác thực không tràn trên kích thước 393×852 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | S | COM |
+| COND-COM-018 | COM | Kích thước giao diện | Giao diện xác thực không tràn trên kích thước 412×917 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | S | COM |
+| COND-COM-019 | COM | Hợp đồng REST | Flutter xử lý đúng trường nullable theo hợp đồng API | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
+| COND-COM-020 | COM | Hợp đồng REST | Flutter xử lý đúng giá trị enum theo hợp đồng API | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
+| COND-COM-021 | COM | Hợp đồng REST | Flutter xử lý đúng cấu trúc phân trang | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
+| COND-COM-022 | COM | Hợp đồng REST | Flutter và Laravel tương thích khi kết nối API thực tế | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
 
 ### MAI
 
@@ -1184,7 +1195,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 
 ## 2.1.4. Đối soát độ bao phủ
 
-Bảng cũ: 838 dòng. Bản tổng hợp này: 1077 dòng. Số lượng không phải tiêu chí chấp nhận.
+Bảng cũ: 838 dòng. Bản tổng hợp này: 1088 dòng. Số lượng không phải tiêu chí chấp nhận.
 
 | Nhóm | Số điều kiện |
 |---|---:|
@@ -1200,7 +1211,7 @@ Bảng cũ: 838 dòng. Bản tổng hợp này: 1077 dòng. Số lượng không
 | PER | 6 |
 | REL | 7 |
 | USA | 23 |
-| COM | 11 |
+| COM | 22 |
 | MAI | 6 |
 | AIQ | 5 |
 
@@ -1211,7 +1222,7 @@ Bảng cũ: 838 dòng. Bản tổng hợp này: 1077 dòng. Số lượng không
 | PER | 6 |
 | REL | 7 |
 | USA | 23 |
-| COM | 11 |
+| COM | 22 |
 | MAI | 6 |
 | AIQ | 5 |
 
