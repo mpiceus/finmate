@@ -213,7 +213,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-CAT-028 | CAT | Cấu trúc cha con | Cha khác loại bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
 | COND-CAT-029 | CAT | Cấu trúc cha con | Cha không tồn tại bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
 | COND-CAT-030 | CAT | Cấu trúc cha con | Tự tham chiếu bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
-| COND-CAT-031 | CAT | Cấu trúc cha con | Tạo chu trình bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
+| COND-CAT-031 | CAT | Cấu trúc cha con | Tạo chu trình bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | U,I | FUN |
 | COND-CAT-032 | CAT | Cấu trúc cha con | Tạo danh mục con thuộc một danh mục con khác khi quan hệ hợp lệ | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
 | COND-CAT-033 | CAT | Cấu trúc cha con | Chuyển danh mục gốc có danh mục con xuống dưới danh mục gốc khác nếu quan hệ hợp lệ và không tạo chu trình | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
 | COND-CAT-034 | CAT | Cấu trúc cha con | Giao diện chỉ cho chọn cha hợp lệ | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
@@ -1144,6 +1144,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-USA-021 | USA | Điều hướng | Điều hướng giữa năm mục chính hoạt động đúng | — | — | — | NFR-USA-07 | RSK-USA-05 | P3 | S | USA |
 | COND-USA-022 | USA | Kết quả chưa xác định | Thông báo kết quả chưa xác định khi mất response | — | — | — | NFR-USA-08 | RSK-USA-06 | P1 | S | USA |
 | COND-USA-023 | USA | Kết quả chưa xác định | Hướng dẫn kiểm tra dữ liệu trước khi gửi lại giao dịch | — | — | — | NFR-USA-08 | RSK-USA-06 | P1 | S | USA |
+| COND-USA-024 | USA | Định dạng tiền | Định dạng số tiền chính xác, nhất quán tại các giá trị biên | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | U,S | USA |
 
 ### COM
 
@@ -1167,10 +1168,15 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-COM-016 | COM | Kích thước giao diện | Giao diện xác thực không tràn trên kích thước 360×800 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | S | COM |
 | COND-COM-017 | COM | Kích thước giao diện | Giao diện xác thực không tràn trên kích thước 393×852 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | S | COM |
 | COND-COM-018 | COM | Kích thước giao diện | Giao diện xác thực không tràn trên kích thước 412×917 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | S | COM |
-| COND-COM-019 | COM | Hợp đồng REST | Flutter xử lý đúng trường nullable theo hợp đồng API | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
-| COND-COM-020 | COM | Hợp đồng REST | Flutter xử lý đúng giá trị enum theo hợp đồng API | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
-| COND-COM-021 | COM | Hợp đồng REST | Flutter xử lý đúng cấu trúc phân trang | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
+| COND-COM-019 | COM | Hợp đồng REST | Flutter xử lý đúng trường nullable theo hợp đồng API | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | U,I | COM |
+| COND-COM-020 | COM | Hợp đồng REST | Flutter xử lý đúng giá trị enum theo hợp đồng API | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | U,I | COM |
+| COND-COM-021 | COM | Hợp đồng REST | Flutter xử lý đúng cấu trúc phân trang | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | U,I | COM |
 | COND-COM-022 | COM | Hợp đồng REST | Flutter và Laravel tương thích khi kết nối API thực tế | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | I | COM |
+| COND-COM-023 | COM | Parse tiền | Parse số tiền lớn và số thập phân không mất độ chính xác | — | — | — | NFR-COM-02, NFR-REL-06 | RSK-COM-02, RSK-REL-03 | P2 | U | COM |
+| COND-COM-024 | COM | Ngày nghiệp vụ | Chuyển đổi ngày giao dịch đúng múi giờ nghiệp vụ | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | U | COM |
+| COND-COM-025 | COM | Payload | Payload tạo mới không chứa trường bị cấm | — | — | — | NFR-COM-02, NFR-SEC-06 | RSK-COM-02, RSK-SEC-03 | P2 | U,I | COM |
+| COND-COM-026 | COM | Payload | Payload cập nhật chỉ chứa trường được phép thay đổi | — | — | — | NFR-COM-02, NFR-SEC-06 | RSK-COM-02, RSK-SEC-03 | P2 | U,I | COM |
+| COND-COM-027 | COM | Kỳ báo cáo | Xác định chính xác ranh giới ngày, tuần, tháng, năm của kỳ báo cáo | — | — | — | NFR-COM-02 | RSK-COM-02 | P2 | U | COM |
 
 ### MAI
 
