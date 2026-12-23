@@ -385,7 +385,9 @@ class AuthCoreCasesTest extends TestCase
         $payload['email'] = str_repeat('a', 65).'@'.str_repeat('b', 20).'.'.str_repeat('c', 20).'.com';
         $this->assertSame(111, strlen($payload['email']));
         $before = $this->counts();
-        $this->postJson('/api/v1/auth/register', $payload)->assertUnprocessable()->assertJsonValidationErrors('email');
+        $response = $this->postJson('/api/v1/auth/register', $payload);
+        fwrite(STDERR, 'LOCAL-API-65 status='.$response->status().' persisted='.(int) User::where('email', $payload['email'])->exists().PHP_EOL);
+        $response->assertUnprocessable()->assertJsonValidationErrors('email');
         $this->assertSame($before, $this->counts());
     }
 
