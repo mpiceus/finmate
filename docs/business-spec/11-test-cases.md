@@ -1474,3 +1474,255 @@ Fixture: PostgreSQL cô lập, A/B có token, nguồn đủ số dư, danh mục
 | TC-IT-BUD-108 | COND-BUD-031 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | A chưa có budget; kỳ 01–15 và 16–31/12 | POST /budgets đồng thời | 201 và 201; hai ACTIVE không chồng kỳ | Concurrency | P1 / FUN | NOT RUN |
 
 Tái sử dụng BudgetApiTest.php (8 methods) và BudgetGoalIntegrationTest.php (6 methods) trên testing/backend; đối chiếu assertion, tách dataset khi cần, không coi script hiện hữu là PASS. Nghi vấn source: BudgetService (concurrency, overlap), BudgetSummaryService (timezone, precision), BudgetGoalAllocationSnapshotService (snapshot thiếu/sửa kỳ), StoreBudgetRequest/UpdateBudgetRequest (null protected, định dạng ngày). Characterization: IT-088–090,104–105.
+
+
+## REC — Kết quả thực thi backend (23/12/2026)
+
+Nhánh testing/backend-rec, build 6f7ba619f583fea5fac18f4732c02d21a7727c93. [Run cuối](https://github.com/mpiceus/finmate/actions/runs/51318943799), [log](https://github.com/mpiceus/finmate/actions/runs/51318943799/job/158536897594). PHPUnit: 249 lượt, 208 PASS, 4 FAIL, 37 Incomplete, 2065 assertions. 19 lượt legacy ngoài mã chính thức theo đối soát script; 230 mã có script, 12 hoãn NC-05. Bảng dưới ánh xạ theo ID trong script và danh sách FAIL/Incomplete từ log, chưa đối chiếu từng dòng JUnit. OBSERVED là characterization đã chạy, không có oracle đầy đủ; không tính PASS. Không thay đổi expected.
+
+| TC | Kết quả | Defect / ghi chú |
+|---|---|---|
+| TC-IT-REC-001 | PASS | — |
+| TC-IT-REC-002 | PASS | — |
+| TC-IT-REC-003 | PASS | — |
+| TC-IT-REC-004 | PASS | — |
+| TC-IT-REC-005 | PASS | — |
+| TC-IT-REC-011 | PASS | — |
+| TC-IT-REC-012 | PASS | — |
+| TC-IT-REC-013 | PASS | — |
+| TC-IT-REC-014 | PASS | — |
+| TC-IT-REC-020 | PASS | — |
+| TC-IT-REC-021 | PASS | — |
+| TC-IT-REC-022 | PASS | — |
+| TC-IT-REC-023 | PASS | — |
+| TC-IT-REC-024 | PASS | — |
+| TC-IT-REC-025 | PASS | — |
+| TC-IT-REC-026 | PASS | — |
+| TC-IT-REC-037 | PASS | — |
+| TC-IT-REC-038 | PASS | — |
+| TC-IT-REC-039 | PASS | — |
+| TC-IT-REC-040 | PASS | — |
+| TC-IT-REC-041 | PASS | — |
+| TC-IT-REC-049 | PASS | — |
+| TC-IT-REC-050 | PASS | — |
+| TC-IT-REC-051 | PASS | — |
+| TC-IT-REC-052 | PASS | — |
+| TC-IT-REC-053 | PASS | — |
+| TC-IT-REC-054 | PASS | — |
+| TC-IT-REC-062 | PASS | — |
+| TC-IT-REC-063 | PASS | — |
+| TC-IT-REC-064 | PASS | — |
+| TC-IT-REC-065 | PASS | — |
+| TC-IT-REC-066 | PASS | — |
+| TC-IT-REC-067 | PASS | — |
+| TC-IT-REC-072 | PASS | — |
+| TC-IT-REC-073 | PASS | — |
+| TC-IT-REC-074 | PASS | — |
+| TC-IT-REC-082 | PASS | — |
+| TC-IT-REC-084 | PASS | — |
+| TC-IT-REC-085 | PASS | — |
+| TC-IT-REC-086 | PASS | — |
+| TC-IT-REC-087 | PASS | — |
+| TC-IT-REC-091 | PASS | — |
+| TC-IT-REC-092 | PASS | — |
+| TC-IT-REC-093 | PASS | — |
+| TC-IT-REC-094 | PASS | — |
+| TC-IT-REC-095 | PASS | — |
+| TC-IT-REC-096 | PASS | — |
+| TC-IT-REC-097 | PASS | — |
+| TC-IT-REC-098 | PASS | — |
+| TC-IT-REC-099 | PASS | — |
+| TC-IT-REC-100 | PASS | — |
+| TC-IT-REC-101 | PASS | — |
+| TC-IT-REC-102 | PASS | — |
+| TC-IT-REC-103 | PASS | — |
+| TC-IT-REC-105 | PASS | — |
+| TC-IT-REC-106 | PASS | — |
+| TC-IT-REC-107 | PASS | — |
+| TC-IT-REC-113 | PASS | — |
+| TC-IT-REC-114 | PASS | — |
+| TC-IT-REC-117 | PASS | — |
+| TC-IT-REC-121 | PASS | — |
+| TC-IT-REC-122 | PASS | — |
+| TC-IT-REC-123 | PASS | — |
+| TC-IT-REC-133 | PASS | — |
+| TC-IT-REC-138 | PASS | — |
+| TC-IT-REC-139 | PASS | — |
+| TC-IT-REC-146 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-147 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-148 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-149 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-150 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-151 | PASS | — |
+| TC-IT-REC-157 | PASS | — |
+| TC-IT-REC-188 | PASS | — |
+| TC-IT-REC-189 | PASS | — |
+| TC-IT-REC-190 | PASS | — |
+| TC-IT-REC-192 | PASS | — |
+| TC-IT-REC-194 | PASS | — |
+| TC-IT-REC-201 | PASS | — |
+| TC-IT-REC-207 | PASS | — |
+| TC-IT-REC-208 | PASS | — |
+| TC-IT-REC-221 | PASS | — |
+| TC-IT-REC-228 | PASS | — |
+| TC-IT-REC-230 | PASS | — |
+| TC-IT-REC-233 | PASS | — |
+| TC-IT-REC-239 | PASS | — |
+| TC-IT-REC-240 | PASS | — |
+| TC-IT-REC-251 | PASS | — |
+| TC-IT-REC-253 | PASS | — |
+| TC-IT-REC-255 | PASS | — |
+| TC-IT-REC-260 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-261 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-262 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-263 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-264 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-265 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-266 | PASS | — |
+| TC-IT-REC-270 | PASS | — |
+| TC-IT-REC-271 | PASS | — |
+| TC-IT-REC-274 | PASS | — |
+| TC-IT-REC-278 | PASS | — |
+| TC-IT-REC-282 | PASS | — |
+| TC-IT-REC-302 | PASS | — |
+| TC-IT-REC-315 | PASS | — |
+| TC-IT-REC-316 | PASS | — |
+| TC-IT-REC-317 | PASS | — |
+| TC-IT-REC-318 | PASS | — |
+| TC-IT-REC-320 | PASS | — |
+| TC-IT-REC-321 | PASS | — |
+| TC-IT-REC-331 | PASS | — |
+| TC-IT-REC-332 | PASS | — |
+| TC-IT-REC-333 | PASS | — |
+| TC-IT-REC-334 | PASS | — |
+| TC-IT-REC-344 | PASS | — |
+| TC-IT-REC-349 | PASS | — |
+| TC-IT-REC-350 | PASS | — |
+| TC-IT-REC-351 | PASS | — |
+| TC-IT-REC-392 | PASS | — |
+| TC-IT-REC-407 | PASS | — |
+| TC-IT-REC-415 | PASS | — |
+| TC-IT-REC-416 | PASS | — |
+| TC-IT-REC-417 | PASS | — |
+| TC-IT-REC-418 | PASS | — |
+| TC-IT-REC-419 | PASS | — |
+| TC-IT-REC-420 | PASS | — |
+| TC-IT-REC-421 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-422 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-423 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-424 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-425 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-426 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-427 | PASS | — |
+| TC-IT-REC-428 | PASS | — |
+| TC-IT-REC-429 | PASS | — |
+| TC-IT-REC-430 | PASS | — |
+| TC-IT-REC-440 | PASS | — |
+| TC-IT-REC-448 | PASS | — |
+| TC-IT-REC-453 | PASS | — |
+| TC-IT-REC-454 | PASS | — |
+| TC-IT-REC-455 | PASS | — |
+| TC-IT-REC-466 | PASS | — |
+| TC-IT-REC-482 | PASS | — |
+| TC-IT-REC-489 | PASS | — |
+| TC-IT-REC-492 | PASS | — |
+| TC-IT-REC-493 | PASS | — |
+| TC-IT-REC-494 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-495 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-496 | PASS | — |
+| TC-IT-REC-497 | PASS | — |
+| TC-IT-REC-498 | PASS | — |
+| TC-IT-REC-499 | PASS | — |
+| TC-IT-REC-500 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-501 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-502 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-503 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-504 | PASS | — |
+| TC-IT-REC-537 | PASS | — |
+| TC-IT-REC-538 | PASS | — |
+| TC-IT-REC-539 | PASS | — |
+| TC-IT-REC-543 | PASS | — |
+| TC-IT-REC-544 | PASS | — |
+| TC-IT-REC-545 | PASS | — |
+| TC-IT-REC-546 | PASS | — |
+| TC-IT-REC-547 | PASS | — |
+| TC-IT-REC-549 | PASS | — |
+| TC-IT-REC-552 | PASS | — |
+| TC-IT-REC-553 | PASS | — |
+| TC-IT-REC-557 | PASS | — |
+| TC-IT-REC-560 | PASS | — |
+| TC-IT-REC-579 | PASS | — |
+| TC-IT-REC-593 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-621 | PASS | — |
+| TC-IT-REC-622 | PASS | — |
+| TC-IT-REC-623 | PASS | — |
+| TC-IT-REC-627 | PASS | — |
+| TC-IT-REC-628 | PASS | — |
+| TC-IT-REC-629 | PASS | — |
+| TC-IT-REC-630 | PASS | — |
+| TC-IT-REC-631 | PASS | — |
+| TC-IT-REC-633 | PASS | — |
+| TC-IT-REC-636 | PASS | — |
+| TC-IT-REC-637 | PASS | — |
+| TC-IT-REC-646 | PASS | — |
+| TC-IT-REC-655 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-656 | PASS | — |
+| TC-IT-REC-657 | PASS | — |
+| TC-IT-REC-659 | PASS | — |
+| TC-IT-REC-671 | PASS | — |
+| TC-IT-REC-672 | PASS | — |
+| TC-IT-REC-680 | PASS | — |
+| TC-IT-REC-694 | PASS | — |
+| TC-IT-REC-695 | PASS | — |
+| TC-IT-REC-696 | PASS | — |
+| TC-IT-REC-698 | PASS | — |
+| TC-IT-REC-699 | PASS | — |
+| TC-IT-REC-725 | PASS | — |
+| TC-IT-REC-731 | PASS | — |
+| TC-IT-REC-751 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-752 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-753 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-754 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-755 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-756 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-757 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-758 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-759 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-760 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-761 | FAIL | DEF-REC-001 |
+| TC-IT-REC-762 | FAIL | DEF-REC-001 |
+| TC-IT-REC-763 | FAIL | DEF-REC-001 |
+| TC-IT-REC-764 | FAIL | DEF-REC-001 |
+| TC-IT-REC-765 | PASS | — |
+| TC-UT-REC-001 | PASS | — |
+| TC-UT-REC-002 | PASS | — |
+| TC-UT-REC-003 | PASS | — |
+| TC-UT-REC-005 | PASS | — |
+| TC-UT-REC-007 | PASS | — |
+| TC-UT-REC-008 | PASS | — |
+| TC-UT-REC-010 | PASS | — |
+| TC-UT-REC-012 | PASS | — |
+| TC-UT-REC-013 | PASS | — |
+| TC-UT-REC-014 | PASS | — |
+| TC-UT-REC-015 | PASS | — |
+| TC-UT-REC-016 | PASS | — |
+| TC-UT-REC-017 | PASS | — |
+| TC-UT-REC-020 | PASS | — |
+| TC-UT-REC-024 | PASS | — |
+| TC-UT-REC-027 | PASS | — |
+| TC-UT-REC-029 | OBSERVED | Characterization; xem log |
+| TC-UT-REC-030 | OBSERVED | Characterization; xem log |
+| TC-IT-REC-540 | NOT RUN | NC-05 |
+| TC-IT-REC-541 | NOT RUN | NC-05 |
+| TC-IT-REC-542 | NOT RUN | NC-05 |
+| TC-IT-REC-548 | NOT RUN | NC-05 |
+| TC-IT-REC-550 | NOT RUN | NC-05 |
+| TC-IT-REC-551 | NOT RUN | NC-05 |
+| TC-IT-REC-624 | NOT RUN | NC-05 |
+| TC-IT-REC-625 | NOT RUN | NC-05 |
+| TC-IT-REC-626 | NOT RUN | NC-05 |
+| TC-IT-REC-632 | NOT RUN | NC-05 |
+| TC-IT-REC-634 | NOT RUN | NC-05 |
+| TC-IT-REC-635 | NOT RUN | NC-05 |
+
+TC-424 retest xác thực đúng: HTTP 200, revision 1→2, ACTIVE; chưa quy định no-op. TC-255,415,496–499,731 đã PASS sau sửa fixture/assertion. 37 characterization giữ OBSERVED theo thiết kế; không tự suy diễn contract. Bao phủ thiết kế giữ nguyên.
