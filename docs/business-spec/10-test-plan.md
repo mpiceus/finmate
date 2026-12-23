@@ -156,9 +156,27 @@ Cùng mức ưu tiên, ưu tiên ảnh hưởng cao hơn. Yêu cầu bắt buộ
 
 Kết hợp hộp đen và hộp trắng; thủ công cho luồng xuyên suốt, giao diện và tình huống cần quan sát; tự động cho logic, API, phép tính và luồng ổn định cần lặp lại. Ưu tiên P1 đến P4 theo mục 1.4 của tài liệu này. Không loại bỏ yêu cầu bắt buộc hoặc quan trọng vì chưa triển khai. Thiết kế ca, lựa chọn ca tự động hóa và RTM thuộc Chương 2 của báo cáo.
 
+**d. Áp dụng CI/CD**
+
+CI (Continuous Integration – tích hợp liên tục) tự động kiểm tra mã nguồn và thực thi bộ kiểm thử khi tích hợp thay đổi. CD có hai nghĩa: Continuous Delivery (chuyển giao liên tục, chuẩn bị bản phát hành để triển khai khi được phê duyệt) và Continuous Deployment (triển khai liên tục, tự động đưa bản đạt điều kiện lên môi trường đích).
+
+Theo `.github/workflows/ci.yml` trên nhánh `feature`, GitHub Actions chạy khi push hoặc pull request vào main, develop, feature, frontend, hoặc được kích hoạt thủ công (workflow_dispatch). CI gồm kiểm tra repository, kiểm thử Laravel 12/PHP 8.2 với PostgreSQL 18 độc lập, kiểm tra định dạng Pint và xác minh build Docker backend (không push image). Workflow thực hiện checkout, cài Composer dependencies, tạo cấu hình Laravel, migrate database và chạy `php artisan test`. Chưa có job Flutter hoặc AI trong workflow này; không mặc định các bộ kiểm thử đó đã được tự động hóa trên CI.
+
+Theo `render.yaml` trên nhánh feature, backend triển khai bằng Docker trên Render, có health check /api/health và autoDeployTrigger đặt off. Vì vậy không khẳng định CI thành công sẽ tự động triển khai; việc triển khai cần được kiểm soát riêng. Sau triển khai, thực hiện smoke test, API, tích hợp và kiểm thử hệ thống theo phạm vi. CI không thay thế kiểm thử trên APK và môi trường triển khai thực tế.
+
 ### 2.3. Môi trường, công cụ và dữ liệu
 
 **a. Môi trường**
+
+| Môi trường | Cấu hình và phạm vi |
+|---|---|
+| Local | PHP/Composer, Flutter SDK, database kiểm thử riêng; Unit, Widget, Integration và kiểm thử Android |
+| CI | GitHub-hosted runner ubuntu-latest; Laravel 12, PHP 8.2, Composer 2, PostgreSQL 18 service, APP_ENV=testing, database finmate_auth_test; kiểm thử backend và hồi quy tự động |
+| Deployed | Backend và AI Service trên Render, PostgreSQL/Neon, APK Android; API, tích hợp, System và E2E với tài khoản kiểm thử riêng |
+
+Môi trường CI độc lập với database triển khai. Có thể xem kết quả hoặc kích hoạt workflow qua trình duyệt mà không cần pull code hay cài SDK trên máy công ty, nếu được cấp quyền. Chỉ sử dụng API triển khai với dữ liệu giả lập và thao tác được phép; kiểm thử tải hoặc phá hoại cần môi trường riêng. Không gọi môi trường triển khai là staging khi chưa xác nhận có staging độc lập.
+
+**Cấu hình đối tượng kiểm thử**
 
 | Thành phần | Cấu hình |
 |---|---|
@@ -187,10 +205,14 @@ Ghi nhận commit phần mềm, APK, model điện thoại, API Level, cấu hì
 | Logcat | Phân tích ngoại lệ và nhật ký Android |
 | Neon SQL Editor hoặc công cụ PostgreSQL | Đối chiếu dữ liệu khi được cấp quyền |
 | Git / GitHub | Quản lý phiên bản và tài liệu |
-| GitHub Actions | Hỗ trợ tự động hóa và hồi quy |
+| GitHub Actions | Điều phối CI, thực thi Laravel test, lưu log và truy vết kết quả theo commit/workflow run |
+| Laravel Pint | Kiểm tra định dạng mã backend trên CI |
+| Docker Buildx | Xác minh khả năng build image backend trên CI |
+| Render Dashboard | Theo dõi triển khai, trạng thái và log dịch vụ |
+| Postman Web / Cloud Agent | Gọi API công khai qua trình duyệt nếu được phép, không cần cài đặt local |
 | GitHub Issues (đề xuất) | Theo dõi lỗi |
 
-Xác nhận công cụ và phiên bản thực tế trước khi chạy; danh sách không chứng minh đã triển khai tự động hóa.
+Xác nhận công cụ và phiên bản thực tế trước khi chạy; danh sách không chứng minh đã triển khai tự động hóa. Khi chạy CI, ghi mã Test Case tương ứng, commit SHA, nhánh, workflow run/job, thời điểm, môi trường, kết quả thực tế và log hoặc báo cáo nếu có. Không suy ra mọi Test Case đều PASS chỉ từ trạng thái workflow thành công; đối chiếu từng ca đã thực thi. Phân biệt lỗi sản phẩm với lỗi hạ tầng, cấu hình hoặc dịch vụ ngoài; ca bị chặn ghi Blocked và lý do, chạy lại khi điều kiện được khôi phục. Không lưu token, mật khẩu hoặc dữ liệu nhạy cảm trong repository và bằng chứng.
 
 **c. Dữ liệu kiểm thử**
 
