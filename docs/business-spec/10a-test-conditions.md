@@ -1040,15 +1040,33 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-SEC-001 | SEC | Bảo vệ thông tin | Mật khẩu đăng ký lưu bcrypt | — | — | — | NFR-SEC-03, NFR-SEC-04, NFR-SEC-08 | RSK-SEC-02 | P2 | I | SEC |
-| COND-SEC-002 | SEC | Bảo vệ thông tin | Mật khẩu đổi lưu bcrypt | — | — | — | NFR-SEC-03, NFR-SEC-04, NFR-SEC-08 | RSK-SEC-02 | P2 | I | SEC |
-| COND-SEC-003 | SEC | Bảo vệ thông tin | Không lưu mật khẩu bản rõ | — | — | — | NFR-SEC-03, NFR-SEC-04, NFR-SEC-08 | RSK-SEC-02 | P2 | I | SEC |
-| COND-SEC-004 | SEC | Bảo vệ thông tin | API sử dụng HTTPS và chứng chỉ hợp lệ | — | — | — | NFR-SEC-03, NFR-SEC-04, NFR-SEC-08 | RSK-SEC-02 | P2 | I | SEC |
-| COND-SEC-005 | SEC | Bảo vệ thông tin | Response thành công không lộ bí mật | — | — | — | NFR-SEC-03, NFR-SEC-04, NFR-SEC-08 | RSK-SEC-02 | P2 | I | SEC |
-| COND-SEC-006 | SEC | Bảo vệ thông tin | Response lỗi không lộ bí mật | — | — | — | NFR-SEC-03, NFR-SEC-04, NFR-SEC-08 | RSK-SEC-02 | P2 | I | SEC |
+| COND-SEC-001 | SEC | Bảo vệ thông tin | Mật khẩu đăng ký lưu bcrypt | — | — | — | NFR-SEC-03 | RSK-SEC-02 | P2 | I | SEC |
+| COND-SEC-002 | SEC | Bảo vệ thông tin | Mật khẩu đổi lưu bcrypt | — | — | — | NFR-SEC-03 | RSK-SEC-02 | P2 | I | SEC |
+| COND-SEC-003 | SEC | Bảo vệ thông tin | Không lưu mật khẩu bản rõ | — | — | — | NFR-SEC-03 | RSK-SEC-02 | P2 | I | SEC |
+| COND-SEC-004 | SEC | Bảo vệ thông tin | API sử dụng HTTPS và chứng chỉ hợp lệ | — | — | — | NFR-SEC-04 | RSK-SEC-02 | P2 | I | SEC |
+| COND-SEC-005 | SEC | Bảo vệ thông tin | Response thành công không lộ bí mật | — | — | — | NFR-SEC-08 | RSK-SEC-02 | P2 | I | SEC |
+| COND-SEC-006 | SEC | Bảo vệ thông tin | Response lỗi không lộ bí mật | — | — | — | NFR-SEC-08 | RSK-SEC-02 | P2 | I | SEC |
 | COND-SEC-007 | SEC | Đầu vào độc hại | Chuỗi injection tại email không thực thi truy vấn trái phép | — | — | — | NFR-SEC-07 | RSK-SEC-03 | P2 | I | SEC |
 | COND-SEC-008 | SEC | Đầu vào độc hại | Chuỗi injection tại ghi chú không thực thi truy vấn trái phép | — | — | — | NFR-SEC-07 | RSK-SEC-03 | P2 | I | SEC |
 | COND-SEC-009 | SEC | Đầu vào độc hại | Chuỗi injection tại bộ lọc không lộ dữ liệu | — | — | — | NFR-SEC-07 | RSK-SEC-03 | P2 | I | SEC |
+| COND-SEC-010 | SEC | Rate limiting | 10 request xác thực trong cửa sổ giới hạn được xử lý theo kết quả xác thực | — | — | — | NFR-SEC-10 | RSK-SEC-04 | P2 | I | SEC |
+| COND-SEC-011 | SEC | Rate limiting | Request xác thực thứ 11 trả 429 | — | — | — | NFR-SEC-10 | RSK-SEC-04 | P2 | I | SEC |
+| COND-SEC-012 | SEC | Rate limiting | Hết cửa sổ giới hạn có thể gửi lại request | — | — | — | NFR-SEC-10 | RSK-SEC-04 | P2 | I | SEC |
+| COND-SEC-013 | SEC | Rate limiting | Giới hạn độc lập theo IP | — | — | — | NFR-SEC-10 | RSK-SEC-04 | P2 | I | SEC |
+| COND-SEC-014 | SEC | Rate limiting | Đăng ký, đăng nhập và Google dùng chung giới hạn | — | — | — | NFR-SEC-10 | RSK-SEC-04 | P2 | I | SEC |
+| COND-SEC-015 | SEC | Phiên | Access token trong cơ sở dữ liệu không lưu bản rõ | — | — | — | NFR-SEC-11 | RSK-SEC-05 | P1 | I | SEC |
+| COND-SEC-016 | SEC | Phiên | Token thiết bị lưu bằng Secure Storage | — | — | — | NFR-SEC-11 | RSK-SEC-05 | P1 | S | SEC |
+| COND-SEC-017 | SEC | Phiên | Xóa token cục bộ sau đăng xuất thành công | — | — | — | NFR-SEC-11 | RSK-SEC-05 | P1 | S | SEC |
+| COND-SEC-018 | SEC | Phiên | API trả 401 khiến ứng dụng xóa phiên không hợp lệ | — | — | — | NFR-SEC-11 | RSK-SEC-05 | P1 | I,S | SEC |
+| COND-SEC-019 | SEC | Phiên | Đổi mật khẩu thu hồi token phiên khác | — | — | — | NFR-SEC-12 | RSK-SEC-05 | P1 | I | SEC |
+| COND-SEC-020 | SEC | Phiên | Token phiên đổi mật khẩu vẫn sử dụng được | — | — | — | NFR-SEC-12 | RSK-SEC-05 | P1 | I | SEC |
+| COND-SEC-021 | SEC | Scheduler | Scheduler chưa cấu hình secret hợp lệ trả 503 | — | — | — | NFR-SEC-13 | RSK-SEC-06 | P1 | I | SEC |
+| COND-SEC-022 | SEC | Scheduler | Scheduler thiếu hoặc sai secret trả 401, không sinh kỳ | — | — | — | NFR-SEC-13 | RSK-SEC-06 | P1 | I | SEC |
+| COND-SEC-023 | SEC | Scheduler | Scheduler vượt giới hạn tần suất trả 429 | — | — | — | NFR-SEC-13 | RSK-SEC-06 | P2 | I | SEC |
+| COND-SEC-024 | SEC | Xác thực | Google token có issuer không hợp lệ bị từ chối | — | — | — | NFR-SEC-09 | RSK-SEC-02 | P1 | I | SEC |
+| COND-SEC-025 | SEC | Xác thực | Google token có email chưa xác minh bị từ chối | — | — | — | NFR-SEC-09 | RSK-SEC-02 | P1 | I | SEC |
+| COND-SEC-026 | SEC | Xác thực | Google token thiếu subject hợp lệ bị từ chối | — | — | — | NFR-SEC-09 | RSK-SEC-02 | P1 | I | SEC |
+| COND-SEC-027 | SEC | Xác thực | Sai mật khẩu và email không tồn tại trả thông báo giống nhau | — | — | — | NFR-SEC-01 | RSK-SEC-04 | P2 | I | SEC |
 
 ### PER
 
@@ -1126,7 +1144,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 
 ## 2.1.4. Đối soát độ bao phủ
 
-Bảng cũ: 838 dòng. Bản tổng hợp này: 990 dòng. Số lượng không phải tiêu chí chấp nhận.
+Bảng cũ: 838 dòng. Bản tổng hợp này: 1037 dòng. Số lượng không phải tiêu chí chấp nhận.
 
 | Nhóm | Số điều kiện |
 |---|---:|
