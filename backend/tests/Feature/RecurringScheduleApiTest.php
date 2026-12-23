@@ -707,6 +707,134 @@ class RecurringScheduleApiTest extends TestCase
         $this->recAssertMaterialized($schedule, ['2026-11-15', '2026-11-16']);
     }
 
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recConfirmCases')]
+    public function test_rec_confirm_core(string $scenario): void
+    {
+        $this->travelToLocal('2026-11-15');
+        [$user, $token] = $this->userWithToken();
+        [$other] = $this->userWithToken();
+        $a = $this->account($user, '1000000.00');
+        $b = $this->account($user, '500000.00', 'SAVINGS');
+        $foreign = $this->account($other, '1000000.00');
+        $category = $this->category($user, 'EXPENSE');
+        $otherCategory = $this->category($user, 'EXPENSE');
+        $occurrence = $this->createOccurrence($token, $a, $category, [
+            'amount' => $scenario === 'insufficient' ? '1000000.01' : '100000',
+            'start_date' => '2026-11-15',
+        ]);
+        $payload = match ($scenario) {
+            'type' => ['transaction_type' => 'INCOME'],
+            'category' => ['category_id' => $otherCategory->category_id],
+            'date' => ['transaction_date' => 'abc'],
+            'note' => ['note' => 123],
+            'foreign' => ['account_id' => $foreign->account_id],
+            'inactiveOverride' => ['account_id' => $b->account_id],
+            'override' => ['account_id' => $b->account_id, 'amount' => '150000', 'transaction_date' => '2026-11-14 09:00:00', 'note' => 'Đã trả'],
+            default => [],
+        };
+        if ($scenario === 'inactiveOverride') {
+            $b->update(['status' => 'INACTIVE']);
+        }
+        if ($scenario === 'inactiveSnapshot') {
+            $a->update(['status' => 'INACTIVE']);
+        }
+        if ($scenario === 'inactiveCategory') {
+            $category->update(['status' => 'INACTIVE']);
+        }
+        $balance = static fn (Account $account) => app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance;
+        $before = array_map($balance, [$a, $b, $foreign]);
+        $this->app['auth']->forgetGuards();
+        $url = "/api/v1/recurring-occurrences/{$occurrence}/confirmation";
+        $response = $this->withToken($token)->postJson($url, $payload);
+        if (in_array($scenario, ['success', 'retry', 'differentRetry', 'override'], true)) {
+            $response->assertCreated();
+            $id = $response->json('data.transaction.transaction_id');
+            $this->assertNotNull($id);
+            if ($scenario === 'retry' || $scenario === 'differentRetry') {
+                $this->app['auth']->forgetGuards();
+                $retry = $this->withToken($token)->postJson($url, $scenario === 'retry' ? [] : ['amount' => '120000']);
+                if ($scenario === 'retry') {
+                    $retry->assertOk()->assertJsonPath('data.transaction.transaction_id', $id);
+                } else {
+                    $retry->assertConflict();
+                }
+            }
+            $this->assertDatabaseHas('transactions', [
+                'transaction_id' => $id, 'recurring_occurrence_id' => $occurrence,
+                'status' => 'COMPLETED', 'amount' => $scenario === 'override' ? '150000' : '100000',
+                'account_id' => $scenario === 'override' ? $b->account_id : $a->account_id,
+            ]);
+            $this->assertSame(1, Transaction::query()->where('recurring_occurrence_id', $occurrence)->count());
+            $this->assertDatabaseHas('recurring_occurrences', ['occurrence_id' => $occurrence, 'status' => 'CONFIRMED']);
+            if ($scenario === 'override') {
+                $response->assertJsonPath('data.transaction.note', 'Đã trả');
+                $this->assertSame('2026-11-14', CarbonImmutable::parse($response->json('data.transaction.transaction_date'))->toDateString());
+                $this->assertEquals(350000, $balance($b));
+                $this->assertSame($before[0], $balance($a));
+            } else {
+                $this->assertEquals(900000, $balance($a));
+                $this->assertSame($before[1], $balance($b));
+            }
+            $this->assertSame($before[2], $balance($foreign));
+        } else {
+            if ($scenario === 'insufficient') {
+                $response->assertConflict();
+            } elseif (in_array($scenario, ['type', 'category', 'date', 'note'], true)) {
+                $response->assertUnprocessable()->assertJsonValidationErrors([array_key_first($payload)]);
+            } else {
+                $this->assertContains($response->status(), [403, 404, 409, 422]);
+            }
+            $this->assertDatabaseHas('recurring_occurrences', ['occurrence_id' => $occurrence, 'status' => 'PENDING']);
+            $this->assertDatabaseMissing('transactions', ['recurring_occurrence_id' => $occurrence]);
+            $this->assertSame($before, array_map($balance, [$a, $b, $foreign]));
+        }
+    }
+
+    public static function recConfirmCases(): array
+    {
+        return [
+            'TC-IT-REC-151' => ['success'],
+            'TC-IT-REC-157' => ['override'],
+            'TC-IT-REC-188' => ['foreign'],
+            'TC-IT-REC-189' => ['inactiveOverride'],
+            'TC-IT-REC-190' => ['inactiveSnapshot'],
+            'TC-IT-REC-192' => ['inactiveCategory'],
+            'TC-IT-REC-194' => ['date'],
+            'TC-IT-REC-201' => ['note'],
+            'TC-IT-REC-207' => ['type'],
+            'TC-IT-REC-208' => ['category'],
+            'TC-IT-REC-221' => ['insufficient'],
+            'TC-IT-REC-230' => ['retry'],
+            'TC-IT-REC-233' => ['differentRetry'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recSchedulerSecurityCases')]
+    public function test_rec_scheduler_security(?string $secret, ?string $header, int $status): void
+    {
+        $this->travelToLocal('2026-11-15');
+        [$user] = $this->userWithToken();
+        $this->recSeedSchedule($user, 'DAILY', '2026-11-15');
+        config(['services.scheduler.secret' => $secret]);
+        $snapshot = static fn () => array_map(static fn ($table) => DB::table($table)->orderByRaw('1')->get()->toArray(), ['recurring_schedules', 'recurring_occurrences', 'transactions', 'accounts']);
+        $before = $snapshot();
+        if ($header !== null) {
+            $this->withHeader('X-Scheduler-Secret', $header);
+        }
+        $this->postJson('/api/v1/internal/scheduler/recurring-materialization')->assertStatus($status);
+        $this->assertEquals($before, $snapshot());
+    }
+
+    public static function recSchedulerSecurityCases(): array
+    {
+        return [
+            'TC-IT-REC-133' => [null, null, 503],
+            'TC-IT-REC-138' => [str_repeat('a', 32), null, 401],
+            'TC-IT-REC-139' => [str_repeat('a', 32), str_repeat('a', 31).'b', 401],
+        ];
+    }
+
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
     {
         $this->app['auth']->forgetGuards();
