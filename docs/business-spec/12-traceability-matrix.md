@@ -557,6 +557,8 @@ Kết quả tạm thời theo Test Execution: 81 PASS, 2 FAIL; 12 test cũ đã 
 
 | TC ID | FR | BR | DC | Điều kiện | Status | Defect |
 |---|---|---|---|---|---|---|
-| TC-IT-AUT-074 | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | COND-AUT-005 (phản hồi đồng thời) | NOT RUN — chờ CI build 401c5bf | DEF-AUT-004 (diagnostic đã xác nhận) |
+| TC-IT-AUT-074 | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | COND-AUT-005 (phản hồi đồng thời) | FAIL — run 51280425636 | DEF-AUT-004 (đã xác nhận bằng TC chính thức) |
 
 AUT-004 giữ PASS theo assertion dữ liệu; chưa tổng hợp lại toàn AUT do DC đang chuẩn hóa.
+
+Bằng chứng AUT-074: [Log](https://github.com/mpiceus/finmate/actions/runs/51280425636/job/158406473669), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51280425636/artifacts/17640378385). AUT-004 PASS theo dữ liệu; AUT-074 FAIL theo response. Chưa chốt tổng AUT do DC/TC email chưa đồng bộ.
