@@ -1,7 +1,7 @@
 name: Backend testing evidence
 on:
   push:
-    branches: [testing/backend, testing/backend-acc, testing/backend-cat, testing/backend-txn, testing/backend-budget]
+    branches: [testing/backend, testing/backend-acc, testing/backend-cat, testing/backend-txn, testing/backend-budget, testing/backend-rec]
     paths:
       - '.github/workflows/backend-testing.yml'
       - 'backend/tests/**'
@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   evidence:
-    if: github.ref == 'refs/heads/testing/backend' || github.ref == 'refs/heads/testing/backend-acc' || github.ref == 'refs/heads/testing/backend-cat' || github.ref == 'refs/heads/testing/backend-txn' || github.ref == 'refs/heads/testing/backend-budget'
+    if: github.ref == 'refs/heads/testing/backend' || github.ref == 'refs/heads/testing/backend-acc' || github.ref == 'refs/heads/testing/backend-cat' || github.ref == 'refs/heads/testing/backend-txn' || github.ref == 'refs/heads/testing/backend-budget' || github.ref == 'refs/heads/testing/backend-rec'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
