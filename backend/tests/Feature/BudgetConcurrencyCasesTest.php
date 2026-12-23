@@ -83,6 +83,7 @@ PHP;
             if($count===2) $this->assertTrue($active[0]->end_date->lt($active[1]->start_date));
         } finally {
             foreach($workers as $worker) if($worker->isRunning()) $worker->stop(1);
+            DB::table('budget_goal_allocation_snapshots')->whereIn('budget_id',Budget::query()->where('user_id',$u->user_id)->select('budget_id'))->delete();
             Budget::query()->where('user_id',$u->user_id)->delete();
             $u->tokens()->delete();
             $u->delete();
