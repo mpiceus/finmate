@@ -103,6 +103,7 @@ UT: mock Google SDK, config client_id test-client; payload chuẩn sub subject-1
 | TC-IT-AUT-002 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04 | I/FUN | COND-AUT-002 | email đã tồn tại | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 email | P2 | EP/WB |
 | TC-IT-AUT-003 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04 | I/FUN | COND-AUT-004 | email đã tồn tại thêm khoảng trắng | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 email | P2 | EP/WB |
 | TC-IT-AUT-004 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04 | I/REL | COND-AUT-005 | hai request cùng email đồng thời | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | chỉ một user và một bộ dữ liệu mặc định | P1 | EP/WB |
+| TC-IT-AUT-074 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04 | I/REL | COND-AUT-005 | hai request cùng email đồng thời | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | một HTTP 201, một HTTP 422 lỗi email; không HTTP 500; chỉ một user và một bộ dữ liệu mặc định | P3 | EP/WB |
 | TC-IT-AUT-005 | FR-AUT-01, DC-AUT-01 | I/FUN | COND-AUT-010 | name A x101 | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 full_name | P2 | BVA |
 | TC-IT-AUT-006 | FR-AUT-01, DC-AUT-01 | I/FUN | COND-AUT-011 | name số 123 | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 full_name | P2 | EP/WB |
 | TC-IT-AUT-007 | FR-AUT-01, DC-AUT-05 | I/FUN | COND-AUT-020 | password và confirmation Abcd123 | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 password | P2 | BVA |
@@ -960,3 +961,5 @@ Fixture mặc định A=1000000 B=500000 C=200000, ACTIVE cùng chủ; token San
 | TC-IT-TXN-246 | BR-ACC-12, BR-SAV-33 | I/FUN | — | hủy chi800000 | reserved; tạo fixture, thực hiện thao tác cuối, đối chiếu response và DB | A1000000 khả dụng400000 thiếu0 | P1 | EP/BVA/WB |
 | TC-IT-TXN-247 | BR-ACC-12, BR-SAV-33 | I/FUN | — | sau chi800000 thu400000 | reserved; tạo fixture, thực hiện thao tác cuối, đối chiếu response và DB | A600000 khả dụng0 thiếu0 | P1 | EP/BVA/WB |
 | TC-IT-TXN-248 | BR-ACC-12, BR-SAV-33 | I/FUN | — | chi tương lai800000 rồi đến hạn | reserved; tạo fixture, thực hiện thao tác cuối, đối chiếu response và DB | A1000000 khả dụng400000 thiếu0 rồi A200000 khả dụng-400000 thiếu400000 | P1 | EP/BVA/WB |
+
+TC-IT-AUT-074 được duyệt 23/12/2026; bổ sung kiểm tra response đồng thời, giữ nguyên AUT-004. Build test 401c5bf; chưa có kết quả thực thi chính thức của TC mới.
