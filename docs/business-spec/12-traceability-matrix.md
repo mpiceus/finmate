@@ -673,57 +673,57 @@ Bằng chứng AUT-074: [Log](https://github.com/mpiceus/finmate/actions/runs/51
 | COND-REC-083 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-725 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-084 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-672 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
 | COND-REC-085 | FR-REC-12, FR-REC-13, BR-REC-15 | TC-IT-REC-671 | Một phần | IT đã cụ thể hóa; còn mức S theo test conditions |
-| COND-REC-086 | FR-REC-09, DC-COM-04 | TC-IT-REC-537 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-087 | FR-REC-09, DC-COM-04 | TC-IT-REC-538 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-088 | FR-REC-09, DC-COM-04 | TC-IT-REC-539 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-089 | FR-REC-09, DC-COM-04 | TC-IT-REC-540 | Đầy đủ (backend) | — |
-| COND-REC-090 | FR-REC-09, DC-COM-04 | TC-IT-REC-541 | Đầy đủ (backend) | — |
-| COND-REC-091 | FR-REC-09, DC-COM-04 | TC-IT-REC-542 | Đầy đủ (backend) | — |
-| COND-REC-092 | FR-REC-09, DC-COM-05 | TC-IT-REC-543 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-093 | FR-REC-09, DC-COM-05 | TC-IT-REC-544 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-094 | FR-REC-09, DC-COM-05 | TC-IT-REC-545 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-095 | FR-REC-09, DC-COM-05 | TC-IT-REC-546 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-096 | FR-REC-09, DC-COM-05 | TC-IT-REC-547 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-097 | FR-REC-09, DC-COM-05 | TC-IT-REC-548 | Đầy đủ (backend) | — |
-| COND-REC-098 | FR-REC-09, DC-COM-05 | TC-IT-REC-549 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-099 | FR-REC-09, DC-COM-05 | TC-IT-REC-550 | Đầy đủ (backend) | — |
-| COND-REC-100 | FR-REC-09, DC-COM-05 | TC-IT-REC-551 | Đầy đủ (backend) | — |
-| COND-REC-101 | FR-REC-09, DC-COM-04, DC-COM-05 | TC-IT-REC-552 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-102 | FR-REC-09, DC-COM-04, DC-COM-05 | TC-IT-REC-553 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-103 | FR-REC-11, DC-COM-04 | TC-IT-REC-621 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-104 | FR-REC-11, DC-COM-04 | TC-IT-REC-622 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-105 | FR-REC-11, DC-COM-04 | TC-IT-REC-623 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-106 | FR-REC-11, DC-COM-04 | TC-IT-REC-624 | Đầy đủ (backend) | — |
-| COND-REC-107 | FR-REC-11, DC-COM-04 | TC-IT-REC-625 | Đầy đủ (backend) | — |
-| COND-REC-108 | FR-REC-11, DC-COM-04 | TC-IT-REC-626 | Đầy đủ (backend) | — |
-| COND-REC-109 | FR-REC-11, DC-COM-05 | TC-IT-REC-627 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-110 | FR-REC-11, DC-COM-05 | TC-IT-REC-628 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-111 | FR-REC-11, DC-COM-05 | TC-IT-REC-629 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-112 | FR-REC-11, DC-COM-05 | TC-IT-REC-630 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-113 | FR-REC-11, DC-COM-05 | TC-IT-REC-631 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-114 | FR-REC-11, DC-COM-05 | TC-IT-REC-632 | Đầy đủ (backend) | — |
-| COND-REC-115 | FR-REC-11, DC-COM-05 | TC-IT-REC-633 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-116 | FR-REC-11, DC-COM-05 | TC-IT-REC-634 | Đầy đủ (backend) | — |
-| COND-REC-117 | FR-REC-11, DC-COM-05 | TC-IT-REC-635 | Đầy đủ (backend) | — |
-| COND-REC-118 | FR-REC-11, DC-COM-04, DC-COM-05 | TC-IT-REC-636 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-119 | FR-REC-11, DC-COM-04, DC-COM-05 | TC-IT-REC-637 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-120 | FR-REC-01, DC-COM-02, NFR-SEC-06 | TC-IT-REC-095 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-121 | FR-REC-01, DC-COM-06, NFR-SEC-06 | TC-IT-REC-091 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-122 | FR-REC-01, DC-COM-03, NFR-SEC-06 | TC-IT-REC-094 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-123 | FR-REC-01, DC-COM-07, NFR-SEC-06 | TC-IT-REC-092 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-124 | FR-REC-01, DC-COM-07, NFR-SEC-06 | TC-IT-REC-093 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-125 | FR-REC-09, NFR-SEC-01, NFR-SEC-05 | TC-IT-REC-096 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-126 | FR-REC-09, NFR-SEC-01, NFR-SEC-05 | TC-IT-REC-097 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-127 | FR-REC-09, NFR-SEC-01, NFR-SEC-05 | TC-IT-REC-765 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-128 | FR-REC-02, BR-REC-01 | TC-IT-REC-105, TC-UT-REC-012, TC-UT-REC-013, TC-UT-REC-014, TC-UT-REC-015, TC-UT-REC-020, TC-UT-REC-027 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-129 | FR-REC-02, BR-REC-01 | TC-IT-REC-106, TC-UT-REC-016, TC-UT-REC-017 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-130 | FR-REC-02, BR-REC-17 | TC-IT-REC-117 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-131 | FR-REC-07, BR-REC-12 | TC-IT-REC-428, TC-IT-REC-429 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-132 | FR-REC-07, BR-REC-12 | TC-IT-REC-430 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-133 | FR-REC-08, BR-REC-13 | TC-IT-REC-454, TC-IT-REC-455 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-134 | FR-REC-06, BR-REC-11 | TC-IT-REC-331, TC-IT-REC-332 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-135 | FR-REC-03, BR-REC-08 | TC-IT-REC-233 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-136 | FR-REC-03, BR-REC-07, BR-TXN-25 | TC-IT-REC-221 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-137 | FR-REC-12, BR-REC-15 | TC-IT-REC-699 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-138 | FR-REC-13, BR-REC-15 | TC-IT-REC-731 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
-| COND-REC-139 | FR-REC-12, BR-REC-18 | TC-IT-REC-680 | Một phần | Đã ánh xạ mục tiêu; cần hoàn thiện fixture/assertion cụ thể trước thực thi |
+| COND-REC-086 | FR-REC-09, DC-COM-04 | TC-IT-REC-537 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-087 | FR-REC-09, DC-COM-04 | TC-IT-REC-538 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-088 | FR-REC-09, DC-COM-04 | TC-IT-REC-539 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-089 | FR-REC-09, DC-COM-04 | TC-IT-REC-540 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-090 | FR-REC-09, DC-COM-04 | TC-IT-REC-541 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-091 | FR-REC-09, DC-COM-04 | TC-IT-REC-542 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-092 | FR-REC-09, DC-COM-05 | TC-IT-REC-543 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-093 | FR-REC-09, DC-COM-05 | TC-IT-REC-544 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-094 | FR-REC-09, DC-COM-05 | TC-IT-REC-545 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-095 | FR-REC-09, DC-COM-05 | TC-IT-REC-546 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-096 | FR-REC-09, DC-COM-05 | TC-IT-REC-547 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-097 | FR-REC-09, DC-COM-05 | TC-IT-REC-548 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-098 | FR-REC-09, DC-COM-05 | TC-IT-REC-549 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-099 | FR-REC-09, DC-COM-05 | TC-IT-REC-550 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-100 | FR-REC-09, DC-COM-05 | TC-IT-REC-551 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-101 | FR-REC-09, DC-COM-04, DC-COM-05 | TC-IT-REC-552 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-102 | FR-REC-09, DC-COM-04, DC-COM-05 | TC-IT-REC-553 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-103 | FR-REC-11, DC-COM-04 | TC-IT-REC-621 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-104 | FR-REC-11, DC-COM-04 | TC-IT-REC-622 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-105 | FR-REC-11, DC-COM-04 | TC-IT-REC-623 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-106 | FR-REC-11, DC-COM-04 | TC-IT-REC-624 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-107 | FR-REC-11, DC-COM-04 | TC-IT-REC-625 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-108 | FR-REC-11, DC-COM-04 | TC-IT-REC-626 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-109 | FR-REC-11, DC-COM-05 | TC-IT-REC-627 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-110 | FR-REC-11, DC-COM-05 | TC-IT-REC-628 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-111 | FR-REC-11, DC-COM-05 | TC-IT-REC-629 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-112 | FR-REC-11, DC-COM-05 | TC-IT-REC-630 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-113 | FR-REC-11, DC-COM-05 | TC-IT-REC-631 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-114 | FR-REC-11, DC-COM-05 | TC-IT-REC-632 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-115 | FR-REC-11, DC-COM-05 | TC-IT-REC-633 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-116 | FR-REC-11, DC-COM-05 | TC-IT-REC-634 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-117 | FR-REC-11, DC-COM-05 | TC-IT-REC-635 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-118 | FR-REC-11, DC-COM-04, DC-COM-05 | TC-IT-REC-636 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-119 | FR-REC-11, DC-COM-04, DC-COM-05 | TC-IT-REC-637 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-120 | FR-REC-01, DC-COM-02, NFR-SEC-06 | TC-IT-REC-095 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-121 | FR-REC-01, DC-COM-06, NFR-SEC-06 | TC-IT-REC-091 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-122 | FR-REC-01, DC-COM-03, NFR-SEC-06 | TC-IT-REC-094 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-123 | FR-REC-01, DC-COM-07, NFR-SEC-06 | TC-IT-REC-092 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-124 | FR-REC-01, DC-COM-07, NFR-SEC-06 | TC-IT-REC-093 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-125 | FR-REC-09, NFR-SEC-01, NFR-SEC-05 | TC-IT-REC-096 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-126 | FR-REC-09, NFR-SEC-01, NFR-SEC-05 | TC-IT-REC-097 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-127 | FR-REC-09, NFR-SEC-01, NFR-SEC-05 | TC-IT-REC-765 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-128 | FR-REC-02, BR-REC-01 | TC-IT-REC-105, TC-UT-REC-012, TC-UT-REC-013, TC-UT-REC-014, TC-UT-REC-015, TC-UT-REC-020, TC-UT-REC-027 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-129 | FR-REC-02, BR-REC-01 | TC-IT-REC-106, TC-UT-REC-016, TC-UT-REC-017 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-130 | FR-REC-02, BR-REC-17 | TC-IT-REC-117 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-131 | FR-REC-07, BR-REC-12 | TC-IT-REC-428, TC-IT-REC-429 | Một phần | Backend đã cụ thể hóa; còn System Test |
+| COND-REC-132 | FR-REC-07, BR-REC-12 | TC-IT-REC-430 | Một phần | Backend đã cụ thể hóa; còn System Test |
+| COND-REC-133 | FR-REC-08, BR-REC-13 | TC-IT-REC-454, TC-IT-REC-455 | Một phần | Backend đã cụ thể hóa; còn System Test |
+| COND-REC-134 | FR-REC-06, BR-REC-11 | TC-IT-REC-331, TC-IT-REC-332 | Một phần | Backend đã cụ thể hóa; còn System Test |
+| COND-REC-135 | FR-REC-03, BR-REC-08 | TC-IT-REC-233 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-136 | FR-REC-03, BR-REC-07, BR-TXN-25 | TC-IT-REC-221 | Một phần | Backend đã cụ thể hóa; còn System Test |
+| COND-REC-137 | FR-REC-12, BR-REC-15 | TC-IT-REC-699 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-138 | FR-REC-13, BR-REC-15 | TC-IT-REC-731 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
+| COND-REC-139 | FR-REC-12, BR-REC-18 | TC-IT-REC-680 | Đầy đủ (backend) | Fixture và oracle backend đã cụ thể hóa; NOT RUN |
