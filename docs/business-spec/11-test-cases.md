@@ -137,7 +137,7 @@ UT: mock Google SDK, config client_id test-client; payload chuẩn sub subject-1
 | TC-IT-AUT-035 | FR-AUT-01, DC-AUT-02 | I/FUN | COND-AUT-013 | bỏ email | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 email | P2 | EP/WB |
 | TC-IT-AUT-036 | FR-AUT-01, DC-AUT-02 | I/FUN | COND-AUT-014 | email rỗng | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 email | P2 | EP/WB |
 | TC-IT-AUT-037 | FR-AUT-01, DC-AUT-02 | I/FUN | COND-AUT-015 | email invalid-email | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 email | P2 | EP/WB |
-| TC-IT-AUT-038 | FR-AUT-01, DC-AUT-02 | I/FUN | COND-AUT-016 | email dài 256 ký tự | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 email | P2 | BVA |
+| TC-IT-AUT-038 | FR-AUT-01, DC-AUT-02 | I/FUN | COND-AUT-016 | email ASCII 256 octet; local 64, nhãn 63/62/60/3 | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 email | P2 | BVA |
 | TC-IT-AUT-039 | FR-AUT-01, DC-AUT-05 | I/FUN | COND-AUT-018 | password và confirmation Abcd12345 | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 201 | P2 | BVA |
 | TC-IT-AUT-040 | FR-AUT-01, DC-AUT-05 | I/FUN | COND-AUT-019 | bỏ password | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 password | P2 | EP/WB |
 | TC-IT-AUT-041 | FR-AUT-01, DC-AUT-05 | I/FUN | COND-AUT-021 | password và confirmation số 12345678 | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 password | P2 | EP/WB |
@@ -160,14 +160,14 @@ UT: mock Google SDK, config client_id test-client; payload chuẩn sub subject-1
 | TC-IT-AUT-058 | BR-AUT-02 | I/FUN | — | user Google không có hash | Chuẩn bị fixture L; gửi request L; kiểm tra response và DB | 401; không tạo token | P2 | EP/WB |
 | TC-IT-AUT-059 | BR-AUT-05 | I/FUN | — | user Google không có hash | Chuẩn bị fixture W; gửi request W; kiểm tra response và DB | 422 current_password | P2 | EP/WB |
 | TC-IT-AUT-060 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04 | I/FUN | COND-AUT-003 | email đã tồn tại viết hoa | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 email | P2 | EP/WB |
-| TC-IT-AUT-061 | DC-AUT-02 | I/FUN | — | email hợp lệ dài 254 ký tự | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 201 | P2 | BVA |
-| TC-IT-AUT-072 | DC-AUT-02 | I/FUN | — | email hợp lệ dài 253 ký tự | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 201 | P2 | BVA |
-| TC-IT-AUT-073 | DC-AUT-02 | I/FUN | — | email ASCII dài 255 ký tự | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 email | P2 | BVA |
+| TC-IT-AUT-061 | DC-AUT-02 | I/FUN | — | email ASCII 254 octet; local 64, nhãn 63/62/58/3 | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 201 | P2 | BVA |
+| TC-IT-AUT-072 | DC-AUT-02 | I/FUN | — | email ASCII 253 octet; local 64, nhãn 63/62/57/3 | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 201 | P2 | BVA |
+| TC-IT-AUT-073 | DC-AUT-02 | I/FUN | — | email ASCII 255 octet; local 64, nhãn 63/62/59/3 | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 email | P2 | BVA |
 | TC-IT-AUT-062 | DC-AUT-05 | I/FUN | — | password rỗng | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 password | P2 | EP/WB |
 | TC-IT-AUT-063 | DC-AUT-02 | I/FUN | — | bỏ email | Chuẩn bị fixture L; gửi request L; kiểm tra response và DB | 422 email | P2 | EP/WB |
 | TC-IT-AUT-064 | DC-AUT-02 | I/FUN | — | email rỗng | Chuẩn bị fixture L; gửi request L; kiểm tra response và DB | 422 email | P2 | EP/WB |
 | TC-IT-AUT-065 | DC-AUT-02 | I/FUN | — | email invalid-email | Chuẩn bị fixture L; gửi request L; kiểm tra response và DB | 422 email | P2 | EP/WB |
-| TC-IT-AUT-066 | DC-AUT-02 | I/FUN | — | email dài 256 ký tự | Chuẩn bị fixture L; gửi request L; kiểm tra response và DB | 422 email | P2 | BVA |
+| TC-IT-AUT-066 | DC-AUT-02 | I/FUN | — | email ASCII 256 octet; local 64, nhãn 63/62/60/3 | Chuẩn bị fixture L; gửi request L; kiểm tra response và DB | 422 email | P2 | BVA |
 | TC-IT-AUT-067 | DC-AUT-07 | I/FUN | — | password rỗng | Chuẩn bị fixture L; gửi request L; kiểm tra response và DB | 422 password | P2 | EP/WB |
 | TC-IT-AUT-068 | DC-AUT-08 | I/FUN | — | current_password rỗng | Chuẩn bị fixture W; gửi request W; kiểm tra response và DB | 422 current_password | P2 | EP/WB |
 | TC-IT-AUT-069 | DC-AUT-09 | I/FUN | — | password mới rỗng | Chuẩn bị fixture W; gửi request W; kiểm tra response và DB | 422 password | P2 | EP/WB |
@@ -972,3 +972,19 @@ TC-IT-AUT-074 được duyệt 23/12/2026; bổ sung kiểm tra response đồng
 | 51280425636-1 | TC-IT-AUT-074 | 23/12/2026 | CI PostgreSQL test | 401c5bf | Automatic | 201/500 thay vì 201/422; SQLSTATE 23505; assertion dữ liệu đạt | FAIL | [Log](https://github.com/mpiceus/finmate/actions/runs/51280425636/job/158406473669), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51280425636/artifacts/17640378385) | DEF-AUT-004 | Assertion response thất bại; chưa sửa sản phẩm |
 
 Toàn suite 248 tests, 1732 assertions, 5 failures; diagnostic email 255 vẫn FAIL. Không đồng nhất số test suite với số TC AUT. Chờ đồng bộ DC/TC email để chốt tổng AUT.
+
+### Bổ sung biên email độc lập theo DC-AUT-02
+
+| TC ID | Yêu cầu | Mức/loại | Điều kiện | Dữ liệu | Bước | Expected | Priority | Kỹ thuật |
+|---|---|---|---|---|---|---|---|---|
+| TC-IT-AUT-075 | FR-AUT-01, DC-AUT-02 | I/FUN | — | ASCII local 32, nhãn 62/20/3 | Fixture R; POST register; kiểm tra HTTP và DB | 201; user tồn tại | P2 | BVA |
+| TC-IT-AUT-076 | FR-AUT-01, DC-AUT-02 | I/FUN | — | ASCII local 32, nhãn 63/20/3 | Fixture R; POST register; kiểm tra HTTP và DB | 201; user tồn tại | P2 | BVA |
+| TC-IT-AUT-077 | FR-AUT-01, DC-AUT-02 | I/FUN | — | ASCII local 32, nhãn 64/20/3 | Fixture R; POST register; kiểm tra HTTP và DB | 422 email; DB không đổi | P2 | BVA |
+| TC-IT-AUT-078 | FR-AUT-01, DC-AUT-02 | I/FUN | — | ASCII local 32, nhãn 20/62/3 | Fixture R; POST register; kiểm tra HTTP và DB | 201; user tồn tại | P2 | BVA |
+| TC-IT-AUT-079 | FR-AUT-01, DC-AUT-02 | I/FUN | — | ASCII local 32, nhãn 20/63/3 | Fixture R; POST register; kiểm tra HTTP và DB | 201; user tồn tại | P2 | BVA |
+| TC-IT-AUT-080 | FR-AUT-01, DC-AUT-02 | I/FUN | — | ASCII local 32, nhãn 20/64/3 | Fixture R; POST register; kiểm tra HTTP và DB | 422 email; DB không đổi | P2 | BVA |
+| TC-IT-AUT-081 | FR-AUT-01, DC-AUT-02 | I/FUN | — | ASCII local 63, nhãn 20/20/3 | Fixture R; POST register; kiểm tra HTTP và DB | 201; user tồn tại | P2 | BVA |
+| TC-IT-AUT-082 | FR-AUT-01, DC-AUT-02 | I/FUN | — | ASCII local 64, nhãn 20/20/3 | Fixture R; POST register; kiểm tra HTTP và DB | 201; user tồn tại | P2 | BVA |
+| TC-IT-AUT-083 | FR-AUT-01, DC-AUT-02 | I/FUN | — | ASCII local 65, nhãn 20/20/3 | Fixture R; POST register; kiểm tra HTTP và DB | 422 email; DB không đổi | P2 | BVA |
+
+Điều chỉnh fixture 038/061/066/072/073 để cô lập tổng độ dài; giữ expected và lịch sử thực thi. Hai diagnostic API 254/255 được thay bằng TC chính thức tương ứng; không tính trùng. Chờ CI mới. Biên nhãn và local-part bổ sung theo DC hiện hành; chưa mở rộng login ngoài các TC hiện có.
