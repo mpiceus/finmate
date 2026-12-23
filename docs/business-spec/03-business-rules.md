@@ -234,6 +234,13 @@ Tiêu chí chấp nhận là kết quả mong đợi có thể kiểm chứng, k
 | BR-ACC-13 | Điều kiện đồng bộ ngân hàng | Chỉ nguồn tiền liên kết hợp lệ với tài khoản ngân hàng mới được đồng bộ số dư. | B-ACC-05 | F-ACC-09, F-ACC-10 | Mở rộng | Nguồn chưa liên kết hợp lệ không được đồng bộ. |
 | BR-TXN-21 | Nguồn gốc giao dịch đồng bộ | Giao dịch tiếp nhận từ ngân hàng phải được phân biệt với giao dịch nhập thủ công. | B-TXN-09 | F-TXN-18, F-TXN-19 | Mở rộng | Giao dịch đồng bộ có thông tin nhận diện khác giao dịch thủ công. |
 | BR-TXN-22 | Bảo toàn dữ liệu giao dịch đồng bộ | Không thay đổi dữ liệu gốc đồng bộ; có thể bổ sung danh mục, ghi chú và hình ảnh. | B-TXN-09 | F-TXN-20 | Mở rộng | Từ chối sửa dữ liệu gốc; cho phép bổ sung thông tin hợp lệ. |
+| BR-TXN-26 | Căn cứ trích xuất | Không tự suy diễn dữ liệu thiếu căn cứ hoặc mâu thuẫn. | B-TXN-08 | F-TXN-07 | Bắt buộc | Không tự suy diễn dữ liệu thiếu căn cứ hoặc mâu thuẫn. |
+| BR-TXN-27 | Đơn vị tiền tệ | Không tự quy đổi ngoại tệ thành VND để điền số tiền. | B-TXN-08 | F-TXN-07 | Bắt buộc | Không tự quy đổi ngoại tệ thành VND để điền số tiền. |
+| BR-TXN-28 | Ngày giờ | Không tự tạo giờ khi chỉ có ngày; không tự sửa ngày không hợp lệ. | B-TXN-08 | F-TXN-07 | Bắt buộc | Không tự tạo giờ khi chỉ có ngày; không tự sửa ngày không hợp lệ. |
+| BR-TXN-29 | Loại giao dịch | Trả UNKNOWN nếu không đủ căn cứ xác định hướng dòng tiền. | B-TXN-08 | F-TXN-07 | Bắt buộc | Trả UNKNOWN nếu không đủ căn cứ xác định hướng dòng tiền. |
+| BR-TXN-30 | Phân loại ngữ nghĩa | Đề xuất danh mục khả dụng theo ngữ nghĩa, không bắt buộc khớp nguyên văn tên. | B-TXN-08 | F-TXN-08 | Bắt buộc | Đề xuất danh mục khả dụng theo ngữ nghĩa, không bắt buộc khớp nguyên văn tên. |
+| BR-TXN-31 | Kiểm tra lại danh mục | Kiểm tra lại quyền sở hữu, loại và khả dụng trước khi trả đề xuất. | B-TXN-08 | F-TXN-08 | Bắt buộc | Kiểm tra lại quyền sở hữu, loại và khả dụng trước khi trả đề xuất. |
+| BR-TXN-32 | Kết quả một phần | Cho phép trả trường có căn cứ; trường chưa xác định để người dùng bổ sung. | B-TXN-08 | F-TXN-07 | Bắt buộc | Cho phép trả trường có căn cứ; trường chưa xác định để người dùng bổ sung. |
 
 Các quy tắc trên chưa áp dụng vào phạm vi kiểm thử chức năng phiên bản hiện tại.
 
