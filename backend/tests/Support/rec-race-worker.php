@@ -15,6 +15,29 @@ while (! is_file($dir.'/go')) {
     }
     usleep(10000);
 }
+
+if (in_array($action, ['forecastBalance', 'forecastActual'], true)) {
+    $hit = false;
+    \Illuminate\Support\Facades\DB::listen(function ($query) use ($action, $dir, &$hit): void {
+        $sql = strtolower($query->sql);
+        $match = $action === 'forecastBalance'
+            ? str_contains($sql, 'as current_balance')
+            : str_contains($sql, 'from "transactions"') && str_contains($sql, '"transaction_date" >');
+        if ($hit || ! $match) { return; }
+        $hit = true;
+        touch($dir.'/forecast-read');
+        $deadline = microtime(true) + 20;
+        while (! is_file($dir.'/mutation-done')) {
+            if (microtime(true) > $deadline) { throw new RuntimeException('Forecast read barrier timeout'); }
+            usleep(10000);
+        }
+    });
+    $data = app(\App\Services\RecurringForecastService::class)->forecast((int) $user);
+    if (! $hit) { throw new RuntimeException('Forecast query barrier not reached'); }
+    echo json_encode($data, JSON_THROW_ON_ERROR);
+    exit;
+}
+
 if (in_array($action, ['materialize', 'materialize30'], true)) {
     app(\App\Services\OccurrenceMaterializationService::class)->materializeForUser((int) $user);
     echo json_encode(['status' => 200]);
