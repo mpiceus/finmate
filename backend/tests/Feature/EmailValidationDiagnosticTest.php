@@ -39,6 +39,31 @@ class EmailValidationDiagnosticTest extends TestCase
                 ])."\n");
             }
         }
+
+        // Controlled comparisons: same total length, different label layouts.
+        foreach ([[63,63,57,3],[63,62,58,3],[62,62,59,3],[50,50,50,32,3],[63,63,58,3],[64,62,57,3],[63,63,3],[63,62,3]] as $sizes) {
+            foreach ([false, true] as $distinct) {
+                $labels = [];
+                foreach ($sizes as $i => $size) {
+                    $labels[] = $i === count($sizes)-1 ? 'com' : str_repeat($distinct ? chr(98+$i) : 'b', $size);
+                }
+                $email = str_repeat('a',64).'@'.implode('.', $labels);
+                $v = new EmailValidator;
+                $ok = $v->isValid($email, new RFCValidation);
+                fwrite(STDERR, 'EMAIL-CONTROL '.json_encode([
+                    'length'=>strlen($email), 'labels'=>$sizes, 'distinct'=>$distinct,
+                    'rfc'=>$ok, 'laravel'=>Validator::make(['email'=>$email],['email'=>'email'])->passes(),
+                    'error'=>$v->getError()?->description(),
+                ])."\n");
+            }
+        }
+        $source = (new \ReflectionClass(\Egulias\EmailValidator\Parser\DomainPart::class))->getFileName();
+        $lines = file($source);
+        foreach ($lines as $i => $line) {
+            if (preg_match('/label|63|DomainLabelTooLong/i', $line)) {
+                fwrite(STDERR, 'EMAIL-SOURCE '.($i+1).': '.trim($line)."\n");
+            }
+        }
         $this->assertTrue(Validator::make(['email' => 'user@example.com'], ['email' => 'email'])->passes());
     }
 }
