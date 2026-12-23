@@ -208,6 +208,40 @@ class UserProfileApiTest extends TestCase
         $this->assertTrue(Hash::check('OldPassword123!', $user->fresh()->password_hash));
     }
 
+    public function test_tc_it_aut_026(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $this->withToken($user->createToken('test')->plainTextToken)
+            ->patchJson('/api/v1/users/me/password', [
+                'current_password' => 'FinMate123!',
+                'password' => 'FinMate123!',
+                'password_confirmation' => 'FinMate123!',
+            ])->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->assertTrue(Hash::check('FinMate123!', $user->fresh()->password_hash));
+    }
+
+    public function test_tc_it_aut_027(): void
+    {
+        $a = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $b = User::factory()->create();
+        $a1 = $a->createToken('a1');
+        $a2 = $a->createToken('a2');
+        $b1 = $b->createToken('b1');
+        $this->withToken($a1->plainTextToken)->patchJson('/api/v1/users/me/password', [
+            'current_password' => 'FinMate123!',
+            'password' => 'NewPassword456!',
+            'password_confirmation' => 'NewPassword456!',
+        ])->assertOk();
+        foreach ([[$a1, $a], [$b1, $b]] as [$token, $user]) {
+            $this->app['auth']->forgetGuards();
+            $this->withToken($token->plainTextToken)->getJson('/api/v1/auth/me')
+                ->assertOk()->assertJsonPath('data.user.user_id', $user->user_id);
+        }
+        $this->app['auth']->forgetGuards();
+        $this->withToken($a2->plainTextToken)->getJson('/api/v1/auth/me')->assertUnauthorized();
+        $this->assertDatabaseMissing('personal_access_tokens', ['id' => $a2->accessToken->getKey()]);
+    }
+
     public function test_password_change_requires_authentication(): void
     {
         $this->patchJson('/api/v1/users/me/password', [
