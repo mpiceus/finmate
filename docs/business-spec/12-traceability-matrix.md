@@ -91,7 +91,17 @@ Run [51252386506-1](https://github.com/mpiceus/finmate/actions/runs/51252386506)
 | TC-IT-AUT-060 | PASS | AuthCoreCasesTest::test_tc_it_aut_060 | — |
 | TC-IT-AUT-062 | PASS | AuthCoreCasesTest::test_tc_it_aut_062 | — |
 
-16/83 TC đã ghi nhận: 15 PASS, 1 FAIL; 67 TC chưa chốt kết quả (bao gồm test cũ cần đối chiếu). Không suy diễn trạng thái từ tổng 187 PHPUnit tests.
+| TC-IT-AUT-021 | PASS | UserProfileApiTest::test_user_can_patch_only_own_full_name | — |
+| TC-IT-AUT-022 | PASS | UserProfileApiTest::test_tc_it_aut_022 | — |
+| TC-IT-AUT-023 | PASS | UserProfileApiTest::test_tc_it_aut_023 | — |
+| TC-IT-AUT-024 | PASS | UserProfileApiTest::test_tc_it_aut_024 | — |
+| TC-IT-AUT-017 | PASS | AuthApiTest::test_tc_it_aut_017 | — |
+| TC-IT-AUT-018 | PASS | AuthApiTest::test_tc_it_aut_018 | — |
+| TC-IT-AUT-019 | PASS | AuthApiTest::test_tc_it_aut_019 | — |
+| TC-IT-AUT-029 | PASS | AuthApiTest::test_tc_it_aut_029 | — |
+| TC-IT-AUT-030 | PASS | AuthApiTest::test_tc_it_aut_030 | — |
+
+25/83 TC đã ghi nhận: 24 PASS, 1 FAIL; 58 TC chưa chốt. Đợt 2 và 3: run 51254536910, 51254773410. Không suy diễn trạng thái từ tổng 187 PHPUnit tests.
 
 ## ACC — Truy vết backend
 
