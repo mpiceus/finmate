@@ -1239,3 +1239,56 @@ Dùng fixture chung REC; mỗi dòng độc lập, DB PostgreSQL test. Character
 | TC-IT-REC-762 | Như 761 nhưng income 100000 | Kiểm chứng snapshot: tổng 1100000; ghi nhận lệch nếu có | BR-REC-15; RecurringForecastService | P1 |
 | TC-IT-REC-763 | Forecast đọc ACTUAL, barrier, confirm kỳ tương lai expense 100000, đọc projected | Kiểm chứng kỳ được tính đúng một lần, tổng 900000 | BR-REC-15 | P1 |
 | TC-IT-REC-764 | Forecast đọc balance sau confirm expense 100000, barrier, cancel, đọc projected | Kiểm chứng tổng 900000 nếu kỳ vẫn trong horizon; không tính hai lần | BR-REC-15 | P1 |
+
+
+### REC — Tái sử dụng test hiện có
+
+Nguồn: backend/tests/Feature/RecurringScheduleApiTest.php, testing/backend. Các mã dưới đây là mục tiêu ánh xạ, không phải bằng chứng thực thi; mã chưa có bảng chi tiết vẫn cần thiết kế. REUSE chỉ tái sử dụng assertion tương ứng, không mặc định bao phủ toàn TC.
+
+| Method | Mục tiêu TC-IT-REC (UT ghi riêng) | Hướng |
+|---|---|---|
+| test_create_list_show_update_and_ownership | 012,037,049,064,320,504,557,560 | EXTEND |
+| test_schedule_validation_rejects_invalid_types_references_and_protected_fields | 013,022,039,066,091–095 | EXTEND |
+| test_monthly_and_yearly_recurrence_clamp_without_drift | UT-012–017,UT-027 | REUSE assertion |
+| test_pause_suppresses_future_pending_and_resume_does_not_backfill_pause_gap | 427–430,453–455 | EXTEND |
+| test_materialization_catches_overdue_backlog_outside_forecast_window | 117 | EXTEND |
+| test_edit_preserves_due_history_and_reconciles_only_future_pending | 320,331–333,344,349–351 | EXTEND |
+| test_confirmation_is_atomic_idempotent_and_rejects_different_retry | 151,207–208,230,233 | EXTEND |
+| test_confirmation_overrides_and_insufficient_balance_roll_back | 157,221 | EXTEND |
+| test_skip_reopen_and_cross_user_protection | 266,274,278 | EXTEND |
+| test_cancel_preserves_history_and_allows_reconfirmation | 251,253 | EXTEND |
+| test_cancelling_confirmed_income_rolls_back_occurrence_when_later_expense_needs_it | 255 | EXTEND |
+| test_confirmation_rejects_inactive_or_foreign_references | 188–190,192 | EXTEND |
+| test_end_date_limits_occurrences_and_database_enforces_one_active_transaction | 103,253 | EXTEND |
+| test_forecast_is_read_only_deduplicated_and_does_not_block_real_expense | 696,731 | EXTEND |
+| test_forecast_computes_virtual_occurrences_and_orders_same_day_income_before_expenses | 680,695 | EXTEND |
+| test_forecast_excludes_skipped_and_deduplicates_confirmed_occurrence | 698–699 | REUSE assertion |
+| test_routes_require_authentication_and_reject_unsupported_methods | 096–097 | EXTEND |
+| test_materialization_command_is_executable_and_idempotent | 114 | REUSE assertion |
+| test_internal_scheduler_endpoint_fails_closed_and_rejects_invalid_secret | 133,138–139 | EXTEND |
+| test_internal_scheduler_materializes_delayed_backlog_idempotently_without_financial_side_effects | 107,113,117 | EXTEND |
+
+### REC — Risk-based: đồng thời, rollback và phân quyền
+
+Fixture chung REC, mỗi dòng độc lập; IT, P1, FUN/REL/SEC, NOT RUN. Dùng PostgreSQL thật, hai process/kết nối độc lập và barrier cho concurrency; fault injection chỉ trong test. So sánh DB và số dư trước/sau.
+
+| TC | Dữ liệu và bước | Expected | Căn cứ |
+|---|---|---|---|
+| TC-IT-REC-122 | Hai process scheduler và API materialization cùng lịch DAILY cursor 15/11, through 16/11 | Đúng một kỳ mỗi ngày 15,16/11; không giao dịch thực tế | BR-REC-05,06 |
+| TC-IT-REC-123 | Hai user có lịch DAILY cursor 15/11; gây lỗi khi xử lý B, chạy lại sau bỏ lỗi | A không trùng; B được bù đủ; không giao dịch thực tế | BR-REC-05,17 |
+| TC-IT-REC-228 | Confirm expense 100000; inject lỗi sau insert transaction trước cập nhật occurrence | Rollback transaction; PENDING; balance 1000000 | BR-REC-07 |
+| TC-IT-REC-240 | Hai confirm cùng kỳ, amount 100000 và 200000 | Một 201, một 409; một transaction hiệu lực, balance tương ứng 900000 hoặc 800000 | BR-REC-08 |
+| TC-IT-REC-255 | Confirm income 100000 trên nguồn 0; chi 100000 sau đó; cancel income | 409, income vẫn hiệu lực, occurrence CONFIRMED, balance 0 | BR-REC-14 |
+| TC-IT-REC-302 | Skip và confirm expense 100000 cùng kỳ PENDING | Skip thắng: SKIPPED, 0 transaction; confirm thắng: CONFIRMED, 1 transaction; thao tác còn lại 409 | BR-REC-07,09 |
+| TC-IT-REC-407 | PATCH amount 200000, inject lỗi sau sửa snapshot đầu tiên | Rollback revision, amount, mọi snapshot | BR-REC-11 |
+| TC-IT-REC-482 | Pause đồng thời scheduler, DAILY horizon 30 | PAUSED, không còn PENDING sau hôm nay, không trùng kỳ | BR-REC-05,12 |
+| TC-IT-REC-489 | Resume lịch PAUSED, inject lỗi sau đóng pause record | Rollback: PAUSED, pause record vẫn mở, snapshot không đổi | BR-REC-13 |
+| TC-IT-REC-188 | Confirm override account_id thuộc B | Từ chối, không transaction, PENDING, số dư A/B không đổi | BR-REC-04 |
+| TC-IT-REC-189 | Confirm override account_id inactive A | Từ chối, không transaction, PENDING | BR-REC-04 |
+| TC-IT-REC-190 | Confirm không override khi snapshot account inactive | Từ chối, không transaction, PENDING | BR-REC-04 |
+| TC-IT-REC-192 | Confirm khi snapshot category unavailable | Từ chối, không transaction, PENDING | BR-REC-04 |
+| TC-IT-REC-274 | B gọi skip kỳ của A | 404, kỳ và số dư không đổi | Phân quyền |
+| TC-IT-REC-315 | Reopen SKIPPED trên lịch PAUSED | 200 PENDING, lịch PAUSED không đổi | BR-REC-10 |
+| TC-IT-REC-316 | Reopen SKIPPED trên lịch COMPLETED | 200 PENDING, lịch COMPLETED không đổi | BR-REC-10 |
+| TC-IT-REC-317 | Skip PENDING trên lịch PAUSED | 200 SKIPPED, lịch PAUSED không đổi | BR-REC-09 |
+| TC-IT-REC-318 | Skip PENDING trên lịch COMPLETED | 200 SKIPPED, lịch COMPLETED không đổi | BR-REC-09 |
