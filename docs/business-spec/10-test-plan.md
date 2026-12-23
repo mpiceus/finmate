@@ -332,6 +332,21 @@ Các fixture gồm payload hợp lệ, SDK trả false, SDK ném RuntimeExceptio
 
 Mock SDK không chứng minh chữ ký token thật, kết nối Google hay luồng đăng nhập trên thiết bị hoạt động end-to-end. Các nội dung này cần minh chứng riêng khi thực thi kiểm thử tích hợp thực tế. Phương án mock SDK cho tám UT trên hiện là kế hoạch kỹ thuật, chưa xác nhận thực thi thành công.
 
+**Điều chỉnh phương pháp và môi trường trong quá trình thực thi kiểm thử**
+
+Trong quá trình kiểm thử tự động FinMate, một số phương pháp ban đầu chưa thực thi thành công do hạn chế của môi trường hoặc mã kiểm thử. Nhóm phân tích nguyên nhân, điều chỉnh cách thực hiện và chạy lại trên môi trường cô lập, không thay đổi yêu cầu, kết quả mong đợi hoặc logic sản phẩm để đạt PASS.
+
+| Nội dung | Phương pháp ban đầu và khó khăn | Phương pháp điều chỉnh | Kết quả xác minh |
+| --- | --- | --- | --- |
+| Thu thập bằng chứng tự động | PHPUnit chạy thành công nhưng Playwright 1.58.2 không hỗ trợ runner Ubuntu 26.04, nên không tạo được ảnh báo cáo. | Cố định runner Ubuntu 24.04; PHPUnit vẫn thực thi test, Playwright chỉ chụp báo cáo HTML. | Run [51251085854](https://github.com/mpiceus/finmate/actions/runs/51251085854): bước chụp ảnh và tải artifact thành công. Chưa kiểm tra trực quan ảnh. |
+| UT-AUT-001 đến 008: xác minh Google ID token | Dùng Mockery Overload để thay thế Google Client. SDK đã được nạp trước khi mock, khiến cả 8 UT báo ERROR; chưa kiểm tra được logic cần đánh giá. | Dùng Test Stub kết hợp Process Isolation: mỗi ca chạy trong tiến trình PHP riêng, khai báo Google Client giả lập trước Composer, trả payload hoặc exception theo fixture; gọi GoogleTokenVerifier thật và kiểm tra SDK được gọi đúng một lần. Không gửi request Google thật. | Run [51260242722](https://github.com/mpiceus/finmate/actions/runs/51260242722): cả 8 UT không còn lỗi và không có assertion thất bại. Không chứng minh xác thực chữ ký token thật hoặc kết nối Google thực tế. |
+| IT-AUT-004: đăng ký đồng thời | Hai tiến trình PHP độc lập được giải phóng qua barrier để gửi request cùng email. Các assertion số lượng dữ liệu không báo lỗi nhưng cleanup xóa user trước dữ liệu phụ thuộc, vi phạm khóa ngoại. | Giữ phương pháp hai tiến trình; bổ sung kiểm tra môi trường và xóa token, account, category trước user, chỉ với fixture của TC. | Run 51260242722: không còn ERROR; assertion một user, một CASH và 57 danh mục đạt. Hai HTTP status là 500 và 201; cần điều tra 500 riêng, chưa kết luận toàn bộ hành vi concurrency đạt. Barrier không bảo đảm hai thao tác ghi DB thực sự chồng lấn. |
+| IT-AUT-038, 061, 066: biên độ dài email | Fixture ban đầu chưa đúng độ dài cần kiểm tra; kết quả không đủ chứng minh biên 255/256 ký tự. | Điều chỉnh chuỗi fixture và kiểm tra độ dài, giữ expected đã duyệt. | AUT-038 không còn thất bại; AUT-061 vẫn nhận 422 thay vì 201 trong run 51260242722. Cần đối chiếu quy tắc email hợp lệ với đặc tả, không tự sửa expected. AUT-066 cần đối soát fixture riêng trước khi chốt. |
+
+Kết quả chạy lại ngày 23/12/2026, run 51260242722, commit a0c0206: 242 phương thức PHPUnit, 1.712 assertions, 0 ERROR, 2 FAIL (AUT-006 và AUT-061). So với attempt 2 của run 51258056155 (242 phương thức, 1.689 assertions, 9 ERROR, 3 FAIL), các lỗi thực thi đã được loại bỏ trong lần chạy mới. Lỗi TXN không tái hiện ở lần chạy mới, chưa đủ căn cứ kết luận đã được khắc phục. Đây là thống kê toàn backend, không phải tỷ lệ PASS của 83 TC AUT. Kết quả chính thức từng TC phải được đối soát và ghi vào Test Execution/RTM.
+
+Bài học: khi kiểm thử không thực thi được, cần phân biệt lỗi môi trường, lỗi fixture, lỗi mã kiểm thử và sai lệch nghiệp vụ. Chỉ điều chỉnh phương pháp hoặc dữ liệu kiểm thử để kiểm tra đúng mục tiêu ban đầu; không thay đổi expected nhằm hợp thức hóa kết quả. Lưu bằng chứng cả lần chưa thành công và lần chạy lại để truy vết.
+
 ### 2.4. Phân công và tiến độ
 
 **a. Phân công**
