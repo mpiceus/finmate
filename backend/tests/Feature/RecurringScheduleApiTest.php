@@ -1222,6 +1222,118 @@ class RecurringScheduleApiTest extends TestCase
         ];
     }
 
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recForecastCases')]
+    public function test_rec_forecast(string $scenario): void
+    {
+        $this->travelToLocal('2026-11-15');
+        config(['finmate.recurring_forecast_days' => 10]);
+        [$user, $token] = $this->userWithToken();
+        $initial = in_array($scenario, ['zero', 'deficit', 'ordering'], true) ? '100000' : '1000000';
+        $account = $this->account($user, $initial);
+        $expense = $this->category($user, 'EXPENSE');
+        $income = $this->category($user, 'INCOME');
+        $create = fn ($category, $amount, $date) => $this->createOccurrence($token, $account, $category, ['amount' => $amount, 'start_date' => $date, 'end_date' => $date]);
+        $post = function ($url, $payload = []) use ($token) {
+            $this->app['auth']->forgetGuards();
+            return $this->withToken($token)->postJson($url, $payload);
+        };
+        $snapshot = static fn () => array_map(static fn ($table) => DB::table($table)->orderByRaw('1')->get()->toArray(), ['recurring_schedules', 'recurring_occurrences', 'transactions', 'accounts']);
+        $forecast = function () use ($token, $snapshot, $account) {
+            $before = $snapshot();
+            $balance = app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance;
+            $this->app['auth']->forgetGuards();
+            $data = $this->withToken($token)->getJson('/api/v1/recurring-forecasts?account_id='.$account->account_id)->assertOk()->json('data');
+            $this->assertEquals($before, $snapshot());
+            $this->assertSame($balance, app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance);
+            $this->assertEquals($balance, $data['accounts'][0]['current_balance']);
+            return $data;
+        };
+        $assertEvents = function (array $data, array $expected, string $balance, array $warnings = []) {
+            $this->assertSame($expected, array_map(fn ($event) => [$event['kind'], $event['type'], $event['amount'], $event['date']], $data['events']));
+            $this->assertSame($balance, $data['accounts'][0]['projected_balance']);
+            $this->assertSame($warnings, array_column($data['warnings'], 'deficit_amount'));
+        };
+        if ($scenario === 'mixed') {
+            $create($income, '200000', '2026-11-20');
+            $create($expense, '100000', '2026-11-21');
+            $assertEvents($forecast(), [['PROJECTED', 'INCOME', '200000.00', '2026-11-20'], ['PROJECTED', 'EXPENSE', '100000.00', '2026-11-21']], '1100000.00');
+            return;
+        }
+        if ($scenario === 'ordering') {
+            $post('/api/v1/transactions', ['account_id' => $account->account_id, 'category_id' => $expense->category_id, 'transaction_type' => 'EXPENSE', 'amount' => '80000', 'transaction_date' => '2026-11-20 09:00:00'])->assertCreated();
+            $create($expense, '250000', '2026-11-20');
+            $create($income, '200000', '2026-11-20');
+            $data = $forecast();
+            $assertEvents($data, [['ACTUAL', 'EXPENSE', '80000.00', '2026-11-20'], ['PROJECTED', 'INCOME', '200000.00', '2026-11-20'], ['PROJECTED', 'EXPENSE', '250000.00', '2026-11-20']], '-30000.00', ['30000.00']);
+            $this->assertSame(['20000.00', '220000.00', '-30000.00'], array_column($data['events'], 'projected_balance'));
+            return;
+        }
+        if (in_array($scenario, ['virtual', 'dedup'], true)) {
+            $schedule = RecurringSchedule::query()->create([...$this->schedulePayload($account, $expense, ['amount' => '100000', 'start_date' => '2026-11-20', 'end_date' => '2026-11-20']), 'next_occurrence' => '2026-11-20', 'status' => 'ACTIVE', 'revision' => 1]);
+            $data = $forecast();
+            $assertEvents($data, [['PROJECTED', 'EXPENSE', '100000.00', '2026-11-20']], '900000.00');
+            $this->assertFalse($data['events'][0]['materialized']);
+            if ($scenario === 'virtual') {
+                return;
+            }
+            $post('/api/v1/recurring-occurrences/materialization')->assertOk();
+            $id = RecurringOccurrence::query()->where('schedule_id', $schedule->schedule_id)->value('occurrence_id');
+            $data = $forecast();
+            $assertEvents($data, [['PROJECTED', 'EXPENSE', '100000.00', '2026-11-20']], '900000.00');
+            $this->assertSame($id, $data['events'][0]['occurrence_id']);
+            $this->assertTrue($data['events'][0]['materialized']);
+        } else {
+            $amount = match ($scenario) {
+                'deficit' => '100000.01',
+                'notBlocking' => '1200000',
+                default => '100000',
+            };
+            $id = $create($expense, $amount, '2026-11-20');
+        }
+        if (in_array($scenario, ['dedup', 'actual'], true)) {
+            $post("/api/v1/recurring-occurrences/{$id}/confirmation")->assertCreated();
+            $data = $forecast();
+            $assertEvents($data, [['ACTUAL', 'EXPENSE', '100000.00', '2026-11-20']], '900000.00');
+            $this->assertSame($id, $data['events'][0]['occurrence_id']);
+        } elseif ($scenario === 'skipped') {
+            $post("/api/v1/recurring-occurrences/{$id}/skip")->assertOk();
+            $assertEvents($forecast(), [], '1000000.00');
+        } elseif ($scenario === 'zero') {
+            $assertEvents($forecast(), [['PROJECTED', 'EXPENSE', '100000.00', '2026-11-20']], '0.00');
+        } elseif ($scenario === 'deficit') {
+            $assertEvents($forecast(), [['PROJECTED', 'EXPENSE', '100000.01', '2026-11-20']], '-0.01', ['0.01']);
+        } elseif ($scenario === 'notBlocking') {
+            $assertEvents($forecast(), [['PROJECTED', 'EXPENSE', '1200000.00', '2026-11-20']], '-200000.00', ['200000.00']);
+            $post('/api/v1/transactions', ['account_id' => $account->account_id, 'category_id' => $expense->category_id, 'transaction_type' => 'EXPENSE', 'amount' => '200000', 'transaction_date' => '2026-11-15 09:00:00'])->assertCreated();
+            $this->assertEquals(800000, app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance);
+        } else {
+            $data = $forecast();
+            $assertEvents($data, [['PROJECTED', 'EXPENSE', '100000.00', '2026-11-20']], '900000.00');
+            $this->assertSame('1000000.00', $data['accounts'][0]['current_balance']);
+            if ($scenario === 'readOnly') {
+                $this->assertEquals($data, $forecast());
+            }
+        }
+    }
+
+    public static function recForecastCases(): array
+    {
+        return [
+            'TC-IT-REC-659' => ['mixed'],
+            'TC-IT-REC-671' => ['zero'],
+            'TC-IT-REC-672' => ['deficit'],
+            'TC-IT-REC-680' => ['ordering'],
+            'TC-IT-REC-694' => ['pending'],
+            'TC-IT-REC-695' => ['virtual'],
+            'TC-IT-REC-696' => ['dedup'],
+            'TC-IT-REC-698' => ['actual'],
+            'TC-IT-REC-699' => ['skipped'],
+            'TC-IT-REC-725' => ['readOnly'],
+            'TC-IT-REC-731' => ['notBlocking'],
+        ];
+    }
+
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
     {
         $this->app['auth']->forgetGuards();
