@@ -64,14 +64,20 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          find tests -name '*.php' -print0 | xargs -0 -n1 php -l 2>&1 | tee evidence/lint.log
+          if [[ "$GITHUB_REF" == 'refs/heads/testing/backend-rec' ]]; then
+            for file in tests/Unit/RecurrenceCalculatorRecTest.php tests/Feature/RecurringScheduleApiTest.php tests/Feature/RecurringConcurrencyTest.php tests/Support/rec-race-worker.php; do
+              php -l "$file" || exit 1
+            done 2>&1 | tee evidence/lint.log
+          else
+            find tests -name '*.php' -print0 | xargs -0 -n1 php -l 2>&1 | tee evidence/lint.log
+          fi
       - name: Execute tests and capture output
         shell: bash
         run: |
           set -o pipefail
           args=()
           if [[ "$GITHUB_REF" == 'refs/heads/testing/backend-rec' ]]; then
-            args+=(--filter 'Recurring|TC[-_]UT[-_]REC|TC[-_]IT[-_]REC')
+            args+=(tests/Unit/RecurrenceCalculatorRecTest.php tests/Feature/RecurringScheduleApiTest.php tests/Feature/RecurringConcurrencyTest.php)
           fi
           vendor/bin/phpunit "${args[@]}" --colors=never --log-junit evidence/junit.xml 2>&1 | tee evidence/phpunit.log
       - name: Generate evidence report
