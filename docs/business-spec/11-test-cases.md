@@ -1184,3 +1184,58 @@ Fixture: DAILY anchor 2026-11-01, amount 100000, A1, danh mục chi C1, name L�
 | TC-IT-REC-418 | name=Lịch B | Kỳ tương lai hợp lệ dùng Lịch B |
 | TC-IT-REC-419 | frequency=WEEKLY | Chỉ ngày đúng chu kỳ anchor 01/11: 22/11,29/11,06/12... trong horizon |
 | TC-IT-REC-420 | end_date=2026-11-25 | Không có PENDING sau 25/11 |
+
+
+### REC — Ca nghi vấn bổ sung (IT, NOT RUN)
+
+Dùng fixture chung REC; mỗi dòng độc lập, DB PostgreSQL test. Characterization (C) ghi nhận response và DB, không kết luận lỗi nếu chưa có quy tắc. Các ca còn lại kiểm chứng expected theo BR tương ứng. NEW trừ khi có ánh xạ tái sử dụng. Kỹ thuật: bảng quyết định/chuyển trạng thái; concurrency dùng hai kết nối độc lập và barrier, fault injection chỉ trong test.
+
+| TC | Dữ liệu và bước | Expected / oracle | Căn cứ | Priority |
+|---|---|---|---|---|
+| TC-IT-REC-146 | Tạo lịch DAILY bắt đầu/kết thúc 20/11, horizon 30 | C: ghi nhận COMPLETED khi kỳ vẫn PENDING | RecurringScheduleService::create | P2 |
+| TC-IT-REC-147 | Fixture 146, pause trước 20/11 | C: ghi nhận 409 hay cho pause; không mất kỳ | BR-REC-13 | P2 |
+| TC-IT-REC-148 | Fixture 146, confirm kỳ 20/11 | C: ghi nhận khả năng confirm và số giao dịch | BR-REC-07 | P2 |
+| TC-IT-REC-149 | Tạo DAILY anchor 01/11 tại 15/11 | C: ghi nhận có sinh kỳ 01–14/11 hay không | RecurringScheduleService::create | P2 |
+| TC-IT-REC-150 | Tạo DAILY anchor 01/11 end 10/11 tại 15/11 | C: ghi nhận trạng thái và tập kỳ | RecurringScheduleService::create | P2 |
+| TC-IT-REC-260 | Confirm PENDING với category_id=null | C: ghi nhận 422 hay bỏ qua; không đổi danh mục snapshot | DC-REC-11 | P2 |
+| TC-IT-REC-261 | Confirm với transaction_type=null | C: ghi nhận 422 hay bỏ qua; không đổi loại snapshot | DC-REC-11 | P2 |
+| TC-IT-REC-262 | Confirm với category_id chuỗi rỗng | C: ghi nhận 422 hay bỏ qua; không đổi danh mục | DC-REC-11 | P2 |
+| TC-IT-REC-263 | Confirm với transaction_type chuỗi rỗng | C: ghi nhận 422 hay bỏ qua; không đổi loại | DC-REC-11 | P2 |
+| TC-IT-REC-264 | Confirm 100000, sửa giao dịch thành 150000, retry 100000 | C: ghi nhận 200/409; chỉ một giao dịch hiệu lực | BR-REC-08 | P1 |
+| TC-IT-REC-265 | Confirm 100000, sửa giao dịch thành 150000, retry 150000 | C: ghi nhận 200/409; chỉ một giao dịch hiệu lực | BR-REC-08 | P1 |
+| TC-IT-REC-421 | PATCH name trên lịch COMPLETED | C: ghi nhận trạng thái và tập kỳ trước/sau | RecurringScheduleService::update | P2 |
+| TC-IT-REC-422 | PATCH end_date=null trên lịch COMPLETED | C: ghi nhận tái kích hoạt và tập kỳ | RecurringScheduleService::update | P2 |
+| TC-IT-REC-423 | PATCH end_date=2026-12-31 trên lịch COMPLETED | C: ghi nhận tái kích hoạt và tập kỳ | RecurringScheduleService::update | P2 |
+| TC-IT-REC-424 | PATCH {} trên lịch ACTIVE revision=1 | C: ghi nhận revision và snapshot trước/sau | RecurringScheduleService::update | P2 |
+| TC-IT-REC-425 | PATCH amount bằng 100000 hiện tại | C: ghi nhận revision và snapshot trước/sau | RecurringScheduleService::update | P2 |
+| TC-IT-REC-426 | PATCH unknown_field=1 | C: ghi nhận response, revision, snapshot | RecurringScheduleService::update | P2 |
+| TC-IT-REC-492 | Skip kỳ 21/11, pause 15/11, reopen kỳ 21/11 | PENDING; lịch PAUSED không đổi, không tạo giao dịch | BR-REC-10 | P2 |
+| TC-IT-REC-493 | Sau 492 chạy scheduler | Không sinh kỳ mới của lịch PAUSED | BR-REC-12 | P2 |
+| TC-IT-REC-494 | Sau 492 confirm kỳ 21/11 | C: ghi nhận response, số dư và transaction | BR-REC-07 | P2 |
+| TC-IT-REC-495 | Sau 492 PATCH amount=200000 | C: ghi nhận trạng thái kỳ và snapshot | RecurringScheduleService::update | P2 |
+| TC-IT-REC-496 | Lịch PAUSED end 25/11, resume 24/11 | Chỉ sinh kỳ hợp lệ 24–25/11, không bù khoảng pause | BR-REC-13 | P2 |
+| TC-IT-REC-497 | Lịch PAUSED end 25/11, resume 25/11 | Chỉ sinh kỳ 25/11 | BR-REC-13 | P2 |
+| TC-IT-REC-498 | Lịch PAUSED end 25/11, resume 26/11 | Không sinh kỳ sau end | BR-REC-02,13 | P2 |
+| TC-IT-REC-499 | Lịch PAUSED end 25/11, resume 25/12 | Không sinh bù trong pause hoặc sau end | BR-REC-02,13 | P2 |
+| TC-IT-REC-500 | Sau 498 đọc trạng thái lịch | C: ghi nhận COMPLETED hay trạng thái khác | RecurringScheduleService::resume | P2 |
+| TC-IT-REC-501 | ACTIVE cursor 15/11 end 15/11, pause 15/11 | C: ghi nhận trạng thái cuối; giữ kỳ 15/11 | RecurringScheduleService::pause | P2 |
+| TC-IT-REC-502 | ACTIVE cursor 14/11 end 14/11, pause 15/11 | C: ghi nhận trạng thái cuối; giữ kỳ 14/11 | RecurringScheduleService::pause | P2 |
+| TC-IT-REC-503 | Sau 502 resume 20/11 | C: ghi nhận response; không sinh kỳ sau end | RecurringScheduleService::resume | P2 |
+| TC-IT-REC-593 | GET occurrences?date_to=2026-11-15 không date_from | C: ghi nhận 200 lọc đến 15/11 hay 422 | IndexRecurringOccurrenceRequest | P2 |
+| TC-IT-REC-655 | Scheduler trễ, GET occurrences trước materialize | C: ghi nhận kỳ thiếu; GET không thay đổi DB | RecurringOccurrenceController::index | P2 |
+| TC-IT-REC-656 | Sau 655 gọi materialization rồi GET | Kỳ đến hạn còn thiếu xuất hiện đúng một lần | BR-REC-17 | P1 |
+| TC-IT-REC-657 | GET occurrences hai lần | Không thay đổi DB, tập kết quả ổn định | RecurringOccurrenceController::index | P2 |
+| TC-IT-REC-751 | Hai giao dịch ACTUAL cùng ngày, ID ngược thứ tự giờ | C: ghi nhận thứ tự và số dư trung gian | RecurringForecastService | P2 |
+| TC-IT-REC-752 | Đảo ID fixture 751 | C: so sánh thứ tự, tổng cuối ngày không đổi | RecurringForecastService | P2 |
+| TC-IT-REC-753 | PENDING expense quá hạn 100000 ngày 14/11 | C: ghi nhận có tính vào dự báo hay không | RecurringForecastService | P2 |
+| TC-IT-REC-754 | PENDING income quá hạn 100000 ngày 14/11 | C: ghi nhận có tính vào dự báo hay không | RecurringForecastService | P2 |
+| TC-IT-REC-755 | PENDING trên nguồn inactive | C: ghi nhận event và warning | RecurringForecastService | P2 |
+| TC-IT-REC-756 | Lọc forecast theo nguồn inactive của A | C: ghi nhận response và event | RecurringForecastService | P2 |
+| TC-IT-REC-757 | ACTIVE schedule trên nguồn inactive, kỳ chưa materialize | C: ghi nhận virtual event | RecurringForecastService | P2 |
+| TC-IT-REC-758 | Hai chi cùng ngày 600000 và 500000, balance 1000000, trước materialize | C: ghi nhận event nào mang warning; tổng -100000 | RecurringForecastService | P2 |
+| TC-IT-REC-759 | Materialize fixture 758 rồi forecast | C: so sánh warning attribution; tổng -100000 | RecurringForecastService | P2 |
+| TC-IT-REC-760 | Đảo thứ tự tạo lịch fixture 758 | C: so sánh warning attribution; tổng -100000 | RecurringForecastService | P2 |
+| TC-IT-REC-761 | Forecast đọc balance 1000000, barrier, confirm expense 100000, tiếp tục forecast | Kiểm chứng snapshot: tổng dự báo 900000 nếu kỳ trong horizon; ghi nhận lệch nếu có | BR-REC-15; RecurringForecastService | P1 |
+| TC-IT-REC-762 | Như 761 nhưng income 100000 | Kiểm chứng snapshot: tổng 1100000; ghi nhận lệch nếu có | BR-REC-15; RecurringForecastService | P1 |
+| TC-IT-REC-763 | Forecast đọc ACTUAL, barrier, confirm kỳ tương lai expense 100000, đọc projected | Kiểm chứng kỳ được tính đúng một lần, tổng 900000 | BR-REC-15 | P1 |
+| TC-IT-REC-764 | Forecast đọc balance sau confirm expense 100000, barrier, cancel, đọc projected | Kiểm chứng tổng 900000 nếu kỳ vẫn trong horizon; không tính hai lần | BR-REC-15 | P1 |
