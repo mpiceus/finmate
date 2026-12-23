@@ -18,7 +18,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 
 | Tổng | Open | Closed | S2 | S3 |
 |---|---|---|---|---|
-| 4 | 4 | 0 | 1 | 3 |
+| 5 | 5 | 0 | 1 | 4 |
 
 ## 2. Defect Register
 
@@ -28,6 +28,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-AUT-002 | AUT | Từ chối email hợp lệ có nhãn DNS 63 octet sau dấu chấm | TC-IT-AUT-061, TC-IT-AUT-072 | S3 Minor | P3 Medium | Open |
 | DEF-AUT-003 | AUT | Validation chấp nhận email vượt 254 octet | TC-IT-AUT-073 | S3 Minor | P3 Medium | Open |
 | DEF-AUT-004 | AUT | HTTP 500 khi đăng ký đồng thời cùng email | TC-IT-AUT-074 | S3 Minor | P3 Medium | Open |
+| DEF-ACC-001 | ACC | Tràn kiểu dữ liệu khi tổng hợp số dư | TC-IT-ACC-157 | S3 Minor | P3 Medium | Open |
 
 ## 3. Chi tiết lỗi và lịch sử phân tích
 
@@ -139,3 +140,20 @@ Chưa sửa sản phẩm; chưa retest sau sửa. Các bằng chứng và lịch
 ## Sai lệch mới AUT-083 — local-part 65 octet
 
 Run 51285050019, build 81072b5: TC-IT-AUT-083 expected HTTP 422 email, actual HTTP 201. DC-AUT-02 giới hạn local-part 64 octet. Đề xuất DEF-AUT-005, S3/P3 chờ duyệt. Assertion HTTP thất bại trước kiểm tra DB; chưa xác nhận persistence trực tiếp hoặc RCA thư viện. AUT-079 tái hiện DEF-AUT-002; AUT-073 tái hiện DEF-AUT-003. AUT-061/072 PASS với fixture mới, không phải retest sau sửa. [Log](https://github.com/mpiceus/finmate/actions/runs/51285050019/job/158421824591), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51285050019/artifacts/17641639610). 255 tests, 1755 assertions, 5 failures; artifact hết hạn 22/01/2027, ảnh chưa xem trực quan.
+
+## DEF-ACC-001 — Tràn kiểu dữ liệu khi tổng hợp số dư
+
+| Trường | Nội dung |
+|---|---|
+| Trạng thái | Open; TC-IT-ACC-157 FAIL; S3 Minor / P3 Medium đã duyệt 23/12/2026. |
+| Build | df8318a010cdd6195dccb1b1183ca9ec302f836e; testing/backend-acc. |
+| Môi trường | GitHub Actions, PostgreSQL finmate_auth_test độc lập; 23/12/2026. |
+| Tái hiện | Hai nguồn tiền ACTIVE cùng người dùng, mỗi nguồn initial_balance 6000000000000.00; GET /api/v1/accounts/summary. |
+| Expected | Assertion kiểm tra HTTP 200 và tổng active/all 12000000000000.00; TC thiết kế dạng characterization, ghi nhận khả năng biểu diễn tổng. |
+| Actual | HTTP 500; SQLSTATE 22003 numeric field overflow; active/all không trả về. |
+| RCA | Truy vấn ép SUM(balance) về numeric(15,2), chỉ biểu diễn tối đa 9999999999999.99. Hai số dư riêng hợp lệ nhưng tổng vượt giới hạn. |
+| Ảnh hưởng | Không truy xuất được tổng số dư trong tình huống biên; chưa có bằng chứng mất dữ liệu hoặc ảnh hưởng production. |
+| Đề xuất | Mở rộng kiểu biểu diễn tổng và kiểm tra tính nhất quán CSDL/backend/API; chưa sửa sản phẩm, chưa retest sau sửa. |
+| Evidence | [Run 51271139690](https://github.com/mpiceus/finmate/actions/runs/51271139690), [log](https://github.com/mpiceus/finmate/actions/runs/51271139690/job/158375988384), [artifact](https://github.com/mpiceus/finmate/actions/runs/51271139690/artifacts/17637050492), hết hạn 22/01/2027; ảnh chưa kiểm tra trực quan. |
+
+Phân loại S3/P3 dựa trên lỗi tổng hợp ở điều kiện biên hiếm, không suy diễn tần suất production. Suite 400 tests, 2600 assertions, 4 failures (1 ACC, 3 AUT); chưa đối chiếu JUnit từng TC.
