@@ -13,21 +13,18 @@ class AccountCashCasesTest extends TestCase
 
     public function test_tc_it_acc_001(): void
     {
-        $user = User::factory()->create(['email' => 'cash-login@example.com', 'password_hash' => 'FinMate123!']);
+        $this->postJson('/api/v1/auth/register', ['full_name' => 'Cash Tester', 'email' => 'cash-login@example.com', 'password' => 'FinMate123!', 'password_confirmation' => 'FinMate123!'])->assertCreated();
+        $user = User::query()->where('email', 'cash-login@example.com')->firstOrFail();
         $cash = Account::query()->where('user_id', $user->user_id)->where('account_type', 'CASH');
-        $this->assertSame(0, $cash->count());
-        $id = null;
+        $this->assertSame(1, $cash->count());
+        $id = $cash->firstOrFail()->account_id;
         for ($i = 0; $i < 2; $i++) {
             $this->app['auth']->forgetGuards();
             $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'FinMate123!'])->assertOk();
             $this->assertSame(1, $cash->count());
             $account = $cash->firstOrFail();
             $this->assertSame('ACTIVE', $account->status);
-            if ($i === 0) {
-                $id = $account->account_id;
-            } else {
-                $this->assertSame($id, $account->account_id);
-            }
+            $this->assertSame($id, $account->account_id);
         }
     }
 
