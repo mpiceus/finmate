@@ -29,6 +29,7 @@ class AccountUpdateCasesTest extends TestCase
                 'destination_account_id' => $incoming ? $a->account_id : null,
             ], $txn, (($txn['transaction_type'] ?? '') === 'TRANSFER' && !$incoming) ? ['destination_account_id' => $b->account_id] : []));
         }
+        $beforeB = $b->fresh()->getAttributes();
         $before = Account::query()->orderBy('account_id')->get()->toArray();
         $response = $this->withToken($user->createToken('test')->plainTextToken)
             ->patchJson('/api/v1/accounts/'.$a->account_id, $payload)->assertStatus($status);
@@ -47,7 +48,7 @@ class AccountUpdateCasesTest extends TestCase
         if (isset($payload['initial_balance']) && !$txn) {
             $response->assertJsonPath('data.account.current_balance', $payload['initial_balance']);
         }
-        $this->assertSame($b->getAttributes(), $b->fresh()->getAttributes());
+        $this->assertSame($beforeB, $b->fresh()->getAttributes());
     }
 
     public function test_tc_it_acc_061(): void
