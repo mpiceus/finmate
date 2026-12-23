@@ -197,6 +197,30 @@ Theo `render.yaml` trên nhánh feature, backend triển khai bằng Docker trê
 
 Nhánh `testing/backend` có workflow `.github/workflows/backend-testing.yml`, tự kích hoạt khi thay đổi workflow hoặc backend/tests trên nhánh này; có thể kích hoạt thủ công. Job giới hạn đúng nhánh, quyền contents: read, sử dụng PostgreSQL độc lập, không deploy, không push image, không gọi scheduler production và không sửa CI gốc. Runner của workflow riêng được cố định Ubuntu 24.04 để tương thích Playwright; CI gốc giữ nguyên. PHPUnit xuất log và JUnit XML; Python tạo HTML; Playwright chụp ảnh báo cáo; GitHub Artifacts lưu bằng chứng 30 ngày kể cả khi test thất bại. Baseline CI gốc đã thành công; lần đầu workflow riêng thực thi PHPUnit và upload thành công nhưng bước chụp ảnh lỗi do Ubuntu 26.04 không tương thích. Bản sửa runner đã commit, cần xác minh lượt chạy tiếp theo trước khi kết luận cơ chế chụp ảnh hoạt động.
 
+**e. Tổ chức kiểm thử song song theo nhóm chức năng**
+
+Kiểm thử song song (parallel testing) là tổ chức nhiều nhóm ca kiểm thử độc lập để thực thi đồng thời trên các GitHub Actions runner riêng, thay vì chờ hoàn thành toàn bộ một nhóm mới bắt đầu nhóm tiếp theo. Mục tiêu là rút ngắn thời gian thực thi và phân tích, không giảm phạm vi hoặc thay đổi expected đã duyệt. Áp dụng Core + Risk-based + Extended cho từng nhóm; các ca liên chức năng vẫn cần kiểm thử tích hợp và hồi quy chung.
+
+| Nhóm | Nhánh dự kiến | Phạm vi |
+|---|---|---|
+| AUT | testing/backend | Xác thực và quản lý người dùng |
+| ACC | testing/backend-acc | Nguồn tiền |
+| CAT | testing/backend-cat | Danh mục |
+| TXN | testing/backend-txn | Giao dịch |
+| BUD | testing/backend-budget | Ngân sách |
+| AI | testing/ai | AI phân tích ảnh chuyển khoản |
+
+Các nhánh ngoài AUT là phương án dự kiến, chưa xác nhận đã tạo hoặc chạy. Ưu tiên AUT, ACC, CAT và AI khi thiết kế đã sẵn sàng. Các nhóm REC, SAV, RPT triển khai tương tự khi đủ điều kiện.
+
+- Baseline: xác định SHA mã nguồn sản phẩm chung trước khi tách nhánh; ghi SHA baseline và SHA thực thi của từng run. Không lấy kết quả từ các phiên bản khác nhau làm một kết quả hồi quy chung.
+- Cô lập: mỗi job backend có runner, PostgreSQL service và fixture riêng; dùng cấu hình testing, không dùng production secrets, không deploy, không merge vào feature/main. AI dùng môi trường và dữ liệu kiểm thử riêng. Không chia sẻ trạng thái DB giữa các job.
+- Workflow: hiện backend-testing.yml chỉ hỗ trợ testing/backend; cần mở rộng trigger và điều kiện job bằng danh sách nhánh kiểm thử được phép trước khi chạy các nhóm khác. Dùng quyền read-only, upload artifact kể cả khi test FAIL. Có thể dùng filter PHPUnit theo nhóm nếu đã xác minh ánh xạ test; vẫn chạy full suite khi hồi quy tổng hợp. Số job đồng thời phụ thuộc quota runner; job có thể xếp hàng.
+- Phân công: mỗi phiên phụ trách file test và TC ID của nhóm mình; không sửa logic sản phẩm hoặc expected. Khi cần sửa file dùng chung, phối hợp tuần tự để tránh xung đột. Không tự động merge các nhánh kiểm thử.
+- Kết quả: lưu execution record, evidence và defect theo nhóm/run; một đầu mối tổng hợp 11-test-cases.md, 12-traceability-matrix.md và defect report, đọc phiên bản mới nhất trước khi commit. Giữ lịch sử retest, không ghi đè kết quả cũ; dùng mã TC và DEF duy nhất. Artifact có thời hạn 30 ngày; lưu minh chứng quan trọng trước khi hết hạn.
+- Đánh giá: workflow đỏ do một assertion FAIL không có nghĩa toàn bộ TC thất bại. Phân biệt lỗi sản phẩm, lỗi hạ tầng và BLOCKED; ghi trạng thái theo từng TC. Chỉ công bố đã thực thi song song khi có run ID và thời gian thực thi xác nhận. Sau các đợt riêng, tổng hợp và chạy hồi quy trên baseline thống nhất có các test đã tích hợp, không suy diễn độ bao phủ từ số job thành công.
+
+Kiểm thử song song theo nhóm khác với kiểm thử concurrency nghiệp vụ (ví dụ hai request đăng ký cùng email): concurrency phải được thiết kế riêng với các request đồng thời trên cùng dữ liệu kiểm thử để đánh giá tính nhất quán.
+
 ### 2.3. Môi trường, công cụ và dữ liệu
 
 **a. Môi trường**
