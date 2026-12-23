@@ -756,3 +756,160 @@ Giữ nguyên ánh xạ thiết kế và mức bao phủ yêu cầu hiện có. 
 | BR-ACC-06 | — | TC-IT-ACC-157 | FAIL assertion; HTTP 500, SQLSTATE 22003 | DEF-ACC-001 Open |
 
 Evidence: [log](https://github.com/mpiceus/finmate/actions/runs/51271139690/job/158375988384), [artifact](https://github.com/mpiceus/finmate/actions/runs/51271139690/artifacts/17637050492). Kết thúc đợt backend ACC; không khẳng định bao phủ System Test hoặc đóng defect.
+
+## BUD — Truy vết thiết kế backend
+
+| Condition | Yêu cầu | TC | Bao phủ thiết kế | Lý do |
+|---|---|---|---|---|
+| COND-BUD-001 | FR-BUD-01, DC-BUD-01 | TC-IT-BUD-003 | Đầy đủ (thiết kế) | — |
+| COND-BUD-002 | FR-BUD-01, DC-BUD-01 | TC-IT-BUD-004 | Đầy đủ (thiết kế) | — |
+| COND-BUD-003 | FR-BUD-01, DC-BUD-01 | TC-IT-BUD-006 | Đầy đủ (thiết kế) | — |
+| COND-BUD-004 | FR-BUD-01, DC-BUD-01 | TC-IT-BUD-007 | Đầy đủ (thiết kế) | — |
+| COND-BUD-005 | FR-BUD-01, DC-BUD-01 | TC-IT-BUD-005 | Đầy đủ (thiết kế) | — |
+| COND-BUD-006 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | TC-IT-BUD-008 | Đầy đủ (thiết kế) | — |
+| COND-BUD-007 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | TC-IT-BUD-009 | Đầy đủ (thiết kế) | — |
+| COND-BUD-008 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | TC-IT-BUD-010 | Đầy đủ (thiết kế) | — |
+| COND-BUD-009 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | TC-IT-BUD-011 | Đầy đủ (thiết kế) | — |
+| COND-BUD-010 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | TC-IT-BUD-012 | Đầy đủ (thiết kế) | — |
+| COND-BUD-011 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | TC-IT-BUD-013 | Đầy đủ (thiết kế) | — |
+| COND-BUD-012 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | TC-IT-BUD-014 | Đầy đủ (thiết kế) | — |
+| COND-BUD-013 | FR-BUD-01, DC-BUD-03 | TC-IT-BUD-001 | Đầy đủ (thiết kế) | — |
+| COND-BUD-014 | FR-BUD-01, DC-BUD-03 | TC-IT-BUD-015 | Đầy đủ (thiết kế) | — |
+| COND-BUD-015 | FR-BUD-01, DC-BUD-03 | TC-IT-BUD-016 | Đầy đủ (thiết kế) | — |
+| COND-BUD-016 | FR-BUD-01, BR-BUD-02, DC-BUD-04 | TC-IT-BUD-002 | Đầy đủ (thiết kế) | — |
+| COND-BUD-017 | FR-BUD-01, BR-BUD-02, DC-BUD-04 | TC-IT-BUD-001 | Đầy đủ (thiết kế) | — |
+| COND-BUD-018 | FR-BUD-01, BR-BUD-02, DC-BUD-04 | TC-IT-BUD-017 | Đầy đủ (thiết kế) | — |
+| COND-BUD-019 | FR-BUD-01, BR-BUD-02, DC-BUD-04 | TC-IT-BUD-018 | Đầy đủ (thiết kế) | — |
+| COND-BUD-020 | FR-BUD-01, BR-BUD-02, DC-BUD-04 | TC-IT-BUD-019 | Đầy đủ (thiết kế) | — |
+| COND-BUD-021 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | TC-IT-BUD-027 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-022 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | TC-IT-BUD-028 | Đầy đủ (thiết kế) | — |
+| COND-BUD-023 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | — | Chưa bao phủ | NC-05: biến thể đại diện chưa kiểm tra trực tiếp |
+| COND-BUD-024 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | TC-IT-BUD-029 | Đầy đủ (thiết kế) | — |
+| COND-BUD-025 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | — | Chưa bao phủ | NC-05: biến thể đại diện chưa kiểm tra trực tiếp |
+| COND-BUD-026 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | TC-IT-BUD-030, TC-IT-BUD-043 | Đầy đủ (thiết kế) | — |
+| COND-BUD-027 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | TC-IT-BUD-031 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-028 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | TC-IT-BUD-032 | Đầy đủ (thiết kế) | — |
+| COND-BUD-029 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | TC-IT-BUD-033 | Đầy đủ (thiết kế) | — |
+| COND-BUD-030 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | TC-IT-BUD-035 | Đầy đủ (thiết kế) | — |
+| COND-BUD-031 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | TC-IT-BUD-108 | Đầy đủ (thiết kế) | — |
+| COND-BUD-032 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | TC-IT-BUD-020 | Đầy đủ (thiết kế) | — |
+| COND-BUD-033 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | TC-IT-BUD-038 | Đầy đủ (thiết kế) | — |
+| COND-BUD-034 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | TC-IT-BUD-021 | Đầy đủ (thiết kế) | — |
+| COND-BUD-035 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | TC-IT-BUD-022 | Đầy đủ (thiết kế) | — |
+| COND-BUD-036 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | TC-IT-BUD-023 | Đầy đủ (thiết kế) | — |
+| COND-BUD-037 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | TC-IT-BUD-024 | Đầy đủ (thiết kế) | — |
+| COND-BUD-038 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | TC-IT-BUD-025 | Đầy đủ (thiết kế) | — |
+| COND-BUD-039 | FR-BUD-01, FR-BUD-09, BR-BUD-15, DC-BUD-05 | TC-IT-BUD-001 | Đầy đủ (thiết kế) | — |
+| COND-BUD-040 | FR-BUD-01, FR-BUD-09, BR-BUD-15, DC-BUD-05 | TC-IT-BUD-026 | Đầy đủ (thiết kế) | — |
+| COND-BUD-041 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | TC-IT-BUD-069 | Đầy đủ (thiết kế) | — |
+| COND-BUD-042 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | TC-IT-BUD-062 | Đầy đủ (thiết kế) | — |
+| COND-BUD-043 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | TC-IT-BUD-063 | Đầy đủ (thiết kế) | — |
+| COND-BUD-044 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | TC-IT-BUD-064 | Đầy đủ (thiết kế) | — |
+| COND-BUD-045 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | TC-IT-BUD-063 | Đầy đủ (thiết kế) | — |
+| COND-BUD-046 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | TC-IT-BUD-064 | Đầy đủ (thiết kế) | — |
+| COND-BUD-047 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | TC-IT-BUD-062 | Đầy đủ (thiết kế) | — |
+| COND-BUD-048 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | TC-IT-BUD-065 | Đầy đủ (thiết kế) | — |
+| COND-BUD-049 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | TC-IT-BUD-066 | Đầy đủ (thiết kế) | — |
+| COND-BUD-050 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | TC-IT-BUD-067 | Đầy đủ (thiết kế) | — |
+| COND-BUD-051 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | TC-IT-BUD-062 | Đầy đủ (thiết kế) | — |
+| COND-BUD-052 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | TC-IT-BUD-071 | Đầy đủ (thiết kế) | — |
+| COND-BUD-053 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | TC-IT-BUD-071 | Đầy đủ (thiết kế) | — |
+| COND-BUD-054 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | TC-IT-BUD-068 | Đầy đủ (thiết kế) | — |
+| COND-BUD-055 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06 | TC-UT-BUD-001 | Một phần | Chưa có I, S; không tính đủ mọi mức |
+| COND-BUD-056 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06 | TC-UT-BUD-002 | Một phần | Chưa có I, S; không tính đủ mọi mức |
+| COND-BUD-057 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06 | TC-UT-BUD-004 | Một phần | Chưa có I, S; không tính đủ mọi mức |
+| COND-BUD-058 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06 | TC-UT-BUD-005, TC-IT-BUD-074 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-059 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06 | TC-UT-BUD-002, TC-IT-BUD-072 | Đầy đủ (thiết kế) | — |
+| COND-BUD-060 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | TC-IT-BUD-069 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-061 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | TC-IT-BUD-069 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-062 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | TC-IT-BUD-069 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-063 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | TC-IT-BUD-069 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-064 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | TC-IT-BUD-069 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-065 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | TC-IT-BUD-069 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-066 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | TC-IT-BUD-070 | Đầy đủ (thiết kế) | — |
+| COND-BUD-067 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | TC-IT-BUD-052, TC-IT-BUD-053, TC-IT-BUD-054 | Đầy đủ (thiết kế) | — |
+| COND-BUD-068 | FR-BUD-09, BR-BUD-08 | TC-UT-BUD-002, TC-IT-BUD-072 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-069 | FR-BUD-09, BR-BUD-08 | TC-UT-BUD-003, TC-UT-BUD-006, TC-IT-BUD-073 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-070 | FR-BUD-09, BR-BUD-08 | TC-IT-BUD-069 | Một phần | Chưa có U, S; không tính đủ mọi mức |
+| COND-BUD-071 | FR-BUD-09, BR-BUD-08 | TC-UT-BUD-004 | Một phần | Chưa có I, S; không tính đủ mọi mức |
+| COND-BUD-072 | FR-BUD-09, BR-BUD-08 | TC-UT-BUD-005, TC-IT-BUD-074 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-073 | FR-BUD-09, BR-BUD-08 | TC-UT-BUD-002, TC-IT-BUD-072 | Đầy đủ (thiết kế) | — |
+| COND-BUD-074 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | TC-IT-BUD-075 | Đầy đủ (thiết kế) | — |
+| COND-BUD-075 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | TC-IT-BUD-076 | Đầy đủ (thiết kế) | — |
+| COND-BUD-076 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | TC-IT-BUD-077 | Đầy đủ (thiết kế) | — |
+| COND-BUD-077 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | TC-IT-BUD-078 | Đầy đủ (thiết kế) | — |
+| COND-BUD-078 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | TC-IT-BUD-080 | Đầy đủ (thiết kế) | — |
+| COND-BUD-079 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | TC-IT-BUD-081 | Đầy đủ (thiết kế) | — |
+| COND-BUD-080 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | TC-IT-BUD-083, TC-IT-BUD-084 | Đầy đủ (thiết kế) | — |
+| COND-BUD-081 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | TC-IT-BUD-086 | Đầy đủ (thiết kế) | — |
+| COND-BUD-082 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | TC-IT-BUD-086 | Đầy đủ (thiết kế) | — |
+| COND-BUD-083 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | TC-IT-BUD-067 | Đầy đủ (thiết kế) | — |
+| COND-BUD-084 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | TC-IT-BUD-071 | Đầy đủ (thiết kế) | — |
+| COND-BUD-085 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | TC-UT-BUD-010, TC-IT-BUD-092 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-086 | FR-BUD-12, BR-BUD-10, BR-BUD-11 | TC-UT-BUD-007, TC-IT-BUD-091 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-087 | FR-BUD-12, BR-BUD-10, BR-BUD-11 | TC-UT-BUD-007, TC-IT-BUD-091 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-088 | FR-BUD-12, BR-BUD-10, BR-BUD-11 | TC-UT-BUD-008, TC-IT-BUD-091 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-089 | FR-BUD-12, BR-BUD-10, BR-BUD-11 | TC-UT-BUD-009, TC-IT-BUD-092 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-090 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | TC-IT-BUD-093 | Một phần | Chưa có U; không tính đủ mọi mức |
+| COND-BUD-091 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | TC-IT-BUD-093 | Một phần | Chưa có U; không tính đủ mọi mức |
+| COND-BUD-092 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | TC-IT-BUD-091 | Một phần | Chưa có U; không tính đủ mọi mức |
+| COND-BUD-093 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | TC-IT-BUD-094 | Một phần | Chưa có U; không tính đủ mọi mức |
+| COND-BUD-094 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | TC-IT-BUD-095 | Một phần | Chưa có U; không tính đủ mọi mức |
+| COND-BUD-095 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | TC-UT-BUD-011 | Một phần | Chưa có I; không tính đủ mọi mức |
+| COND-BUD-096 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | — | Chưa bao phủ | NC-05: biến thể đại diện chưa kiểm tra trực tiếp |
+| COND-BUD-097 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | TC-UT-BUD-012 | Một phần | Chưa có I; không tính đủ mọi mức |
+| COND-BUD-098 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | TC-UT-BUD-013 | Một phần | Chưa có I; không tính đủ mọi mức |
+| COND-BUD-099 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | TC-UT-BUD-014 | Một phần | Chưa có I; không tính đủ mọi mức |
+| COND-BUD-100 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | TC-IT-BUD-092 | Đầy đủ (thiết kế) | — |
+| COND-BUD-101 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | TC-IT-BUD-069 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-102 | FR-BUD-14, BR-BUD-13 | TC-IT-BUD-092 | Đầy đủ (thiết kế) | — |
+| COND-BUD-103 | FR-BUD-14, BR-BUD-13 | — | Chưa bao phủ | NC-05: biến thể đại diện chưa kiểm tra trực tiếp |
+| COND-BUD-104 | FR-BUD-14, BR-BUD-13 | TC-UT-BUD-009, TC-IT-BUD-092 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-105 | FR-BUD-14, BR-BUD-13 | TC-UT-BUD-008, TC-IT-BUD-091 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-106 | FR-BUD-14, BR-BUD-13 | TC-IT-BUD-092 | Đầy đủ (thiết kế) | — |
+| COND-BUD-107 | FR-BUD-14, BR-BUD-13 | TC-IT-BUD-091 | Đầy đủ (thiết kế) | — |
+| COND-BUD-108 | FR-BUD-14, BR-BUD-13 | TC-IT-BUD-092 | Đầy đủ (thiết kế) | — |
+| COND-BUD-109 | FR-BUD-07, FR-BUD-08, NFR-SEC-02 | TC-IT-BUD-100 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-110 | FR-BUD-07, FR-BUD-08, NFR-SEC-02 | TC-IT-BUD-001 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-111 | FR-BUD-07, FR-BUD-08, NFR-SEC-02 | TC-IT-BUD-058, TC-IT-BUD-059 | Đầy đủ (thiết kế) | — |
+| COND-BUD-112 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | TC-IT-BUD-035 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-113 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | TC-IT-BUD-036, TC-IT-BUD-038 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-114 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | TC-IT-BUD-037 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-115 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | TC-IT-BUD-044, TC-IT-BUD-045 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-116 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | TC-IT-BUD-047 | Đầy đủ (thiết kế) | — |
+| COND-BUD-117 | FR-BUD-11, BR-BUD-14, NFR-REL-04 | TC-IT-BUD-048 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-118 | FR-BUD-11, BR-BUD-14, NFR-REL-04 | TC-IT-BUD-048 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-119 | FR-BUD-07, DC-COM-04 | TC-IT-BUD-096 | Đầy đủ (thiết kế) | — |
+| COND-BUD-120 | FR-BUD-07, DC-COM-04 | TC-IT-BUD-100 | Đầy đủ (thiết kế) | — |
+| COND-BUD-121 | FR-BUD-07, DC-COM-04 | TC-IT-BUD-097 | Đầy đủ (thiết kế) | — |
+| COND-BUD-122 | FR-BUD-07, DC-COM-04 | — | Chưa bao phủ | NC-05: biến thể đại diện chưa kiểm tra trực tiếp |
+| COND-BUD-123 | FR-BUD-07, DC-COM-04 | — | Chưa bao phủ | NC-05: biến thể đại diện chưa kiểm tra trực tiếp |
+| COND-BUD-124 | FR-BUD-07, DC-COM-04 | — | Chưa bao phủ | NC-05: biến thể đại diện chưa kiểm tra trực tiếp |
+| COND-BUD-125 | FR-BUD-07, DC-COM-05 | TC-IT-BUD-096 | Đầy đủ (thiết kế) | — |
+| COND-BUD-126 | FR-BUD-07, DC-COM-05 | — | Chưa bao phủ | NC-05: biến thể đại diện chưa kiểm tra trực tiếp |
+| COND-BUD-127 | FR-BUD-07, DC-COM-05 | — | Chưa bao phủ | NC-05: biến thể đại diện chưa kiểm tra trực tiếp |
+| COND-BUD-128 | FR-BUD-07, DC-COM-05 | TC-IT-BUD-098 | Đầy đủ (thiết kế) | — |
+| COND-BUD-129 | FR-BUD-07, DC-COM-05 | — | Chưa bao phủ | NC-05: biến thể đại diện chưa kiểm tra trực tiếp |
+| COND-BUD-130 | FR-BUD-07, DC-COM-05 | — | Chưa bao phủ | NC-05: biến thể đại diện chưa kiểm tra trực tiếp |
+| COND-BUD-131 | FR-BUD-07, DC-COM-05 | TC-IT-BUD-099 | Đầy đủ (thiết kế) | — |
+| COND-BUD-132 | FR-BUD-07, DC-COM-05 | — | Chưa bao phủ | NC-05: biến thể đại diện chưa kiểm tra trực tiếp |
+| COND-BUD-133 | FR-BUD-07, DC-COM-05 | — | Chưa bao phủ | NC-05: biến thể đại diện chưa kiểm tra trực tiếp |
+| COND-BUD-134 | FR-BUD-07, DC-COM-04, DC-COM-05 | TC-IT-BUD-100 | Đầy đủ (thiết kế) | — |
+| COND-BUD-135 | FR-BUD-07, DC-COM-04, DC-COM-05 | TC-IT-BUD-100 | Đầy đủ (thiết kế) | — |
+| COND-BUD-136 | FR-BUD-01, DC-COM-02, NFR-SEC-06 | TC-IT-BUD-049 | Đầy đủ (thiết kế) | — |
+| COND-BUD-137 | FR-BUD-01, DC-COM-06, NFR-SEC-06 | TC-IT-BUD-051 | Đầy đủ (thiết kế) | — |
+| COND-BUD-138 | FR-BUD-01, DC-COM-03, NFR-SEC-06 | TC-IT-BUD-050 | Đầy đủ (thiết kế) | — |
+| COND-BUD-139 | FR-BUD-01, DC-COM-07, NFR-SEC-06 | TC-IT-BUD-052 | Đầy đủ (thiết kế) | — |
+| COND-BUD-140 | FR-BUD-07, NFR-SEC-01, NFR-SEC-05 | TC-IT-BUD-055 | Đầy đủ (thiết kế) | — |
+| COND-BUD-141 | FR-BUD-07, NFR-SEC-01, NFR-SEC-05 | TC-IT-BUD-056 | Đầy đủ (thiết kế) | — |
+| COND-BUD-142 | FR-BUD-07, NFR-SEC-01, NFR-SEC-05 | TC-IT-BUD-057 | Đầy đủ (thiết kế) | — |
+| COND-BUD-143 | FR-BUD-10, BR-BUD-03, DC-BUD-07 | TC-IT-BUD-046, TC-IT-BUD-107 | Đầy đủ (thiết kế) | — |
+| COND-BUD-144 | FR-BUD-12, BR-BUD-16 | TC-IT-BUD-085 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-145 | FR-BUD-12, BR-BUD-16 | TC-IT-BUD-085 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-146 | FR-BUD-12, BR-BUD-16 | TC-IT-BUD-085 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-147 | FR-BUD-12, BR-BUD-18 | TC-IT-BUD-087 | Đầy đủ (thiết kế) | — |
+| COND-BUD-148 | FR-BUD-10, NFR-SEC-02 | TC-IT-BUD-060 | Đầy đủ (thiết kế) | — |
+| COND-BUD-149 | FR-BUD-11, NFR-SEC-02 | TC-IT-BUD-061 | Đầy đủ (thiết kế) | — |
+| COND-BUD-150 | FR-BUD-08, FR-BUD-11, BR-BUD-14 | TC-IT-BUD-048 | Một phần | Chưa có S; không tính đủ mọi mức |
+
+123 TC (15 UT, 108 IT), 150 điều kiện: 91 đầy đủ, 46 một phần, 13 chưa bao phủ; 5 characterization ngoài coverage. NOT RUN toàn bộ.
