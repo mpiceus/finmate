@@ -1329,3 +1329,16 @@ IT, NOT RUN; fixture chung REC. Mỗi dòng độc lập. Với phân trang: GET
 | TC-IT-REC-133 | Scheduler secret config null; POST internal scheduler endpoint | 503, không tạo kỳ hoặc giao dịch | EP/P1 | COND-SEC-021 |
 | TC-IT-REC-138 | Secret config 32 ký tự hợp lệ; POST không header secret | 401, DB không đổi | EP/P1 | COND-SEC-022 |
 | TC-IT-REC-139 | Secret config 32 ký tự hợp lệ; POST header sai một ký tự | 401, DB không đổi | EP/P1 | COND-SEC-022 |
+
+
+## ACC — Kết quả thực thi backend và kết thúc đợt kiểm thử 23/12/2026
+
+Build df8318a010cdd6195dccb1b1183ca9ec302f836e, testing/backend-acc; run 51271139690; PostgreSQL finmate_auth_test độc lập. 169 TC chính thức (12 UT, 157 IT); log toàn suite 400 tests, 2600 assertions, 4 failures (1 ACC, 3 AUT). Thống kê ACC sơ bộ: 168 không có failure, 1 FAIL; chưa xác minh từng dòng JUnit nên không gán PASS hàng loạt hoặc khẳng định không có warning/skipped.
+
+| TC | Actual | Kết quả | Defect |
+|---|---|---|---|
+| TC-IT-ACC-030 | HTTP [201,409], assertion số nguồn tiền duy nhất không thất bại | PASS theo log | — |
+| TC-IT-ACC-155 | HTTP 200, reserved 800.00, available -300.00, shortfall 300.00 | PASS characterization | — |
+| TC-IT-ACC-157 | HTTP 500, SQLSTATE 22003; tổng không biểu diễn được | FAIL assertion; characterization ghi nhận giới hạn | DEF-ACC-001 |
+
+[Run](https://github.com/mpiceus/finmate/actions/runs/51271139690), [log](https://github.com/mpiceus/finmate/actions/runs/51271139690/job/158375988384), [artifact](https://github.com/mpiceus/finmate/actions/runs/51271139690/artifacts/17637050492) hết hạn 22/01/2027. Kết thúc đợt backend ACC theo phạm vi đã thống nhất, giữ nguyên 169 TC; defect Open, chưa sửa/retest; đối chiếu JUnit chi tiết còn hạn chế, không đồng nghĩa hoàn tất System Test.
