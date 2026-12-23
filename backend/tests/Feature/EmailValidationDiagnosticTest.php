@@ -41,7 +41,7 @@ class EmailValidationDiagnosticTest extends TestCase
         }
 
         // Controlled comparisons: same total length, different label layouts.
-        foreach ([[63,63,57,3],[63,62,58,3],[62,62,59,3],[50,50,50,32,3],[63,63,58,3],[64,62,57,3],[63,63,3],[63,62,3]] as $sizes) {
+        foreach ([[63,63,57,3],[63,62,58,3],[62,62,59,3],[50,50,50,32,3],[63,63,58,3],[63,62,59,3],[50,50,50,33,3],[50,50,50,34,3],[62,63,58,3],[63,57,63,3],[64,62,57,3],[63,63,3],[63,62,3]] as $sizes) {
             foreach ([false, true] as $distinct) {
                 $labels = [];
                 foreach ($sizes as $i => $size) {
@@ -60,7 +60,7 @@ class EmailValidationDiagnosticTest extends TestCase
         $source = (new \ReflectionClass(\Egulias\EmailValidator\Parser\DomainPart::class))->getFileName();
         $lines = file($source);
         foreach ($lines as $i => $line) {
-            if (preg_match('/label|63|DomainLabelTooLong/i', $line)) {
+            if (($i >= 150 && $i <= 215) || ($i >= 285 && $i <= 320)) {
                 fwrite(STDERR, 'EMAIL-SOURCE '.($i+1).': '.trim($line)."\n");
             }
         }
