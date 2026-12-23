@@ -125,4 +125,18 @@ class AccountBalanceCasesTest extends TestCase
     {
         $this->checkBalance([], '1000.00', active: '1000.00', inactive: true);
     }
+
+    public function test_tc_it_acc_059(): void
+    {
+        $this->checkBalance([
+            ['EXPENSE', '0.10', 'COMPLETED', false],
+            ['EXPENSE', '0.20', 'COMPLETED', false],
+        ], '0.00', active: '500.00', all: '500.00', initial: '0.30');
+    }
+
+    public function test_tc_it_acc_060(): void
+    {
+        $this->checkBalance(array_fill(0, 100, ['EXPENSE', '0.01', 'COMPLETED', false]),
+            '99.00', active: '599.00', all: '599.00', initial: '100.00');
+    }
 }
