@@ -38,13 +38,13 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-AUT-002 | AUT | Đăng ký email | Email đã tồn tại bị từ chối | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | — | RSK-AUT-01 | P2 | I | FUN |
 | COND-AUT-003 | AUT | Đăng ký email | Email trùng sau chuẩn hóa chữ hoa thường bị từ chối | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | — | RSK-AUT-01 | P2 | I | FUN |
 | COND-AUT-004 | AUT | Đăng ký email | Email trùng sau bỏ khoảng trắng bị từ chối | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | — | RSK-AUT-01 | P2 | I | FUN |
-| COND-AUT-005 | AUT | Đăng ký email | Hai yêu cầu đăng ký đồng thời cùng email không tạo trùng | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | — | RSK-AUT-01 | P2 | I | FUN |
-| COND-AUT-006 | AUT | Kiểm tra Tên | Tên: 1 ký tự — chấp nhận | FR-AUT-01 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
-| COND-AUT-007 | AUT | Kiểm tra Tên | Tên: 100 ký tự — chấp nhận | FR-AUT-01 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
-| COND-AUT-008 | AUT | Kiểm tra Tên | Tên: thiếu — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
-| COND-AUT-009 | AUT | Kiểm tra Tên | Tên: rỗng — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
-| COND-AUT-010 | AUT | Kiểm tra Tên | Tên: 101 ký tự — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
-| COND-AUT-011 | AUT | Kiểm tra Tên | Tên: số — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-005 | AUT | Đăng ký email | Hai yêu cầu đăng ký đồng thời cùng email không tạo trùng | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | — | RSK-AUT-01, RSK-REL-04 | P1 | I | FUN |
+| COND-AUT-006 | AUT | Kiểm tra Tên | Tên: 1 ký tự — chấp nhận | FR-AUT-01 | — | DC-AUT-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-AUT-007 | AUT | Kiểm tra Tên | Tên: 100 ký tự — chấp nhận | FR-AUT-01 | — | DC-AUT-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-AUT-008 | AUT | Kiểm tra Tên | Tên: thiếu — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-AUT-009 | AUT | Kiểm tra Tên | Tên: rỗng — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-AUT-010 | AUT | Kiểm tra Tên | Tên: 101 ký tự — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-AUT-011 | AUT | Kiểm tra Tên | Tên: số — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-01 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-AUT-012 | AUT | Kiểm tra Email | Email: đúng định dạng — chấp nhận | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
 | COND-AUT-013 | AUT | Kiểm tra Email | Email: thiếu — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
 | COND-AUT-014 | AUT | Kiểm tra Email | Email: rỗng — từ chối, không đổi dữ liệu | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
@@ -64,28 +64,28 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-AUT-028 | AUT | Google | Token hết hạn bị từ chối | FR-AUT-02, FR-AUT-06 | BR-AUT-01, BR-AUT-02 | DC-AUT-11 | NFR-SEC-09 | RSK-AUT-03 | P2 | I | FUN |
 | COND-AUT-029 | AUT | Google | Token sai audience bị từ chối | FR-AUT-02, FR-AUT-06 | BR-AUT-01, BR-AUT-02 | DC-AUT-11 | NFR-SEC-09 | RSK-AUT-03 | P2 | I | FUN |
 | COND-AUT-030 | AUT | Google | Token vượt 8192 ký tự bị từ chối | FR-AUT-02, FR-AUT-06 | BR-AUT-01, BR-AUT-02 | DC-AUT-11 | NFR-SEC-09 | RSK-AUT-03 | P2 | I | FUN |
-| COND-AUT-031 | AUT | Đăng nhập email | Thông tin đúng tạo phiên | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-032 | AUT | Đăng nhập email | Sai mật khẩu không tạo phiên | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-033 | AUT | Đăng nhập email | Email không tồn tại không tạo phiên | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-034 | AUT | Đăng nhập email | Mật khẩu thiếu bị từ chối | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-035 | AUT | Đăng nhập email | Mật khẩu không phải chuỗi bị từ chối | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-031 | AUT | Đăng nhập email | Thông tin đúng tạo phiên | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-032 | AUT | Đăng nhập email | Sai mật khẩu không tạo phiên | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-033 | AUT | Đăng nhập email | Email không tồn tại không tạo phiên | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-034 | AUT | Đăng nhập email | Mật khẩu thiếu bị từ chối | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-035 | AUT | Đăng nhập email | Mật khẩu không phải chuỗi bị từ chối | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-01 | P2 | I | FUN |
 | COND-AUT-036 | AUT | Hồ sơ | Đọc đúng hồ sơ bản thân | FR-AUT-09, FR-AUT-10 | BR-AUT-03, BR-AUT-04 | DC-AUT-10 | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
-| COND-AUT-037 | AUT | Hồ sơ | Cập nhật tên hợp lệ và đọc lại | FR-AUT-09, FR-AUT-10 | BR-AUT-03, BR-AUT-04 | DC-AUT-10 | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-AUT-037 | AUT | Hồ sơ | Cập nhật tên hợp lệ và đọc lại | FR-AUT-09, FR-AUT-10 | BR-AUT-03, BR-AUT-04 | DC-AUT-10 | NFR-SEC-02 | RSK-SEC-03 | P2 | I | FUN |
 | COND-AUT-038 | AUT | Hồ sơ | Không cho đổi email | FR-AUT-09, FR-AUT-10 | BR-AUT-03, BR-AUT-04 | DC-AUT-10 | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
 | COND-AUT-039 | AUT | Hồ sơ | Không đọc hồ sơ người khác | FR-AUT-09, FR-AUT-10 | BR-AUT-03, BR-AUT-04 | DC-AUT-10 | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
 | COND-AUT-040 | AUT | Hồ sơ | Không sửa hồ sơ người khác | FR-AUT-09, FR-AUT-10 | BR-AUT-03, BR-AUT-04 | DC-AUT-10 | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
-| COND-AUT-041 | AUT | Kiểm tra Mật khẩu hiện tại | Mật khẩu hiện tại: đúng — chấp nhận | FR-AUT-12 | BR-AUT-05 | DC-AUT-08 | — | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-042 | AUT | Kiểm tra Mật khẩu hiện tại | Mật khẩu hiện tại: thiếu — từ chối, không đổi dữ liệu | FR-AUT-12 | BR-AUT-05 | DC-AUT-08 | — | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-043 | AUT | Kiểm tra Mật khẩu hiện tại | Mật khẩu hiện tại: sai — từ chối, không đổi dữ liệu | FR-AUT-12 | BR-AUT-05 | DC-AUT-08 | — | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-044 | AUT | Kiểm tra Mật khẩu hiện tại | Mật khẩu hiện tại: không phải chuỗi — từ chối, không đổi dữ liệu | FR-AUT-12 | BR-AUT-05 | DC-AUT-08 | — | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-045 | AUT | Kiểm tra Mật khẩu mới | Mật khẩu mới: 8 ký tự khác mật khẩu cũ — chấp nhận | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-046 | AUT | Kiểm tra Mật khẩu mới | Mật khẩu mới: 7 ký tự — từ chối, không đổi dữ liệu | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-047 | AUT | Kiểm tra Mật khẩu mới | Mật khẩu mới: trùng mật khẩu cũ — từ chối, không đổi dữ liệu | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-048 | AUT | Kiểm tra Mật khẩu mới | Mật khẩu mới: thiếu — từ chối, không đổi dữ liệu | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-049 | AUT | Đổi mật khẩu | Đổi thành công rồi đăng nhập bằng mật khẩu mới | FR-AUT-12 | BR-AUT-05 | DC-AUT-09 | — | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-050 | AUT | Đổi mật khẩu | Mật khẩu cũ không còn đăng nhập được | FR-AUT-12 | BR-AUT-05 | DC-AUT-09 | — | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-051 | AUT | Đăng xuất | Đăng xuất thu hồi token | FR-AUT-11 | BR-AUT-06 | — | NFR-SEC-05 | RSK-AUT-02 | P2 | I | FUN |
-| COND-AUT-052 | AUT | Đăng xuất | Token đã thu hồi không truy cập tài nguyên bảo vệ | FR-AUT-11 | BR-AUT-06 | — | NFR-SEC-05 | RSK-AUT-02 | P2 | I | FUN |
+| COND-AUT-041 | AUT | Kiểm tra Mật khẩu hiện tại | Mật khẩu hiện tại: đúng — chấp nhận | FR-AUT-12 | BR-AUT-05 | DC-AUT-08 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-042 | AUT | Kiểm tra Mật khẩu hiện tại | Mật khẩu hiện tại: thiếu — từ chối, không đổi dữ liệu | FR-AUT-12 | BR-AUT-05 | DC-AUT-08 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-043 | AUT | Kiểm tra Mật khẩu hiện tại | Mật khẩu hiện tại: sai — từ chối, không đổi dữ liệu | FR-AUT-12 | BR-AUT-05 | DC-AUT-08 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-044 | AUT | Kiểm tra Mật khẩu hiện tại | Mật khẩu hiện tại: không phải chuỗi — từ chối, không đổi dữ liệu | FR-AUT-12 | BR-AUT-05 | DC-AUT-08 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-045 | AUT | Kiểm tra Mật khẩu mới | Mật khẩu mới: 8 ký tự khác mật khẩu cũ — chấp nhận | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-046 | AUT | Kiểm tra Mật khẩu mới | Mật khẩu mới: 7 ký tự — từ chối, không đổi dữ liệu | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-047 | AUT | Kiểm tra Mật khẩu mới | Mật khẩu mới: trùng mật khẩu cũ — từ chối, không đổi dữ liệu | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-048 | AUT | Kiểm tra Mật khẩu mới | Mật khẩu mới: thiếu — từ chối, không đổi dữ liệu | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-049 | AUT | Đổi mật khẩu | Đổi thành công rồi đăng nhập bằng mật khẩu mới | FR-AUT-12 | BR-AUT-05 | DC-AUT-09 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-050 | AUT | Đổi mật khẩu | Mật khẩu cũ không còn đăng nhập được | FR-AUT-12 | BR-AUT-05 | DC-AUT-09 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-051 | AUT | Đăng xuất | Đăng xuất thu hồi token | FR-AUT-11 | BR-AUT-06 | — | NFR-SEC-05 | RSK-AUT-02, RSK-SEC-05 | P1 | I | FUN |
+| COND-AUT-052 | AUT | Đăng xuất | Token đã thu hồi không truy cập tài nguyên bảo vệ | FR-AUT-11 | BR-AUT-06 | — | NFR-SEC-05 | RSK-AUT-02, RSK-SEC-05 | P1 | I | FUN |
 | COND-AUT-053 | AUT | Đăng xuất | Đăng nhập lại tạo phiên hợp lệ | FR-AUT-11 | BR-AUT-06 | — | NFR-SEC-05 | RSK-AUT-02 | P2 | I | FUN |
 
 ### ACC
@@ -1062,10 +1062,10 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-SEC-020 | SEC | Phiên | Token phiên đổi mật khẩu vẫn sử dụng được | — | — | — | NFR-SEC-12 | RSK-SEC-05 | P1 | I | SEC |
 | COND-SEC-021 | SEC | Scheduler | Scheduler chưa cấu hình secret hợp lệ trả 503 | — | — | — | NFR-SEC-13 | RSK-SEC-06 | P1 | I | SEC |
 | COND-SEC-022 | SEC | Scheduler | Scheduler thiếu hoặc sai secret trả 401, không sinh kỳ | — | — | — | NFR-SEC-13 | RSK-SEC-06 | P1 | I | SEC |
-| COND-SEC-023 | SEC | Scheduler | Scheduler vượt giới hạn tần suất trả 429 | — | — | — | NFR-SEC-13 | RSK-SEC-06 | P2 | I | SEC |
-| COND-SEC-024 | SEC | Xác thực | Google token có issuer không hợp lệ bị từ chối | — | — | — | NFR-SEC-09 | RSK-SEC-02 | P1 | I | SEC |
-| COND-SEC-025 | SEC | Xác thực | Google token có email chưa xác minh bị từ chối | — | — | — | NFR-SEC-09 | RSK-SEC-02 | P1 | I | SEC |
-| COND-SEC-026 | SEC | Xác thực | Google token thiếu subject hợp lệ bị từ chối | — | — | — | NFR-SEC-09 | RSK-SEC-02 | P1 | I | SEC |
+| COND-SEC-023 | SEC | Scheduler | Scheduler vượt giới hạn tần suất trả 429 | — | — | — | NFR-SEC-13 | RSK-SEC-06 | P1 | I | SEC |
+| COND-SEC-024 | SEC | Xác thực | Google token có issuer không hợp lệ bị từ chối | — | — | — | NFR-SEC-09 | RSK-AUT-03, RSK-AUT-01 | P2 | I | SEC |
+| COND-SEC-025 | SEC | Xác thực | Google token có email chưa xác minh bị từ chối | — | — | — | NFR-SEC-09 | RSK-AUT-03, RSK-AUT-01 | P2 | I | SEC |
+| COND-SEC-026 | SEC | Xác thực | Google token thiếu subject hợp lệ bị từ chối | — | — | — | NFR-SEC-09 | RSK-AUT-03, RSK-AUT-01 | P2 | I | SEC |
 | COND-SEC-027 | SEC | Xác thực | Sai mật khẩu và email không tồn tại trả thông báo giống nhau | — | — | — | NFR-SEC-01 | RSK-SEC-04 | P2 | I | SEC |
 
 ### PER
@@ -1079,18 +1079,18 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-PER-005 | PER | Tải đồng thời | 10 người dùng trong 5 phút, lỗi ngoài dự kiến không quá 1%, không mất hoặc trùng dữ liệu | — | — | — | NFR-PER-05 | RSK-PER-02 | P2 | I | PER |
 | COND-PER-006 | PER | Thời gian AI | p95 phân tích ảnh chuyển khoản không quá 60 giây | — | — | — | NFR-PER-06 | RSK-PER-03 | P2 | I,S | PER |
 | COND-PER-007 | PER | Tải danh sách giao dịch | p95 tải danh sách giao dịch không quá 3 giây | — | — | — | NFR-PER-01 | RSK-PER-01 | P2 | S | PER |
-| COND-PER-008 | PER | Ghi giao dịch | p95 ghi nhận giao dịch không quá 3 giây | — | — | — | NFR-PER-01 | RSK-PER-01 | P1 | S | PER |
+| COND-PER-008 | PER | Ghi giao dịch | p95 ghi nhận giao dịch không quá 3 giây | — | — | — | NFR-PER-01 | RSK-PER-01 | P2 | S | PER |
 | COND-PER-009 | PER | Tải báo cáo | p95 tải báo cáo thu chi không quá 3 giây | — | — | — | NFR-PER-01 | RSK-PER-01 | P2 | S | PER |
 | COND-PER-010 | PER | API đọc | p95 API đọc danh sách giao dịch không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
-| COND-PER-011 | PER | API ghi | p95 API tạo giao dịch không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P1 | I | PER |
+| COND-PER-011 | PER | API ghi | p95 API tạo giao dịch không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
 | COND-PER-012 | PER | API báo cáo | p95 API tổng hợp báo cáo không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
 | COND-PER-013 | PER | API ngân sách | p95 API tổng hợp ngân sách không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
 | COND-PER-014 | PER | API định kỳ | p95 API dự báo định kỳ không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
 | COND-PER-015 | PER | API mục tiêu | p95 API tổng hợp mục tiêu tiết kiệm không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
 | COND-PER-016 | PER | Tải đồng thời | Tỷ lệ lỗi ngoài dự kiến không quá 1% khi 10 người dùng đồng thời | — | — | — | NFR-PER-05 | RSK-PER-02 | P2 | I | PER |
-| COND-PER-017 | PER | Toàn vẹn | Không mất giao dịch đã ghi nhận thành công khi chịu tải | — | — | — | NFR-PER-05 | RSK-PER-02 | P1 | I | PER |
-| COND-PER-018 | PER | Toàn vẹn | Không phát sinh giao dịch trùng ngoài dự kiến khi chịu tải | — | — | — | NFR-PER-05 | RSK-PER-02 | P1 | I | PER |
-| COND-PER-019 | PER | Toàn vẹn | Số dư sau kiểm thử tải khớp dữ liệu giao dịch | — | — | — | NFR-PER-05 | RSK-PER-02 | P1 | I | PER |
+| COND-PER-017 | PER | Toàn vẹn | Không mất giao dịch đã ghi nhận thành công khi chịu tải | — | — | — | NFR-PER-05 | RSK-PER-02, RSK-REL-01 | P1 | I | PER |
+| COND-PER-018 | PER | Toàn vẹn | Không phát sinh giao dịch trùng ngoài dự kiến khi chịu tải | — | — | — | NFR-PER-05 | RSK-PER-02, RSK-REL-04 | P1 | I | PER |
+| COND-PER-019 | PER | Toàn vẹn | Số dư sau kiểm thử tải khớp dữ liệu giao dịch | — | — | — | NFR-PER-05 | RSK-PER-02, RSK-ACC-01 | P1 | I | PER |
 
 ### REL
 
@@ -1107,15 +1107,15 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-REL-009 | REL | Đồng thời | Hai giao dịch chuyển tiền đồng thời không làm sai số dư nguồn và đích | — | — | — | NFR-REL-08 | RSK-REL-04 | P1 | I | REL |
 | COND-REL-010 | REL | Đồng thời | Ghi nhận giao dịch đồng thời với đóng góp tiết kiệm không làm sai dữ liệu tài chính | — | — | — | NFR-REL-08 | RSK-REL-04 | P1 | I | REL |
 | COND-REL-011 | REL | Đồng thời | Các giao dịch đồng thời hợp lệ không làm mất bản ghi | — | — | — | NFR-REL-08 | RSK-REL-04 | P1 | I | REL |
-| COND-REL-012 | REL | Đồng thời | Nhấn lưu liên tục trong lúc request đang xử lý không gửi thêm request | — | — | — | NFR-REL-08 | RSK-REL-04 | P1 | I,S | REL |
-| COND-REL-013 | REL | Phục hồi | Giữ dữ liệu nhập khi mất kết nối | — | — | — | NFR-REL-10 | RSK-REL-06 | P2 | I,S | REL |
-| COND-REL-014 | REL | Phục hồi | Giữ dữ liệu nhập khi request timeout | — | — | — | NFR-REL-10 | RSK-REL-06 | P2 | I,S | REL |
-| COND-REL-015 | REL | Phục hồi | Giữ dữ liệu nhập khi backend trả lỗi 500 | — | — | — | NFR-REL-10 | RSK-REL-06 | P2 | I,S | REL |
+| COND-REL-012 | REL | Đồng thời | Nhấn lưu liên tục trong lúc request đang xử lý không gửi thêm request | — | — | — | NFR-REL-08 | RSK-REL-04, RSK-USA-06 | P1 | I,S | REL |
+| COND-REL-013 | REL | Phục hồi | Giữ dữ liệu nhập khi mất kết nối | — | — | — | NFR-REL-10 | RSK-REL-06 | P3 | I,S | REL |
+| COND-REL-014 | REL | Phục hồi | Giữ dữ liệu nhập khi request timeout | — | — | — | NFR-REL-10 | RSK-REL-06 | P3 | I,S | REL |
+| COND-REL-015 | REL | Phục hồi | Giữ dữ liệu nhập khi backend trả lỗi 500 | — | — | — | NFR-REL-10 | RSK-REL-06 | P3 | I,S | REL |
 | COND-REL-016 | REL | Phục hồi | Backend hoạt động trở lại, ứng dụng đọc được trạng thái dữ liệu thực tế | — | — | — | NFR-REL-05 | RSK-REL-02 | P1 | I,S | REL |
 | COND-REL-017 | REL | Scheduler | Scheduler lỗi giữa quá trình xử lý nhiều người dùng, chạy lại sinh đủ kỳ và không trùng | — | — | — | NFR-REL-09 | RSK-REL-05 | P1 | I | REL |
 | COND-REL-018 | REL | Scheduler | Hai lượt scheduler chạy đồng thời không sinh kỳ trùng | — | — | — | NFR-REL-09 | RSK-REL-05 | P1 | I | REL |
-| COND-REL-019 | REL | Tiền tệ | Cộng trừ nhiều khoản tiền thập phân không tích lũy sai số | — | — | — | NFR-REL-06 | RSK-REL-03 | P1 | I | REL |
-| COND-REL-020 | REL | Tiền tệ | Giá trị tiền tệ nhất quán giữa PostgreSQL, API và Flutter | — | — | — | NFR-REL-06 | RSK-REL-03 | P1 | I,S | REL |
+| COND-REL-019 | REL | Tiền tệ | Cộng trừ nhiều khoản tiền thập phân không tích lũy sai số | — | — | — | NFR-REL-06 | RSK-REL-03 | P2 | I | REL |
+| COND-REL-020 | REL | Tiền tệ | Giá trị tiền tệ nhất quán giữa PostgreSQL, API và Flutter | — | — | — | NFR-REL-06 | RSK-REL-03 | P2 | I,S | REL |
 
 ### USA
 
@@ -1130,13 +1130,13 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-USA-007 | USA | Nhất quán trình bày | Ngày nhất quán giữa chi tiết và báo cáo | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | S | USA |
 | COND-USA-008 | USA | Nhất quán trình bày | Trạng thái nhất quán giữa các màn hình | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | S | USA |
 | COND-USA-009 | USA | Nhất quán trình bày | Giá trị báo cáo không đổi do định dạng | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | S | USA |
-| COND-USA-010 | USA | Xác nhận | Hiển thị xác nhận trước khi hủy giao dịch | — | — | — | NFR-USA-05 | RSK-USA-03 | P2 | S | USA |
+| COND-USA-010 | USA | Xác nhận | Hiển thị xác nhận trước khi hủy giao dịch | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | S | USA |
 | COND-USA-011 | USA | Xác nhận | Từ chối xác nhận hủy không làm thay đổi giao dịch | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | S | USA |
-| COND-USA-012 | USA | Xác nhận | Hiển thị xác nhận trước khi hủy mục tiêu | — | — | — | NFR-USA-05 | RSK-USA-03 | P2 | S | USA |
+| COND-USA-012 | USA | Xác nhận | Hiển thị xác nhận trước khi hủy mục tiêu | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | S | USA |
 | COND-USA-013 | USA | Xác nhận | Từ chối xác nhận hủy không làm thay đổi mục tiêu | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | S | USA |
-| COND-USA-014 | USA | Xác nhận | Hiển thị xác nhận trước khi giải phóng tiền dành riêng | — | — | — | NFR-USA-05 | RSK-USA-03 | P2 | S | USA |
+| COND-USA-014 | USA | Xác nhận | Hiển thị xác nhận trước khi giải phóng tiền dành riêng | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | S | USA |
 | COND-USA-015 | USA | Xác nhận | Từ chối xác nhận không giải phóng tiền dành riêng | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | S | USA |
-| COND-USA-016 | USA | Trạng thái dữ liệu | Hiển thị trạng thái danh sách không có dữ liệu | — | — | — | NFR-USA-06 | RSK-USA-04 | P3 | S | USA |
+| COND-USA-016 | USA | Trạng thái dữ liệu | Hiển thị trạng thái danh sách không có dữ liệu | — | — | — | NFR-USA-06 | RSK-USA-04 | P2 | S | USA |
 | COND-USA-017 | USA | Trạng thái dữ liệu | Không hiển thị lỗi tải dưới dạng danh sách rỗng | — | — | — | NFR-USA-06 | RSK-USA-04 | P2 | S | USA |
 | COND-USA-018 | USA | Trạng thái dữ liệu | Thử lại sau lỗi tải hiển thị dữ liệu khi request thành công | — | — | — | NFR-USA-06 | RSK-USA-04 | P2 | S | USA |
 | COND-USA-019 | USA | Điều hướng | Lưu giao dịch thành công điều hướng về danh sách | — | — | — | NFR-USA-07 | RSK-USA-05 | P3 | S | USA |
