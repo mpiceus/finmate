@@ -116,6 +116,9 @@ R = I × L. P1: 17–25; P2: 10–16; P3: 5–9; P4: 1–4.
 | RSK-COM-02 | Sai hợp đồng REST | Thay đổi cấu trúc hoặc kiểu dữ liệu | Chức năng lỗi | — | — | — | NFR-COM-02 | 4 | 4 | 16 | P2 |
 | RSK-MAI-01 | Không truy vết phiên bản | Thiếu commit APK cấu hình | Không tái hiện kết quả | — | — | — | NFR-MAI-01 | 3 | 2 | 6 | P3 |
 | RSK-MAI-02 | Không phát hiện hồi quy | Thiếu bộ kiểm thử lặp lại | Lỗi sau thay đổi | — | — | — | NFR-MAI-02 | 4 | 3 | 12 | P2 |
+| RSK-MAI-03 | Không tái lập môi trường | Thiếu phiên bản hoặc cấu hình | Kết quả không tái hiện được | — | — | — | NFR-MAI-03 | 4 | 3 | 12 | P2 |
+| RSK-MAI-04 | Lỗi chất lượng mã nguồn | Thiếu kiểm tra tự động | Khó bảo trì | — | — | — | NFR-MAI-04 | 3 | 3 | 9 | P3 |
+| RSK-MAI-05 | Kiểm thử ảnh hưởng production | Cấu hình môi trường hoặc triển khai sai | Mất hoặc thay đổi dữ liệu thật | — | — | — | NFR-MAI-05 | 5 | 4 | 20 | P1 |
 | RSK-AIQ-01 | AI không đạt độ chính xác | Bố cục ảnh và giới hạn mô hình | Giảm độ tin cậy | FR-TXN-06, FR-TXN-07, FR-TXN-08, FR-TXN-09 | BR-TXN-18, BR-TXN-19 | DC-TXN-11, DC-TXN-12, DC-TXN-13 | NFR-AIQ-01, NFR-AIQ-02 | 4 | 4 | 16 | P2 |
 
 ### 1.4. Ưu tiên kiểm thử theo rủi ro
