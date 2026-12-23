@@ -579,5 +579,7 @@ CAT-01/02: expected nghiệp vụ đã trao đổi nhưng BR-CAT-10–15/DC-CAT-
 
 ## Lần thực thi
 
-| Run ID | TC | ENV | Build | Kết quả thực tế | Trạng thái | Minh chứng | BUG |
-|---|---|---|---|---|---|---|---|
+| Run ID | TC ID | Ngày thực thi | Environment | Build/Commit | Phương pháp | Actual Result | Status | Evidence | Bug ID | Ghi chú |
+|---|---|---|---|---|---|---|---|---|---|---|
+
+Mỗi dòng ghi một TC trong một lần thực thi. Phương pháp: Automatic hoặc Manual. Evidence chứa mã và đường dẫn ảnh, video, log hoặc báo cáo tương ứng; có thể tham chiếu nhiều minh chứng trong cùng ô. Ghi chú ghi người/công cụ thực thi, test method/dataset nếu áp dụng, cảnh báo, hạn chế hoặc lý do BLOCKED/NOT RUN. Expected tham chiếu bảng thiết kế theo TC ID; không sao chép hoặc thay đổi expected khi ghi kết quả. Retest tạo dòng mới với Run ID mới. Bug ID sử dụng quy tắc DEF-[GROUP]-[NNN] trong Test Plan. Không điền kết quả giả định vào bảng thực thi.
