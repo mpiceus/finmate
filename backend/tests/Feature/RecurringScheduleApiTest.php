@@ -993,6 +993,102 @@ class RecurringScheduleApiTest extends TestCase
         ];
     }
 
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('recPauseCases')]
+    public function test_rec_pause_resume(string $scenario): void
+    {
+        $this->travelToLocal('2026-11-01');
+        config(['finmate.recurring_forecast_days' => 30]);
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '1000000.00');
+        $category = $this->category($user, 'EXPENSE');
+        $id = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $this->schedulePayload($account, $category, [
+            'amount' => '100000', 'frequency' => 'DAILY', 'start_date' => '2026-11-01',
+        ]))->assertCreated()->json('data.schedule.schedule_id');
+        $this->travelToLocal('2026-11-15');
+        $rows = fn () => RecurringOccurrence::query()->where('schedule_id', $id)->orderBy('occurrence_date');
+        $schedule = RecurringSchedule::query()->findOrFail($id);
+        $post = function (string $path) use ($token) {
+            $this->app['auth']->forgetGuards();
+            return $this->withToken($token)->postJson($path);
+        };
+        $url = "/api/v1/recurring-schedules/{$id}";
+        $transactions = Transaction::query()->count();
+        if (in_array($scenario, ['completedPause', 'completedResume', 'completedSkip', 'completedReopen'], true)) {
+            $schedule->update(['status' => 'COMPLETED']);
+        }
+        if (in_array($scenario, ['completedPause', 'completedResume'], true)) {
+            $before = $schedule->fresh()->toArray();
+            $occurrences = $rows()->get()->toArray();
+            $post($url.($scenario === 'completedPause' ? '/pause' : '/resume'))->assertConflict();
+            $this->assertEquals($before, $schedule->fresh()->toArray());
+            $this->assertEquals($occurrences, $rows()->get()->toArray());
+            return;
+        }
+        $transition = in_array($scenario, ['pausedSkip', 'pausedReopen', 'completedSkip', 'completedReopen', 'futureReopen', 'futureScheduler'], true);
+        $date = in_array($scenario, ['futureReopen', 'futureScheduler'], true) ? '2026-11-21' : '2026-11-15';
+        $occurrence = $rows()->whereDate('occurrence_date', $date)->value('occurrence_id');
+        $occUrl = "/api/v1/recurring-occurrences/{$occurrence}";
+        if (in_array($scenario, ['pausedReopen', 'completedReopen', 'futureReopen', 'futureScheduler'], true)) {
+            $post($occUrl.'/skip')->assertOk();
+        }
+        $history = $rows()->whereDate('occurrence_date', '<=', '2026-11-15')->get()->toArray();
+        if (! in_array($scenario, ['completedSkip', 'completedReopen'], true)) {
+            $post($url.'/pause')->assertOk()->assertJsonPath('data.schedule.status', 'PAUSED');
+            $this->assertEquals($history, $rows()->whereDate('occurrence_date', '<=', '2026-11-15')->get()->toArray());
+            $this->assertSame(0, $rows()->whereDate('occurrence_date', '>', '2026-11-15')->where('status', 'PENDING')->count());
+            foreach (range(16, 20) as $day) {
+                $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => sprintf('2026-11-%02d', $day), 'status' => 'SUPPRESSED', 'suppression_reason' => 'PAUSE']);
+            }
+        }
+        if ($transition) {
+            $state = $schedule->fresh()->status;
+            $skip = in_array($scenario, ['pausedSkip', 'completedSkip'], true);
+            $post($occUrl.($skip ? '/skip' : '/reopen'))->assertOk();
+            $this->assertDatabaseHas('recurring_occurrences', ['occurrence_id' => $occurrence, 'status' => $skip ? 'SKIPPED' : 'PENDING']);
+            $this->assertSame($state, $schedule->fresh()->status);
+        }
+        if (in_array($scenario, ['scheduler', 'futureScheduler'], true)) {
+            $before = $rows()->get()->toArray();
+            $this->travelToLocal('2027-01-14');
+            app(\App\Services\OccurrenceMaterializationService::class)->materializeAll();
+            $this->assertEquals($before, $rows()->get()->toArray());
+        }
+        if (in_array($scenario, ['resume', 'gap', 'resumeUnique'], true)) {
+            $this->travelToLocal('2026-11-20');
+            $post($url.'/resume')->assertOk()->assertJsonPath('data.schedule.status', 'ACTIVE');
+            foreach (range(16, 19) as $day) {
+                $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => sprintf('2026-11-%02d', $day), 'status' => 'SUPPRESSED']);
+            }
+            $this->assertSame(1, $rows()->whereDate('occurrence_date', '2026-11-20')->count());
+            $this->assertDatabaseHas('recurring_occurrences', ['schedule_id' => $id, 'occurrence_date' => '2026-11-20', 'status' => 'PENDING']);
+        }
+        $this->assertSame($transactions, Transaction::query()->count());
+        $this->assertEquals(1000000, app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance);
+    }
+
+    public static function recPauseCases(): array
+    {
+        return [
+            'TC-IT-REC-315' => ['pausedReopen'],
+            'TC-IT-REC-316' => ['completedReopen'],
+            'TC-IT-REC-317' => ['pausedSkip'],
+            'TC-IT-REC-318' => ['completedSkip'],
+            'TC-IT-REC-427' => ['pause'],
+            'TC-IT-REC-428' => ['history'],
+            'TC-IT-REC-429' => ['today'],
+            'TC-IT-REC-430' => ['suppression'],
+            'TC-IT-REC-440' => ['completedPause'],
+            'TC-IT-REC-448' => ['scheduler'],
+            'TC-IT-REC-453' => ['resume'],
+            'TC-IT-REC-454' => ['gap'],
+            'TC-IT-REC-455' => ['resumeUnique'],
+            'TC-IT-REC-466' => ['completedResume'],
+            'TC-IT-REC-492' => ['futureReopen'],
+            'TC-IT-REC-493' => ['futureScheduler'],
+        ];
+    }
+
     private function createOccurrence(string $token, Account $account, Category $category, array $overrides = []): int
     {
         $this->app['auth']->forgetGuards();
