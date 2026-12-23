@@ -139,4 +139,44 @@ class AccountBalanceCasesTest extends TestCase
         $this->checkBalance(array_fill(0, 100, ['EXPENSE', '0.01', 'COMPLETED', false]),
             '99.00', active: '599.00', all: '599.00', initial: '100.00');
     }
+
+    public function test_tc_it_acc_156(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        $user = User::factory()->create();
+        $token = $user->createToken('test')->plainTextToken;
+        $a = $this->account($user, '001', '1000.00');
+        foreach ([[-1, '10.00'], [0, '20.00'], [1, '40.00']] as [$offset, $amount]) {
+            DB::table('transactions')->insert([
+                'account_id' => $a->account_id, 'category_id' => null, 'schedule_id' => null,
+                'transaction_type' => 'INCOME', 'amount' => $amount,
+                'transaction_date' => now()->addSeconds($offset),
+                'destination_account_id' => null, 'status' => 'COMPLETED',
+            ]);
+        }
+        $this->withToken($token)->getJson('/api/v1/accounts/'.$a->account_id)
+            ->assertOk()->assertJsonPath('data.account.current_balance', '1030.00');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/v1/accounts/summary')
+            ->assertOk()->assertJsonPath('data.active_total_balance', '1030.00')
+            ->assertJsonPath('data.all_total_balance', '1030.00');
+        $this->assertSame('1000.00', $a->fresh()->initial_balance);
+    }
+
+    public function test_tc_it_acc_157(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('test')->plainTextToken;
+        $a = $this->account($user, '001', '6000000000000.00');
+        $b = $this->account($user, '002', '6000000000000.00');
+        $response = $this->withToken($token)->getJson('/api/v1/accounts/summary');
+        fwrite(STDERR, "\nTC-IT-ACC-157 summary HTTP ".$response->status()." totals ".json_encode([
+            'active' => $response->json('data.active_total_balance'),
+            'all' => $response->json('data.all_total_balance'),
+        ])."\n");
+        $this->assertSame('6000000000000.00', $a->fresh()->initial_balance);
+        $this->assertSame('6000000000000.00', $b->fresh()->initial_balance);
+        $response->assertOk()->assertJsonPath('data.active_total_balance', '12000000000000.00')
+            ->assertJsonPath('data.all_total_balance', '12000000000000.00');
+    }
 }
