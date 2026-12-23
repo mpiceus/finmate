@@ -92,68 +92,68 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-ACC-001 | ACC | Nguồn tiền mặc định | Tài khoản mới có đúng một nguồn CASH | FR-ACC-01 | BR-ACC-01, BR-ACC-02 | — | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-002 | ACC | Nguồn tiền mặc định | Đăng nhập lại không tạo thêm CASH | FR-ACC-01 | BR-ACC-01, BR-ACC-02 | — | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-003 | ACC | Nguồn tiền mặc định | Không tạo thêm CASH qua API | FR-ACC-01 | BR-ACC-01, BR-ACC-02 | — | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-004 | ACC | Kiểm tra Tên nguồn | Tên nguồn: 1 ký tự — chấp nhận | FR-ACC-02 | — | DC-ACC-01 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-005 | ACC | Kiểm tra Tên nguồn | Tên nguồn: 100 ký tự — chấp nhận | FR-ACC-02 | — | DC-ACC-01 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-006 | ACC | Kiểm tra Tên nguồn | Tên nguồn: thiếu — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-01 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-007 | ACC | Kiểm tra Tên nguồn | Tên nguồn: rỗng — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-01 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-008 | ACC | Kiểm tra Tên nguồn | Tên nguồn: 101 ký tự — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-01 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-009 | ACC | Kiểm tra Tên nguồn | Tên nguồn: số — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-01 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-010 | ACC | Kiểm tra Loại nguồn | Loại nguồn: REGULAR — chấp nhận | FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-011 | ACC | Kiểm tra Loại nguồn | Loại nguồn: SAVINGS — chấp nhận | FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-012 | ACC | Kiểm tra Loại nguồn | Loại nguồn: CASH bổ sung — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-013 | ACC | Kiểm tra Loại nguồn | Loại nguồn: giá trị ngoài enum — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-014 | ACC | Kiểm tra Loại nguồn | Loại nguồn: thiếu — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-015 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: 1 ký tự — chấp nhận | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-016 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: 100 ký tự — chấp nhận | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-017 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: thiếu — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-018 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: rỗng — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-019 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: 101 ký tự — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-020 | ACC | Kiểm tra Số tài khoản | Số tài khoản: 1 ký tự — chấp nhận | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-021 | ACC | Kiểm tra Số tài khoản | Số tài khoản: 50 ký tự — chấp nhận | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-022 | ACC | Kiểm tra Số tài khoản | Số tài khoản: thiếu — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-023 | ACC | Kiểm tra Số tài khoản | Số tài khoản: rỗng — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-024 | ACC | Kiểm tra Số tài khoản | Số tài khoản: 51 ký tự — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-025 | ACC | Tính duy nhất | Trùng ngân hàng và số tài khoản cùng chủ bị từ chối | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-026 | ACC | Tính duy nhất | Cùng số tài khoản khác ngân hàng được chấp nhận | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-027 | ACC | Tính duy nhất | Cùng ngân hàng khác số tài khoản được chấp nhận | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-028 | ACC | Tính duy nhất | Cặp giống nhau của người khác được chấp nhận | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-029 | ACC | Tính duy nhất | Hai yêu cầu đồng thời không tạo trùng | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-01 | P2 | I | FUN |
-| COND-ACC-030 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 0 — chấp nhận | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-031 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 0.01 — chấp nhận | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-032 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 9999999999999.99 — chấp nhận | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-033 | ACC | Kiểm tra Số dư đầu | Số dư đầu: -0.01 — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-034 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 10000000000000 — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-035 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 0.001 — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-036 | ACC | Kiểm tra Số dư đầu | Số dư đầu: chuỗi không phải số — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-037 | ACC | Số dư hệ thống | Tự gán current_balance khi tạo bị từ chối | FR-ACC-02, FR-ACC-06 | BR-ACC-05 | DC-ACC-07 | — | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-038 | ACC | Số dư hệ thống | Tự gán current_balance khi sửa bị từ chối | FR-ACC-02, FR-ACC-06 | BR-ACC-05 | DC-ACC-07 | — | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-039 | ACC | Số dư nguồn | Nguồn chưa giao dịch bằng số dư đầu | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-040 | ACC | Số dư nguồn | Thu có hiệu lực tăng số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-041 | ACC | Số dư nguồn | Chi có hiệu lực giảm số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-042 | ACC | Số dư nguồn | Chuyển vào tăng số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-043 | ACC | Số dư nguồn | Chuyển ra giảm số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-044 | ACC | Số dư nguồn | Giao dịch tương lai chưa đổi số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-045 | ACC | Số dư nguồn | Giao dịch hủy không còn hiệu lực | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-046 | ACC | Tổng tài sản | Tổng nhiều nguồn đúng số dư | FR-ACC-05 | BR-ACC-06 | — | — | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-047 | ACC | Tổng tài sản | Không cộng trùng chuyển nội bộ | FR-ACC-05 | BR-ACC-06 | — | — | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-048 | ACC | Tổng tài sản | Không cộng dữ liệu người khác | FR-ACC-05 | BR-ACC-06 | — | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-001 | ACC | Nguồn tiền mặc định | Tài khoản mới có đúng một nguồn CASH | FR-ACC-01 | BR-ACC-01, BR-ACC-02 | — | — | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-002 | ACC | Nguồn tiền mặc định | Đăng nhập lại không tạo thêm CASH | FR-ACC-01 | BR-ACC-01, BR-ACC-02 | — | — | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-003 | ACC | Nguồn tiền mặc định | Không tạo thêm CASH qua API | FR-ACC-01 | BR-ACC-01, BR-ACC-02 | — | — | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-004 | ACC | Kiểm tra Tên nguồn | Tên nguồn: 1 ký tự — chấp nhận | FR-ACC-02 | — | DC-ACC-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-005 | ACC | Kiểm tra Tên nguồn | Tên nguồn: 100 ký tự — chấp nhận | FR-ACC-02 | — | DC-ACC-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-006 | ACC | Kiểm tra Tên nguồn | Tên nguồn: thiếu — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-007 | ACC | Kiểm tra Tên nguồn | Tên nguồn: rỗng — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-008 | ACC | Kiểm tra Tên nguồn | Tên nguồn: 101 ký tự — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-009 | ACC | Kiểm tra Tên nguồn | Tên nguồn: số — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-010 | ACC | Kiểm tra Loại nguồn | Loại nguồn: REGULAR — chấp nhận | FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-03 | P2 | I | FUN |
+| COND-ACC-011 | ACC | Kiểm tra Loại nguồn | Loại nguồn: SAVINGS — chấp nhận | FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-03 | P2 | I | FUN |
+| COND-ACC-012 | ACC | Kiểm tra Loại nguồn | Loại nguồn: CASH bổ sung — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-02 | — | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-013 | ACC | Kiểm tra Loại nguồn | Loại nguồn: giá trị ngoài enum — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-02 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-014 | ACC | Kiểm tra Loại nguồn | Loại nguồn: thiếu — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-02 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-015 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: 1 ký tự — chấp nhận | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-016 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: 100 ký tự — chấp nhận | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-017 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: thiếu — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-018 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: rỗng — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-019 | ACC | Kiểm tra Tên ngân hàng | Tên ngân hàng: 101 ký tự — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-03 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-020 | ACC | Kiểm tra Số tài khoản | Số tài khoản: 1 ký tự — chấp nhận | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-021 | ACC | Kiểm tra Số tài khoản | Số tài khoản: 50 ký tự — chấp nhận | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-022 | ACC | Kiểm tra Số tài khoản | Số tài khoản: thiếu — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-023 | ACC | Kiểm tra Số tài khoản | Số tài khoản: rỗng — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-024 | ACC | Kiểm tra Số tài khoản | Số tài khoản: 51 ký tự — từ chối, không đổi dữ liệu | FR-ACC-02 | BR-ACC-03 | DC-ACC-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-025 | ACC | Tính duy nhất | Trùng ngân hàng và số tài khoản cùng chủ bị từ chối | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-026 | ACC | Tính duy nhất | Cùng số tài khoản khác ngân hàng được chấp nhận | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-027 | ACC | Tính duy nhất | Cùng ngân hàng khác số tài khoản được chấp nhận | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-028 | ACC | Tính duy nhất | Cặp giống nhau của người khác được chấp nhận | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-029 | ACC | Tính duy nhất | Hai yêu cầu đồng thời không tạo trùng | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | RSK-ACC-04 | P2 | I | FUN |
+| COND-ACC-030 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 0 — chấp nhận | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-031 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 0.01 — chấp nhận | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-032 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 9999999999999.99 — chấp nhận | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-033 | ACC | Kiểm tra Số dư đầu | Số dư đầu: -0.01 — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-034 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 10000000000000 — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-035 | ACC | Kiểm tra Số dư đầu | Số dư đầu: 0.001 — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-036 | ACC | Kiểm tra Số dư đầu | Số dư đầu: chuỗi không phải số — từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-ACC-06 | — | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-037 | ACC | Số dư hệ thống | Tự gán current_balance khi tạo bị từ chối | FR-ACC-02, FR-ACC-06 | BR-ACC-05 | DC-ACC-07 | — | RSK-ACC-01, RSK-SEC-03 | P1 | I | FUN |
+| COND-ACC-038 | ACC | Số dư hệ thống | Tự gán current_balance khi sửa bị từ chối | FR-ACC-02, FR-ACC-06 | BR-ACC-05 | DC-ACC-07 | — | RSK-ACC-01, RSK-SEC-03 | P1 | I | FUN |
+| COND-ACC-039 | ACC | Số dư nguồn | Nguồn chưa giao dịch bằng số dư đầu | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-040 | ACC | Số dư nguồn | Thu có hiệu lực tăng số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-041 | ACC | Số dư nguồn | Chi có hiệu lực giảm số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-042 | ACC | Số dư nguồn | Chuyển vào tăng số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-043 | ACC | Số dư nguồn | Chuyển ra giảm số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-044 | ACC | Số dư nguồn | Giao dịch tương lai chưa đổi số dư | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-045 | ACC | Số dư nguồn | Giao dịch hủy không còn hiệu lực | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-046 | ACC | Tổng tài sản | Tổng nhiều nguồn đúng số dư | FR-ACC-05 | BR-ACC-06 | — | — | RSK-ACC-02 | P1 | I | FUN |
+| COND-ACC-047 | ACC | Tổng tài sản | Không cộng trùng chuyển nội bộ | FR-ACC-05 | BR-ACC-06 | — | — | RSK-ACC-02 | P1 | I | FUN |
+| COND-ACC-048 | ACC | Tổng tài sản | Không cộng dữ liệu người khác | FR-ACC-05 | BR-ACC-06 | — | — | RSK-ACC-02 | P1 | I | FUN |
 | COND-ACC-049 | ACC | Cập nhật nguồn | Sửa tên hợp lệ | FR-ACC-06 | BR-ACC-07, BR-ACC-08 | DC-ACC-08 | — | RSK-ACC-03 | P2 | I | FUN |
-| COND-ACC-050 | ACC | Cập nhật nguồn | Đổi số dư đầu khi chưa có giao dịch | FR-ACC-06 | BR-ACC-07, BR-ACC-08 | DC-ACC-08 | — | RSK-ACC-03 | P2 | I | FUN |
-| COND-ACC-051 | ACC | Cập nhật nguồn | Đổi số dư đầu sau khi có giao dịch bị từ chối | FR-ACC-06 | BR-ACC-07, BR-ACC-08 | DC-ACC-08 | — | RSK-ACC-03 | P2 | I | FUN |
+| COND-ACC-050 | ACC | Cập nhật nguồn | Đổi số dư đầu khi chưa có giao dịch | FR-ACC-06 | BR-ACC-07, BR-ACC-08 | DC-ACC-08 | — | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-051 | ACC | Cập nhật nguồn | Đổi số dư đầu sau khi có giao dịch bị từ chối | FR-ACC-06 | BR-ACC-07, BR-ACC-08 | DC-ACC-08 | — | RSK-ACC-01 | P1 | I | FUN |
 | COND-ACC-052 | ACC | Cập nhật nguồn | Đổi loại nguồn bị từ chối | FR-ACC-06 | BR-ACC-07, BR-ACC-08 | DC-ACC-08 | — | RSK-ACC-03 | P2 | I | FUN |
-| COND-ACC-053 | ACC | Trạng thái nguồn | Ngừng nguồn thường giữ lịch sử | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-04 | P2 | I | FUN |
-| COND-ACC-054 | ACC | Trạng thái nguồn | Ngừng CASH bị từ chối | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-04 | P2 | I | FUN |
-| COND-ACC-055 | ACC | Trạng thái nguồn | Nguồn ngừng không dùng cho giao dịch mới | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-04 | P2 | I | FUN |
-| COND-ACC-056 | ACC | Trạng thái nguồn | Nguồn ngừng không dùng cho lịch mới | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-04 | P2 | I | FUN |
-| COND-ACC-057 | ACC | Trạng thái nguồn | Nguồn ngừng không dùng cho đóng góp mới | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-04 | P2 | I | FUN |
-| COND-ACC-058 | ACC | Trạng thái nguồn | Kích hoạt lại cho phép sử dụng | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-04 | P2 | I | FUN |
-| COND-ACC-059 | ACC | Khả dụng | Không dành riêng thì khả dụng bằng số dư | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-060 | ACC | Khả dụng | Dành riêng làm giảm khả dụng không giảm số dư | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-061 | ACC | Khả dụng | Giải phóng làm tăng khả dụng | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-02 | P2 | I | FUN |
-| COND-ACC-062 | ACC | Khả dụng | Nhiều mục tiêu cùng nguồn được cộng đúng | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-02 | P2 | I | FUN |
+| COND-ACC-053 | ACC | Trạng thái nguồn | Ngừng nguồn thường giữ lịch sử | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | I | FUN |
+| COND-ACC-054 | ACC | Trạng thái nguồn | Ngừng CASH bị từ chối | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | I | FUN |
+| COND-ACC-055 | ACC | Trạng thái nguồn | Nguồn ngừng không dùng cho giao dịch mới | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | I | FUN |
+| COND-ACC-056 | ACC | Trạng thái nguồn | Nguồn ngừng không dùng cho lịch mới | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | I | FUN |
+| COND-ACC-057 | ACC | Trạng thái nguồn | Nguồn ngừng không dùng cho đóng góp mới | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | I | FUN |
+| COND-ACC-058 | ACC | Trạng thái nguồn | Kích hoạt lại cho phép sử dụng | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | I | FUN |
+| COND-ACC-059 | ACC | Khả dụng | Không dành riêng thì khả dụng bằng số dư | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-060 | ACC | Khả dụng | Dành riêng làm giảm khả dụng không giảm số dư | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-061 | ACC | Khả dụng | Giải phóng làm tăng khả dụng | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | I | FUN |
+| COND-ACC-062 | ACC | Khả dụng | Nhiều mục tiêu cùng nguồn được cộng đúng | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | I | FUN |
 | COND-ACC-063 | ACC | Kiểm tra page | page: bỏ trống — chấp nhận | FR-ACC-03 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-ACC-064 | ACC | Kiểm tra page | page: 1 — chấp nhận | FR-ACC-03 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-ACC-065 | ACC | Kiểm tra page | page: 0 — từ chối, không đổi dữ liệu | FR-ACC-03 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
@@ -169,12 +169,12 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-ACC-075 | ACC | Kiểm tra per_page | per_page: 101 — từ chối, không đổi dữ liệu | FR-ACC-03 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-ACC-076 | ACC | Kiểm tra per_page | per_page: 1.5 — từ chối, không đổi dữ liệu | FR-ACC-03 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-ACC-077 | ACC | Kiểm tra per_page | per_page: abc — từ chối, không đổi dữ liệu | FR-ACC-03 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
-| COND-ACC-078 | ACC | Phân trang | Trang kế tiếp không trùng bản ghi | FR-ACC-03 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
-| COND-ACC-079 | ACC | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-ACC-03 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-ACC-078 | ACC | Phân trang | Trang kế tiếp không trùng bản ghi | FR-ACC-03 | — | DC-COM-04, DC-COM-05 | — | RSK-ACC-02 | P1 | I | FUN |
+| COND-ACC-079 | ACC | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-ACC-03 | — | DC-COM-04, DC-COM-05 | — | RSK-ACC-02 | P1 | I | FUN |
 | COND-ACC-080 | ACC | Trường hệ thống | Tạo đối tượng với user_id do client tự gán bị từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-COM-02 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
 | COND-ACC-081 | ACC | Trường hệ thống | Tạo đối tượng với status do client tự gán bị từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-COM-06 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
 | COND-ACC-082 | ACC | Trường hệ thống | Tạo đối tượng với account_id do client tự gán bị từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-COM-03 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
-| COND-ACC-083 | ACC | Trường hệ thống | Tạo đối tượng với current_balance do client tự gán bị từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-COM-07 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-ACC-083 | ACC | Trường hệ thống | Tạo đối tượng với current_balance do client tự gán bị từ chối, không đổi dữ liệu | FR-ACC-02 | — | DC-COM-07 | NFR-SEC-06 | RSK-ACC-01, RSK-SEC-03 | P1 | I | SEC |
 | COND-ACC-084 | ACC | Xác thực API | Không token bị từ chối | FR-ACC-03 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-ACC-085 | ACC | Xác thực API | Token không hợp lệ bị từ chối | FR-ACC-03 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-ACC-086 | ACC | Xác thực API | Token thu hồi bị từ chối | FR-ACC-03 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
