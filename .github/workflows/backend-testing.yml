@@ -60,6 +60,11 @@ jobs:
           cp .env.example .env
           php artisan key:generate --force
           php artisan migrate --force --no-interaction
+      - name: Validate PHP test syntax
+        shell: bash
+        run: |
+          set -o pipefail
+          find tests -name '*.php' -print0 | xargs -0 -n1 php -l 2>&1 | tee evidence/lint.log
       - name: Execute tests and capture output
         shell: bash
         run: |
@@ -78,11 +83,19 @@ jobs:
           p = pathlib.Path('evidence')
           meta = (p/'run.txt').read_text() if (p/'run.txt').exists() else 'Run metadata unavailable'
           rows = []
+          root = None
           if (p/'junit.xml').exists():
-              for tc in ET.parse(p/'junit.xml').iter('testcase'):
+              try:
+                  root = ET.parse(p/'junit.xml')
+              except ET.ParseError:
+                  pass
+          if root is not None:
+              for tc in root.iter('testcase'):
                   status = next((s.upper() for s in ('failure','error','skipped','warning') if tc.find(s) is not None), 'SEE LOG')
                   rows.append((tc.get('classname',''),tc.get('name',''),status,tc.get('time','')))
           log = (p/'phpunit.log').read_text(errors='replace') if (p/'phpunit.log').exists() else 'Test execution did not produce a log. Inspect workflow steps.'
+          if (p/'lint.log').exists():
+              log = (p/'lint.log').read_text(errors='replace') + '\n' + log
           esc = html.escape
           table = ''.join('<tr>'+''.join('<td>'+esc(v)+'</td>' for v in row)+'</tr>' for row in rows)
           (p/'report.html').write_text('<!doctype html><meta charset="utf-8"><title>FinMate test evidence</title><style>body{font:16px Arial;margin:32px;color:#17243b}pre{white-space:pre-wrap;background:#eef2f6;padding:16px}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}</style><h1>FinMate automated backend test evidence</h1><pre>'+esc(meta)+'</pre><h2>Execution output</h2><pre>'+esc(log[-12000:])+'</pre><h2>JUnit cases</h2><p>SEE LOG: consult PHPUnit output before assigning official TC status.</p><table><tr><th>Class</th><th>Test</th><th>JUnit status</th><th>Seconds</th></tr>'+table+'</table>')
