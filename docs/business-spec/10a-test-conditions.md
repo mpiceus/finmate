@@ -506,7 +506,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-REC-079 | REC | Hủy giao dịch liên kết | Xác nhận lại kỳ sau hủy không có hai giao dịch hiệu lực | FR-REC-03 | BR-REC-14 | — | — | RSK-REC-03 | P2 | I | FUN |
 | COND-REC-080 | REC | Dự báo | Dự báo thu riêng chi | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
 | COND-REC-081 | REC | Dự báo | Kỳ chưa xác nhận không tính vào thực tế | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
-| COND-REC-082 | REC | Dự báo | Dự báo nhiều kỳ không cộng trùng | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
+| COND-REC-082 | REC | Dự báo | Dự báo không cộng trùng kỳ đã xác nhận hoặc kỳ đã materialize | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
 | COND-REC-083 | REC | Dự báo | Dự báo không đổi số dư | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
 | COND-REC-084 | REC | Dự báo | Cảnh báo thiếu hụt khi dòng tiền dự kiến không đủ | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
 | COND-REC-085 | REC | Dự báo | Không cảnh báo thiếu hụt khi dự kiến đủ | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
@@ -552,6 +552,18 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-REC-125 | REC | Xác thực API | Không token bị từ chối | FR-REC-09 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-REC-126 | REC | Xác thực API | Token không hợp lệ bị từ chối | FR-REC-09 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-REC-127 | REC | Xác thực API | Token thu hồi bị từ chối | FR-REC-09 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-REC-128 | REC | Sinh kỳ | Kỳ tháng thiếu ngày gốc dùng cuối tháng và kỳ sau giữ ngày gốc | FR-REC-02 | BR-REC-01 | — | — | RSK-REC-02 | P2 | I | FUN |
+| COND-REC-129 | REC | Sinh kỳ | Kỳ năm ngày nhuận dùng cuối tháng Hai năm thường và trở lại ngày gốc năm nhuận | FR-REC-02 | BR-REC-01 | — | — | RSK-REC-02 | P2 | I | FUN |
+| COND-REC-130 | REC | Sinh kỳ | Scheduler chạy trễ tạo bù kỳ đến hạn còn thiếu không trùng | FR-REC-02 | BR-REC-17 | — | — | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-131 | REC | Tạm dừng | Tạm dừng giữ kỳ đến hạn và quá hạn | FR-REC-07 | BR-REC-12 | — | — | RSK-REC-03 | P1 | I | FUN |
+| COND-REC-132 | REC | Tạm dừng | Tạm dừng chuyển kỳ PENDING sau hôm nay sang SUPPRESSED | FR-REC-07 | BR-REC-12 | — | — | RSK-REC-03 | P1 | I | FUN |
+| COND-REC-133 | REC | Tiếp tục | Tiếp tục không tạo bù kỳ trong khoảng tạm dừng | FR-REC-08 | BR-REC-13 | — | — | RSK-REC-03 | P1 | I | FUN |
+| COND-REC-134 | REC | Sửa lịch | Sửa lịch giữ snapshot kỳ đến hạn và quá hạn | FR-REC-06 | BR-REC-11 | — | — | RSK-REC-04 | P1 | I | FUN |
+| COND-REC-135 | REC | Xác nhận | Xác nhận lại với dữ liệu khác bị từ chối | FR-REC-03 | BR-REC-08 | — | — | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-136 | REC | Xác nhận | Xác nhận thiếu số dư bị từ chối, kỳ vẫn PENDING và không tạo giao dịch | FR-REC-03 | BR-REC-07, BR-TXN-25 | — | — | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-137 | REC | Dự báo | Dự báo loại kỳ SKIPPED | FR-REC-12 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
+| COND-REC-138 | REC | Dự báo | Cảnh báo thiếu hụt dự kiến không ngăn giao dịch thực tế hợp lệ | FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P1 | I | FUN |
+| COND-REC-139 | REC | Dự báo | Cùng ngày xử lý giao dịch thực tế tương lai trước, rồi thu dự kiến trước chi dự kiến | FR-REC-12 | BR-REC-18 | — | — | RSK-REC-05 | P2 | I | FUN |
 
 ### BUD
 
@@ -1085,7 +1097,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 
 ## 2.1.4. Đối soát độ bao phủ
 
-Bảng cũ: 838 dòng. Bản tổng hợp này: 978 dòng. Số lượng không phải tiêu chí chấp nhận.
+Bảng cũ: 838 dòng. Bản tổng hợp này: 990 dòng. Số lượng không phải tiêu chí chấp nhận.
 
 | Nhóm | Số điều kiện |
 |---|---:|
