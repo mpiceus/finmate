@@ -166,6 +166,10 @@ FR-[GROUP]-[NN] giữ nguyên nhóm và số của Function List; NFR-[GROUP]-[N
 | NFR-SEC-07 | Chống SQL injection | Bắt buộc | Đầu vào thử nghiệm injection không thực thi truy vấn trái phép hoặc lộ dữ liệu. | NFR-SEC-06 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-SEC-08 | Bảo vệ thông tin nhạy cảm | Bắt buộc | Response và lỗi không lộ mật khẩu, hash, bí mật máy chủ. | NFR-SEC-03 | Nhóm đề xuất | Chưa đánh giá |
 | NFR-SEC-09 | Xác thực Google | Bắt buộc | Token Google sai, hết hạn hoặc sai audience bị từ chối. | FR-AUT-02, FR-AUT-06 | Nhóm đề xuất | Chưa đánh giá |
+| NFR-SEC-10 | Giới hạn tần suất xác thực | Bắt buộc | Tối đa 10 request/phút/IP dùng chung cho đăng ký, đăng nhập và Google. | FR-AUT-01, FR-AUT-05, FR-AUT-06 | Đối chiếu code | Chưa đánh giá |
+| NFR-SEC-11 | Lưu trữ token an toàn | Bắt buộc | Token thiết bị lưu bằng Secure Storage; token máy chủ không lưu bản rõ; xóa phiên cục bộ khi đăng xuất thành công hoặc nhận 401. | NFR-SEC-05 | Đối chiếu code | Chưa đánh giá |
+| NFR-SEC-12 | Phiên khi đổi mật khẩu | Bắt buộc | Thu hồi token phiên khác, giữ token phiên hiện tại. | FR-AUT-12 | Đối chiếu code | Chưa đánh giá |
+| NFR-SEC-13 | Bảo vệ scheduler | Bắt buộc | Secret hợp lệ mới được thực thi; giới hạn 6 request/phút. | FR-REC-02 | Đối chiếu code | Chưa đánh giá |
 | NFR-PER-01 | Phản hồi thao tác thông thường | Bắt buộc | p95 ≤ 3 giây đầu cuối ở tải cơ sở. | FR-TXN-11 | TR-06; p95 nhóm đề xuất | Chưa đánh giá |
 | NFR-PER-02 | Phản hồi REST API thông thường | Quan trọng | p95 ≤ 500 ms ở tải cơ sở. | FR-TXN-11 | TR-06; p95 nhóm đề xuất | Chưa đánh giá |
 | NFR-PER-03 | Tải tổng quan sau xác thực | Quan trọng | p95 ≤ 2 giây từ xác thực thành công đến tổng quan đầy đủ. | FR-RPT-01 | TR-07; p95 nhóm đề xuất | Chưa đánh giá |
