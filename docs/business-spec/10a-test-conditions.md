@@ -1130,6 +1130,20 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-USA-007 | USA | Nhất quán trình bày | Ngày nhất quán giữa chi tiết và báo cáo | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | S | USA |
 | COND-USA-008 | USA | Nhất quán trình bày | Trạng thái nhất quán giữa các màn hình | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | S | USA |
 | COND-USA-009 | USA | Nhất quán trình bày | Giá trị báo cáo không đổi do định dạng | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | S | USA |
+| COND-USA-010 | USA | Xác nhận | Hiển thị xác nhận trước khi hủy giao dịch | — | — | — | NFR-USA-05 | RSK-USA-03 | P2 | S | USA |
+| COND-USA-011 | USA | Xác nhận | Từ chối xác nhận hủy không làm thay đổi giao dịch | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | S | USA |
+| COND-USA-012 | USA | Xác nhận | Hiển thị xác nhận trước khi hủy mục tiêu | — | — | — | NFR-USA-05 | RSK-USA-03 | P2 | S | USA |
+| COND-USA-013 | USA | Xác nhận | Từ chối xác nhận hủy không làm thay đổi mục tiêu | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | S | USA |
+| COND-USA-014 | USA | Xác nhận | Hiển thị xác nhận trước khi giải phóng tiền dành riêng | — | — | — | NFR-USA-05 | RSK-USA-03 | P2 | S | USA |
+| COND-USA-015 | USA | Xác nhận | Từ chối xác nhận không giải phóng tiền dành riêng | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | S | USA |
+| COND-USA-016 | USA | Trạng thái dữ liệu | Hiển thị trạng thái danh sách không có dữ liệu | — | — | — | NFR-USA-06 | RSK-USA-04 | P3 | S | USA |
+| COND-USA-017 | USA | Trạng thái dữ liệu | Không hiển thị lỗi tải dưới dạng danh sách rỗng | — | — | — | NFR-USA-06 | RSK-USA-04 | P2 | S | USA |
+| COND-USA-018 | USA | Trạng thái dữ liệu | Thử lại sau lỗi tải hiển thị dữ liệu khi request thành công | — | — | — | NFR-USA-06 | RSK-USA-04 | P2 | S | USA |
+| COND-USA-019 | USA | Điều hướng | Lưu giao dịch thành công điều hướng về danh sách | — | — | — | NFR-USA-07 | RSK-USA-05 | P3 | S | USA |
+| COND-USA-020 | USA | Điều hướng | Quay lại từ chi tiết giao dịch về màn hình phù hợp | — | — | — | NFR-USA-07 | RSK-USA-05 | P3 | S | USA |
+| COND-USA-021 | USA | Điều hướng | Điều hướng giữa năm mục chính hoạt động đúng | — | — | — | NFR-USA-07 | RSK-USA-05 | P3 | S | USA |
+| COND-USA-022 | USA | Kết quả chưa xác định | Thông báo kết quả chưa xác định khi mất response | — | — | — | NFR-USA-08 | RSK-USA-06 | P1 | S | USA |
+| COND-USA-023 | USA | Kết quả chưa xác định | Hướng dẫn kiểm tra dữ liệu trước khi gửi lại giao dịch | — | — | — | NFR-USA-08 | RSK-USA-06 | P1 | S | USA |
 
 ### COM
 
@@ -1170,7 +1184,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 
 ## 2.1.4. Đối soát độ bao phủ
 
-Bảng cũ: 838 dòng. Bản tổng hợp này: 1063 dòng. Số lượng không phải tiêu chí chấp nhận.
+Bảng cũ: 838 dòng. Bản tổng hợp này: 1077 dòng. Số lượng không phải tiêu chí chấp nhận.
 
 | Nhóm | Số điều kiện |
 |---|---:|
@@ -1185,7 +1199,7 @@ Bảng cũ: 838 dòng. Bản tổng hợp này: 1063 dòng. Số lượng không
 | SEC | 9 |
 | PER | 6 |
 | REL | 7 |
-| USA | 9 |
+| USA | 23 |
 | COM | 11 |
 | MAI | 6 |
 | AIQ | 5 |
@@ -1196,7 +1210,7 @@ Bảng cũ: 838 dòng. Bản tổng hợp này: 1063 dòng. Số lượng không
 | SEC | 56 |
 | PER | 6 |
 | REL | 7 |
-| USA | 9 |
+| USA | 23 |
 | COM | 11 |
 | MAI | 6 |
 | AIQ | 5 |
