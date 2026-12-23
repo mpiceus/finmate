@@ -420,6 +420,29 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-TXN-163 | TXN | Hủy giao dịch | Hủy khoản thu làm số dư âm tại thời điểm tiếp theo bị từ chối | FR-TXN-17 | BR-TXN-16, BR-TXN-25 | — | — | RSK-TXN-03, RSK-TXN-04 | P1 | I | FUN |
 | COND-TXN-164 | TXN | Số dư theo dòng thời gian | Giao dịch cùng thời điểm được tính theo thứ tự transaction_id | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-25 | — | — | RSK-TXN-05 | P1 | I | FUN |
 | COND-TXN-165 | TXN | Sửa giao dịch | Cập nhật số tiền hoặc ngày giao dịch làm âm số dư theo dòng thời gian bị từ chối | FR-TXN-10 | BR-TXN-15, BR-TXN-25 | — | — | RSK-TXN-03, RSK-TXN-04 | P1 | I | FUN |
+| COND-TXN-166 | TXN | Trích xuất AI | Không nhầm phí, số dư, giảm giá với số tiền giao dịch | FR-TXN-07 | BR-TXN-26 | — | — | RSK-TXN-07 | P2 | U,I | FUN |
+| COND-TXN-167 | TXN | Trích xuất AI | Số tiền mâu thuẫn: không tự chọn | FR-TXN-07 | BR-TXN-26 | — | — | RSK-TXN-07 | P2 | U,I | FUN |
+| COND-TXN-168 | TXN | Trích xuất AI | Không điền số tiền thiếu căn cứ | FR-TXN-07 | BR-TXN-26 | — | — | RSK-TXN-07 | P2 | U,I | FUN |
+| COND-TXN-169 | TXN | Trích xuất AI | Ngoại tệ không tự quy đổi VND | FR-TXN-07 | BR-TXN-27 | — | — | RSK-TXN-07 | P2 | U,I | FUN |
+| COND-TXN-170 | TXN | Trích xuất AI | Ngày không hợp lệ không tự sửa | FR-TXN-07 | BR-TXN-28 | — | — | RSK-TXN-07 | P2 | U,I | FUN |
+| COND-TXN-171 | TXN | Trích xuất AI | Chỉ có ngày không tự tạo giờ | FR-TXN-07 | BR-TXN-28 | — | — | RSK-TXN-07 | P2 | U,I | FUN |
+| COND-TXN-172 | TXN | Trích xuất AI | UTC đúng ngày nghiệp vụ Việt Nam | FR-TXN-07 | BR-TXN-28 | — | — | RSK-TXN-07 | P2 | U,I | FUN |
+| COND-TXN-173 | TXN | Trích xuất AI | Hướng dòng tiền thiếu căn cứ trả UNKNOWN | FR-TXN-07 | BR-TXN-29 | — | — | RSK-TXN-07 | P2 | U,I | FUN |
+| COND-TXN-174 | TXN | Phân loại AI | Không chấp nhận category key tự tạo | FR-TXN-08 | BR-TXN-31 | — | — | RSK-TXN-08 | P2 | U,I | FUN |
+| COND-TXN-175 | TXN | Phân loại AI | Danh mục trùng tên phân biệt theo key và ID | FR-TXN-08 | BR-TXN-31 | — | — | RSK-TXN-08 | P2 | U,I | FUN |
+| COND-TXN-176 | TXN | Phân loại AI | Không đề xuất danh mục sai loại | FR-TXN-08 | BR-TXN-31 | — | — | RSK-TXN-08 | P2 | U,I | FUN |
+| COND-TXN-177 | TXN | Phân loại AI | Tổ tiên INACTIVE không đề xuất | FR-TXN-08 | BR-TXN-31 | — | — | RSK-TXN-08 | P2 | I | FUN |
+| COND-TXN-178 | TXN | Phân loại AI | Danh mục thay đổi hoặc xóa trong lúc phân tích được kiểm tra lại | FR-TXN-08 | BR-TXN-31 | — | — | RSK-TXN-08 | P2 | I | FUN |
+| COND-TXN-179 | TXN | Phân loại AI | Danh mục rỗng vẫn trả trường có căn cứ | FR-TXN-08 | BR-TXN-32 | — | — | RSK-TXN-08 | P2 | U,I | FUN |
+| COND-TXN-180 | TXN | Phân loại AI | Phân loại ngữ nghĩa không cần khớp nguyên văn tên | FR-TXN-08 | BR-TXN-30 | — | — | RSK-TXN-08 | P2 | U,I | FUN |
+| COND-TXN-181 | TXN | An toàn phân tích AI | Chỉ dẫn trong ảnh không ghi đè quy tắc | FR-TXN-07 | BR-TXN-26 | — | NFR-SEC-14 | RSK-SEC-03 | P2 | U,I | FUN,SEC |
+| COND-TXN-182 | TXN | An toàn phân tích AI | Giảm thiểu thông tin nhạy cảm trong văn bản gửi Gemini | FR-TXN-07 | BR-TXN-26 | — | NFR-SEC-15 | RSK-SEC-02 | P2 | U,I | SEC |
+| COND-TXN-183 | TXN | An toàn phân tích AI | Log không lộ token, API key hoặc nội dung nhạy cảm | FR-TXN-07 | BR-TXN-26 | — | NFR-SEC-15 | RSK-SEC-02 | P2 | I | SEC |
+| COND-TXN-184 | TXN | An toàn phân tích AI | OCR thất bại không gọi Gemini | FR-TXN-07 | BR-TXN-32 | — | NFR-REL-11 | RSK-TXN-07 | P2 | I | FUN,REL |
+| COND-TXN-185 | TXN | An toàn phân tích AI | Gemini lỗi tạm thời trả trường đáng tin cậy nếu có | FR-TXN-07 | BR-TXN-32 | — | NFR-REL-11 | RSK-TXN-07 | P2 | I | FUN,REL |
+| COND-TXN-186 | TXN | An toàn phân tích AI | Phản hồi AI sai cấu trúc bị từ chối | FR-TXN-07 | BR-TXN-32 | — | NFR-REL-11 | RSK-TXN-07 | P2 | I | FUN,REL |
+| COND-TXN-187 | TXN | An toàn phân tích AI | Timeout không tạo giao dịch | FR-TXN-09 | BR-TXN-18 | — | NFR-REL-11 | RSK-PER-03, RSK-TXN-09 | P2 | I,S | FUN,REL |
+| COND-TXN-188 | TXN | An toàn phân tích AI | Giới hạn lượt phân tích độc lập theo người dùng | FR-TXN-06 | BR-TXN-18 | — | NFR-SEC-16 | RSK-SEC-03 | P2 | I | SEC |
 
 ### REC
 
