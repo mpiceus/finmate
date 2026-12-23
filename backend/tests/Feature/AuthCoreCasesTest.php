@@ -174,4 +174,115 @@ class AuthCoreCasesTest extends TestCase
         $this->postJson('/api/v1/auth/register', $payload)->assertUnprocessable()->assertJsonValidationErrors('password');
         $this->assertSame($before, $this->counts());
     }
+
+    public function test_tc_it_aut_008(): void
+    {
+        $payload = $this->registration();
+        $payload['password'] = $payload['password_confirmation'] = 'Abcd1234';
+        $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
+        $this->assertDatabaseHas('users', ['email' => $payload['email'], 'full_name' => $payload['full_name']]);
+    }
+
+    public function test_tc_it_aut_031(): void
+    {
+        $payload = $this->registration();
+        $payload['full_name'] = 'A';
+        $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
+        $this->assertDatabaseHas('users', ['email' => $payload['email'], 'full_name' => $payload['full_name']]);
+    }
+
+    public function test_tc_it_aut_032(): void
+    {
+        $payload = $this->registration();
+        $payload['full_name'] = str_repeat('A', 100);
+        $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
+        $this->assertDatabaseHas('users', ['email' => $payload['email'], 'full_name' => $payload['full_name']]);
+    }
+
+    public function test_tc_it_aut_039(): void
+    {
+        $payload = $this->registration();
+        $payload['password'] = $payload['password_confirmation'] = 'Abcd12345';
+        $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
+        $this->assertDatabaseHas('users', ['email' => $payload['email'], 'full_name' => $payload['full_name']]);
+    }
+
+    public function test_tc_it_aut_061(): void
+    {
+        $payload = $this->registration();
+        $payload['email'] = str_repeat('a', 64).'@'.str_repeat('b', 63).'.'.str_repeat('c', 63).'.'.str_repeat('d', 55).'.com';
+        $this->assertSame(255, strlen($payload['email']));
+        $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
+        $this->assertDatabaseHas('users', ['email' => $payload['email'], 'full_name' => $payload['full_name']]);
+    }
+
+    public function test_tc_it_aut_038(): void
+    {
+        $payload = $this->registration();
+        $payload['email'] = str_repeat('a', 64).'@'.str_repeat('b', 63).'.'.str_repeat('c', 63).'.'.str_repeat('d', 56).'.com';
+        $this->assertSame(256, strlen($payload['email']));
+        $before = $this->counts();
+        $this->postJson('/api/v1/auth/register', $payload)->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->assertSame($before, $this->counts());
+    }
+
+    public function test_tc_it_aut_043(): void
+    {
+        User::factory()->create(['email' => 'login@example.com', 'password_hash' => 'FinMate123!']);
+        $payload = ['email' => 'login@example.com', 'password' => 'FinMate123!'];
+        unset($payload['password']);
+        $before = $this->counts();
+        $this->postJson('/api/v1/auth/login', $payload)->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->assertSame($before, $this->counts());
+    }
+
+    public function test_tc_it_aut_063(): void
+    {
+        User::factory()->create(['email' => 'login@example.com', 'password_hash' => 'FinMate123!']);
+        $payload = ['email' => 'login@example.com', 'password' => 'FinMate123!'];
+        unset($payload['email']);
+        $before = $this->counts();
+        $this->postJson('/api/v1/auth/login', $payload)->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->assertSame($before, $this->counts());
+    }
+
+    public function test_tc_it_aut_064(): void
+    {
+        User::factory()->create(['email' => 'login@example.com', 'password_hash' => 'FinMate123!']);
+        $payload = ['email' => 'login@example.com', 'password' => 'FinMate123!'];
+        $payload['email'] = '';
+        $before = $this->counts();
+        $this->postJson('/api/v1/auth/login', $payload)->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->assertSame($before, $this->counts());
+    }
+
+    public function test_tc_it_aut_065(): void
+    {
+        User::factory()->create(['email' => 'login@example.com', 'password_hash' => 'FinMate123!']);
+        $payload = ['email' => 'login@example.com', 'password' => 'FinMate123!'];
+        $payload['email'] = 'invalid-email';
+        $before = $this->counts();
+        $this->postJson('/api/v1/auth/login', $payload)->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->assertSame($before, $this->counts());
+    }
+
+    public function test_tc_it_aut_066(): void
+    {
+        User::factory()->create(['email' => 'login@example.com', 'password_hash' => 'FinMate123!']);
+        $payload = ['email' => 'login@example.com', 'password' => 'FinMate123!'];
+        $payload['email'] = str_repeat('a', 64).'@'.str_repeat('b', 63).'.'.str_repeat('c', 63).'.'.str_repeat('d', 56).'.com';
+        $before = $this->counts();
+        $this->postJson('/api/v1/auth/login', $payload)->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->assertSame($before, $this->counts());
+    }
+
+    public function test_tc_it_aut_067(): void
+    {
+        User::factory()->create(['email' => 'login@example.com', 'password_hash' => 'FinMate123!']);
+        $payload = ['email' => 'login@example.com', 'password' => 'FinMate123!'];
+        $payload['password'] = '';
+        $before = $this->counts();
+        $this->postJson('/api/v1/auth/login', $payload)->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->assertSame($before, $this->counts());
+    }
 }
