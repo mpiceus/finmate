@@ -1750,3 +1750,13 @@ REC — xác nhận cuối: [artifact JUnit/HTML/PNG](https://github.com/mpiceus
 ### REC — Kết quả cuối phạm vi retest
 
 Run [51322081207](https://github.com/mpiceus/finmate/actions/runs/51322081207), commit `373cccf9f998a356beb9b5bcbd4e2c7502f9b02c`: PHPUnit 261 lượt (19 legacy), 2212 assertions, 4 failures (761–764), 24 incomplete, không có error. Theo ánh xạ script/log tổng hợp: 242 TC chính thức, 214 PASS, 4 FAIL, 24 OBSERVED, 0 NOT RUN. 13/37 ca khảo sát đã chuyển PASS (147,148,264,265,500–503,751,752,758–760); 753–757 vượt qua assertion bất biến nhưng thiếu oracle inclusion; 19 ca không chọn retest sâu như bảng trên. DEF-REC-001 vẫn Open. CI tạo report, screenshot và upload evidence thành công. Số liệu này thay thế các tổng hợp REC trước; chưa kiểm tra độc lập từng dòng JUnit hoặc ảnh, không coi các tuyên bố kiểm tra JUnit trước đó là đã xác minh. Kết thúc phạm vi thực thi ưu tiên, không sửa sản phẩm.
+
+
+### REC — Điểm nghi vấn nghiệp vụ cần hỏi lại
+
+| Mã nghi vấn | TC liên quan | Căn cứ | Hành vi quan sát | Câu hỏi cần xác nhận | Trạng thái |
+|---|---|---|---|---|---|
+| Q-REC-FORECAST-01 | TC-IT-REC-753,754 | BR-REC-15; FR-REC-12 | Kỳ PENDING quá hạn không được tính vào forecast. | Có tính khoản thu/chi quá hạn chưa xác nhận vào dự báo không? Nếu có, ghi nhận tại ngày nào? | OPEN — Chờ xác nhận nghiệp vụ |
+| Q-REC-FORECAST-02 | TC-IT-REC-755–757 | BR-REC-15; BR-ACC-10; FR-REC-12 | Forecast vẫn tính kỳ trên nguồn INACTIVE, cả kỳ đã materialize và kỳ ảo. | Có loại các khoản dự kiến trên nguồn INACTIVE khỏi forecast không? Khi lọc riêng nguồn INACTIVE, hệ thống nên trả kết quả nào? | OPEN — Chờ xác nhận nghiệp vụ |
+
+Cả hai là điểm nghi vấn yêu cầu, chưa phải defect; giữ 5 TC OBSERVED, không sửa expected hoặc logic sản phẩm trước khi xác nhận. DEF-REC-001 độc lập, vẫn Open.
