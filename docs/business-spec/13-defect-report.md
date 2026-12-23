@@ -16,7 +16,7 @@
 ## Sai lệch chờ phân tích AUT
 
 - TC-IT-AUT-061: lịch sử fixture 255 ký tự thuộc đặc tả cũ; sau quyết định DC-AUT-02 v0.07, fixture 254 ký tự vẫn bị từ chối. Xem DEF-AUT-002 và DEF-AUT-003; giữ nguyên lịch sử thực thi.
-- TC-IT-AUT-004: hai worker trả 500 và 201, assertion một user, một CASH, 57 danh mục đạt; cleanup thành công. Cần xác định nguyên nhân HTTP 500 và quy định phản hồi khi tranh chấp; chưa cấp DEF chính thức.
+- TC-IT-AUT-004: hai worker trả 500 và 201, assertion một user, một CASH, 57 danh mục đạt; cleanup thành công. Đã xác nhận UniqueConstraintViolationException (SQLSTATE 23505); xem phân tích AUT-004 bên dưới. Chờ duyệt expected phản hồi đồng thời trước khi cấp DEF chính thức.
 - Bằng chứng chung: [run 51260242722](https://github.com/mpiceus/finmate/actions/runs/51260242722), [artifact](https://github.com/mpiceus/finmate/actions/runs/51260242722/artifacts/17632590768).
 
 
@@ -51,3 +51,7 @@ Build 884b8b7e611f8ccef723ab5acdcff9d353000cb9: 247 tests, 1725 assertions, 4 fa
 ### Quyết định phân loại lỗi email (23/12/2026)
 
 DEF-AUT-002 và DEF-AUT-003: Severity S3 (Minor), Priority P3 (Medium), đã thống nhất. Dữ liệu sát giới hạn SMTP 254 octet hiếm gặp; chưa có số liệu tần suất người dùng thực tế. DEF-AUT-002 cản đăng ký bằng địa chỉ hợp lệ ở biên; DEF-AUT-003 cho phép lưu địa chỉ vượt chuẩn SMTP, không chứng minh khả năng gửi nhận thư. Hai lỗi ảnh hưởng tính đúng đắn của validation và toàn vẹn dữ liệu, chưa có bằng chứng mất dữ liệu hoặc gián đoạn diện rộng. Giữ Open, chưa sửa sản phẩm; bảo toàn kết quả FAIL và bằng chứng. Retest sau sửa với các biên tổng 253/254/255/256 và nhãn 62/63/64 ở vị trí đầu và sau dấu chấm; kiểm tra HTTP và DB.
+
+## AUT-004 — Xác nhận ngoại lệ khi đăng ký đồng thời (23/12/2026)
+
+Build 0f117c7, run 51277795383: hai worker trả [201,500]; log AUT-RACE-EXCEPTION ghi Illuminate\\Database\\UniqueConstraintViolationException, SQLSTATE 23505. Các assertion một user, một CASH, 57 danh mục đạt. RegisterRequest kiểm tra unique:users,email trước khi AuthController gọi provisioning; controller không bắt ngoại lệ unique tại register. Bằng chứng phù hợp tranh chấp giữa kiểm tra và ghi; chưa ghi nhận tên constraint cụ thể. TC-IT-AUT-004 vẫn PASS theo expected dữ liệu hiện hành. TC-IT-AUT-002 yêu cầu 422 email cho email đã tồn tại, nhưng chưa quy định rõ phản hồi đồng thời. Đề xuất bổ sung điều kiện riêng: một request 201, request còn lại 422 email, không 500, dữ liệu mặc định duy nhất; chờ duyệt, không đổi expected hồi tố. Chưa cấp DEF-AUT-004. [Log](https://github.com/mpiceus/finmate/actions/runs/51277795383/job/158397769295), [artifact](https://github.com/mpiceus/finmate/actions/runs/51277795383/artifacts/17638364067), hết hạn 22/01/2027. Toàn suite 247 tests, 1720 assertions, 5 failures (4 lỗi test email/họ tên đã biết, 1 TXN cần điều tra riêng). Không sửa sản phẩm.
