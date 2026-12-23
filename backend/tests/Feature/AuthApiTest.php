@@ -237,6 +237,58 @@ class AuthApiTest extends TestCase
         $this->getJson('/api/v1/not-found')->assertNotFound()->assertExactJson(['success' => false, 'message' => 'Resource not found.']);
     }
 
+    public function test_tc_it_aut_017(): void
+    {
+        User::factory()->create(['email' => 'login@example.com', 'password_hash' => 'FinMate123!']);
+        $before = DB::table('personal_access_tokens')->count();
+        $this->postJson('/api/v1/auth/login', ['email' => 'login@example.com', 'password' => 'Wrong123'])->assertUnauthorized();
+        $this->assertDatabaseCount('personal_access_tokens', $before);
+    }
+
+    public function test_tc_it_aut_018(): void
+    {
+        User::factory()->create(['email' => 'login@example.com']);
+        $before = DB::table('personal_access_tokens')->count();
+        $this->postJson('/api/v1/auth/login', ['email' => 'absent@example.com', 'password' => 'FinMate123!'])->assertUnauthorized();
+        $this->assertDatabaseCount('personal_access_tokens', $before);
+    }
+
+    public function test_tc_it_aut_019(): void
+    {
+        User::factory()->create(['email' => 'login@example.com']);
+        $this->postJson('/api/v1/auth/login', ['email' => 'login@example.com', 'password' => 12345678])
+            ->assertUnprocessable()->assertJsonValidationErrors('password');
+    }
+
+    public function test_tc_it_aut_029(): void
+    {
+        $a = User::factory()->create();
+        $b = User::factory()->create();
+        $a1 = $a->createToken('a1');
+        $a2 = $a->createToken('a2');
+        $b1 = $b->createToken('b1');
+        $this->withToken($a1->plainTextToken)->postJson('/api/v1/auth/logout')->assertNoContent();
+        foreach ([[$a2, $a], [$b1, $b]] as [$token, $user]) {
+            $this->app['auth']->forgetGuards();
+            $this->withToken($token->plainTextToken)->getJson('/api/v1/auth/me')
+                ->assertOk()->assertJsonPath('data.user.user_id', $user->user_id);
+        }
+    }
+
+    public function test_tc_it_aut_030(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $old = $user->createToken('old')->plainTextToken;
+        $this->withToken($old)->postJson('/api/v1/auth/logout')->assertNoContent();
+        $this->app['auth']->forgetGuards();
+        $new = $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'FinMate123!'])
+            ->assertOk()->json('data.token');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($new)->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('data.user.user_id', $user->user_id);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($old)->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
+
     private function fakeGoogleIdentity(GoogleIdentity $identity): void
     {
         $this->app->instance(GoogleIdTokenVerifier::class, new class($identity) implements GoogleIdTokenVerifier
