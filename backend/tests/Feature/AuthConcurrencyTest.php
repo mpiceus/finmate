@@ -10,6 +10,9 @@ class AuthConcurrencyTest extends TestCase
 {
     public function test_tc_it_aut_004(): void
     {
+        if (config('database.connections.pgsql.database') !== 'finmate_auth_test' || ! app()->environment('testing')) {
+            throw new \RuntimeException('Unsafe concurrency cleanup environment');
+        }
         $email = 'race-'.bin2hex(random_bytes(8)).'@example.com';
         $dir = sys_get_temp_dir().'/finmate-race-'.bin2hex(random_bytes(8));
         mkdir($dir, 0700);
@@ -70,6 +73,8 @@ class AuthConcurrencyTest extends TestCase
             $ids = DB::table('users')->where('email', $email)->pluck('user_id');
             foreach ($ids as $id) {
                 DB::table('personal_access_tokens')->where('tokenable_type', \App\Models\User::class)->where('tokenable_id', $id)->delete();
+                DB::table('accounts')->where('user_id', $id)->delete();
+                DB::table('categories')->where('user_id', $id)->delete();
                 DB::table('users')->where('user_id', $id)->delete();
             }
         }
