@@ -107,4 +107,50 @@ class BudgetAllocationCasesTest extends TestCase
         $this->requestAs($token,'PATCH',"/saving-goals/{$goal}",['target_amount'=>'6000000.00'])->assertOk();
         $this->checkAllocation($token,$budget,'2000000.00');
     }
+
+    public function test_tc_it_bud_066(): void
+    {
+        $this->clock();
+        $u=User::factory()->create();
+        $token=$u->createToken('test')->plainTextToken;
+        $b=$this->budget($u,'2026-12-01','2026-12-31');
+        $g=$this->goal($token);
+        $this->contribute($token,$g,$this->account($u),'1000000.00');
+        $this->requestAs($token,'GET','/budgets/'.$b->budget_id.'/summary')->assertOk()->assertJsonPath('data.summary.spent_amount','0.00');
+    }
+
+    public function test_tc_it_bud_091(): void
+    {
+        $this->clock();
+        $u=User::factory()->create();
+        $token=$u->createToken('test')->plainTextToken;
+        $b=$this->budget($u);
+        $account=$this->account($u);
+        $g=$this->goal($token);
+        $this->contribute($token,$g,$account,'2000000.00');
+        $category=\App\Models\Category::query()->create(['user_id'=>$u->user_id,'category_name'=>'Food','category_type'=>'EXPENSE','status'=>'ACTIVE']);
+        foreach([['2000000.00','1500000.00','150000.00'],['1500000.00','0.00','0.00']] as [$amount,$remaining,$daily]){
+            $this->requestAs($token,'POST','/transactions',['account_id'=>$account->account_id,'category_id'=>$category->category_id,'transaction_type'=>'EXPENSE','amount'=>$amount,'transaction_date'=>'2026-12-01 08:00:00'])->assertCreated();
+            $this->requestAs($token,'GET','/budgets/'.$b->budget_id.'/summary')->assertOk()
+                ->assertJsonPath('data.summary.effective_budget','3500000.00')
+                ->assertJsonPath('data.summary.remaining_effective_budget',$remaining)
+                ->assertJsonPath('data.summary.daily_spending_capacity',$daily)
+                ->assertJsonPath('data.summary.planning_warnings',[]);
+        }
+    }
+
+    public function test_tc_it_bud_092(): void
+    {
+        $this->clock();
+        $u=User::factory()->create();
+        $token=$u->createToken('test')->plainTextToken;
+        $b=$this->budget($u);
+        $this->goal($token,['target_amount'=>'12000000.00']);
+        $r=$this->requestAs($token,'GET','/budgets/'.$b->budget_id.'/summary')->assertOk()
+            ->assertJsonPath('data.summary.total_goal_allocation','6000000.00')
+            ->assertJsonPath('data.summary.effective_budget','-1000000.00')
+            ->assertJsonPath('data.summary.remaining_effective_budget','-1000000.00')
+            ->assertJsonPath('data.summary.daily_spending_capacity','-100000.00');
+        $this->assertEqualsCanonicalizing(['GOAL_ALLOCATION_EXCEEDS_BUDGET','EFFECTIVE_BUDGET_EXCEEDED','NEGATIVE_DAILY_SPENDING_CAPACITY'],array_column($r->json('data.summary.planning_warnings'),'code'));
+    }
 }
