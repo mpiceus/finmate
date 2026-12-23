@@ -1,0 +1,110 @@
+<?php
+namespace Tests\Feature;
+
+use App\Models\{Account,Budget,User};
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class BudgetAllocationCasesTest extends TestCase
+{
+    use DatabaseTransactions;
+    protected function tearDown(): void
+    {
+        CarbonImmutable::setTestNow();
+        parent::tearDown();
+    }
+    private function clock(): void
+    {
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-12-01 12:00:00','Asia/Ho_Chi_Minh'));
+    }
+    private function budget(User $u,string $start='2026-12-01',string $end='2026-12-10'): Budget
+    {
+        return Budget::query()->create(['user_id'=>$u->user_id,'name'=>'Budget '.$start,'limit_amount'=>'5000000.00','start_date'=>$start,'end_date'=>$end,'alert_threshold'=>80,'status'=>'ACTIVE']);
+    }
+    private function requestAs(string $token,string $method,string $url,array $data=[])
+    {
+        $this->app['auth']->forgetGuards();
+        return $this->withToken($token)->json($method,'/api/v1'.$url,$data);
+    }
+    private function goal(string $token,array $changes=[]): int
+    {
+        return $this->requestAs($token,'POST','/saving-goals',array_replace(['name'=>fake()->unique()->word(),'target_amount'=>'5000000.00','start_date'=>'2026-12-01','deadline'=>'2026-12-20'],$changes))->assertCreated()->json('data.goal.goal_id');
+    }
+    private function account(User $u): Account
+    {
+        return Account::query()->create(['user_id'=>$u->user_id,'account_name'=>'Cash','account_type'=>'REGULAR','bank_name'=>'Bank','bank_account_number'=>fake()->unique()->numerify('########'),'initial_balance'=>'10000000.00','status'=>'ACTIVE']);
+    }
+    private function contribute(string $token,int $goal,Account $account,string $amount): int
+    {
+        return $this->requestAs($token,'POST',"/saving-goals/{$goal}/contributions",['account_id'=>$account->account_id,'amount'=>$amount])->assertCreated()->json('data.contribution.contribution_id');
+    }
+    private function checkAllocation(string $token,Budget $budget,string $expected): void
+    {
+        $this->requestAs($token,'GET','/budgets/'.$budget->budget_id.'/summary')->assertOk()->assertJsonPath('data.summary.total_goal_allocation',$expected)->assertJsonPath('data.summary.spent_amount','0.00');
+    }
+    #[DataProvider('cases')]
+    public function test_allocation(string $mode,string $expected): void
+    {
+        $this->clock();
+        $u=User::factory()->create();
+        $token=$u->createToken('test')->plainTextToken;
+        $budget=$mode==='after' ? $this->budget($u,'2026-12-21','2026-12-31') : $this->budget($u);
+        $owner=$mode==='other' ? User::factory()->create() : $u;
+        $ownerToken=$mode==='other' ? $owner->createToken('test')->plainTextToken : $token;
+        $changes=match($mode){
+            'no_deadline'=>['deadline'=>null],
+            'overdue'=>['start_date'=>'2026-11-01','deadline'=>'2026-11-30'],
+            default=>[],
+        };
+        $goal=$this->goal($ownerToken,$changes);
+        $this->contribute($ownerToken,$goal,$this->account($owner),$mode==='full'?'5000000.00':'2000000.00');
+        if($mode==='multiple') $this->goal($token,['target_amount'=>'1000000.00']);
+        $this->checkAllocation($token,$budget,$expected);
+    }
+    public static function cases(): array
+    {
+        return [
+            'TC-IT-BUD-076'=>['no_deadline','0.00'],
+            'TC-IT-BUD-077'=>['overdue','0.00'],
+            'TC-IT-BUD-078'=>['full','0.00'],
+            'TC-IT-BUD-079'=>['other','0.00'],
+            'TC-IT-BUD-080'=>['standard','1500000.00'],
+            'TC-IT-BUD-081'=>['multiple','2000000.00'],
+            'TC-IT-BUD-082'=>['after','0.00'],
+        ];
+    }
+    #[DataProvider('rounding')]
+    public function test_rounding(string $target,array $expected): void
+    {
+        $this->clock();
+        $u=User::factory()->create();
+        $token=$u->createToken('test')->plainTextToken;
+        $budgets=[];
+        foreach(['01','02','03'] as $day) $budgets[]=$this->budget($u,'2026-12-'.$day,'2026-12-'.$day);
+        $this->goal($token,['target_amount'=>$target,'deadline'=>'2026-12-03']);
+        foreach($budgets as $i=>$budget) $this->checkAllocation($token,$budget,$expected[$i]);
+    }
+    public static function rounding(): array
+    {
+        return ['TC-IT-BUD-083'=>['100.00',['33.34','33.33','33.33']],'TC-IT-BUD-084'=>['0.01',['0.01','0.00','0.00']]];
+    }
+    public function test_tc_it_bud_085(): void
+    {
+        $this->clock();
+        $u=User::factory()->create();
+        $token=$u->createToken('test')->plainTextToken;
+        $budget=$this->budget($u);
+        $account=$this->account($u);
+        $goal=$this->goal($token);
+        $this->contribute($token,$goal,$account,'2000000.00');
+        $this->checkAllocation($token,$budget,'1500000.00');
+        $contribution=$this->contribute($token,$goal,$account,'1000000.00');
+        $this->checkAllocation($token,$budget,'1000000.00');
+        $this->requestAs($token,'POST',"/saving-goals/{$goal}/contributions/{$contribution}/releases",['amount'=>'1000000.00'])->assertCreated();
+        $this->checkAllocation($token,$budget,'1500000.00');
+        $this->requestAs($token,'PATCH',"/saving-goals/{$goal}",['target_amount'=>'6000000.00'])->assertOk();
+        $this->checkAllocation($token,$budget,'2000000.00');
+    }
+}
