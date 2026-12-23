@@ -105,7 +105,7 @@ R = I × L. P1: 17–25; P2: 10–16; P3: 5–9; P4: 1–4.
 | RSK-REL-03 | Sai độ chính xác tiền | Kiểu dữ liệu hoặc làm tròn sai | Sai tính toán | FR-ACC-05, FR-BUD-06, FR-BUD-13, FR-SAV-05, FR-SAV-10 | BR-ACC-05, BR-ACC-06, BR-BUD-07, BR-BUD-12, BR-SAV-15, BR-SAV-18 | DC-ACC-06, DC-ACC-07, DC-TXN-03, DC-BUD-02, DC-SAV-02, DC-SAV-07, DC-SAV-10, DC-SAV-12 | NFR-REL-06 | 4 | 4 | 16 | P2 |
 | RSK-REL-04 | Xung đột ghi đồng thời | Khóa hoặc kiểm tra số dư không hiệu lực | Sai số dư hoặc mất cập nhật | FR-TXN-01, FR-TXN-03 | — | — | NFR-REL-08 | 5 | 4 | 20 | P1 |
 | RSK-REL-05 | Bỏ lỡ hoặc trùng kỳ | Scheduler gián đoạn hoặc chạy đồng thời | Thiếu hoặc trùng kỳ | FR-REC-02 | — | — | NFR-REL-09 | 5 | 4 | 20 | P1 |
-| RSK-REL-06 | Mất dữ liệu nhập | Request thất bại | Người dùng phải nhập lại | FR-TXN-01 | — | — | NFR-REL-10 | 3 | 3 | 9 | P2 |
+| RSK-REL-06 | Mất dữ liệu nhập | Request thất bại | Người dùng phải nhập lại | FR-TXN-01 | — | — | NFR-REL-10 | 3 | 3 | 9 | P3 |
 | RSK-USA-01 | Thông báo lỗi không rõ | Ánh xạ lỗi thiếu | Không biết cách khắc phục | FR-AUT-01, FR-TXN-01, FR-SAV-02 | — | — | NFR-USA-01, NFR-USA-02 | 2 | 3 | 6 | P3 |
 | RSK-USA-02 | Trình bày không nhất quán | Định dạng khác nhau | Hiểu sai thông tin | FR-ACC-04, FR-TXN-12, FR-REC-11, FR-SAV-07 | — | — | NFR-USA-03 | 3 | 3 | 9 | P3 |
 | RSK-USA-03 | Thao tác ngoài ý muốn | Thiếu xác nhận | Thay đổi dữ liệu tài chính ngoài ý muốn | — | — | — | NFR-USA-05 | 5 | 4 | 20 | P1 |
