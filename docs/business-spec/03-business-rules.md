@@ -116,22 +116,24 @@ Tiêu chí chấp nhận là kết quả mong đợi có thể kiểm chứng, k
 
 | ID | Tên quy tắc | Nội dung quy tắc | ID nghiệp vụ | ID chức năng | Mức ưu tiên | Tiêu chí chấp nhận |
 |---|---|---|---|---|---|---|
-| BR-REC-01 | Chu kỳ giao dịch | Lịch định kỳ phải có chu kỳ xác định theo ngày, tuần, tháng hoặc năm. | B-REC-01 | F-REC-01, F-REC-06 | Bắt buộc | Chấp nhận ngày, tuần, tháng, năm; kỳ phát sinh đúng chu kỳ. |
+| BR-REC-01 | Chu kỳ giao dịch | Lịch định kỳ có chu kỳ ngày, tuần, tháng hoặc năm. Nếu tháng hoặc năm không có ngày gốc thì dùng ngày cuối tháng, giữ ngày gốc cho kỳ tiếp theo. | B-REC-01 | F-REC-01, F-REC-06 | Bắt buộc | Chấp nhận ngày, tuần, tháng, năm; kỳ phát sinh đúng chu kỳ. |
 | BR-REC-02 | Thời hạn lịch định kỳ | Có thể có hoặc không có ngày kết thúc; nếu có, ngày kết thúc không trước ngày bắt đầu. | B-REC-01, B-REC-03 | F-REC-01, F-REC-06 | Bắt buộc | Chấp nhận không có ngày kết thúc hoặc ngày kết thúc không trước ngày bắt đầu; từ chối khoảng sai. |
 | BR-REC-03 | Loại giao dịch định kỳ | Lịch định kỳ được thiết lập cho thu nhập hoặc chi tiêu. | B-REC-01 | F-REC-01 | Bắt buộc | Chỉ chấp nhận lịch thu nhập hoặc chi tiêu. |
 | BR-REC-04 | Nguồn tiền và danh mục định kỳ | Nguồn tiền và danh mục phải thuộc người dùng, đủ điều kiện sử dụng và phù hợp loại giao dịch. | B-REC-01, B-REC-03 | F-REC-01, F-REC-06 | Bắt buộc | Từ chối nguồn hoặc danh mục không hợp lệ, không khả dụng hoặc khác chủ sở hữu. |
 | BR-REC-05 | Tính duy nhất của kỳ giao dịch | Mỗi lịch chỉ tạo một kỳ tương ứng với mỗi ngày phát sinh theo chu kỳ. | B-REC-02 | F-REC-02 | Bắt buộc | Tạo kỳ nhiều lần không sinh kỳ trùng ngày cùng lịch. |
 | BR-REC-06 | Trạng thái kỳ giao dịch mới | Kỳ tự động tạo ở trạng thái chờ xử lý và chưa phát sinh giao dịch thực tế. | B-REC-02 | F-REC-02 | Bắt buộc | Kỳ mới chờ xử lý, chưa tạo giao dịch hoặc đổi số dư. |
 | BR-REC-07 | Xác nhận kỳ giao dịch | Giao dịch thực tế chỉ được ghi nhận khi người dùng xác nhận kỳ hợp lệ. | B-REC-02 | F-REC-03 | Bắt buộc | Xác nhận kỳ hợp lệ tạo giao dịch; kỳ chưa xác nhận không tính thực tế. |
-| BR-REC-08 | Không ghi nhận trùng giao dịch định kỳ | Mỗi kỳ chỉ liên kết với một giao dịch thực tế có hiệu lực tại cùng thời điểm. | B-REC-02 | F-REC-03 | Bắt buộc | Xác nhận lặp không tạo thêm giao dịch có hiệu lực. |
+| BR-REC-08 | Không ghi nhận trùng giao dịch định kỳ | Mỗi kỳ chỉ liên kết một giao dịch có hiệu lực. Xác nhận lại với dữ liệu giống nhau không tạo thêm giao dịch; dữ liệu khác bị từ chối. | B-REC-02 | F-REC-03 | Bắt buộc | Xác nhận lặp không tạo thêm giao dịch có hiệu lực. |
 | BR-REC-09 | Điều kiện bỏ qua kỳ giao dịch | Không bỏ qua kỳ đã xác nhận hoặc đã bị loại khỏi lịch xử lý. | B-REC-02 | F-REC-04 | Bắt buộc | Từ chối bỏ qua kỳ đã xác nhận hoặc bị loại. |
 | BR-REC-10 | Điều kiện mở lại kỳ giao dịch | Chỉ kỳ đã bỏ qua được chuyển về trạng thái chờ thông qua nghiệp vụ mở lại. | B-REC-02 | F-REC-05 | Bắt buộc | Kỳ bỏ qua trở về chờ; kỳ đã xác nhận hoặc bị loại không được mở lại. |
-| BR-REC-11 | Cập nhật lịch định kỳ | Thay đổi lịch phải điều chỉnh các kỳ tương lai chưa xử lý và không thay đổi giao dịch thực tế đã ghi nhận. | B-REC-03 | F-REC-06 | Bắt buộc | Kỳ tương lai chưa xử lý phản ánh lịch mới; giao dịch thực tế giữ nguyên. |
-| BR-REC-12 | Tạm dừng lịch định kỳ | Lịch tạm dừng không tạo kỳ mới trong thời gian tạm dừng. | B-REC-04 | F-REC-07 | Bắt buộc | Không tạo kỳ mới trong thời gian tạm dừng. |
-| BR-REC-13 | Tiếp tục lịch định kỳ | Lịch tạm dừng có thể kích hoạt lại; lịch hoàn tất không được tạm dừng hoặc kích hoạt lại. | B-REC-04 | F-REC-07, F-REC-08 | Bắt buộc | Lịch tạm dừng có thể tiếp tục; lịch hoàn tất không được tạm dừng hoặc tiếp tục. |
+| BR-REC-11 | Cập nhật lịch định kỳ | Thay đổi lịch điều chỉnh kỳ tương lai chưa xử lý, giữ snapshot kỳ đến hạn hoặc quá hạn và giao dịch thực tế đã ghi nhận. | B-REC-03 | F-REC-06 | Bắt buộc | Kỳ tương lai chưa xử lý phản ánh lịch mới; giao dịch thực tế giữ nguyên. |
+| BR-REC-12 | Tạm dừng lịch định kỳ | Tạm dừng giữ kỳ đến hạn và quá hạn, chuyển kỳ PENDING sau hôm nay sang SUPPRESSED và không sinh kỳ mới trong thời gian tạm dừng. | B-REC-04 | F-REC-07 | Bắt buộc | Không tạo kỳ mới trong thời gian tạm dừng. |
+| BR-REC-13 | Tiếp tục lịch định kỳ | Tiếp tục lịch tạm dừng từ ngày hiện tại, không tạo bù kỳ trong khoảng tạm dừng; lịch hoàn tất không được tạm dừng hoặc tiếp tục. | B-REC-04 | F-REC-07, F-REC-08 | Bắt buộc | Lịch tạm dừng có thể tiếp tục; lịch hoàn tất không được tạm dừng hoặc tiếp tục. |
 | BR-REC-14 | Hủy giao dịch phát sinh từ kỳ định kỳ | Khi giao dịch thực tế liên kết bị hủy, kỳ tương ứng trở về trạng thái chờ xử lý. | B-REC-02, B-TXN-07 | F-REC-03, F-TXN-17 | Bắt buộc | Hủy giao dịch liên kết đưa kỳ về chờ xử lý. |
-| BR-REC-15 | Dự báo giao dịch định kỳ | Khoản thu chi định kỳ dự kiến dùng đánh giá biến động số dư tương lai, không tính là giao dịch thực tế chưa xác nhận. | B-REC-05 | F-REC-12, F-REC-13 | Quan trọng | Dự báo phản ánh khoản dự kiến nhưng không đổi số dư thực tế chưa xác nhận. |
+| BR-REC-15 | Dự báo giao dịch định kỳ | Dự báo không thay đổi số dư thực tế, loại kỳ SKIPPED và SUPPRESSED, không tính trùng kỳ đã xác nhận; cảnh báo dự báo không ngăn giao dịch thực tế hợp lệ. | B-REC-05 | F-REC-12, F-REC-13 | Quan trọng | Dự báo phản ánh khoản dự kiến nhưng không đổi số dư thực tế chưa xác nhận. |
 | BR-REC-16 | Thay đổi loại giao dịch định kỳ | Không thay đổi loại giao dịch của lịch sau khi tạo. | B-REC-03 | F-REC-06 | Bắt buộc | Từ chối thay đổi loại giao dịch của lịch đã tạo. |
+| BR-REC-17 | Khôi phục kỳ đến hạn | Lịch ACTIVE tạo bù các kỳ còn thiếu từ next_occurrence khi bộ lập lịch chạy trễ, không tạo trùng. | B-REC-02 | F-REC-02 | Bắt buộc | Kỳ đến hạn còn thiếu được tạo đúng một lần. |
+| BR-REC-18 | Thứ tự dự báo cùng ngày | Trong cùng ngày, giao dịch thực tế tương lai được xử lý trước, sau đó khoản thu dự kiến rồi khoản chi dự kiến. | B-REC-05 | F-REC-12, F-REC-13 | Quan trọng | Dự báo xử lý đúng thứ tự nhóm sự kiện. |
 
 ### 3.6. Quản lý ngân sách (BUD)
 
