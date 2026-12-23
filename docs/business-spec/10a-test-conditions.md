@@ -1103,6 +1103,19 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-REL-005 | REL | Nhất quán liên module | Sau tạo giao dịch đối chiếu số dư ngân sách mục tiêu báo cáo | FR-TXN-04, FR-BUD-06, FR-SAV-05, FR-RPT-01 | — | — | NFR-REL-02 | RSK-REL-01 | P1 | I | REL |
 | COND-REL-006 | REL | Nhất quán liên module | Sau sửa giao dịch đối chiếu các chỉ tiêu liên quan | FR-TXN-04, FR-BUD-06, FR-SAV-05, FR-RPT-01 | — | — | NFR-REL-02 | RSK-REL-01 | P1 | I | REL |
 | COND-REL-007 | REL | Nhất quán liên module | Sau hủy giao dịch đối chiếu các chỉ tiêu liên quan | FR-TXN-04, FR-BUD-06, FR-SAV-05, FR-RPT-01 | — | — | NFR-REL-02 | RSK-REL-01 | P1 | I | REL |
+| COND-REL-008 | REL | Đồng thời | Hai giao dịch chi tiêu đồng thời vượt tổng số dư không được cùng thành công | — | — | — | NFR-REL-08 | RSK-REL-04 | P1 | I | REL |
+| COND-REL-009 | REL | Đồng thời | Hai giao dịch chuyển tiền đồng thời không làm sai số dư nguồn và đích | — | — | — | NFR-REL-08 | RSK-REL-04 | P1 | I | REL |
+| COND-REL-010 | REL | Đồng thời | Ghi nhận giao dịch đồng thời với đóng góp tiết kiệm không làm sai dữ liệu tài chính | — | — | — | NFR-REL-08 | RSK-REL-04 | P1 | I | REL |
+| COND-REL-011 | REL | Đồng thời | Các giao dịch đồng thời hợp lệ không làm mất bản ghi | — | — | — | NFR-REL-08 | RSK-REL-04 | P1 | I | REL |
+| COND-REL-012 | REL | Đồng thời | Nhấn lưu liên tục trong lúc request đang xử lý không gửi thêm request | — | — | — | NFR-REL-08 | RSK-REL-04 | P1 | I,S | REL |
+| COND-REL-013 | REL | Phục hồi | Giữ dữ liệu nhập khi mất kết nối | — | — | — | NFR-REL-10 | RSK-REL-06 | P2 | I,S | REL |
+| COND-REL-014 | REL | Phục hồi | Giữ dữ liệu nhập khi request timeout | — | — | — | NFR-REL-10 | RSK-REL-06 | P2 | I,S | REL |
+| COND-REL-015 | REL | Phục hồi | Giữ dữ liệu nhập khi backend trả lỗi 500 | — | — | — | NFR-REL-10 | RSK-REL-06 | P2 | I,S | REL |
+| COND-REL-016 | REL | Phục hồi | Backend hoạt động trở lại, ứng dụng đọc được trạng thái dữ liệu thực tế | — | — | — | NFR-REL-05 | RSK-REL-02 | P1 | I,S | REL |
+| COND-REL-017 | REL | Scheduler | Scheduler lỗi giữa quá trình xử lý nhiều người dùng, chạy lại sinh đủ kỳ và không trùng | — | — | — | NFR-REL-09 | RSK-REL-05 | P1 | I | REL |
+| COND-REL-018 | REL | Scheduler | Hai lượt scheduler chạy đồng thời không sinh kỳ trùng | — | — | — | NFR-REL-09 | RSK-REL-05 | P1 | I | REL |
+| COND-REL-019 | REL | Tiền tệ | Cộng trừ nhiều khoản tiền thập phân không tích lũy sai số | — | — | — | NFR-REL-06 | RSK-REL-03 | P1 | I | REL |
+| COND-REL-020 | REL | Tiền tệ | Giá trị tiền tệ nhất quán giữa PostgreSQL, API và Flutter | — | — | — | NFR-REL-06 | RSK-REL-03 | P1 | I,S | REL |
 
 ### USA
 
@@ -1157,7 +1170,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 
 ## 2.1.4. Đối soát độ bao phủ
 
-Bảng cũ: 838 dòng. Bản tổng hợp này: 1050 dòng. Số lượng không phải tiêu chí chấp nhận.
+Bảng cũ: 838 dòng. Bản tổng hợp này: 1063 dòng. Số lượng không phải tiêu chí chấp nhận.
 
 | Nhóm | Số điều kiện |
 |---|---:|
