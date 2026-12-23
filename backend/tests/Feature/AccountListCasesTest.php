@@ -26,6 +26,7 @@ class AccountListCasesTest extends TestCase
                 'initial_balance' => sprintf('%d.00', $i + 1),
                 'status' => $mixed && $i % 4 === 3 ? 'INACTIVE' : 'ACTIVE',
             ]);
+            $a->forceFill(['created_at' => now()->subMinutes($count - $i)])->save();
             $ids[] = $a->account_id;
         }
         return [$user->createToken('test')->plainTextToken, $ids];
@@ -48,9 +49,7 @@ class AccountListCasesTest extends TestCase
             $response->assertJsonCount($count, 'data.accounts')
                 ->assertJsonPath('data.pagination.per_page', $perPage)
                 ->assertJsonPath('data.pagination.total', $total);
-            if ($page === 1) {
-                $response->assertJsonPath('data.pagination.current_page', $page);
-            }
+            $response->assertJsonPath('data.pagination.current_page', $page);
         }
         $this->assertSame($before, Account::query()->orderBy('account_id')->get()->toArray());
     }
@@ -182,6 +181,10 @@ class AccountListCasesTest extends TestCase
         $expected = $actual;
         $ascending ? sort($expected) : rsort($expected);
         $this->assertSame($expected, $actual);
+        if ($field === 'created_at') {
+            $this->assertCount(4, array_unique($actual));
+            $this->assertSame(array_reverse($ids), array_column($rows, 'account_id'));
+        }
     }
 
     public function test_tc_it_acc_127(): void
