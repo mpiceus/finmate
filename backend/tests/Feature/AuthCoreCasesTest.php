@@ -210,8 +210,8 @@ class AuthCoreCasesTest extends TestCase
     public function test_tc_it_aut_061(): void
     {
         $payload = $this->registration();
-        $payload['email'] = str_repeat('a', 64).'@'.str_repeat('b', 63).'.'.str_repeat('c', 63).'.'.str_repeat('d', 58).'.com';
-        $this->assertSame(255, strlen($payload['email']));
+        $payload['email'] = str_repeat('a', 64).'@'.str_repeat('b', 63).'.'.str_repeat('c', 63).'.'.str_repeat('d', 57).'.com';
+        $this->assertSame(254, strlen($payload['email']));
         $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
         $this->assertDatabaseHas('users', ['email' => $payload['email'], 'full_name' => $payload['full_name']]);
     }
@@ -283,6 +283,25 @@ class AuthCoreCasesTest extends TestCase
         $payload['password'] = '';
         $before = $this->counts();
         $this->postJson('/api/v1/auth/login', $payload)->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->assertSame($before, $this->counts());
+    }
+
+    public function test_tc_it_aut_072(): void
+    {
+        $payload = $this->registration();
+        $payload['email'] = str_repeat('a', 64).'@'.str_repeat('b', 63).'.'.str_repeat('c', 63).'.'.str_repeat('d', 56).'.com';
+        $this->assertSame(253, strlen($payload['email']));
+        $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
+        $this->assertDatabaseHas('users', ['email' => $payload['email']]);
+    }
+
+    public function test_tc_it_aut_073(): void
+    {
+        $payload = $this->registration();
+        $payload['email'] = str_repeat('a', 64).'@'.str_repeat('b', 63).'.'.str_repeat('c', 63).'.'.str_repeat('d', 58).'.com';
+        $this->assertSame(255, strlen($payload['email']));
+        $before = $this->counts();
+        $this->postJson('/api/v1/auth/register', $payload)->assertUnprocessable()->assertJsonValidationErrors('email');
         $this->assertSame($before, $this->counts());
     }
 }
