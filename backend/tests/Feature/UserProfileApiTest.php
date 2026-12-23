@@ -43,6 +43,8 @@ class UserProfileApiTest extends TestCase
             ->assertJsonPath('data.user.user_id', $user->user_id)
             ->assertJsonPath('data.user.full_name', 'New Name');
 
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/v1/users/me')->assertOk()->assertJsonPath('data.user.full_name', 'New Name');
         $this->assertSame('New Name', $user->fresh()->full_name);
         $this->assertSame('Other User', $other->fresh()->full_name);
     }
@@ -77,6 +79,41 @@ class UserProfileApiTest extends TestCase
         $this->assertSame($user->email, $fresh->email);
         $this->assertSame($user->google_id, $fresh->google_id);
         $this->assertSame($user->password_hash, $fresh->password_hash);
+    }
+
+    public function test_tc_it_aut_022(): void
+    {
+        $user = User::factory()->create();
+        $this->withToken($user->createToken('test')->plainTextToken)
+            ->patchJson('/api/v1/users/me', ['email' => 'changed@example.com'])
+            ->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->assertSame($user->email, $user->fresh()->email);
+    }
+
+    public function test_tc_it_aut_023(): void
+    {
+        $a = User::factory()->create(['full_name' => 'Old Name']);
+        $b = User::factory()->create(['full_name' => 'Other User']);
+        $this->withToken($a->createToken('test')->plainTextToken)
+            ->patchJson('/api/v1/users/me', ['user_id' => $b->user_id, 'full_name' => 'New Name'])
+            ->assertUnprocessable()->assertJsonValidationErrors('user_id');
+        $this->assertSame('Old Name', $a->fresh()->full_name);
+        $this->assertSame('Other User', $b->fresh()->full_name);
+    }
+
+    public function test_tc_it_aut_024(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $this->withToken($user->createToken('test')->plainTextToken)
+            ->patchJson('/api/v1/users/me/password', [
+                'current_password' => 'FinMate123!',
+                'password' => 'NewPassword456!',
+                'password_confirmation' => 'NewPassword456!',
+            ])->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'NewPassword456!'])->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'FinMate123!'])->assertUnauthorized();
     }
 
     public function test_profile_routes_require_a_valid_bearer_token(): void
