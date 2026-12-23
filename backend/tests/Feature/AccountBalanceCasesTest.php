@@ -47,6 +47,9 @@ class AccountBalanceCasesTest extends TestCase
                 'status' => $status,
             ]);
         }
+        if (in_array($initial, ['0.30', '100.00'], true)) {
+            app(\App\Services\AccountBalanceService::class)->assertNonNegativeTimeline($user->user_id);
+        }
         $before = DB::table('transactions')->orderBy('transaction_id')->get()->toArray();
         foreach ([[$a, $expectedA], [$b, $expectedB]] as [$account, $expected]) {
             $this->app['auth']->forgetGuards();
@@ -142,7 +145,8 @@ class AccountBalanceCasesTest extends TestCase
 
     public function test_tc_it_acc_156(): void
     {
-        $this->travelTo(now()->startOfSecond());
+        $dbTime = DB::selectOne('SELECT CURRENT_TIMESTAMP AS test_time')->test_time;
+        $this->travelTo(\Illuminate\Support\Carbon::parse($dbTime)->setTimezone(config('app.timezone'))->startOfSecond());
         $user = User::factory()->create();
         $token = $user->createToken('test')->plainTextToken;
         $a = $this->account($user, '001', '1000.00');
