@@ -36,10 +36,14 @@ class AccountReservationCasesTest extends TestCase
         $account->update(['status' => 'INACTIVE']);
         $before = RecurringSchedule::query()->count();
         $occurrences = RecurringOccurrence::query()->count();
-        $response = $this->withToken($token)->postJson('/api/v1/recurring-schedules', ['account_id' => $account->account_id, 'category_id' => $category->category_id, 'name' => 'Rent', 'transaction_type' => 'EXPENSE', 'amount' => '50.00', 'frequency' => 'MONTHLY', 'start_date' => now()->addDays(2)->toDateString()]);
+        $payload = ['account_id' => $account->account_id, 'category_id' => $category->category_id, 'name' => 'Rent', 'transaction_type' => 'EXPENSE', 'amount' => '50.00', 'frequency' => 'MONTHLY', 'start_date' => now()->addDays(2)->toDateString()];
+        $response = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $payload);
         $this->assertContains($response->status(), [409, 422]);
         $this->assertSame($before, RecurringSchedule::query()->count());
         $this->assertSame($occurrences, RecurringOccurrence::query()->count());
+        $account->update(['status' => 'ACTIVE']);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson('/api/v1/recurring-schedules', $payload)->assertCreated();
     }
 
     public function test_tc_it_acc_105(): void
@@ -52,6 +56,9 @@ class AccountReservationCasesTest extends TestCase
         $response = $this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/contributions", ['account_id' => $account->account_id, 'amount' => '100.00']);
         $this->assertContains($response->status(), [409, 422]);
         $this->assertSame($before, GoalContribution::query()->count());
+        $account->update(['status' => 'ACTIVE']);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/contributions", ['account_id' => $account->account_id, 'amount' => '100.00'])->assertCreated();
     }
 
     public function test_tc_it_acc_155(): void
