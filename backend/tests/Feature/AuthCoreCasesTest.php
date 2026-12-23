@@ -309,7 +309,7 @@ class AuthCoreCasesTest extends TestCase
     {
         $payload = $this->registration();
         $payload['email'] = str_repeat('a', 32).'@'.str_repeat('b', 62).'.'.str_repeat('c', 20).'.com';
-        $this->assertSame(121, strlen($payload['email']));
+        $this->assertSame(120, strlen($payload['email']));
         $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
         $this->assertDatabaseHas('users', ['email' => $payload['email']]);
     }
@@ -318,7 +318,7 @@ class AuthCoreCasesTest extends TestCase
     {
         $payload = $this->registration();
         $payload['email'] = str_repeat('a', 32).'@'.str_repeat('b', 63).'.'.str_repeat('c', 20).'.com';
-        $this->assertSame(122, strlen($payload['email']));
+        $this->assertSame(121, strlen($payload['email']));
         $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
         $this->assertDatabaseHas('users', ['email' => $payload['email']]);
     }
@@ -327,7 +327,7 @@ class AuthCoreCasesTest extends TestCase
     {
         $payload = $this->registration();
         $payload['email'] = str_repeat('a', 32).'@'.str_repeat('b', 64).'.'.str_repeat('c', 20).'.com';
-        $this->assertSame(123, strlen($payload['email']));
+        $this->assertSame(122, strlen($payload['email']));
         $before = $this->counts();
         $this->postJson('/api/v1/auth/register', $payload)->assertUnprocessable()->assertJsonValidationErrors('email');
         $this->assertSame($before, $this->counts());
@@ -337,7 +337,7 @@ class AuthCoreCasesTest extends TestCase
     {
         $payload = $this->registration();
         $payload['email'] = str_repeat('a', 32).'@'.str_repeat('b', 20).'.'.str_repeat('c', 62).'.com';
-        $this->assertSame(121, strlen($payload['email']));
+        $this->assertSame(120, strlen($payload['email']));
         $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
         $this->assertDatabaseHas('users', ['email' => $payload['email']]);
     }
@@ -346,7 +346,7 @@ class AuthCoreCasesTest extends TestCase
     {
         $payload = $this->registration();
         $payload['email'] = str_repeat('a', 32).'@'.str_repeat('b', 20).'.'.str_repeat('c', 63).'.com';
-        $this->assertSame(122, strlen($payload['email']));
+        $this->assertSame(121, strlen($payload['email']));
         $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
         $this->assertDatabaseHas('users', ['email' => $payload['email']]);
     }
@@ -355,7 +355,7 @@ class AuthCoreCasesTest extends TestCase
     {
         $payload = $this->registration();
         $payload['email'] = str_repeat('a', 32).'@'.str_repeat('b', 20).'.'.str_repeat('c', 64).'.com';
-        $this->assertSame(123, strlen($payload['email']));
+        $this->assertSame(122, strlen($payload['email']));
         $before = $this->counts();
         $this->postJson('/api/v1/auth/register', $payload)->assertUnprocessable()->assertJsonValidationErrors('email');
         $this->assertSame($before, $this->counts());
@@ -365,7 +365,7 @@ class AuthCoreCasesTest extends TestCase
     {
         $payload = $this->registration();
         $payload['email'] = str_repeat('a', 63).'@'.str_repeat('b', 20).'.'.str_repeat('c', 20).'.com';
-        $this->assertSame(110, strlen($payload['email']));
+        $this->assertSame(109, strlen($payload['email']));
         $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
         $this->assertDatabaseHas('users', ['email' => $payload['email']]);
     }
@@ -374,7 +374,7 @@ class AuthCoreCasesTest extends TestCase
     {
         $payload = $this->registration();
         $payload['email'] = str_repeat('a', 64).'@'.str_repeat('b', 20).'.'.str_repeat('c', 20).'.com';
-        $this->assertSame(111, strlen($payload['email']));
+        $this->assertSame(110, strlen($payload['email']));
         $this->postJson('/api/v1/auth/register', $payload)->assertCreated();
         $this->assertDatabaseHas('users', ['email' => $payload['email']]);
     }
@@ -383,7 +383,7 @@ class AuthCoreCasesTest extends TestCase
     {
         $payload = $this->registration();
         $payload['email'] = str_repeat('a', 65).'@'.str_repeat('b', 20).'.'.str_repeat('c', 20).'.com';
-        $this->assertSame(112, strlen($payload['email']));
+        $this->assertSame(111, strlen($payload['email']));
         $before = $this->counts();
         $this->postJson('/api/v1/auth/register', $payload)->assertUnprocessable()->assertJsonValidationErrors('email');
         $this->assertSame($before, $this->counts());
