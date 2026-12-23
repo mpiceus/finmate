@@ -49,6 +49,10 @@ class AccountStatusCasesTest extends TestCase
         $this->assertEquals($before, DB::table('transactions')->orderBy('transaction_id')->get()->toArray());
         $this->balance($token, $a, '1000.00');
         $this->balance($token, $b, '1000.00');
+        // Positive control: identical payload, only account status changes.
+        $a->update(['status' => 'ACTIVE']);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson('/api/v1/transactions', $payload)->assertCreated();
     }
 
     public function test_tc_it_acc_098(): void
