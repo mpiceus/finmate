@@ -1182,6 +1182,20 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-MAI-004 | MAI | Khả năng chạy lại | Bộ kiểm thử tự động chạy lại được | — | — | — | NFR-MAI-02 | RSK-MAI-02 | P2 | Tĩnh | MAI |
 | COND-MAI-005 | MAI | Khả năng chạy lại | Kết quả được lưu | — | — | — | NFR-MAI-02 | RSK-MAI-02 | P2 | Tĩnh | MAI |
 | COND-MAI-006 | MAI | Khả năng chạy lại | Kết quả liên kết phiên bản | — | — | — | NFR-MAI-02 | RSK-MAI-02 | P2 | Tĩnh | MAI |
+| COND-MAI-007 | MAI | CI | CI có thể khởi chạy thủ công trên nhánh kiểm thử | — | — | — | NFR-MAI-02 | RSK-MAI-02 | P2 | I | MAI |
+| COND-MAI-008 | MAI | CI | CI khởi chạy theo sự kiện push thuộc phạm vi cấu hình | — | — | — | NFR-MAI-02 | RSK-MAI-02 | P2 | I | MAI |
+| COND-MAI-009 | MAI | CI | CI khởi chạy khi tạo hoặc cập nhật Pull Request phù hợp | — | — | — | NFR-MAI-02 | RSK-MAI-02 | P2 | I | MAI |
+| COND-MAI-010 | MAI | CI | CI báo thất bại khi có test FAIL | — | — | — | NFR-MAI-02 | RSK-MAI-02 | P2 | I | MAI |
+| COND-MAI-011 | MAI | Tái lập | Cài đặt dependencies theo lock file | — | — | — | NFR-MAI-03 | RSK-MAI-03 | P2 | Tĩnh | MAI |
+| COND-MAI-012 | MAI | Tái lập | Xác định phiên bản PHP, Flutter và PostgreSQL của đợt kiểm thử | — | — | — | NFR-MAI-03 | RSK-MAI-03 | P2 | Tĩnh | MAI |
+| COND-MAI-013 | MAI | Cô lập | Chạy migration trên database kiểm thử riêng | — | — | — | NFR-MAI-05 | RSK-MAI-05 | P1 | I | MAI |
+| COND-MAI-014 | MAI | Cô lập | Kiểm thử tự động không sử dụng database production | — | — | — | NFR-MAI-05 | RSK-MAI-05 | P1 | Tĩnh,I | MAI |
+| COND-MAI-015 | MAI | Chất lượng mã | Kiểm tra mã nguồn PHP bằng Laravel Pint | — | — | — | NFR-MAI-04 | RSK-MAI-04 | P3 | Tĩnh | MAI |
+| COND-MAI-016 | MAI | Chất lượng mã | Kiểm tra mã nguồn Dart bằng Flutter Analyze | — | — | — | NFR-MAI-04 | RSK-MAI-04 | P3 | Tĩnh | MAI |
+| COND-MAI-017 | MAI | Khả năng chạy lại | Docker image backend build thành công | — | — | — | NFR-MAI-03 | RSK-MAI-03 | P2 | I | MAI |
+| COND-MAI-018 | MAI | Khả năng chạy lại | Chạy lại bộ test trên cùng commit và cấu hình | — | — | — | NFR-MAI-02 | RSK-MAI-02 | P2 | I | MAI |
+| COND-MAI-019 | MAI | Khả năng chạy lại | Báo cáo kiểm thử có commit, thời gian và kết quả thực thi | — | — | — | NFR-MAI-02 | RSK-MAI-02 | P2 | Tĩnh | MAI |
+| COND-MAI-020 | MAI | Cô lập | Workflow kiểm thử không tự triển khai lên production | — | — | — | NFR-MAI-05 | RSK-MAI-05 | P1 | Tĩnh | MAI |
 
 ### AIQ
 
@@ -1195,7 +1209,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 
 ## 2.1.4. Đối soát độ bao phủ
 
-Bảng cũ: 838 dòng. Bản tổng hợp này: 1088 dòng. Số lượng không phải tiêu chí chấp nhận.
+Bảng cũ: 838 dòng. Bản tổng hợp này: 1102 dòng. Số lượng không phải tiêu chí chấp nhận.
 
 | Nhóm | Số điều kiện |
 |---|---:|
@@ -1212,7 +1226,7 @@ Bảng cũ: 838 dòng. Bản tổng hợp này: 1088 dòng. Số lượng không
 | REL | 7 |
 | USA | 23 |
 | COM | 22 |
-| MAI | 6 |
+| MAI | 20 |
 | AIQ | 5 |
 
 | Loại | Số điều kiện |
@@ -1223,7 +1237,7 @@ Bảng cũ: 838 dòng. Bản tổng hợp này: 1088 dòng. Số lượng không
 | REL | 7 |
 | USA | 23 |
 | COM | 22 |
-| MAI | 6 |
+| MAI | 20 |
 | AIQ | 5 |
 
 | Mức | Số điều kiện |
