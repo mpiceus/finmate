@@ -64,7 +64,11 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          vendor/bin/phpunit --colors=never --log-junit evidence/junit.xml 2>&1 | tee evidence/phpunit.log
+          args=()
+          if [[ "$GITHUB_REF" == 'refs/heads/testing/backend-rec' ]]; then
+            args+=(--filter 'Recurring|TC[-_]UT[-_]REC|TC[-_]IT[-_]REC')
+          fi
+          vendor/bin/phpunit "${args[@]}" --colors=never --log-junit evidence/junit.xml 2>&1 | tee evidence/phpunit.log
       - name: Generate evidence report
         if: always()
         run: |
