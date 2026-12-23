@@ -185,48 +185,48 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | COND-CAT-001 | CAT | Danh mục mặc định | Tài khoản mới có danh mục mặc định | FR-CAT-01 | BR-CAT-01 | — | — | RSK-CAT-01 | P2 | I | FUN |
 | COND-CAT-002 | CAT | Danh mục mặc định | Đăng nhập lại không tạo trùng | FR-CAT-01 | BR-CAT-01 | — | — | RSK-CAT-01 | P2 | I | FUN |
-| COND-CAT-003 | CAT | Danh mục mặc định | Danh mục mặc định thuộc đúng người dùng | FR-CAT-01 | BR-CAT-01 | — | — | RSK-CAT-01 | P2 | I | FUN |
-| COND-CAT-004 | CAT | Kiểm tra Tên danh mục | Tên danh mục: 1 ký tự — chấp nhận | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-CAT-01 | P2 | I | FUN |
-| COND-CAT-005 | CAT | Kiểm tra Tên danh mục | Tên danh mục: 100 ký tự — chấp nhận | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-CAT-01 | P2 | I | FUN |
-| COND-CAT-006 | CAT | Kiểm tra Tên danh mục | Tên danh mục: thiếu — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-CAT-01 | P2 | I | FUN |
-| COND-CAT-007 | CAT | Kiểm tra Tên danh mục | Tên danh mục: rỗng — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-CAT-01 | P2 | I | FUN |
-| COND-CAT-008 | CAT | Kiểm tra Tên danh mục | Tên danh mục: 101 ký tự — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-CAT-01 | P2 | I | FUN |
-| COND-CAT-009 | CAT | Kiểm tra Tên danh mục | Tên danh mục: số — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-003 | CAT | Danh mục mặc định | Danh mục mặc định thuộc đúng người dùng | FR-CAT-01 | BR-CAT-01 | — | — | RSK-SEC-01 | P1 | I | FUN |
+| COND-CAT-004 | CAT | Kiểm tra Tên danh mục | Tên danh mục: 1 ký tự — chấp nhận | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-005 | CAT | Kiểm tra Tên danh mục | Tên danh mục: 100 ký tự — chấp nhận | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-006 | CAT | Kiểm tra Tên danh mục | Tên danh mục: thiếu — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-007 | CAT | Kiểm tra Tên danh mục | Tên danh mục: rỗng — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-008 | CAT | Kiểm tra Tên danh mục | Tên danh mục: 101 ký tự — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-009 | CAT | Kiểm tra Tên danh mục | Tên danh mục: số — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-CAT-010 | CAT | Kiểm tra Loại danh mục | Loại danh mục: INCOME — chấp nhận | FR-CAT-02, FR-CAT-03 | BR-CAT-02 | DC-CAT-02 | — | RSK-CAT-01 | P2 | I | FUN |
 | COND-CAT-011 | CAT | Kiểm tra Loại danh mục | Loại danh mục: EXPENSE — chấp nhận | FR-CAT-02, FR-CAT-03 | BR-CAT-02 | DC-CAT-02 | — | RSK-CAT-01 | P2 | I | FUN |
 | COND-CAT-012 | CAT | Kiểm tra Loại danh mục | Loại danh mục: thiếu — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | BR-CAT-02 | DC-CAT-02 | — | RSK-CAT-01 | P2 | I | FUN |
 | COND-CAT-013 | CAT | Kiểm tra Loại danh mục | Loại danh mục: TRANSFER — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | BR-CAT-02 | DC-CAT-02 | — | RSK-CAT-01 | P2 | I | FUN |
 | COND-CAT-014 | CAT | Kiểm tra Loại danh mục | Loại danh mục: ngoài enum — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | BR-CAT-02 | DC-CAT-02 | — | RSK-CAT-01 | P2 | I | FUN |
-| COND-CAT-015 | CAT | Kiểm tra Biểu tượng | Biểu tượng: bỏ trống — chấp nhận | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | RSK-CAT-01 | P2 | I | FUN |
-| COND-CAT-016 | CAT | Kiểm tra Biểu tượng | Biểu tượng: chuỗi 100 ký tự — chấp nhận | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | RSK-CAT-01 | P2 | I | FUN |
-| COND-CAT-017 | CAT | Kiểm tra Biểu tượng | Biểu tượng: 101 ký tự — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | RSK-CAT-01 | P2 | I | FUN |
-| COND-CAT-018 | CAT | Kiểm tra Biểu tượng | Biểu tượng: số — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-015 | CAT | Kiểm tra Biểu tượng | Biểu tượng: bỏ trống — chấp nhận | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-016 | CAT | Kiểm tra Biểu tượng | Biểu tượng: chuỗi 100 ký tự — chấp nhận | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-017 | CAT | Kiểm tra Biểu tượng | Biểu tượng: 101 ký tự — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-018 | CAT | Kiểm tra Biểu tượng | Biểu tượng: số — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-CAT-019 | CAT | Kiểm tra Mức cần thiết chi tiêu | Mức cần thiết chi tiêu: REQUIRED — chấp nhận | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-05 | DC-CAT-04 | — | RSK-CAT-01 | P2 | I | FUN |
 | COND-CAT-020 | CAT | Kiểm tra Mức cần thiết chi tiêu | Mức cần thiết chi tiêu: ESSENTIAL — chấp nhận | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-05 | DC-CAT-04 | — | RSK-CAT-01 | P2 | I | FUN |
 | COND-CAT-021 | CAT | Kiểm tra Mức cần thiết chi tiêu | Mức cần thiết chi tiêu: WANT — chấp nhận | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-05 | DC-CAT-04 | — | RSK-CAT-01 | P2 | I | FUN |
 | COND-CAT-022 | CAT | Kiểm tra Mức cần thiết chi tiêu | Mức cần thiết chi tiêu: null — chấp nhận | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-05 | DC-CAT-04 | — | RSK-CAT-01 | P2 | I | FUN |
 | COND-CAT-023 | CAT | Kiểm tra Mức cần thiết chi tiêu | Mức cần thiết chi tiêu: ngoài enum — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-05 | DC-CAT-04 | — | RSK-CAT-01 | P2 | I | FUN |
 | COND-CAT-024 | CAT | Kiểm tra Mức cần thiết chi tiêu | Mức cần thiết chi tiêu: số — từ chối, không đổi dữ liệu | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-05 | DC-CAT-04 | — | RSK-CAT-01 | P2 | I | FUN |
-| COND-CAT-025 | CAT | Cấu trúc cha con | Tạo danh mục gốc không có cha | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
-| COND-CAT-026 | CAT | Cấu trúc cha con | Tạo con cùng chủ cùng loại | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
-| COND-CAT-027 | CAT | Cấu trúc cha con | Cha khác chủ bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
-| COND-CAT-028 | CAT | Cấu trúc cha con | Cha khác loại bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
-| COND-CAT-029 | CAT | Cấu trúc cha con | Cha không tồn tại bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
-| COND-CAT-030 | CAT | Cấu trúc cha con | Tự tham chiếu bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
-| COND-CAT-031 | CAT | Cấu trúc cha con | Tạo chu trình bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
-| COND-CAT-032 | CAT | Cấu trúc cha con | Tạo danh mục con thuộc một danh mục con khác khi quan hệ hợp lệ | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
-| COND-CAT-033 | CAT | Cấu trúc cha con | Chuyển danh mục gốc có danh mục con xuống dưới danh mục gốc khác nếu quan hệ hợp lệ và không tạo chu trình | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
-| COND-CAT-034 | CAT | Cấu trúc cha con | Giao diện chỉ cho chọn cha hợp lệ | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-025 | CAT | Cấu trúc cha con | Tạo danh mục gốc không có cha | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
+| COND-CAT-026 | CAT | Cấu trúc cha con | Tạo con cùng chủ cùng loại | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
+| COND-CAT-027 | CAT | Cấu trúc cha con | Cha khác chủ bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-SEC-01, RSK-CAT-02 | P1 | I | FUN |
+| COND-CAT-028 | CAT | Cấu trúc cha con | Cha khác loại bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
+| COND-CAT-029 | CAT | Cấu trúc cha con | Cha không tồn tại bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
+| COND-CAT-030 | CAT | Cấu trúc cha con | Tự tham chiếu bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
+| COND-CAT-031 | CAT | Cấu trúc cha con | Tạo chu trình bị từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
+| COND-CAT-032 | CAT | Cấu trúc cha con | Tạo danh mục con thuộc một danh mục con khác khi quan hệ hợp lệ | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
+| COND-CAT-033 | CAT | Cấu trúc cha con | Chuyển danh mục gốc có danh mục con xuống dưới danh mục gốc khác nếu quan hệ hợp lệ và không tạo chu trình | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
+| COND-CAT-034 | CAT | Cấu trúc cha con | Giao diện chỉ cho chọn cha hợp lệ | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | I | FUN |
 | COND-CAT-035 | CAT | Danh mục thu nhập | Thu nhập không có need_type | FR-CAT-02, FR-CAT-04 | BR-CAT-05 | DC-CAT-07 | — | RSK-CAT-01 | P2 | I | FUN |
 | COND-CAT-036 | CAT | Danh mục thu nhập | Gán need_type cho thu nhập bị từ chối | FR-CAT-02, FR-CAT-04 | BR-CAT-05 | DC-CAT-07 | — | RSK-CAT-01 | P2 | I | FUN |
-| COND-CAT-037 | CAT | Cập nhật | Sửa tên và biểu tượng | FR-CAT-04 | BR-CAT-08 | DC-CAT-08 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-037 | CAT | Cập nhật | Sửa tên và biểu tượng | FR-CAT-04 | BR-CAT-08 | DC-CAT-08 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-CAT-038 | CAT | Cập nhật | Đổi loại bị từ chối | FR-CAT-04 | BR-CAT-08 | DC-CAT-08 | — | RSK-CAT-01 | P2 | I | FUN |
 | COND-CAT-039 | CAT | Ngừng danh mục | Ngừng danh mục giữ giao dịch lịch sử | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | NFR-REL-04 | RSK-CAT-03 | P2 | I | FUN |
-| COND-CAT-040 | CAT | Ngừng danh mục | Danh mục ngừng không dùng cho giao dịch mới | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | NFR-REL-04 | RSK-CAT-03 | P2 | I | FUN |
-| COND-CAT-041 | CAT | Ngừng danh mục | Danh mục sai loại không dùng cho giao dịch | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | NFR-REL-04 | RSK-CAT-03 | P2 | I | FUN |
-| COND-CAT-042 | CAT | Tra cứu | Danh sách hiển thị đúng cấu trúc cây danh mục nhiều cấp | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-CAT-02 | P2 | I | FUN |
-| COND-CAT-043 | CAT | Tra cứu | Chi tiết đúng cha và loại | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-CAT-02 | P2 | I | FUN |
-| COND-CAT-044 | CAT | Tra cứu | Không trả danh mục người khác | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-CAT-02 | P2 | I | FUN |
+| COND-CAT-040 | CAT | Ngừng danh mục | Danh mục ngừng không dùng cho giao dịch mới | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | NFR-REL-04 | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-041 | CAT | Ngừng danh mục | Danh mục sai loại không dùng cho giao dịch | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | NFR-REL-04 | RSK-CAT-01 | P2 | I | FUN |
+| COND-CAT-042 | CAT | Tra cứu | Danh sách hiển thị đúng cấu trúc cây danh mục nhiều cấp | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-CAT-02 | P3 | I | FUN |
+| COND-CAT-043 | CAT | Tra cứu | Chi tiết đúng cha và loại | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-CAT-02 | P3 | I | FUN |
+| COND-CAT-044 | CAT | Tra cứu | Không trả danh mục người khác | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-SEC-01 | P1 | I | FUN |
 | COND-CAT-045 | CAT | Kiểm tra page | page: bỏ trống — chấp nhận | FR-CAT-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-CAT-046 | CAT | Kiểm tra page | page: 1 — chấp nhận | FR-CAT-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-CAT-047 | CAT | Kiểm tra page | page: 0 — từ chối, không đổi dữ liệu | FR-CAT-06 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
@@ -242,8 +242,8 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-CAT-057 | CAT | Kiểm tra per_page | per_page: 101 — từ chối, không đổi dữ liệu | FR-CAT-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-CAT-058 | CAT | Kiểm tra per_page | per_page: 1.5 — từ chối, không đổi dữ liệu | FR-CAT-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-CAT-059 | CAT | Kiểm tra per_page | per_page: abc — từ chối, không đổi dữ liệu | FR-CAT-06 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
-| COND-CAT-060 | CAT | Phân trang | Trang kế tiếp không trùng bản ghi | FR-CAT-06 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
-| COND-CAT-061 | CAT | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-CAT-06 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-CAT-060 | CAT | Phân trang | Trang kế tiếp không trùng bản ghi | FR-CAT-06 | — | DC-COM-04, DC-COM-05 | — | RSK-CAT-02 | P3 | I | FUN |
+| COND-CAT-061 | CAT | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-CAT-06 | — | DC-COM-04, DC-COM-05 | — | RSK-CAT-02 | P3 | I | FUN |
 | COND-CAT-062 | CAT | Trường hệ thống | Tạo đối tượng với user_id do client tự gán bị từ chối, không đổi dữ liệu | FR-CAT-02 | — | DC-COM-02 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
 | COND-CAT-063 | CAT | Trường hệ thống | Tạo đối tượng với status do client tự gán bị từ chối, không đổi dữ liệu | FR-CAT-02 | — | DC-COM-06 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
 | COND-CAT-064 | CAT | Trường hệ thống | Tạo đối tượng với category_id do client tự gán bị từ chối, không đổi dữ liệu | FR-CAT-02 | — | DC-COM-03 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
@@ -425,33 +425,33 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-REC-001 | REC | Kiểm tra Tên lịch | Tên lịch: 1 ký tự — chấp nhận | FR-REC-01 | — | DC-REC-01 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-002 | REC | Kiểm tra Tên lịch | Tên lịch: 100 ký tự — chấp nhận | FR-REC-01 | — | DC-REC-01 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-003 | REC | Kiểm tra Tên lịch | Tên lịch: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-01 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-004 | REC | Kiểm tra Tên lịch | Tên lịch: rỗng — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-01 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-005 | REC | Kiểm tra Tên lịch | Tên lịch: 101 ký tự — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-01 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-006 | REC | Kiểm tra Loại lịch | Loại lịch: INCOME — chấp nhận | FR-REC-01 | BR-REC-03 | DC-REC-02 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-007 | REC | Kiểm tra Loại lịch | Loại lịch: EXPENSE — chấp nhận | FR-REC-01 | BR-REC-03 | DC-REC-02 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-008 | REC | Kiểm tra Loại lịch | Loại lịch: TRANSFER — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-03 | DC-REC-02 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-009 | REC | Kiểm tra Loại lịch | Loại lịch: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-03 | DC-REC-02 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-010 | REC | Kiểm tra Số tiền | Số tiền: 0.01 — chấp nhận | FR-REC-01 | — | DC-REC-03 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-011 | REC | Kiểm tra Số tiền | Số tiền: 9999999999999.99 — chấp nhận | FR-REC-01 | — | DC-REC-03 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-012 | REC | Kiểm tra Số tiền | Số tiền: 0 — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-013 | REC | Kiểm tra Số tiền | Số tiền: -1 — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-014 | REC | Kiểm tra Số tiền | Số tiền: 0.001 — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-015 | REC | Kiểm tra Số tiền | Số tiền: 10000000000000 — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-016 | REC | Kiểm tra Số tiền | Số tiền: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-017 | REC | Kiểm tra Nguồn | Nguồn: hợp lệ — chấp nhận | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-018 | REC | Kiểm tra Nguồn | Nguồn: 0 — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-019 | REC | Kiểm tra Nguồn | Nguồn: khác chủ — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-020 | REC | Kiểm tra Nguồn | Nguồn: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-021 | REC | Kiểm tra Nguồn | Nguồn: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-022 | REC | Kiểm tra Danh mục | Danh mục: đúng chủ và loại — chấp nhận | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-023 | REC | Kiểm tra Danh mục | Danh mục: 0 — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-024 | REC | Kiểm tra Danh mục | Danh mục: khác chủ — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-025 | REC | Kiểm tra Danh mục | Danh mục: sai loại — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-026 | REC | Kiểm tra Danh mục | Danh mục: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-027 | REC | Kiểm tra Danh mục | Danh mục: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-001 | REC | Kiểm tra Tên lịch | Tên lịch: 1 ký tự — chấp nhận | FR-REC-01 | — | DC-REC-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-002 | REC | Kiểm tra Tên lịch | Tên lịch: 100 ký tự — chấp nhận | FR-REC-01 | — | DC-REC-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-003 | REC | Kiểm tra Tên lịch | Tên lịch: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-004 | REC | Kiểm tra Tên lịch | Tên lịch: rỗng — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-005 | REC | Kiểm tra Tên lịch | Tên lịch: 101 ký tự — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-006 | REC | Kiểm tra Loại lịch | Loại lịch: INCOME — chấp nhận | FR-REC-01 | BR-REC-03 | DC-REC-02 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-REC-007 | REC | Kiểm tra Loại lịch | Loại lịch: EXPENSE — chấp nhận | FR-REC-01 | BR-REC-03 | DC-REC-02 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-REC-008 | REC | Kiểm tra Loại lịch | Loại lịch: TRANSFER — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-03 | DC-REC-02 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-REC-009 | REC | Kiểm tra Loại lịch | Loại lịch: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-03 | DC-REC-02 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-REC-010 | REC | Kiểm tra Số tiền | Số tiền: 0.01 — chấp nhận | FR-REC-01 | — | DC-REC-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-REC-011 | REC | Kiểm tra Số tiền | Số tiền: 9999999999999.99 — chấp nhận | FR-REC-01 | — | DC-REC-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-REC-012 | REC | Kiểm tra Số tiền | Số tiền: 0 — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-REC-013 | REC | Kiểm tra Số tiền | Số tiền: -1 — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-REC-014 | REC | Kiểm tra Số tiền | Số tiền: 0.001 — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-REC-015 | REC | Kiểm tra Số tiền | Số tiền: 10000000000000 — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-REC-016 | REC | Kiểm tra Số tiền | Số tiền: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | — | DC-REC-03 | — | RSK-TXN-01 | P1 | I | FUN |
+| COND-REC-017 | REC | Kiểm tra Nguồn | Nguồn: hợp lệ — chấp nhận | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-018 | REC | Kiểm tra Nguồn | Nguồn: 0 — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-019 | REC | Kiểm tra Nguồn | Nguồn: khác chủ — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-SEC-01 | P1 | I | FUN |
+| COND-REC-020 | REC | Kiểm tra Nguồn | Nguồn: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-ACC-03 | P2 | I | FUN |
+| COND-REC-021 | REC | Kiểm tra Nguồn | Nguồn: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-04 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-022 | REC | Kiểm tra Danh mục | Danh mục: đúng chủ và loại — chấp nhận | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-REC-023 | REC | Kiểm tra Danh mục | Danh mục: 0 — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-024 | REC | Kiểm tra Danh mục | Danh mục: khác chủ — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-SEC-01 | P1 | I | FUN |
+| COND-REC-025 | REC | Kiểm tra Danh mục | Danh mục: sai loại — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-REC-026 | REC | Kiểm tra Danh mục | Danh mục: ngừng hoạt động — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-CAT-01 | P2 | I | FUN |
+| COND-REC-027 | REC | Kiểm tra Danh mục | Danh mục: thiếu — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-04 | DC-REC-05 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-REC-028 | REC | Kiểm tra Chu kỳ | Chu kỳ: daily — chấp nhận | FR-REC-01 | BR-REC-01 | DC-REC-06 | — | RSK-REC-01 | P2 | I | FUN |
 | COND-REC-029 | REC | Kiểm tra Chu kỳ | Chu kỳ: weekly — chấp nhận | FR-REC-01 | BR-REC-01 | DC-REC-06 | — | RSK-REC-01 | P2 | I | FUN |
 | COND-REC-030 | REC | Kiểm tra Chu kỳ | Chu kỳ: monthly — chấp nhận | FR-REC-01 | BR-REC-01 | DC-REC-06 | — | RSK-REC-01 | P2 | I | FUN |
@@ -466,22 +466,22 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-REC-039 | REC | Kiểm tra Ngày kết thúc | Ngày kết thúc: sau ngày bắt đầu — chấp nhận | FR-REC-01 | BR-REC-02 | DC-REC-08 | — | RSK-REC-01 | P2 | I | FUN |
 | COND-REC-040 | REC | Kiểm tra Ngày kết thúc | Ngày kết thúc: trước ngày bắt đầu — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-02 | DC-REC-08 | — | RSK-REC-01 | P2 | I | FUN |
 | COND-REC-041 | REC | Kiểm tra Ngày kết thúc | Ngày kết thúc: sai định dạng — từ chối, không đổi dữ liệu | FR-REC-01 | BR-REC-02 | DC-REC-08 | — | RSK-REC-01 | P2 | I | FUN |
-| COND-REC-042 | REC | Sinh kỳ | Sinh kỳ ngày đúng ngày đến hạn | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
-| COND-REC-043 | REC | Sinh kỳ | Sinh kỳ tuần đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
-| COND-REC-044 | REC | Sinh kỳ | Sinh kỳ tháng đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
-| COND-REC-045 | REC | Sinh kỳ | Sinh kỳ năm đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
-| COND-REC-046 | REC | Sinh kỳ | Không sinh trước ngày bắt đầu | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
-| COND-REC-047 | REC | Sinh kỳ | Không sinh sau ngày kết thúc | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
-| COND-REC-048 | REC | Sinh kỳ | Kỳ mới pending không tạo giao dịch thực tế | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-042 | REC | Sinh kỳ | Sinh kỳ ngày đúng ngày đến hạn | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-043 | REC | Sinh kỳ | Sinh kỳ tuần đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-044 | REC | Sinh kỳ | Sinh kỳ tháng đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-045 | REC | Sinh kỳ | Sinh kỳ năm đúng chu kỳ | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-046 | REC | Sinh kỳ | Không sinh trước ngày bắt đầu | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-047 | REC | Sinh kỳ | Không sinh sau ngày kết thúc | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-048 | REC | Sinh kỳ | Kỳ mới pending không tạo giao dịch thực tế | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-03 | P2 | I | FUN |
 | COND-REC-049 | REC | Sinh kỳ | Scheduler chạy lặp không tạo trùng | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
-| COND-REC-050 | REC | Sinh kỳ | Scheduler đồng thời không tạo trùng | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-050 | REC | Sinh kỳ | Scheduler đồng thời không tạo trùng | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-02, RSK-REL-05 | P1 | I | FUN |
 | COND-REC-051 | REC | Xác nhận kỳ | Xác nhận pending tạo đúng một giao dịch | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
 | COND-REC-052 | REC | Xác nhận kỳ | Xác nhận lại không tạo trùng | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
 | COND-REC-053 | REC | Xác nhận kỳ | Xác nhận đồng thời không tạo trùng | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
-| COND-REC-054 | REC | Xác nhận kỳ | Không thay loại khi xác nhận | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
-| COND-REC-055 | REC | Xác nhận kỳ | Không thay danh mục khi xác nhận | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
-| COND-REC-056 | REC | Xác nhận kỳ | Ngày xác nhận sai bị từ chối | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
-| COND-REC-057 | REC | Xác nhận kỳ | Ghi chú không phải chuỗi bị từ chối | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-054 | REC | Xác nhận kỳ | Không thay loại khi xác nhận | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-055 | REC | Xác nhận kỳ | Không thay danh mục khi xác nhận | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-056 | REC | Xác nhận kỳ | Ngày xác nhận sai bị từ chối | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-SEC-03 | P2 | I | FUN |
+| COND-REC-057 | REC | Xác nhận kỳ | Ghi chú không phải chuỗi bị từ chối | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-SEC-03 | P2 | I | FUN |
 | COND-REC-058 | REC | Bỏ qua và mở lại | Bỏ qua pending không tạo giao dịch | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | I | FUN |
 | COND-REC-059 | REC | Bỏ qua và mở lại | Không bỏ qua kỳ đã xác nhận | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | I | FUN |
 | COND-REC-060 | REC | Bỏ qua và mở lại | Không bỏ qua kỳ đã loại trừ | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | I | FUN |
@@ -493,7 +493,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-REC-066 | REC | Sửa lịch | Đổi loại bị từ chối | FR-REC-06 | BR-REC-11, BR-REC-16 | DC-REC-12 | — | RSK-REC-04 | P2 | I | FUN |
 | COND-REC-067 | REC | Sửa lịch | Không ghi đè kỳ đã xác nhận | FR-REC-06 | BR-REC-11, BR-REC-16 | DC-REC-12 | — | RSK-REC-04 | P2 | I | FUN |
 | COND-REC-068 | REC | Tạm dừng và tiếp tục | Tạm dừng lịch đang chạy | FR-REC-07, FR-REC-08 | BR-REC-12, BR-REC-13 | — | — | RSK-REC-03 | P2 | I | FUN |
-| COND-REC-069 | REC | Tạm dừng và tiếp tục | Không sinh kỳ mới khi tạm dừng | FR-REC-07, FR-REC-08 | BR-REC-12, BR-REC-13 | — | — | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-069 | REC | Tạm dừng và tiếp tục | Không sinh kỳ mới khi tạm dừng | FR-REC-07, FR-REC-08 | BR-REC-12, BR-REC-13 | — | — | RSK-REC-01 | P2 | I | FUN |
 | COND-REC-070 | REC | Tạm dừng và tiếp tục | Tiếp tục lịch tạm dừng | FR-REC-07, FR-REC-08 | BR-REC-12, BR-REC-13 | — | — | RSK-REC-03 | P2 | I | FUN |
 | COND-REC-071 | REC | Tạm dừng và tiếp tục | Không tạm dừng lịch hoàn thành | FR-REC-07, FR-REC-08 | BR-REC-12, BR-REC-13 | — | — | RSK-REC-03 | P2 | I | FUN |
 | COND-REC-072 | REC | Tạm dừng và tiếp tục | Không tiếp tục lịch hoàn thành | FR-REC-07, FR-REC-08 | BR-REC-12, BR-REC-13 | — | — | RSK-REC-03 | P2 | I | FUN |
@@ -503,7 +503,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-REC-076 | REC | Tra cứu | Không đọc lịch người khác | FR-REC-09, FR-REC-10, FR-REC-11 | BR-REC-04 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
 | COND-REC-077 | REC | Tra cứu | Không đọc kỳ người khác | FR-REC-09, FR-REC-10, FR-REC-11 | BR-REC-04 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
 | COND-REC-078 | REC | Hủy giao dịch liên kết | Hủy giao dịch thực tế đưa kỳ về pending | FR-REC-03 | BR-REC-14 | — | — | RSK-REC-03 | P2 | I | FUN |
-| COND-REC-079 | REC | Hủy giao dịch liên kết | Xác nhận lại kỳ sau hủy không có hai giao dịch hiệu lực | FR-REC-03 | BR-REC-14 | — | — | RSK-REC-03 | P2 | I | FUN |
+| COND-REC-079 | REC | Hủy giao dịch liên kết | Xác nhận lại kỳ sau hủy không có hai giao dịch hiệu lực | FR-REC-03 | BR-REC-14 | — | — | RSK-REC-02 | P1 | I | FUN |
 | COND-REC-080 | REC | Dự báo | Dự báo thu riêng chi | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
 | COND-REC-081 | REC | Dự báo | Kỳ chưa xác nhận không tính vào thực tế | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
 | COND-REC-082 | REC | Dự báo | Dự báo không cộng trùng kỳ đã xác nhận hoặc kỳ đã materialize | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
@@ -552,35 +552,35 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-REC-125 | REC | Xác thực API | Không token bị từ chối | FR-REC-09 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-REC-126 | REC | Xác thực API | Token không hợp lệ bị từ chối | FR-REC-09 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-REC-127 | REC | Xác thực API | Token thu hồi bị từ chối | FR-REC-09 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
-| COND-REC-128 | REC | Sinh kỳ | Kỳ tháng thiếu ngày gốc dùng cuối tháng và kỳ sau giữ ngày gốc | FR-REC-02 | BR-REC-01 | — | — | RSK-REC-02 | P2 | I | FUN |
-| COND-REC-129 | REC | Sinh kỳ | Kỳ năm ngày nhuận dùng cuối tháng Hai năm thường và trở lại ngày gốc năm nhuận | FR-REC-02 | BR-REC-01 | — | — | RSK-REC-02 | P2 | I | FUN |
-| COND-REC-130 | REC | Sinh kỳ | Scheduler chạy trễ tạo bù kỳ đến hạn còn thiếu không trùng | FR-REC-02 | BR-REC-17 | — | — | RSK-REC-02 | P1 | I | FUN |
-| COND-REC-131 | REC | Tạm dừng | Tạm dừng giữ kỳ đến hạn và quá hạn | FR-REC-07 | BR-REC-12 | — | — | RSK-REC-03 | P1 | I | FUN |
-| COND-REC-132 | REC | Tạm dừng | Tạm dừng chuyển kỳ PENDING sau hôm nay sang SUPPRESSED | FR-REC-07 | BR-REC-12 | — | — | RSK-REC-03 | P1 | I | FUN |
-| COND-REC-133 | REC | Tiếp tục | Tiếp tục không tạo bù kỳ trong khoảng tạm dừng | FR-REC-08 | BR-REC-13 | — | — | RSK-REC-03 | P1 | I | FUN |
-| COND-REC-134 | REC | Sửa lịch | Sửa lịch giữ snapshot kỳ đến hạn và quá hạn | FR-REC-06 | BR-REC-11 | — | — | RSK-REC-04 | P1 | I | FUN |
+| COND-REC-128 | REC | Sinh kỳ | Kỳ tháng thiếu ngày gốc dùng cuối tháng và kỳ sau giữ ngày gốc | FR-REC-02 | BR-REC-01 | — | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-129 | REC | Sinh kỳ | Kỳ năm ngày nhuận dùng cuối tháng Hai năm thường và trở lại ngày gốc năm nhuận | FR-REC-02 | BR-REC-01 | — | — | RSK-REC-01 | P2 | I | FUN |
+| COND-REC-130 | REC | Sinh kỳ | Scheduler chạy trễ tạo bù kỳ đến hạn còn thiếu không trùng | FR-REC-02 | BR-REC-17 | — | — | RSK-REC-01, RSK-REC-02, RSK-REL-05 | P1 | I | FUN |
+| COND-REC-131 | REC | Tạm dừng | Tạm dừng giữ kỳ đến hạn và quá hạn | FR-REC-07 | BR-REC-12 | — | — | RSK-REC-01, RSK-REC-03 | P2 | I | FUN |
+| COND-REC-132 | REC | Tạm dừng | Tạm dừng chuyển kỳ PENDING sau hôm nay sang SUPPRESSED | FR-REC-07 | BR-REC-12 | — | — | RSK-REC-01, RSK-REC-03 | P2 | I | FUN |
+| COND-REC-133 | REC | Tiếp tục | Tiếp tục không tạo bù kỳ trong khoảng tạm dừng | FR-REC-08 | BR-REC-13 | — | — | RSK-REC-01, RSK-REC-03 | P2 | I | FUN |
+| COND-REC-134 | REC | Sửa lịch | Sửa lịch giữ snapshot kỳ đến hạn và quá hạn | FR-REC-06 | BR-REC-11 | — | — | RSK-REC-04 | P2 | I | FUN |
 | COND-REC-135 | REC | Xác nhận | Xác nhận lại với dữ liệu khác bị từ chối | FR-REC-03 | BR-REC-08 | — | — | RSK-REC-02 | P1 | I | FUN |
-| COND-REC-136 | REC | Xác nhận | Xác nhận thiếu số dư bị từ chối, kỳ vẫn PENDING và không tạo giao dịch | FR-REC-03 | BR-REC-07, BR-TXN-25 | — | — | RSK-REC-02 | P1 | I | FUN |
+| COND-REC-136 | REC | Xác nhận | Xác nhận thiếu số dư bị từ chối, kỳ vẫn PENDING và không tạo giao dịch | FR-REC-03 | BR-REC-07, BR-TXN-25 | — | — | RSK-TXN-03, RSK-REC-03 | P1 | I | FUN |
 | COND-REC-137 | REC | Dự báo | Dự báo loại kỳ SKIPPED | FR-REC-12 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
-| COND-REC-138 | REC | Dự báo | Cảnh báo thiếu hụt dự kiến không ngăn giao dịch thực tế hợp lệ | FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P1 | I | FUN |
+| COND-REC-138 | REC | Dự báo | Cảnh báo thiếu hụt dự kiến không ngăn giao dịch thực tế hợp lệ | FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
 | COND-REC-139 | REC | Dự báo | Cùng ngày xử lý giao dịch thực tế tương lai trước, rồi thu dự kiến trước chi dự kiến | FR-REC-12 | BR-REC-18 | — | — | RSK-REC-05 | P2 | I | FUN |
 
 ### BUD
 
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| COND-BUD-001 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: 1 ký tự — chấp nhận | FR-BUD-01 | — | DC-BUD-01 | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-002 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: 100 ký tự — chấp nhận | FR-BUD-01 | — | DC-BUD-01 | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-003 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: thiếu — từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-BUD-01 | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-004 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: rỗng — từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-BUD-01 | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-005 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: 101 ký tự — từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-BUD-01 | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-006 | BUD | Kiểm tra Hạn mức | Hạn mức: 0.01 — chấp nhận | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-007 | BUD | Kiểm tra Hạn mức | Hạn mức: 9999999999999.99 — chấp nhận | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-008 | BUD | Kiểm tra Hạn mức | Hạn mức: 0 — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-009 | BUD | Kiểm tra Hạn mức | Hạn mức: -1 — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-010 | BUD | Kiểm tra Hạn mức | Hạn mức: 0.001 — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-011 | BUD | Kiểm tra Hạn mức | Hạn mức: 10000000000000 — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-012 | BUD | Kiểm tra Hạn mức | Hạn mức: thiếu — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-001 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: 1 ký tự — chấp nhận | FR-BUD-01 | — | DC-BUD-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-002 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: 100 ký tự — chấp nhận | FR-BUD-01 | — | DC-BUD-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-003 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: thiếu — từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-BUD-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-004 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: rỗng — từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-BUD-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-005 | BUD | Kiểm tra Tên ngân sách | Tên ngân sách: 101 ký tự — từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-BUD-01 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-006 | BUD | Kiểm tra Hạn mức | Hạn mức: 0.01 — chấp nhận | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-007 | BUD | Kiểm tra Hạn mức | Hạn mức: 9999999999999.99 — chấp nhận | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-008 | BUD | Kiểm tra Hạn mức | Hạn mức: 0 — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-009 | BUD | Kiểm tra Hạn mức | Hạn mức: -1 — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-010 | BUD | Kiểm tra Hạn mức | Hạn mức: 0.001 — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-011 | BUD | Kiểm tra Hạn mức | Hạn mức: 10000000000000 — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-012 | BUD | Kiểm tra Hạn mức | Hạn mức: thiếu — từ chối, không đổi dữ liệu | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | — | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-013 | BUD | Kiểm tra Ngày bắt đầu | Ngày bắt đầu: ngày hợp lệ — chấp nhận | FR-BUD-01 | — | DC-BUD-03 | — | RSK-BUD-05 | P2 | I | FUN |
 | COND-BUD-014 | BUD | Kiểm tra Ngày bắt đầu | Ngày bắt đầu: thiếu — từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-BUD-03 | — | RSK-BUD-05 | P2 | I | FUN |
 | COND-BUD-015 | BUD | Kiểm tra Ngày bắt đầu | Ngày bắt đầu: sai định dạng — từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-BUD-03 | — | RSK-BUD-05 | P2 | I | FUN |
@@ -599,7 +599,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-BUD-028 | BUD | Chồng kỳ | Kỳ người khác không gây xung đột | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
 | COND-BUD-029 | BUD | Chồng kỳ | Kỳ inactive không gây xung đột | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
 | COND-BUD-030 | BUD | Chồng kỳ | Cập nhật không tự xung đột | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-031 | BUD | Chồng kỳ | Hai tạo đồng thời không chồng kỳ | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-031 | BUD | Chồng kỳ | Hai tạo đồng thời không chồng kỳ | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05, RSK-REL-04 | P1 | I | FUN |
 | COND-BUD-032 | BUD | Kiểm tra Ngưỡng cảnh báo | Ngưỡng cảnh báo: 0 — chấp nhận | FR-BUD-01, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
 | COND-BUD-033 | BUD | Kiểm tra Ngưỡng cảnh báo | Ngưỡng cảnh báo: 80 — chấp nhận | FR-BUD-01, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
 | COND-BUD-034 | BUD | Kiểm tra Ngưỡng cảnh báo | Ngưỡng cảnh báo: 100 — chấp nhận | FR-BUD-01, FR-BUD-10 | — | DC-BUD-05 | — | RSK-BUD-04 | P3 | I | FUN |
@@ -622,7 +622,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-BUD-051 | BUD | Chi thực tế | Chi hủy bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-052 | BUD | Chi thực tế | Kỳ định kỳ pending bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-053 | BUD | Chi thực tế | Kỳ xác nhận có hiệu lực tính một lần | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
-| COND-BUD-054 | BUD | Chi thực tế | Chi người khác bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-054 | BUD | Chi thực tế | Chi người khác bị loại | FR-BUD-06 | BR-BUD-04, BR-BUD-05 | — | — | RSK-BUD-01, RSK-SEC-01 | P1 | I | FUN |
 | COND-BUD-055 | BUD | Mức sử dụng | Không chi thì còn toàn hạn mức và tỷ lệ 0 | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-056 | BUD | Mức sử dụng | Chi dưới hạn mức | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-057 | BUD | Mức sử dụng | Chi bằng hạn mức | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | I | FUN |
@@ -635,7 +635,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-BUD-064 | BUD | Cập nhật chi | Chuyển ngày chi vào kỳ | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-065 | BUD | Cập nhật chi | Hủy chi cập nhật mức sử dụng | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-066 | BUD | Cập nhật chi | Chi tương lai đến hạn được tính | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
-| COND-BUD-067 | BUD | Cập nhật chi | Không cho tự gán spent_amount | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-067 | BUD | Cập nhật chi | Không cho tự gán spent_amount | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01, RSK-SEC-03 | P2 | I | FUN |
 | COND-BUD-068 | BUD | Cảnh báo | Dưới ngưỡng không cảnh báo | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
 | COND-BUD-069 | BUD | Cảnh báo | Bằng ngưỡng cảnh báo | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
 | COND-BUD-070 | BUD | Cảnh báo | Trên ngưỡng cảnh báo | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | I | FUN |
@@ -678,15 +678,15 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-BUD-107 | BUD | Mất cân đối | Không có điều kiện mất cân đối | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
 | COND-BUD-108 | BUD | Mất cân đối | Nhiều cảnh báo đồng thời | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | I | FUN |
 | COND-BUD-109 | BUD | Tra cứu | Danh sách đúng chủ | FR-BUD-07, FR-BUD-08 | — | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
-| COND-BUD-110 | BUD | Tra cứu | Chi tiết đúng ngân sách | FR-BUD-07, FR-BUD-08 | — | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
+| COND-BUD-110 | BUD | Tra cứu | Chi tiết đúng ngân sách | FR-BUD-07, FR-BUD-08 | — | — | NFR-SEC-02 | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-111 | BUD | Tra cứu | Không đọc ngân sách người khác | FR-BUD-07, FR-BUD-08 | — | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | FUN |
-| COND-BUD-112 | BUD | Sửa ngân sách | Sửa tên | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-113 | BUD | Sửa ngân sách | Sửa hạn mức hợp lệ | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-112 | BUD | Sửa ngân sách | Sửa tên | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-113 | BUD | Sửa ngân sách | Sửa hạn mức hợp lệ | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-114 | BUD | Sửa ngân sách | Sửa kỳ hợp lệ | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P2 | I | FUN |
 | COND-BUD-115 | BUD | Sửa ngân sách | Sửa trạng thái ACTIVE hoặc INACTIVE | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-116 | BUD | Sửa ngân sách | Trạng thái ngoài enum bị từ chối | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P2 | I | FUN |
-| COND-BUD-117 | BUD | Ngừng ngân sách | Ngừng ngân sách giữ giao dịch | FR-BUD-11 | BR-BUD-14 | — | NFR-REL-04 | RSK-BUD-01 | P2 | I | FUN |
-| COND-BUD-118 | BUD | Ngừng ngân sách | Ngừng ngân sách không đổi số dư | FR-BUD-11 | BR-BUD-14 | — | NFR-REL-04 | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-116 | BUD | Sửa ngân sách | Trạng thái ngoài enum bị từ chối | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-117 | BUD | Ngừng ngân sách | Ngừng ngân sách giữ giao dịch | FR-BUD-11 | BR-BUD-14 | — | NFR-REL-04 | RSK-REL-01 | P1 | I | FUN |
+| COND-BUD-118 | BUD | Ngừng ngân sách | Ngừng ngân sách không đổi số dư | FR-BUD-11 | BR-BUD-14 | — | NFR-REL-04 | RSK-ACC-01 | P1 | I | FUN |
 | COND-BUD-119 | BUD | Kiểm tra page | page: bỏ trống — chấp nhận | FR-BUD-07 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-BUD-120 | BUD | Kiểm tra page | page: 1 — chấp nhận | FR-BUD-07 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-BUD-121 | BUD | Kiểm tra page | page: 0 — từ chối, không đổi dữ liệu | FR-BUD-07 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
@@ -702,23 +702,23 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-BUD-131 | BUD | Kiểm tra per_page | per_page: 101 — từ chối, không đổi dữ liệu | FR-BUD-07 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-BUD-132 | BUD | Kiểm tra per_page | per_page: 1.5 — từ chối, không đổi dữ liệu | FR-BUD-07 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-BUD-133 | BUD | Kiểm tra per_page | per_page: abc — từ chối, không đổi dữ liệu | FR-BUD-07 | — | DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
-| COND-BUD-134 | BUD | Phân trang | Trang kế tiếp không trùng bản ghi | FR-BUD-07 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
-| COND-BUD-135 | BUD | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-BUD-07 | — | DC-COM-04, DC-COM-05 | — | RSK-SEC-03 | P2 | I | FUN |
+| COND-BUD-134 | BUD | Phân trang | Trang kế tiếp không trùng bản ghi | FR-BUD-07 | — | DC-COM-04, DC-COM-05 | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-135 | BUD | Phân trang | Trang vượt cuối không trả bản ghi sai | FR-BUD-07 | — | DC-COM-04, DC-COM-05 | — | RSK-BUD-01 | P2 | I | FUN |
 | COND-BUD-136 | BUD | Trường hệ thống | Tạo đối tượng với user_id do client tự gán bị từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-COM-02 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
 | COND-BUD-137 | BUD | Trường hệ thống | Tạo đối tượng với status do client tự gán bị từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-COM-06 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
 | COND-BUD-138 | BUD | Trường hệ thống | Tạo đối tượng với budget_id do client tự gán bị từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-COM-03 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
-| COND-BUD-139 | BUD | Trường hệ thống | Tạo đối tượng với spent_amount do client tự gán bị từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-COM-07 | NFR-SEC-06 | RSK-SEC-03 | P2 | I | SEC |
+| COND-BUD-139 | BUD | Trường hệ thống | Tạo đối tượng với spent_amount do client tự gán bị từ chối, không đổi dữ liệu | FR-BUD-01 | — | DC-COM-07 | NFR-SEC-06 | RSK-BUD-01, RSK-SEC-03 | P2 | I | SEC |
 | COND-BUD-140 | BUD | Xác thực API | Không token bị từ chối | FR-BUD-07 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-BUD-141 | BUD | Xác thực API | Token không hợp lệ bị từ chối | FR-BUD-07 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-BUD-142 | BUD | Xác thực API | Token thu hồi bị từ chối | FR-BUD-07 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
-| COND-BUD-143 | BUD | Chồng kỳ | Kích hoạt lại ngân sách INACTIVE có kỳ chồng lấn với ngân sách ACTIVE bị từ chối | FR-BUD-10 | BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P1 | I | FUN |
-| COND-BUD-144 | BUD | Phân bổ tiết kiệm | Đóng góp vào mục tiêu tiết kiệm làm giảm phần phân bổ còn thiếu | FR-BUD-12 | BR-BUD-16 | — | — | RSK-BUD-02 | P1 | I | FUN |
-| COND-BUD-145 | BUD | Phân bổ tiết kiệm | Giải phóng khoản đóng góp làm tăng phần phân bổ còn thiếu | FR-BUD-12 | BR-BUD-16 | — | — | RSK-BUD-02 | P1 | I | FUN |
-| COND-BUD-146 | BUD | Phân bổ tiết kiệm | Thay đổi số tiền mục tiêu làm cập nhật phân bổ ngân sách | FR-BUD-12 | BR-BUD-16 | — | — | RSK-BUD-02 | P1 | I | FUN |
-| COND-BUD-147 | BUD | Snapshot | Chạy lại lệnh tạo snapshot không sinh bản ghi trùng lặp | FR-BUD-12 | BR-BUD-18 | — | — | RSK-BUD-02 | P1 | I | FUN |
+| COND-BUD-143 | BUD | Chồng kỳ | Kích hoạt lại ngân sách INACTIVE có kỳ chồng lấn với ngân sách ACTIVE bị từ chối | FR-BUD-10 | BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-144 | BUD | Phân bổ tiết kiệm | Đóng góp vào mục tiêu tiết kiệm làm giảm phần phân bổ còn thiếu | FR-BUD-12 | BR-BUD-16 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-145 | BUD | Phân bổ tiết kiệm | Giải phóng khoản đóng góp làm tăng phần phân bổ còn thiếu | FR-BUD-12 | BR-BUD-16 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-146 | BUD | Phân bổ tiết kiệm | Thay đổi số tiền mục tiêu làm cập nhật phân bổ ngân sách | FR-BUD-12 | BR-BUD-16 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-147 | BUD | Snapshot | Chạy lại lệnh tạo snapshot không sinh bản ghi trùng lặp | FR-BUD-12 | BR-BUD-18 | — | — | RSK-BUD-02 | P2 | I | FUN |
 | COND-BUD-148 | BUD | Phân quyền | Người dùng không được sửa ngân sách của người khác | FR-BUD-10 | — | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | SEC |
 | COND-BUD-149 | BUD | Phân quyền | Người dùng không được ngừng ngân sách của người khác | FR-BUD-11 | — | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | SEC |
-| COND-BUD-150 | BUD | Tra cứu | Ngân sách INACTIVE vẫn cho phép tra cứu thông tin tổng hợp lịch sử | FR-BUD-08, FR-BUD-11 | BR-BUD-14 | — | — | RSK-BUD-01 | P2 | I | FUN |
+| COND-BUD-150 | BUD | Tra cứu | Ngân sách INACTIVE vẫn cho phép tra cứu thông tin tổng hợp lịch sử | FR-BUD-08, FR-BUD-11 | BR-BUD-14 | — | — | RSK-BUD-01, RSK-REL-01 | P1 | I | FUN |
 
 ### SAV
 
