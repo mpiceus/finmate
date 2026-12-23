@@ -473,12 +473,23 @@ class RecurringScheduleApiTest extends TestCase
         $payload = $this->schedulePayload($account, $expense, [
             'name' => 'Tiền thuê nhà', 'amount' => '100000', 'start_date' => '2026-11-20', 'end_date' => null,
         ]);
+        $inactive = $this->account($user, '1000000.00');
+        $inactive->update(['status' => 'INACTIVE']);
+        $foreignCategory = $this->category($other, 'EXPENSE');
+        $inactiveCategory = $this->category($user, 'EXPENSE');
+        $inactiveCategory->update(['status' => 'INACTIVE']);
         if ($omit) {
             unset($payload[$field]);
         } else {
             $payload[$field] = match ($value) {
                 '@A1' => $account->account_id,
                 '@B1' => $foreign->account_id,
+                '@inactiveAccount' => $inactive->account_id,
+                '@expense' => $expense->category_id,
+                '@foreignCategory' => $foreignCategory->category_id,
+                '@income' => $income->category_id,
+                '@inactiveCategory' => $inactiveCategory->category_id,
+                '@B' => $other->user_id,
                 default => $value,
             };
         }
@@ -487,7 +498,7 @@ class RecurringScheduleApiTest extends TestCase
         }
 
         $snapshot = static fn (string $table) => DB::table($table)->orderByRaw('1')->get()->toArray();
-        $tables = ['recurring_schedules', 'recurring_occurrences', 'transactions', 'accounts'];
+        $tables = ['recurring_schedules', 'recurring_occurrences', 'transactions', 'accounts', 'categories'];
         $before = [];
         foreach ($tables as $table) {
             $before[$table] = $snapshot($table);
@@ -509,14 +520,24 @@ class RecurringScheduleApiTest extends TestCase
             $this->assertDatabaseHas('recurring_schedules', ['schedule_id' => $id, ...$payload]);
             $this->assertEquals($before['transactions'], $snapshot('transactions'));
             $this->assertEquals($before['accounts'], $snapshot('accounts'));
+            $this->assertEquals($before['categories'], $snapshot('categories'));
             $this->assertEquals($before['recurring_schedules'], DB::table('recurring_schedules')->where('schedule_id', '!=', $id)->orderByRaw('1')->get()->toArray());
             $this->assertEquals($before['recurring_occurrences'], DB::table('recurring_occurrences')->where('schedule_id', '!=', $id)->orderByRaw('1')->get()->toArray());
             $dates = [];
             foreach (RecurringOccurrence::query()->where('schedule_id', $id)->get() as $occurrence) {
                 $this->assertSame('PENDING', $occurrence->status);
                 $date = CarbonImmutable::parse($occurrence->occurrence_date);
-                $this->assertSame(20, $date->day);
-                $this->assertGreaterThanOrEqual('2026-11-20', $date->toDateString());
+                $anchor = CarbonImmutable::parse($payload['start_date'])->startOfDay();
+                $this->assertGreaterThanOrEqual($anchor->toDateString(), $date->toDateString());
+                $this->assertTrue(match ($payload['frequency']) {
+                    'DAILY' => true,
+                    'WEEKLY' => $date->dayOfWeek === $anchor->dayOfWeek,
+                    'MONTHLY' => $date->day === $anchor->day,
+                    'YEARLY' => $date->format('m-d') === $anchor->format('m-d'),
+                });
+                if (! empty($payload['end_date'])) {
+                    $this->assertLessThanOrEqual($payload['end_date'], $date->toDateString());
+                }
                 $dates[] = $date->toDateString();
             }
             $this->assertSame(count($dates), count(array_unique($dates)));
@@ -546,6 +567,33 @@ class RecurringScheduleApiTest extends TestCase
             'TC-IT-REC-037' => ['account_id', '@A1', false, true],
             'TC-IT-REC-038' => ['account_id', 0, false, false],
             'TC-IT-REC-039' => ['account_id', '@B1', false, false],
+            'TC-IT-REC-040' => ['account_id', '@inactiveAccount', false, false],
+            'TC-IT-REC-041' => ['account_id', null, true, false],
+            'TC-IT-REC-049' => ['category_id', '@expense', false, true],
+            'TC-IT-REC-050' => ['category_id', 0, false, false],
+            'TC-IT-REC-051' => ['category_id', '@foreignCategory', false, false],
+            'TC-IT-REC-052' => ['category_id', '@income', false, false],
+            'TC-IT-REC-053' => ['category_id', '@inactiveCategory', false, false],
+            'TC-IT-REC-054' => ['category_id', null, true, false],
+            'TC-IT-REC-062' => ['frequency', 'DAILY', false, true],
+            'TC-IT-REC-063' => ['frequency', 'WEEKLY', false, true],
+            'TC-IT-REC-064' => ['frequency', 'MONTHLY', false, true],
+            'TC-IT-REC-065' => ['frequency', 'YEARLY', false, true],
+            'TC-IT-REC-066' => ['frequency', 'HOURLY', false, false],
+            'TC-IT-REC-067' => ['frequency', null, true, false],
+            'TC-IT-REC-072' => ['start_date', '2026-11-20', false, true],
+            'TC-IT-REC-073' => ['start_date', null, true, false],
+            'TC-IT-REC-074' => ['start_date', 'abc', false, false],
+            'TC-IT-REC-082' => ['end_date', null, true, true],
+            'TC-IT-REC-084' => ['end_date', '2026-11-20', false, true],
+            'TC-IT-REC-085' => ['end_date', '2026-11-21', false, true],
+            'TC-IT-REC-086' => ['end_date', '2026-11-19', false, false],
+            'TC-IT-REC-087' => ['end_date', 'abc', false, false],
+            'TC-IT-REC-091' => ['status', 'PAUSED', false, false],
+            'TC-IT-REC-092' => ['next_occurrence', '2026-11-25', false, false],
+            'TC-IT-REC-093' => ['revision', 99, false, false],
+            'TC-IT-REC-094' => ['schedule_id', 999999, false, false],
+            'TC-IT-REC-095' => ['user_id', '@B', false, false],
         ];
     }
 
