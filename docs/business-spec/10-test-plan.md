@@ -383,3 +383,16 @@ New → Open → In Progress → Fixed → Retest → Closed. Người kiểm th
 ### Lưu ý kiểm thử độ tin cậy
 
 Giao dịch thường chưa thấy cơ chế idempotency key trong đường xử lý đã rà soát; mất response sau commit và gửi lại có nguy cơ tạo trùng. Giữ yêu cầu REL-05, xác minh bằng kiểm thử trên môi trường riêng. Script sao lưu migration không chứng minh khả năng khôi phục định kỳ; RPO/RTO chưa được đặc tả.
+
+
+### Danh mục yêu cầu loại trừ khỏi kiểm thử phiên bản hiện tại
+
+| Mã | Lý do |
+|---|---|
+| FR-AUT-03, FR-AUT-04, FR-AUT-07, FR-AUT-08 | Xác thực Facebook và Apple ID: chức năng bổ sung chưa triển khai. |
+| FR-ACC-09, FR-ACC-10, FR-TXN-18, FR-TXN-19, FR-TXN-20 | Kết nối và đồng bộ ngân hàng: chức năng mở rộng chưa triển khai. |
+| FR-BUD-02 | Ngân sách theo danh mục: chức năng bổ sung chưa triển khai. |
+| FR-RPT-07 | Biến động số dư theo thời gian: chức năng bổ sung chưa triển khai. |
+| BR-ACC-13, BR-TXN-21, BR-TXN-22 | Quy tắc thuộc chức năng đồng bộ ngân hàng ngoài phạm vi. |
+
+AI vẫn thuộc phạm vi đặc tả; thiết kế chi tiết và thực thi AI được tạm hoãn.
