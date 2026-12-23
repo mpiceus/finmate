@@ -376,14 +376,14 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-TXN-119 | TXN | AI trích xuất | Trích xuất nội dung | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
 | COND-TXN-120 | TXN | AI trích xuất | Đề xuất danh mục đúng chủ đúng loại đang hoạt động | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
 | COND-TXN-121 | TXN | AI trích xuất | Không đề xuất danh mục người khác | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
-| COND-TXN-122 | TXN | AI trích xuất | Ảnh thiếu căn cứ không tự tạo giao dịch | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
-| COND-TXN-123 | TXN | AI trích xuất | Lỗi AI không thay đổi dữ liệu | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07 | P2 | I | FUN |
-| COND-TXN-124 | TXN | Xác nhận AI | Xem đề xuất trước ghi nhận | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
+| COND-TXN-122 | TXN | AI trích xuất | Ảnh thiếu căn cứ không tự tạo giao dịch | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07, RSK-TXN-09 | P2 | I | FUN |
+| COND-TXN-123 | TXN | AI trích xuất | Lỗi AI không thay đổi dữ liệu | FR-TXN-07, FR-TXN-08 | BR-TXN-18, BR-TXN-19 | — | NFR-USA-04 | RSK-TXN-07, RSK-TXN-09 | P2 | I | FUN |
+| COND-TXN-124 | TXN | Xác nhận AI | Xem đề xuất trước ghi nhận | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08, RSK-TXN-09 | P2 | S | FUN |
 | COND-TXN-125 | TXN | Xác nhận AI | Sửa số tiền đề xuất | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
 | COND-TXN-126 | TXN | Xác nhận AI | Sửa ngày đề xuất | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
 | COND-TXN-127 | TXN | Xác nhận AI | Sửa danh mục đề xuất | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
-| COND-TXN-128 | TXN | Xác nhận AI | Hủy đề xuất không tạo giao dịch | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
-| COND-TXN-129 | TXN | Xác nhận AI | Xác nhận hợp lệ tạo giao dịch | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08 | P2 | S | FUN |
+| COND-TXN-128 | TXN | Xác nhận AI | Hủy đề xuất không tạo giao dịch | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08, RSK-TXN-09 | P2 | S | FUN |
+| COND-TXN-129 | TXN | Xác nhận AI | Xác nhận hợp lệ tạo giao dịch | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-08, RSK-TXN-09 | P2 | S | FUN |
 | COND-TXN-130 | TXN | Kiểm tra page | page: bỏ trống — chấp nhận | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-TXN-131 | TXN | Kiểm tra page | page: 1 — chấp nhận | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
 | COND-TXN-132 | TXN | Kiểm tra page | page: 0 — từ chối, không đổi dữ liệu | FR-TXN-11 | — | DC-COM-04 | — | RSK-SEC-03 | P2 | I | FUN |
@@ -1262,3 +1262,17 @@ Mã chưa có tham chiếu (kiểm tra sơ bộ): RSK-REL-03, RSK-TXN-09.
 Loại trừ: BR-ACC-13, BR-TXN-21, BR-TXN-22, FR-ACC-09, FR-ACC-10, FR-AUT-03, FR-AUT-04, FR-AUT-07, FR-AUT-08, FR-BUD-02, FR-RPT-07, FR-TXN-18, FR-TXN-19, FR-TXN-20.
 
 **Giới hạn bản dự thảo:** chưa đối soát từng dòng với toàn bộ 838 điều kiện cũ và toàn bộ các bản duyệt trước; chưa xác nhận độ bao phủ ngữ nghĩa, tham chiếu chính xác và priority toàn bộ. Không coi đây là bản hoàn tất chính thức hoặc kết quả kiểm thử.
+
+
+### Độ bao phủ tham chiếu theo phạm vi
+
+| Loại | Tổng mã | Loại trừ | Có điều kiện |
+|---|---:|---:|---:|
+| FR | 105 | 11 | 94 |
+| BR | 148 | 3 | 145 |
+| DC | 97 | 0 | 97 |
+| NFR | 54 | 0 | 54 |
+| RSK | 69 | 0 | 69 |
+| Tổng | 473 | 14 | 459 |
+
+Độ bao phủ tham chiếu trong phạm vi: 459/459. Không đồng nghĩa với độ bao phủ test case hoặc kết quả thực thi.
