@@ -1478,7 +1478,7 @@ Tái sử dụng BudgetApiTest.php (8 methods) và BudgetGoalIntegrationTest.php
 
 ## REC — Kết quả thực thi backend (23/12/2026)
 
-Nhánh testing/backend-rec, build 6f7ba619f583fea5fac18f4732c02d21a7727c93. [Run cuối](https://github.com/mpiceus/finmate/actions/runs/51318943799), [log](https://github.com/mpiceus/finmate/actions/runs/51318943799/job/158536897594). PHPUnit: 249 lượt, 208 PASS, 4 FAIL, 37 Incomplete, 2065 assertions. 19 lượt legacy ngoài mã chính thức theo đối soát script; 230 mã có script, 12 hoãn NC-05. Bảng dưới ánh xạ theo ID trong script và danh sách FAIL/Incomplete từ log, chưa đối chiếu từng dòng JUnit. OBSERVED là characterization đã chạy, không có oracle đầy đủ; không tính PASS. Không thay đổi expected.
+Nhánh testing/backend-rec, build 6f7ba619f583fea5fac18f4732c02d21a7727c93. [Run cuối](https://github.com/mpiceus/finmate/actions/runs/51318943799), [log](https://github.com/mpiceus/finmate/actions/runs/51318943799/job/158536897594). PHPUnit: 249 lượt, 208 PASS, 4 FAIL, 37 Incomplete, 2065 assertions. 19 lượt legacy ngoài mã chính thức theo đối soát script; 230 mã có script, 12 hoãn NC-05. Bảng dưới đã đối chiếu từng testcase trong JUnit XML của artifact 17655762908: 230 ID duy nhất, 189 PASS, 4 FAIL, 37 skipped (Incomplete theo log); 19 legacy PASS. OBSERVED là characterization đã chạy, không có oracle đầy đủ; không tính PASS. Không thay đổi expected.
 
 | TC | Kết quả | Defect / ghi chú |
 |---|---|---|
@@ -1726,3 +1726,6 @@ Nhánh testing/backend-rec, build 6f7ba619f583fea5fac18f4732c02d21a7727c93. [Run
 | TC-IT-REC-635 | NOT RUN | NC-05 |
 
 TC-424 retest xác thực đúng: HTTP 200, revision 1→2, ACTIVE; chưa quy định no-op. TC-255,415,496–499,731 đã PASS sau sửa fixture/assertion. 37 characterization giữ OBSERVED theo thiết kế; không tự suy diễn contract. Bao phủ thiết kế giữ nguyên.
+
+
+REC — xác nhận cuối: [artifact JUnit/HTML/PNG](https://github.com/mpiceus/finmate/actions/runs/51318943799/artifacts/17655762908), hết hạn 22/01/2027. Đóng đợt thực thi backend, DEF-REC-001 vẫn Open; 12 NC-05 NOT RUN, 37 OBSERVED không tính PASS. Không merge sản phẩm.
