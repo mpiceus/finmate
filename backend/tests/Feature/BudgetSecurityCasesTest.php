@@ -67,7 +67,7 @@ class BudgetSecurityCasesTest extends TestCase
             $account = Account::query()->create(['user_id'=>$user->user_id,'account_name'=>'Cash','account_type'=>'REGULAR','bank_name'=>'Bank','bank_account_number'=>fake()->unique()->numerify('########'),'initial_balance'=>'10000000.00','status'=>'ACTIVE']);
             $category = Category::query()->create(['user_id'=>$user->user_id,'category_name'=>'Food','category_type'=>'EXPENSE','status'=>'ACTIVE']);
             $transaction = Transaction::query()->create(['account_id'=>$account->account_id,'category_id'=>$category->category_id,'transaction_type'=>'EXPENSE','amount'=>'2000000.00','transaction_date'=>'2026-12-10 05:00:00','status'=>'COMPLETED']);
-            $before = $transaction->getAttributes();
+            $before = $transaction->refresh()->getAttributes();
             $token = $user->createToken('test')->plainTextToken;
             $this->withToken($token)->deleteJson('/api/v1/budgets/'.$budget->budget_id)->assertNoContent();
             $this->assertSame('INACTIVE',$budget->refresh()->status);
