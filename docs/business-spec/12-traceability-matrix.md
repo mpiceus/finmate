@@ -917,4 +917,7 @@ Evidence: [log](https://github.com/mpiceus/finmate/actions/runs/51271139690/job/
 
 ## REC — Truy vết thực thi
 
-Xem bảng từng mã TC tại [kết quả REC](11-test-cases.md#rec--kết-quả-thực-thi-backend-23122026). 230/242 mã có script, 12 NOT RUN (NC-05); 189 PASS theo đối soát script/log, 37 OBSERVED, 4 FAIL (TC-IT-REC-761–764 → [DEF-REC-001](13-defect-report.md)). Chưa đối chiếu JUnit từng dòng. Không thay đổi coverage thiết kế. [Run cuối](https://github.com/mpiceus/finmate/actions/runs/51318943799).
+Xem bảng từng mã TC tại [kết quả REC](11-test-cases.md#rec--kết-quả-thực-thi-backend-23122026). 230/242 mã có script, 12 NOT RUN (NC-05); 189 PASS theo JUnit, 37 OBSERVED, 4 FAIL (TC-IT-REC-761–764 → [DEF-REC-001](13-defect-report.md)). Đã đối chiếu từng dòng JUnit: 230 ID duy nhất, không trùng; 19 legacy PASS. Không thay đổi coverage thiết kế. [Run cuối](https://github.com/mpiceus/finmate/actions/runs/51318943799).
+
+
+REC — xác nhận cuối: [artifact JUnit/HTML/PNG](https://github.com/mpiceus/finmate/actions/runs/51318943799/artifacts/17655762908), hết hạn 22/01/2027. Đóng đợt thực thi backend, DEF-REC-001 vẫn Open; 12 NC-05 NOT RUN, 37 OBSERVED không tính PASS. Không merge sản phẩm.
