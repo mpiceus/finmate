@@ -1,29 +1,29 @@
 # 2.1. Phân tích yêu cầu kiểm thử
 
-**Bản dự thảo tổng hợp để duyệt — chưa commit, chưa thực thi.**
+**Bản phân tích yêu cầu kiểm thử đã cập nhật; chưa thực thi kiểm thử.**
 
 ## 2.1.1. Căn cứ và phương pháp
 
 Căn cứ: 00-brs.md, 01-business-list.md, 02-function-list.md, 03-business-rules.md, 04-data-constraints.md, 05-requirements.md và 10-test-plan.md trên nhánh docs/business-spec; đối chiếu source feature và migration đã thực hiện trong các phiên rà soát. Phạm vi Android Flutter, REST API, Laravel, PostgreSQL, scheduler và AI ảnh chuyển khoản. Không kiểm thử UI web, iOS hoặc thao tác phá hủy production. Không loại bỏ yêu cầu chỉ vì chưa triển khai.
 
-Mã COND-[MODULE]-[NNN] đánh số trong từng nhóm. U: Unit, I: Integration, S: System; Tĩnh: đánh giá tài liệu/cấu hình. FUN: chức năng; SEC: bảo mật; PER: hiệu năng; REL: độ tin cậy; USA: khả năng sử dụng; COM: tương thích; MAI: bảo trì; AIQ: chất lượng AI. Priority theo điểm rủi ro cao nhất liên quan (P1 17–25, P2 10–16, P3 5–9, P4 1–4). Dấu — nghĩa là không có tham chiếu. Bản này cần kiểm tra lại liên kết và điểm rủi ro của AUT/ACC/CAT/TXN trước khi phê duyệt chính thức.
+Mã COND-[MODULE]-[NNN] đánh số trong từng nhóm. U: Unit, I: Integration, S: System; Tĩnh: đánh giá tài liệu/cấu hình. FUN: chức năng; SEC: bảo mật; PER: hiệu năng; REL: độ tin cậy; USA: khả năng sử dụng; COM: tương thích; MAI: bảo trì; AIQ: chất lượng AI. Priority theo điểm rủi ro cao nhất liên quan (P1 17–25, P2 10–16, P3 5–9, P4 1–4). Dấu — nghĩa là không có tham chiếu. Một điều kiện có thể có nhiều mức và loại kiểm thử.
 
 ## 2.1.2. Rà soát yêu cầu
 
-| ID | Nội dung cần làm rõ hoặc chênh lệch | Hướng xử lý |
-|---|---|---|
-| REV-01 | Chuyển tiền tương lai thiếu số dư tại thời điểm hiệu lực | Kiểm tra không thay đổi số dư; xác nhận trạng thái cuối. |
-| REV-02 | SAV chưa xét thu nhập dự kiến và chi phí định kỳ; không ngân sách mặc định ON_TRACK | Giữ FR-SAV-11, không suy diễn khả thi dòng tiền. |
-| REV-03 | Đề xuất tiết kiệm theo mức cần thiết chưa đầy đủ | Giữ FR-SAV-13, đánh giá phù hợp trạng thái và ưu tiên WANT. |
-| REV-04 | Hoàn thành mục tiêu với chi tiêu tương lai | Xác nhận thời điểm giải phóng và hiệu lực chi. |
-| REV-05 | Saved bằng 0 nhưng tiến độ 100% khi hoàn thành | Làm rõ ý nghĩa hiển thị. |
-| REV-06 | Mốc bắt đầu tính tiết kiệm mỗi ngày khác mốc phân bổ | Xác nhận chủ đích nghiệp vụ. |
-| REV-07 | Báo cáo cơ cấu thu nhập chỉ có backend | Giữ yêu cầu, phân biệt API và UI. |
-| REV-08 | Lịch sử tích lũy lọc ngày, số dư dành riêng tính ngay cả ngày tương lai | Làm rõ ý nghĩa chỉ tiêu. |
-| REV-09 | Làm mới tổng quan sau đóng góp/giải phóng và phản hồi đồng thời cùng kỳ | Kiểm tra trạng thái dữ liệu thực tế. |
-| REV-10 | Giới hạn 3660 ngày khi chỉ truyền một mốc | Xác nhận quy tắc mong đợi. |
-| REV-11 | Chu kỳ cuối tháng, năm nhuận, scheduler bỏ lỡ và tiếp tục | Chưa đối chiếu đủ code để chốt kết quả mong đợi. |
-| REV-12 | Các trường hợp sửa/hủy chuyển tiền, số dư khả dụng, trạng thái nguồn ngừng | Cần đối chiếu bổ sung logic nghiệp vụ. |
+| ID | Nội dung | Trạng thái rà soát | Kết luận và hướng kiểm thử |
+|---|---|---|---|
+| REV-01 | Chuyển tiền tương lai thiếu số dư | Đã làm rõ | Kiểm tra toàn bộ dòng thời gian; từ chối và rollback nếu âm; BR-TXN-14,24,25. |
+| REV-02 | Khả thi mục tiêu | Chưa đáp ứng đầy đủ | Giữ FR-SAV-11; chưa xét đủ thu nhập dự kiến và chi định kỳ. |
+| REV-03 | Đề xuất tiết kiệm | Chưa đáp ứng đầy đủ | Giữ FR-SAV-13 và các điều kiện đề xuất. |
+| REV-04 | Hoàn thành với chi tương lai | Đã làm rõ | Cho phép chi tương lai hợp lệ; hoàn thành và giải phóng ngay, chi có hiệu lực theo ngày; BR-SAV-23. |
+| REV-05 | Tích lũy và tiến độ khi hoàn thành | Đã làm rõ | Saved và remaining bằng 0, progress 100%; SAV-081. |
+| REV-06 | Mốc tính tiết kiệm ngày | Chưa đáp ứng đầy đủ | Dùng max(hôm nay, ngày bắt đầu) cho cả hai phép tính; code tính mức ngày từ hôm nay; BR-SAV-18. |
+| REV-07 | Cơ cấu thu nhập | Chưa đáp ứng đầy đủ | Giữ yêu cầu; phân biệt API và UI. |
+| REV-08 | Ngày đóng góp và dành riêng | Đã làm rõ | Dành riêng có hiệu lực ngay; biểu đồ lọc ngày ghi nhận. |
+| REV-09 | Làm mới dữ liệu | Cần thực thi | Đối chiếu dữ liệu liên màn hình và phản hồi cũ. |
+| REV-10 | Giới hạn 3660 ngày | Chưa đáp ứng đầy đủ | Kiểm tra sau áp dụng mặc định; RPT-111,112. |
+| REV-11 | Chu kỳ và scheduler | Đã làm rõ | Giữ ngày gốc, bù kỳ hợp lệ, không trùng; REC-128–134. |
+| REV-12 | Sửa/hủy và khả dụng | Đã làm rõ | Tính lại dòng thời gian, rollback nếu âm; dành riêng và giải phóng không đổi tài sản. |
 
 Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ căn cứ; giữ nguyên ngưỡng. Đo hiệu năng theo Test Plan. Lỗi mạng phải đối chiếu trạng thái thực tế, không giả định retry tự động.
 
@@ -820,7 +820,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-SAV-094 | SAV | Hủy mục tiêu | Hủy lại không giải phóng trùng | FR-SAV-09 | BR-SAV-24, BR-SAV-28 | — | NFR-REL-02 | RSK-SAV-06, RSK-REL-01 | P1 | I,S | FUN,REL |
 | COND-SAV-095 | SAV | Hủy mục tiêu | Không hủy mục tiêu hoàn thành | FR-SAV-09 | BR-SAV-24, BR-SAV-28 | — | NFR-REL-02 | RSK-SAV-06 | P1 | I,S | FUN |
 | COND-SAV-096 | SAV | Hủy mục tiêu | Hủy không tạo thu nhập | FR-SAV-09 | BR-SAV-24, BR-SAV-28 | — | NFR-REL-02 | RSK-SAV-06 | P1 | I,S | FUN |
-| COND-SAV-097 | SAV | Mức tiết kiệm mỗi ngày | Tính phần thiếu chia ngày còn lại bao gồm hôm nay | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I,S | FUN |
+| COND-SAV-097 | SAV | Mức tiết kiệm mỗi ngày | Tính phần thiếu chia số ngày từ max(hôm nay, ngày bắt đầu mục tiêu) đến hạn, tính cả hai đầu | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I,S | FUN |
 | COND-SAV-098 | SAV | Mức tiết kiệm mỗi ngày | Hạn hôm nay tính một ngày | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I,S | FUN |
 | COND-SAV-099 | SAV | Mức tiết kiệm mỗi ngày | Không deadline trả null | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | U,I | FUN |
 | COND-SAV-100 | SAV | Mức tiết kiệm mỗi ngày | Quá hạn trả null | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | U,I | FUN |
@@ -916,6 +916,8 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-SAV-190 | SAV | Phân bổ | Mục tiêu đã hủy hoặc hoàn thành không còn phân bổ kế hoạch tương lai | FR-SAV-11, FR-BUD-12 | BR-SAV-19, BR-BUD-16 | — | — | RSK-BUD-02, RSK-SAV-05, RSK-SAV-06 | P1 | I | FUN |
 | COND-SAV-191 | SAV | Lịch sử | Lịch sử sắp xếp theo ngày rồi contribution_id | FR-SAV-04 | BR-SAV-31 | — | — | RSK-SAV-02 | P1 | I | FUN |
 | COND-SAV-192 | SAV | Hoàn thành | Hoàn thành mục tiêu đã hủy bị từ chối | FR-SAV-14 | BR-SAV-21 | — | — | RSK-SAV-05 | P1 | I | FUN |
+| COND-SAV-193 | SAV | Hoàn thành | Hoàn thành với chi tương lai hợp lệ: trạng thái COMPLETED, giải phóng toàn bộ tiền dành riêng ngay, số dư hiện tại chưa giảm và giảm đúng khi đến thời điểm chi | FR-SAV-14 | BR-SAV-23, BR-TXN-14, BR-TXN-25 | — | NFR-REL-07 | RSK-SAV-05 | P1 | I,S | FUN,REL |
+| COND-SAV-194 | SAV | Mức tiết kiệm mỗi ngày | Mục tiêu bắt đầu trong tương lai: số ngày tính từ ngày bắt đầu đến hạn, không tính các ngày trước ngày bắt đầu | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | I,S | FUN |
 
 ### RPT
 
@@ -1215,7 +1217,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 
 ## 2.1.4. Đối soát độ bao phủ
 
-Bảng cũ: 838 dòng. Bản tổng hợp này: 1102 dòng. Số lượng không phải tiêu chí chấp nhận.
+Tổng số điều kiện duy nhất: 1110. Số lượng không phải tiêu chí chấp nhận.
 
 | Nhóm | Số điều kiện |
 |---|---:|
@@ -1223,52 +1225,50 @@ Bảng cũ: 838 dòng. Bản tổng hợp này: 1102 dòng. Số lượng không
 | ACC | 86 |
 | CAT | 67 |
 | TXN | 165 |
-| REC | 127 |
-| BUD | 142 |
-| SAV | 182 |
-| RPT | 95 |
-| SEC | 9 |
-| PER | 6 |
-| REL | 7 |
-| USA | 23 |
-| COM | 22 |
+| REC | 139 |
+| BUD | 150 |
+| SAV | 194 |
+| RPT | 114 |
+| SEC | 27 |
+| PER | 19 |
+| REL | 20 |
+| USA | 24 |
+| COM | 27 |
 | MAI | 20 |
 | AIQ | 5 |
 
-| Loại | Số điều kiện |
+| Loại (có thể trùng) | Số điều kiện |
 |---|---:|
-| FUN | 870 |
-| SEC | 56 |
-| PER | 6 |
-| REL | 7 |
-| USA | 23 |
-| COM | 22 |
+| FUN | 919 |
+| REL | 45 |
+| SEC | 108 |
+| USA | 27 |
+| AIQ | 11 |
+| PER | 19 |
+| COM | 27 |
 | MAI | 20 |
-| AIQ | 5 |
 
-| Mức | Số điều kiện |
+| Tổ hợp mức | Số điều kiện |
 |---|---:|
-| I | 919 |
-| S | 24 |
-| I,S | 21 |
-| Tĩnh | 6 |
+| I,S | 284 |
+| I | 707 |
+| U,I,S | 24 |
+| S | 48 |
+| U,I | 28 |
+| U,S | 1 |
+| Tĩnh | 14 |
+| U | 3 |
+| Tĩnh,I | 1 |
 
-### Kiểm tra tham chiếu sơ bộ
-
-| Loại | Trong phạm vi | Có tham chiếu | Thiếu |
-|---|---:|---:|---:|
-| FR | 94 | 94 | 0 |
-| BR | 140 | 140 | 0 |
-| DC | 97 | 97 | 0 |
-| NFR | 32 | 32 | 0 |
-| RSK | 56 | 54 | 2 |
-
-Mã chưa có tham chiếu (kiểm tra sơ bộ): RSK-REL-03, RSK-TXN-09.
+| Priority | Số điều kiện |
+|---|---:|
+| P2 | 696 |
+| P1 | 329 |
+| P3 | 85 |
 
 Loại trừ: BR-ACC-13, BR-TXN-21, BR-TXN-22, FR-ACC-09, FR-ACC-10, FR-AUT-03, FR-AUT-04, FR-AUT-07, FR-AUT-08, FR-BUD-02, FR-RPT-07, FR-TXN-18, FR-TXN-19, FR-TXN-20.
 
-**Giới hạn bản dự thảo:** chưa đối soát từng dòng với toàn bộ 838 điều kiện cũ và toàn bộ các bản duyệt trước; chưa xác nhận độ bao phủ ngữ nghĩa, tham chiếu chính xác và priority toàn bộ. Không coi đây là bản hoàn tất chính thức hoặc kết quả kiểm thử.
-
+Giới hạn: chưa xác nhận độ bao phủ ngữ nghĩa tuyệt đối hoặc kết quả thực thi; AI hoãn thiết kế chi tiết, không loại khỏi phạm vi.
 
 ### Độ bao phủ tham chiếu theo phạm vi
 
