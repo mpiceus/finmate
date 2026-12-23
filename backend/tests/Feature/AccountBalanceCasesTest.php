@@ -169,7 +169,22 @@ class AccountBalanceCasesTest extends TestCase
         $token = $user->createToken('test')->plainTextToken;
         $a = $this->account($user, '001', '6000000000000.00');
         $b = $this->account($user, '002', '6000000000000.00');
-        $response = $this->withToken($token)->getJson('/api/v1/accounts/summary');
+        DB::beginTransaction();
+        try {
+            $response = $this->withToken($token)->getJson('/api/v1/accounts/summary');
+        } finally {
+            DB::rollBack();
+        }
+        if ($response->status() === 500) {
+            DB::beginTransaction();
+            try {
+                app(\App\Services\AccountBalanceService::class)->summary($user->user_id);
+            } catch (\Illuminate\Database\QueryException $e) {
+                fwrite(STDERR, "\nTC-IT-ACC-157 SQLSTATE ".$e->getCode()."\n");
+            } finally {
+                DB::rollBack();
+            }
+        }
         fwrite(STDERR, "\nTC-IT-ACC-157 summary HTTP ".$response->status()." totals ".json_encode([
             'active' => $response->json('data.active_total_balance'),
             'all' => $response->json('data.all_total_balance'),
