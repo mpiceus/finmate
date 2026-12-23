@@ -18,7 +18,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 
 | Tổng | Open | Closed | S2 | S3 |
 |---|---|---|---|---|
-| 5 | 5 | 0 | 1 | 4 |
+| 6 | 6 | 0 | 2 | 4 |
 
 ## 2. Defect Register
 
@@ -29,6 +29,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-AUT-003 | AUT | Validation chấp nhận email vượt 254 octet | TC-IT-AUT-073 | S3 Minor | P3 Medium | Open |
 | DEF-AUT-004 | AUT | HTTP 500 khi đăng ký đồng thời cùng email | TC-IT-AUT-074 | S3 Minor | P3 Medium | Open |
 | DEF-ACC-001 | ACC | Tràn kiểu dữ liệu khi tổng hợp số dư | TC-IT-ACC-157 | S3 Minor | P3 Medium | Open |
+| DEF-REC-001 | REC | Dự báo sai số dư khi xác nhận/hủy kỳ đồng thời | TC-IT-REC-761–764 | S2 Major (đề xuất) | P1 | Open |
 
 ## 3. Chi tiết lỗi và lịch sử phân tích
 
@@ -157,3 +158,18 @@ Run 51285050019, build 81072b5: TC-IT-AUT-083 expected HTTP 422 email, actual HT
 | Evidence | [Run 51271139690](https://github.com/mpiceus/finmate/actions/runs/51271139690), [log](https://github.com/mpiceus/finmate/actions/runs/51271139690/job/158375988384), [artifact](https://github.com/mpiceus/finmate/actions/runs/51271139690/artifacts/17637050492), hết hạn 22/01/2027; ảnh chưa kiểm tra trực quan. |
 
 Phân loại S3/P3 dựa trên lỗi tổng hợp ở điều kiện biên hiếm, không suy diễn tần suất production. Suite 400 tests, 2600 assertions, 4 failures (1 ACC, 3 AUT); chưa đối chiếu JUnit từng TC.
+
+
+## DEF-REC-001 — Dự báo sai số dư khi xác nhận/hủy kỳ đồng thời
+
+| Trường | Nội dung |
+|---|---|
+| Trạng thái | Open; S2 Major đề xuất, P1 theo thiết kế TC; chưa sửa sản phẩm. |
+| Yêu cầu | FR-REC-12, FR-REC-13, BR-REC-15; TC-IT-REC-761–764. |
+| Môi trường | GitHub Actions PostgreSQL độc lập, hai kết nối riêng, barrier sau truy vấn đọc; 23/12/2026. |
+| Tái hiện | Nguồn 1.000.000 đồng, kỳ 100.000 đồng; dừng forecast sau đọc balance hoặc ACTUAL, commit confirm/cancel từ kết nối khác rồi tiếp tục forecast. |
+| Expected/Actual | 761: 900000/1000000; 762: 1100000/1000000; 763: 900000/1000000; 764: 900000/800000. |
+| RCA | RecurringForecastService::forecast đọc balance, ACTUAL và projected bằng các truy vấn riêng không có snapshot nhất quán; mutation xen giữa làm bỏ sót hoặc tính trùng kỳ. |
+| Ảnh hưởng | Dự báo sai 100.000 đồng trong fixture; có thể làm sai quyết định chi tiêu. Chưa chứng minh sai số dư lưu trữ hoặc ảnh hưởng production. |
+| Đề xuất | Đọc trong snapshot nhất quán PostgreSQL (ví dụ REPEATABLE READ), kiểm chứng cả bốn interleaving; chưa sửa code. |
+| Minh chứng | [Lần đầu](https://github.com/mpiceus/finmate/actions/runs/51316253506), [Retest](https://github.com/mpiceus/finmate/actions/runs/51317964085/job/158533544814). HTML/JUnit/PNG đã upload; ảnh chưa xem trực quan. |
