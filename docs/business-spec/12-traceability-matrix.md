@@ -562,3 +562,23 @@ Kết quả tạm thời theo Test Execution: 81 PASS, 2 FAIL; 12 test cũ đã 
 AUT-004 giữ PASS theo assertion dữ liệu; chưa tổng hợp lại toàn AUT do DC đang chuẩn hóa.
 
 Bằng chứng AUT-074: [Log](https://github.com/mpiceus/finmate/actions/runs/51280425636/job/158406473669), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51280425636/artifacts/17640378385). AUT-004 PASS theo dữ liệu; AUT-074 FAIL theo response. Chưa chốt tổng AUT do DC/TC email chưa đồng bộ.
+
+### Truy vết biên email độc lập — run 51285050019
+
+| TC ID | DC | Status | Defect |
+|---|---|---|---|
+| TC-IT-AUT-038 | DC-AUT-02 | PASS | — |
+| TC-IT-AUT-061 | DC-AUT-02 | PASS | — |
+| TC-IT-AUT-066 | DC-AUT-02 | PASS | — |
+| TC-IT-AUT-072 | DC-AUT-02 | PASS | — |
+| TC-IT-AUT-073 | DC-AUT-02 | FAIL | DEF-AUT-003 |
+| TC-IT-AUT-075 | DC-AUT-02 | PASS | — |
+| TC-IT-AUT-076 | DC-AUT-02 | PASS | — |
+| TC-IT-AUT-077 | DC-AUT-02 | PASS | — |
+| TC-IT-AUT-078 | DC-AUT-02 | PASS | — |
+| TC-IT-AUT-079 | DC-AUT-02 | FAIL | DEF-AUT-002 |
+| TC-IT-AUT-080 | DC-AUT-02 | PASS | — |
+| TC-IT-AUT-081 | DC-AUT-02 | PASS | — |
+| TC-IT-AUT-082 | DC-AUT-02 | PASS | — |
+| TC-IT-AUT-083 | DC-AUT-02 | FAIL | DEF-AUT-005 (đề xuất) |
+[Log](https://github.com/mpiceus/finmate/actions/runs/51285050019/job/158421824591), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51285050019/artifacts/17641639610)
