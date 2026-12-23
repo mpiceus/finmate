@@ -33,6 +33,10 @@ class AuthConcurrencyTest extends TestCase
             if (microtime(true)>$deadline) throw new RuntimeException('Barrier timeout');
             usleep(1000);
         }
+        $app->make(Illuminate\Contracts\Debug\ExceptionHandler::class)->reportable(function (Throwable $e) {
+            $info = $e instanceof Illuminate\Database\QueryException ? $e->errorInfo : null;
+            fwrite(STDERR, 'AUT-RACE-EXCEPTION '.json_encode(['class'=>get_class($e),'sqlstate'=>$info[0] ?? null,'driver_code'=>$info[1] ?? null]).PHP_EOL);
+        });
         $response = $kernel->handle($request);
         $kernel->terminate($request, $response);
         echo json_encode(['status'=>$response->getStatusCode()]);
@@ -54,6 +58,9 @@ class AuthConcurrencyTest extends TestCase
             $statuses = [];
             foreach ($processes as $process) {
                 $process->wait();
+                foreach (explode(PHP_EOL, $process->getErrorOutput()) as $line) {
+                    if (str_starts_with($line, 'AUT-RACE-EXCEPTION ')) fwrite(STDERR, $line.PHP_EOL);
+                }
                 $this->assertTrue($process->isSuccessful(), $process->getErrorOutput());
                 $statuses[] = json_decode($process->getOutput(), true, 512, JSON_THROW_ON_ERROR)['status'];
             }
