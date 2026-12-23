@@ -94,6 +94,9 @@ R = I × L. P1: 17–25; P2: 10–16; P3: 5–9; P4: 1–4.
 | RSK-SEC-01 | Truy cập dữ liệu người khác | Thiếu kiểm tra sở hữu | Vi phạm riêng tư | FR-AUT-10, FR-ACC-04, FR-TXN-12, FR-REC-10, FR-BUD-08, FR-SAV-07 | BR-AUT-03, BR-TXN-03, BR-RPT-01 | DC-COM-01, DC-COM-02, DC-COM-03 | NFR-SEC-01, NFR-SEC-02 | 5 | 4 | 20 | P1 |
 | RSK-SEC-02 | Rò rỉ dữ liệu nhạy cảm | Lưu trữ hoặc truyền tải không an toàn | Mất an toàn tài khoản | FR-AUT-01, FR-AUT-05, FR-AUT-06, FR-AUT-12 | BR-AUT-02, BR-AUT-05 | DC-AUT-05, DC-AUT-07, DC-AUT-08, DC-AUT-09, DC-AUT-11 | NFR-SEC-03, NFR-SEC-04, NFR-SEC-08 | 5 | 3 | 15 | P2 |
 | RSK-SEC-03 | Khai thác đầu vào | Kiểm tra hoặc truy vấn không an toàn | Thay đổi trái phép | FR-AUT-05, FR-TXN-01, FR-TXN-13 | — | DC-AUT-02, DC-TXN-09, DC-TXN-10, DC-TXN-14, DC-COM-01, DC-COM-04, DC-COM-05, DC-COM-07 | NFR-SEC-06, NFR-SEC-07 | 5 | 3 | 15 | P2 |
+| RSK-SEC-04 | Lạm dụng xác thực | Giới hạn tần suất không hiệu lực | Quá tải hoặc dò mật khẩu | FR-AUT-05, FR-AUT-06 | — | — | NFR-SEC-10 | 5 | 3 | 15 | P2 |
+| RSK-SEC-05 | Lộ hoặc tái sử dụng token | Lưu trữ hoặc thu hồi phiên không an toàn | Truy cập trái phép | FR-AUT-11, FR-AUT-12 | — | — | NFR-SEC-11, NFR-SEC-12 | 5 | 4 | 20 | P1 |
+| RSK-SEC-06 | Scheduler bị gọi trái phép | Secret hoặc giới hạn tần suất không hiệu lực | Sinh kỳ trái phép hoặc quá tải | FR-REC-02 | — | — | NFR-SEC-13 | 5 | 4 | 20 | P1 |
 | RSK-PER-01 | Phản hồi chậm | Truy vấn lớn hoặc độ trễ mạng | Gián đoạn sử dụng | FR-TXN-04, FR-TXN-11, FR-RPT-01 | — | DC-COM-04, DC-COM-05 | NFR-PER-01, NFR-PER-02, NFR-PER-03, NFR-PER-04 | 3 | 4 | 12 | P2 |
 | RSK-PER-02 | Không đáp ứng tải | Giới hạn tài nguyên | Gián đoạn dịch vụ | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | — | NFR-PER-05 | 4 | 3 | 12 | P2 |
 | RSK-PER-03 | AI timeout | Tiền xử lý hoặc dịch vụ chậm | Không phân tích được | FR-TXN-06, FR-TXN-07, FR-TXN-08 | — | DC-TXN-11, DC-TXN-12, DC-TXN-13 | NFR-PER-06 | 3 | 4 | 12 | P2 |
