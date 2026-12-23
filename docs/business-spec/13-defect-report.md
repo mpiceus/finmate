@@ -58,4 +58,8 @@ Build 0f117c7, run 51277795383: hai worker trả [201,500]; log AUT-RACE-EXCEPTI
 
 ## DEF-AUT-004 — HTTP 500 khi đăng ký đồng thời cùng email
 
-Open; S3 Minor / P3 Medium, duyệt 23/12/2026. FR-AUT-01, BR-AUT-01, DC-AUT-03/04; TC-IT-AUT-074. Expected một 201, một 422 lỗi email; actual 201/500 (diagnostic run 51277795383, SQLSTATE 23505). Dữ liệu vẫn duy nhất; ngoại lệ tranh chấp chưa được chuyển thành lỗi nghiệp vụ. Đề xuất xử lý riêng vi phạm unique email sau rollback; không bắt chung mọi lỗi DB. Chưa sửa sản phẩm. TC mới commit 401c5bf, chờ thực thi chính thức. Bằng chứng diagnostic ở mục AUT-004 trên.
+Open; S3 Minor / P3 Medium, duyệt 23/12/2026. FR-AUT-01, BR-AUT-01, DC-AUT-03/04; TC-IT-AUT-074. Expected một 201, một 422 lỗi email; actual 201/500 (diagnostic run 51277795383, SQLSTATE 23505). Dữ liệu vẫn duy nhất; ngoại lệ tranh chấp chưa được chuyển thành lỗi nghiệp vụ. Đề xuất xử lý riêng vi phạm unique email sau rollback; không bắt chung mọi lỗi DB. Chưa sửa sản phẩm. TC mới commit 401c5bf, đã thực thi chính thức và FAIL tại run 51280425636. Bằng chứng diagnostic ở mục AUT-004 trên.
+
+### Xác nhận DEF-AUT-004 bằng TC chính thức
+
+23/12/2026, build 401c5bfd3c39b247b5b09c29af7dc3e0778bcfe6. TC-IT-AUT-074 FAIL: expected [201,422], actual [201,500]; SQLSTATE 23505. TC-IT-AUT-004 PASS. [Log](https://github.com/mpiceus/finmate/actions/runs/51280425636/job/158406473669), [Artifact](https://github.com/mpiceus/finmate/actions/runs/51280425636/artifacts/17640378385). Artifact hết hạn 22/01/2027; chưa kiểm tra trực quan ảnh. Open S3/P3, chưa sửa và chưa retest sau sửa. Toàn suite 248 tests, 1732 assertions, 5 failures, không execution error; TXN không tái hiện lần này.
