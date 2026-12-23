@@ -347,6 +347,22 @@ Kết quả chạy lại ngày 23/12/2026, run 51260242722, commit a0c0206: 242 
 
 Bài học: khi kiểm thử không thực thi được, cần phân biệt lỗi môi trường, lỗi fixture, lỗi mã kiểm thử và sai lệch nghiệp vụ. Chỉ điều chỉnh phương pháp hoặc dữ liệu kiểm thử để kiểm tra đúng mục tiêu ban đầu; không thay đổi expected nhằm hợp thức hóa kết quả. Lưu bằng chứng cả lần chưa thành công và lần chạy lại để truy vết.
 
+**Giải thích chuyên sâu các kỹ thuật kiểm thử áp dụng cho AUT**
+
+**a. Test Double và Process Isolation (UT-AUT-001 đến 008)**
+
+Test Double là đối tượng thay thế thành phần phụ thuộc trong kiểm thử. Mock giả lập và kiểm tra tương tác; Stub cung cấp phản hồi định trước; Process Isolation là kỹ thuật cô lập trạng thái thực thi bằng tiến trình độc lập. Với GoogleTokenVerifier, nhóm cần kiểm tra logic xử lý phản hồi SDK mà không phụ thuộc mạng, token thật hoặc dịch vụ Google. Ban đầu dùng Mockery Overload để thay thế Google Client được khởi tạo trực tiếp trong sản phẩm. Tuy nhiên lớp SDK đã được nạp khi bootstrap Laravel, Mockery không thể khai báo lại lớp; cả 8 UT báo ERROR trước khi kiểm tra được logic.
+
+Phương pháp thay thế: PHPUnit tạo tiến trình PHP riêng cho mỗi fixture bằng Symfony Process; khai báo lớp Google Client Stub trước Composer autoload; bootstrap Laravel; gọi GoogleTokenVerifier thật; Stub trả payload hoặc exception định trước; trả kết quả về PHPUnit để đối chiếu expected và kiểm tra SDK được gọi đúng một lần. Các tình huống gồm token hợp lệ (GoogleIdentity), SDK trả false, SDK ném exception, sai audience, hết hạn, sai issuer, email chưa xác minh, thiếu subject (InvalidGoogleToken). Không thay đổi logic sản phẩm hoặc expected. Run 51260242722 xác nhận 8 UT không còn ERROR/FAIL. Ưu điểm: kiểm soát dữ liệu, tái lập, cô lập trạng thái, không cần request Google thật. Giới hạn: không xác minh chữ ký token thật, mạng hoặc luồng Google Sign-in trên thiết bị; không thay thế E2E thực tế.
+
+**b. Concurrency Testing, Parallel Processes và Synchronization Barrier (IT-AUT-004)**
+
+Concurrency Testing đánh giá hành vi khi nhiều tác vụ cùng truy cập tài nguyên dùng chung, nhằm phát hiện race condition, dữ liệu trùng hoặc mất tính toàn vẹn. Với hai request đăng ký cùng email, kiểm thử tuần tự chỉ chứng minh kiểm tra trùng sau khi request đầu hoàn thành, không đánh giá được khả năng cả hai cùng kiểm tra email trước khi một request ghi dữ liệu.
+
+Quy trình: PHPUnit tạo hai worker PHP bằng Symfony Process, mỗi worker khởi tạo Laravel HTTP kernel và kết nối PostgreSQL độc lập; cùng dùng email fixture duy nhất; mỗi worker báo ready và chờ barrier (điểm đồng bộ); tiến trình điều khiển chờ cả hai ready rồi phát tín hiệu go; hai worker xử lý request qua HTTP kernel gần đồng thời; PHPUnit chờ kết quả, ghi HTTP status và truy vấn DB kiểm tra một user, một account CASH và 57 danh mục. Đây là kiểm thử tích hợp qua HTTP kernel, không phải hai kết nối HTTP qua mạng. Không dùng DatabaseTransactions bao quanh hai worker vì cần quan sát dữ liệu commit từ các kết nối độc lập.
+
+Lần đầu các assertion dữ liệu không báo lỗi nhưng cleanup vi phạm khóa ngoại do xóa user trước account. Nhóm giữ phương pháp concurrency, sửa thứ tự dọn token, account, category rồi user, giới hạn theo fixture và kiểm tra môi trường testing. Run 51260242722 xác nhận không còn ERROR/FAIL ở phương thức này; HTTP status 500 và 201, các assertion dữ liệu đạt. Cần điều tra 500 riêng; không tự bổ sung expected HTTP status vào TC. Barrier giúp khởi chạy gần đồng thời nhưng chưa chứng minh thao tác ghi DB chồng lấn; một lần chạy đạt không chứng minh không có race condition. Khác với chạy nhiều nhóm test song song để tiết kiệm thời gian, concurrency ở đây chủ động tạo cạnh tranh trên cùng tài nguyên để đánh giá tính đúng đắn.
+
 ### 2.4. Phân công và tiến độ
 
 **a. Phân công**
