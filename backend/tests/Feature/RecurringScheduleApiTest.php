@@ -1306,7 +1306,7 @@ class RecurringScheduleApiTest extends TestCase
             $assertEvents($forecast(), [['PROJECTED', 'EXPENSE', '100000.01', '2026-11-20']], '-0.01', ['0.01']);
         } elseif ($scenario === 'notBlocking') {
             $assertEvents($forecast(), [['PROJECTED', 'EXPENSE', '1200000.00', '2026-11-20']], '-200000.00', ['200000.00']);
-            $post('/api/v1/transactions', ['account_id' => $account->account_id, 'category_id' => $expense->category_id, 'transaction_type' => 'EXPENSE', 'amount' => '200000', 'transaction_date' => '2026-11-15 09:00:00'])->assertCreated();
+            $post('/api/v1/transactions', ['account_id' => $account->account_id, 'category_id' => $expense->category_id, 'transaction_type' => 'EXPENSE', 'amount' => '200000', 'transaction_date' => CarbonImmutable::parse('2026-11-15 09:00:00', config('finmate.business_timezone'))->utc()->toDateTimeString()])->assertCreated();
             $this->assertEquals(800000, app(AccountBalanceService::class)->attachOne($account->fresh())->current_balance);
         } else {
             $data = $forecast();
