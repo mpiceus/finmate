@@ -542,8 +542,8 @@ class SavingGoalApiTest extends TestCase
         $b=$this->account($user,'1000.00');
         $category=$this->category($user);
         $goal=$this->createGoal($token);
-        $this->contribute($token,$goal,$a,'600.00')->assertCreated();
-        $this->contribute($token,$goal,$b,'400.00')->assertCreated();
+        $this->contribute($token,$goal,$a,$stage==='expense'?'600.00':'1000.00')->assertCreated();
+        if ($stage==='expense') $this->contribute($token,$goal,$b,'400.00')->assertCreated();
         $observed=0;
         $dispatcher=\Illuminate\Database\Eloquent\Model::getEventDispatcher();
         \Illuminate\Database\Eloquent\Model::setEventDispatcher(clone $dispatcher);
@@ -562,20 +562,20 @@ class SavingGoalApiTest extends TestCase
                 });
             }
             $this->app['auth']->forgetGuards();
-            $this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/completion",['expenses'=>[
-                ['account_id'=>$a->account_id,'category_id'=>$category->category_id,'amount'=>'600.00'],
-                ['account_id'=>$b->account_id,'category_id'=>$category->category_id,'amount'=>'400.00']
-            ]])->assertStatus(500);
+            $this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/completion",['expenses'=>$stage==='expense'?[
+                ['account_id'=>$a->account_id,'category_id'=>$category->category_id,'amount'=>'400.00'],
+                ['account_id'=>$b->account_id,'category_id'=>$category->category_id,'amount'=>'300.00']
+            ]:[['account_id'=>$a->account_id,'category_id'=>$category->category_id,'amount'=>'700.00']]])->assertStatus(500);
         } finally {
             \Illuminate\Database\Eloquent\Model::setEventDispatcher($dispatcher);
         }
-        $this->assertSame($stage==='expense'?1:2,$observed,'Fault must occur after expense persistence');
+        $this->assertSame(1,$observed,'Fault must occur after expense persistence');
         $this->assertSame(0,Transaction::query()->where('saving_goal_id',$goal)->count());
-        $this->assertSame(2,GoalContribution::query()->where('goal_id',$goal)->count());
+        $this->assertSame($stage==='expense'?2:1,GoalContribution::query()->where('goal_id',$goal)->count());
         $this->assertDatabaseHas('saving_goals',['goal_id'=>$goal,'status'=>'IN_PROGRESS']);
         $this->app['auth']->forgetGuards();
         $rows=collect($this->withToken($token)->getJson('/api/v1/saving-goals/reservations')->assertOk()->json('data.accounts'))->keyBy('account_id');
-        foreach ([[$a,'600.00'],[$b,'400.00']] as [$account,$reserved]) {
+        foreach (($stage==='expense'?[[$a,'600.00'],[$b,'400.00']]:[[$a,'1000.00'],[$b,'0.00']]) as [$account,$reserved]) {
             $this->assertSame('1000.00',$rows[$account->account_id]['current_balance']);
             $this->assertSame($reserved,$rows[$account->account_id]['reserved_balance']);
         }
