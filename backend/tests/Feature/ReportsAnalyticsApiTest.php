@@ -320,6 +320,53 @@ class ReportsAnalyticsApiTest extends TestCase
         $this->withToken($token)->getJson('/api/v1/reports/overview')->assertUnauthorized();
     }
 
+
+    public function test_tc_it_rpt_022_local_day_boundaries(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'0.00');
+        foreach ([['10.00','2026-10-31 17:00:00'],['20.00','2026-11-02 16:59:59'],['40.00','2026-11-02 17:00:00']] as [$amount,$date]) {
+            $this->transaction($account,'INCOME',$amount,$date);
+        }
+        $this->withToken($token)->getJson('/api/v1/reports/cash-flow?date_from=2026-11-01&date_to=2026-11-02')->assertOk()
+            ->assertJsonPath('data.total_income','30.00')->assertJsonCount(2,'data.time_series')
+            ->assertJsonPath('data.time_series.0.income','10.00')->assertJsonPath('data.time_series.1.income','20.00');
+    }
+
+    public function test_tc_it_rpt_014_future_only_period(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user,$token]=$this->userWithToken();
+        $this->transaction($this->account($user,'0.00'),'INCOME','500.00','2026-11-11 03:00:00');
+        $this->withToken($token)->getJson('/api/v1/reports/cash-flow?date_from=2026-11-11&date_to=2026-11-12')->assertOk()
+            ->assertJsonPath('data.total_income','0.00')->assertJsonPath('data.total_expense','0.00')
+            ->assertJsonPath('data.net_cash_flow','0.00')->assertJsonPath('data.future_dated_transactions',1);
+    }
+
+    public function test_tc_it_rpt_040_inactive_account_history(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'0.00');
+        $this->transaction($account,'INCOME','100.00','2026-11-05 03:00:00');
+        $account->update(['status'=>'INACTIVE']);
+        $response=$this->withToken($token)->getJson('/api/v1/reports/accounts')->assertOk();
+        $row=collect($response->json('data.accounts'))->firstWhere('account_id',$account->account_id);
+        $this->assertNotNull($row);
+        $this->assertSame('100.00',$row['income']);
+    }
+
+    public function test_tc_it_rpt_054_reservation_shortfall_warning(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'100.00');
+        $goal=SavingGoal::query()->create(['user_id'=>$user->user_id,'name'=>'Goal','target_amount'=>'1000.00','start_date'=>'2026-11-01','deadline'=>'2026-12-01','status'=>'IN_PROGRESS']);
+        GoalContribution::query()->create(['goal_id'=>$goal->goal_id,'account_id'=>$account->account_id,'amount'=>'200.00','contribution_date'=>'2026-11-02','entry_type'=>'CONTRIBUTION']);
+        $this->withToken($token)->getJson('/api/v1/reports/overview')->assertOk()->assertJsonPath('data.warning_summary.reservation_shortfalls',1);
+    }
+
     private function userWithToken(): array
     {
         $user = User::factory()->create();
