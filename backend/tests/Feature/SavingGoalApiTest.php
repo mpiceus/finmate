@@ -321,6 +321,10 @@ class SavingGoalApiTest extends TestCase
         $this->assertSame(0,Transaction::query()->where('saving_goal_id',$goal)->count());
         $this->assertSame(2,GoalContribution::query()->where('goal_id',$goal)->count());
         $this->assertDatabaseHas('saving_goals',['goal_id'=>$goal,'status'=>'IN_PROGRESS']);
+        $this->assertSame('600.00',$this->savReservation($token,$a)['reserved_balance']);
+        $this->assertSame('400.00',$this->savReservation($token,$b)['reserved_balance']);
+        $this->assertSame('1000.00',$this->savReservation($token,$a)['current_balance']);
+        $this->assertSame('1000.00',$this->savReservation($token,$b)['current_balance']);
     }
 
 
@@ -338,6 +342,10 @@ class SavingGoalApiTest extends TestCase
         $response=$this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/contributions/{$release}/releases",['amount'=>'50.00']);
         $this->assertContains($response->status(),[404,409,422]);
         $this->assertSame(2,GoalContribution::query()->where('goal_id',$goal)->count());
+        $row=$this->savReservation($token,$account);
+        $this->assertSame('1000.00',$row['current_balance']);
+        $this->assertSame('400.00',$row['reserved_balance']);
+        $this->assertSame('600.00',$row['available_balance']);
     }
 
     public function test_tc_it_sav_021_release_cannot_cross_goals(): void
@@ -353,6 +361,10 @@ class SavingGoalApiTest extends TestCase
         $this->assertContains($response->status(),[404,409,422]);
         $this->assertSame(1,GoalContribution::query()->where('goal_id',$g1)->count());
         $this->assertSame(0,GoalContribution::query()->where('goal_id',$g2)->count());
+        $row=$this->savReservation($token,$account);
+        $this->assertSame('1000.00',$row['current_balance']);
+        $this->assertSame('500.00',$row['reserved_balance']);
+        $this->assertSame('500.00',$row['available_balance']);
     }
 
     public function test_tc_it_sav_038_target_equal_to_saved_stays_in_progress(): void
@@ -679,7 +691,7 @@ class SavingGoalApiTest extends TestCase
     public function test_tc_it_sav_004_omitted_deadline(): void
     {
         [, $t]=$this->userWithToken();
-        $payload=$this->goalPayload();unset($payload['deadline']);
+        $payload=$this->goalPayload();unset($payload['deadline'],$payload['description']);
         $g=$this->withToken($t)->postJson('/api/v1/saving-goals',$payload)->assertCreated()->json('data.goal.goal_id');
         $this->app['auth']->forgetGuards();
         $this->withToken($t)->getJson("/api/v1/saving-goals/$g/summary")->assertOk()->assertJsonPath('data.required_daily_saving',null)->assertJsonPath('data.remaining_days',null);
@@ -696,10 +708,16 @@ class SavingGoalApiTest extends TestCase
         $this->assertSame(0,GoalContribution::query()->where('goal_id',$g)->count());
         $this->contribute($t,$g,$b,'10.00')->assertUnprocessable();
         $this->assertSame(0,GoalContribution::query()->where('goal_id',$g)->count());
+        $row=$this->savReservation($t,$a);
+        $this->assertSame('2000.00',$row['current_balance']);
+        $this->assertSame('0.00',$row['reserved_balance']);
         $a->update(['status'=>'INACTIVE']);
         $this->contribute($t,$g,$a,'10.00')->assertUnprocessable();
         $this->assertSame(0,GoalContribution::query()->where('goal_id',$g)->count());
         $this->assertSame('2000.00',$a->fresh()->initial_balance);
+        $this->assertSame('2000.00',$b->fresh()->initial_balance);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($t)->getJson("/api/v1/saving-goals/$g/summary")->assertOk()->assertJsonPath('data.saved_amount','0.00')->assertJsonPath('data.remaining_amount','500.00');
         $this->assertSame(0,Transaction::query()->whereIn('account_id',[$a->account_id,$b->account_id])->count());
     }
 
@@ -710,10 +728,10 @@ class SavingGoalApiTest extends TestCase
         $g=$this->createGoal($t);
         $this->contribute($t,$g,$a,'600.00')->assertCreated();
         $this->app['auth']->forgetGuards();
-        $this->withToken($t)->patchJson("/api/v1/saving-goals/$g",['target_amount'=>'1200.00'])->assertOk();
+        $this->withToken($t)->patchJson("/api/v1/saving-goals/$g",['target_amount'=>'1200.00','name'=>'Updated goal'])->assertOk()->assertJsonPath('data.goal.name','Updated goal');
         $this->app['auth']->forgetGuards();
         $this->withToken($t)->getJson("/api/v1/saving-goals/$g/summary")->assertOk()->assertJsonPath('data.saved_amount','600.00')->assertJsonPath('data.progress_percentage','50.00')->assertJsonPath('data.remaining_amount','600.00');
-        $this->assertDatabaseHas('saving_goals',['goal_id'=>$g,'target_amount'=>'1200.00']);
+        $this->assertDatabaseHas('saving_goals',['goal_id'=>$g,'target_amount'=>'1200.00','name'=>'Updated goal']);
     }
 
     public function test_tc_it_sav_042_048_budget_risk_does_not_block_create_or_update(): void
