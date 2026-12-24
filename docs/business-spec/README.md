@@ -16,6 +16,7 @@ Trạng thái: bộ đặc tả v0.06, rà soát ngày 22/12/2026; chưa xác nh
 | [Quyết định](09-decisions.md) | ADR |
 | [Kế hoạch kiểm thử](10-test-plan.md) | ENV |
 | [Ca kiểm thử](11-test-cases.md) | TC |
+| [Điểm tích hợp và dữ liệu trao đổi](11a-integration-points.md) | IP, ánh xạ TC-IT |
 | [Ma trận truy vết](12-traceability-matrix.md) | Liên kết |
 | [Báo cáo lỗi](13-defect-report.md) | Defect |
 | [Q&A Log](14-qa-log.md) | Nghi vấn nghiệp vụ OPEN/CLOSED |
