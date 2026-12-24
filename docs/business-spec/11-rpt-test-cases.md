@@ -4,14 +4,14 @@ Trạng thái toàn bộ: NOT RUN (chỉ thiết kế). Thời gian cố định
 
 ## UT — ActualTransactionReportService::period (không DB)
 
-| ID | Dữ liệu filters | Expected (giờ địa phương) | Điều kiện | Ưu tiên | Kỹ thuật |
-|---|---|---|---|---|---|
-| TC-UT-RPT-001 | {} | from 01/11 00:00; to 10/11 cuối ngày; actual_to 10/11 12:00 | COND-RPT-043, COND-RPT-044 | P2 | Biên thời gian |
-| TC-UT-RPT-002 | date_from=05/11; date_to=05/11 | from đầu ngày; to và actual_to cuối ngày 05/11 | COND-RPT-041, COND-RPT-042 | P2 | Biên thời gian |
-| TC-UT-RPT-003 | date_from=01/11; date_to=09/11 | actual_to cuối ngày 09/11 | COND-RPT-003 | P2 | Biên thời gian |
-| TC-UT-RPT-004 | date_from=01/11; date_to=11/11 | actual_to 10/11 12:00 | COND-RPT-011 | P2 | Biên thời gian |
-| TC-UT-RPT-005 | date_from=05/11 | to cuối ngày 10/11 | COND-RPT-044 | P2 | Biên thời gian |
-| TC-UT-RPT-006 | date_to=05/11 | from đầu ngày 01/11 | COND-RPT-043 | P2 | Biên thời gian |
+| ID | Dữ liệu filters | Expected (giờ địa phương) | Điều kiện | Ưu tiên | Kỹ thuật | Yêu cầu |
+|---|---|---|---|---|---|---|
+| TC-UT-RPT-001 | {} | from 01/11 00:00; to 10/11 cuối ngày; actual_to 10/11 12:00 | COND-RPT-043, COND-RPT-044 | P2 | Biên thời gian | FR-RPT-08; DC-RPT-01, DC-RPT-02 |
+| TC-UT-RPT-002 | date_from=05/11; date_to=05/11 | from đầu ngày; to và actual_to cuối ngày 05/11 | COND-RPT-041, COND-RPT-042 | P2 | Biên thời gian | FR-RPT-08; BR-RPT-02, BR-RPT-12 |
+| TC-UT-RPT-003 | date_from=01/11; date_to=09/11 | actual_to cuối ngày 09/11 | COND-RPT-011 (một phần: giới hạn actual_to) | P2 | Biên thời gian | FR-RPT-02, FR-RPT-03; BR-RPT-03 |
+| TC-UT-RPT-004 | date_from=01/11; date_to=11/11 | actual_to 10/11 12:00 | COND-RPT-011 | P2 | Biên thời gian | FR-RPT-02, FR-RPT-03; BR-RPT-03 |
+| TC-UT-RPT-005 | date_from=05/11 | to cuối ngày 10/11 | COND-RPT-044 | P2 | Biên thời gian | FR-RPT-08; DC-RPT-01, DC-RPT-02 |
+| TC-UT-RPT-006 | date_to=05/11 | from đầu ngày 01/11 | COND-RPT-043 | P2 | Biên thời gian | FR-RPT-08; DC-RPT-01, DC-RPT-02 |
 
 Bước UT: cố định clock, gọi period với filters (ngày ISO đầy đủ năm 2026), assert từng trường và timezone; reset clock. UT chỉ bao phủ helper, không thay thế IT.
 
@@ -23,7 +23,7 @@ Bước UT: cố định clock, gọi period với filters (ngày ISO đầy đ�
 | TC-IT-RPT-002 | cash-flow | date_from=2026-11-11; bỏ date_to | 422 | COND-RPT-111 | FR-RPT-08, BR-RPT-02, DC-RPT-02 | P2 | Risk-based / biên |
 | TC-IT-RPT-003 | cash-flow | Hai nguồn riêng, mỗi nguồn thu 6000000000000 ngày 05/11 | 200; tổng thu và net 12000000000000.00 | COND-RPT-113 | FR-RPT-02, FR-RPT-03, FR-RPT-04, BR-RPT-04, BR-RPT-05, BR-RPT-07 | P2 | Risk-based / biên |
 | TC-IT-RPT-004 | cash-flow | Thu 100000 đúng 12:00 ngày 10/11; kỳ 01–11/11 | Thu 100000; future count 0 | COND-RPT-99 | FR-RPT-02, FR-RPT-03, BR-RPT-03 | P2 | Risk-based / biên |
-| TC-IT-RPT-005 | overview | Ngân sách 5000000, ngưỡng 80%, chi 4250000, không mục tiêu | Cảnh báo ngân sách 1 | COND-RPT-110 | FR-RPT-18, BR-RPT-23 | P3 | Risk-based / biên |
+| TC-IT-RPT-005 | overview | Ngân sách 5000000, ngưỡng 80%, chi 4250000, không mục tiêu | Cảnh báo ngân sách 1 | COND-RPT-088, COND-RPT-110 | FR-RPT-18, BR-RPT-23 | P3 | Risk-based / biên |
 | TC-IT-RPT-006 | overview | ACTIVE số dư 1000 dành riêng 200; INACTIVE số dư 500 | Tổng 1000, dành riêng 200, khả dụng 800 | COND-RPT-001, COND-RPT-002, COND-RPT-003 | FR-RPT-01, FR-RPT-12, BR-RPT-15, BR-RPT-16 | P1 | Phân vùng tương đương / biên |
 | TC-IT-RPT-007 | overview | Dữ liệu ca trước; đổi kỳ tháng 10 sang tháng 11 | Ba chỉ tiêu snapshot không đổi | COND-RPT-004 | FR-RPT-01, FR-RPT-12, BR-RPT-15, BR-RPT-16 | P1 | Phân vùng tương đương / biên |
 | TC-IT-RPT-008 | overview | Không có nguồn | Ba chỉ tiêu bằng 0 | COND-RPT-005 | FR-RPT-01, FR-RPT-12, BR-RPT-15, BR-RPT-16 | P1 | Phân vùng tương đương / biên |
@@ -127,47 +127,47 @@ Bước UT: cố định clock, gọi period với filters (ngày ISO đầy đ�
 | COND-RPT-032 | TC-IT-RPT-021 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-033 | TC-IT-RPT-015 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-034 | TC-IT-RPT-022 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-035 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
-| COND-RPT-036 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
+| COND-RPT-035 | — | Chưa bao phủ | Frontend: lựa chọn kỳ lịch; cần test tháng 28/30/31 ngày và tuần thứ Hai–Chủ nhật; NC-02 |
+| COND-RPT-036 | — | Chưa bao phủ | Frontend: lựa chọn kỳ lịch; cần test tháng 28/30/31 ngày và tuần thứ Hai–Chủ nhật; NC-02 |
 | COND-RPT-037 | TC-IT-RPT-038 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-038 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
-| COND-RPT-039 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
+| COND-RPT-038 | — | Chưa bao phủ | Frontend: lựa chọn kỳ lịch; cần test tháng 28/30/31 ngày và tuần thứ Hai–Chủ nhật; NC-02 |
+| COND-RPT-039 | — | Chưa bao phủ | Frontend: lựa chọn kỳ lịch; cần test tháng 28/30/31 ngày và tuần thứ Hai–Chủ nhật; NC-02 |
 | COND-RPT-040 | TC-IT-RPT-024 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-041 | TC-IT-RPT-022 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-042 | TC-IT-RPT-022 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-043 | TC-IT-RPT-037 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-044 | TC-IT-RPT-037 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-045 | TC-IT-RPT-026 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
+| COND-RPT-045 | TC-IT-RPT-026 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
 | COND-RPT-046 | TC-IT-RPT-025 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-047 | TC-IT-RPT-023 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-048 | TC-IT-RPT-024 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-049 | TC-IT-RPT-030 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-050 | TC-IT-RPT-029 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
+| COND-RPT-050 | TC-IT-RPT-029 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
 | COND-RPT-051 | TC-IT-RPT-021 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-052 | TC-IT-RPT-015 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-053 | TC-IT-RPT-033 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-054 | TC-IT-RPT-031 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-055 | TC-IT-RPT-032 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-056 | TC-IT-RPT-034 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-057 | TC-IT-RPT-035 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-058 | TC-IT-RPT-036 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
+| COND-RPT-054 | TC-IT-RPT-031 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
+| COND-RPT-055 | TC-IT-RPT-032 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
+| COND-RPT-056 | TC-IT-RPT-034 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
+| COND-RPT-057 | TC-IT-RPT-035 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
+| COND-RPT-058 | TC-IT-RPT-036 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
 | COND-RPT-059 | TC-IT-RPT-042 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-060 | TC-IT-RPT-043 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-061 | TC-IT-RPT-045 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-062 | TC-IT-RPT-045 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-063 | TC-IT-RPT-046 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-064 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
+| COND-RPT-064 | — | Chưa bao phủ | ST: đối chiếu biểu đồ tiến độ với tỷ lệ; NC-02 |
 | COND-RPT-065 | TC-IT-RPT-046 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-066 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
-| COND-RPT-067 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
-| COND-RPT-068 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
-| COND-RPT-069 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
-| COND-RPT-070 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
-| COND-RPT-071 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
-| COND-RPT-072 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
-| COND-RPT-073 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
-| COND-RPT-074 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
-| COND-RPT-075 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
+| COND-RPT-066 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 |
+| COND-RPT-067 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 |
+| COND-RPT-068 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 |
+| COND-RPT-069 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 |
+| COND-RPT-070 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 |
+| COND-RPT-071 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 |
+| COND-RPT-072 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 |
+| COND-RPT-073 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 |
+| COND-RPT-074 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 |
+| COND-RPT-075 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 |
 | COND-RPT-076 | TC-IT-RPT-039 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-077 | TC-IT-RPT-039 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-078 | TC-IT-RPT-039 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
@@ -180,14 +180,14 @@ Bước UT: cố định clock, gọi period với filters (ngày ISO đầy đ�
 | COND-RPT-085 | TC-IT-RPT-047 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-086 | TC-IT-RPT-047 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-087 | TC-IT-RPT-047 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-088 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
+| COND-RPT-088 | TC-IT-RPT-005 | Một phần | Kiểm tra cảnh báo ngưỡng; chưa kiểm tra UI và các loại cảnh báo ngân sách khác |
 | COND-RPT-089 | TC-IT-RPT-052 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-090 | TC-IT-RPT-053 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-091 | TC-IT-RPT-054 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-092 | TC-IT-RPT-055 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-093 | TC-IT-RPT-056 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-094 | TC-IT-RPT-057 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-095 | TC-IT-RPT-058 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
+| COND-RPT-093 | TC-IT-RPT-056 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
+| COND-RPT-094 | TC-IT-RPT-057 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
+| COND-RPT-095 | TC-IT-RPT-058 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
 | COND-RPT-96 | TC-IT-RPT-016 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-97 | TC-IT-RPT-020 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-98 | TC-IT-RPT-014 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
@@ -198,14 +198,24 @@ Bước UT: cố định clock, gọi period với filters (ngày ISO đầy đ�
 | COND-RPT-103 | TC-IT-RPT-051 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-104 | TC-IT-RPT-051 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 | COND-RPT-105 | TC-IT-RPT-048 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-106 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
+| COND-RPT-106 | — | Chưa bao phủ | Frontend: tái sử dụng reports_test.dart kiểm tra phản hồi cũ; NC-02 |
 | COND-RPT-107 | TC-IT-RPT-027, TC-IT-RPT-028 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-108 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
-| COND-RPT-109 | — | Chưa bao phủ | Chuyển frontend/ST hoặc bổ sung dataset lịch; NC-02 |
+| COND-RPT-108 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 |
+| COND-RPT-109 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 |
 | COND-RPT-110 | TC-IT-RPT-005 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-111 | TC-IT-RPT-002 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-112 | TC-IT-RPT-001 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-113 | TC-IT-RPT-003 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
+| COND-RPT-111 | TC-IT-RPT-002 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
+| COND-RPT-112 | TC-IT-RPT-001 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
+| COND-RPT-113 | TC-IT-RPT-003 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
 | COND-RPT-114 | TC-IT-RPT-049 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
 
 FR-RPT-07 chưa triển khai (NC-03). DC-RPT-04 dùng enum chữ hoa theo cột ràng buộc; cột expected chữ thường cần xác nhận. Không sửa đặc tả.
+
+## Bổ sung quy trình fixture và assertion
+
+- Mỗi ca dùng transaction rollback hoặc reset DB; tạo nguồn REGULAR với initial_balance đủ chi, tài khoản đích riêng khi chuyển tiền; tạo danh mục đúng loại, giao dịch COMPLETED trừ ca hủy. Các ca INACTIVE tạo dữ liệu lịch sử trước khi đổi trạng thái. Không dùng API sản phẩm để tạo fixture nếu việc đó che khuất lỗi báo cáo.
+- IT-003: hai nguồn initial_balance=0, mỗi nguồn một INCOME 6000000000000.00; assert HTTP 200, total_income và net_cash_flow chính xác dạng decimal, total_expense=0.
+- IT-004: lưu transaction_date=2026-11-10 05:00:00 UTC; assert total_income=100000.00, future_dated_transactions=0.
+- IT-005: nguồn initial_balance=5000000, ngân sách ACTIVE 01–30/11, chi COMPLETED 4250000 ngày 05/11, không mục tiêu/lịch; assert cảnh báo ngân sách bằng 1, tỷ lệ chi 85% theo phép tính độc lập.
+- Các ca xác thực reset guard giữa các request; token thu hồi phải được tạo rồi xóa trước request. Các ca validation assert 422 và trường lỗi tương ứng; snapshot DB trước/sau.
+- Các ca tái sử dụng phải đọc fixture gốc, giữ clock gốc nếu khác mặc định. Ca cash-flow baseline chỉ assert net ngày 2 và income ngày 4; bổ sung assertion expense/income/net từng điểm trước khi coi bao phủ đầy đủ.
+- Các ca cảnh báo định kỳ và mục tiêu cần xác nhận fixture tạo đúng trạng thái nghiệp vụ trước khi chạy; nếu không tạo được, ghi BLOCKED, không sửa expected để PASS.
