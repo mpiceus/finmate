@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'package:dio/dio.dart';
+import 'package:finmate_app/core/network/api_client.dart';
+import 'package:finmate_app/features/home/presentation/providers/home_controller.dart';
 import 'package:finmate_app/core/network/api_exception.dart';
 import 'package:finmate_app/features/accounts/data/accounts_repository.dart';
 import 'package:finmate_app/features/accounts/data/models/account.dart';
@@ -154,6 +157,117 @@ void main() {
     });
   }
 
+  for (final entry in <(int, AccountsFilter, int, int, String?)>[
+    (173, AccountsFilter.active, 2, 15, 'ACTIVE'),
+    (174, AccountsFilter.inactive, 1, 15, 'INACTIVE'),
+    (175, AccountsFilter.all, 1, 100, null),
+  ]) {
+    test('TC-IT-ACC-${entry.$1} list HTTP contract', () async {
+      final requests = <RequestOptions>[];
+      final repo = _httpRepo(requests, {
+        'accounts': [_json(7)],
+        'pagination': {'current_page': entry.$3, 'per_page': entry.$4,
+          'total': 1, 'last_page': entry.$3},
+      });
+      final result = await repo.getAccounts(filter: entry.$2, page: entry.$3, perPage: entry.$4);
+      final req = requests.single;
+      expect(req.method, 'GET');
+      expect(req.path, '/accounts');
+      expect(req.queryParameters, {'page': entry.$3, 'per_page': entry.$4,
+        if (entry.$5 != null) 'status': entry.$5});
+      expect(result.accounts.single.id, 7);
+      expect(result.pagination.currentPage, entry.$3);
+    });
+  }
+  test('TC-IT-ACC-176 summary HTTP contract preserves totals', () async {
+    final requests = <RequestOptions>[];
+    final repo = _httpRepo(requests, {
+      'total_balance': '100.00', 'active_total_balance': '100.00',
+      'all_total_balance': '150.00', 'cash_balance': '20.00',
+      'bank_balance': '80.00', 'accounts_count': 2, 'all_accounts_count': 3,
+    });
+    final result = await repo.getSummary();
+    expect(requests.single.method, 'GET');
+    expect(requests.single.path, '/accounts/summary');
+    expect(result.activeTotalBalance, '100.00');
+    expect(result.allTotalBalance, '150.00');
+    expect(result.cashBalance, '20.00');
+    expect(result.bankBalance, '80.00');
+    expect(result.accountsCount, 2);
+    expect(result.allAccountsCount, 3);
+  });
+  test('TC-IT-ACC-177 detail HTTP contract', () async {
+    final requests = <RequestOptions>[];
+    final repo = _httpRepo(requests, {'account': _json(7)});
+    final result = await repo.getAccount(7);
+    expect(requests.single.method, 'GET');
+    expect(requests.single.path, '/accounts/7');
+    expect(result.id, 7);
+  });
+  test('TC-IT-ACC-178 create HTTP contract', () async {
+    final requests = <RequestOptions>[];
+    final repo = _httpRepo(requests, {'account': _json(7)});
+    final payload = const AccountDraft(name: 'Account 7', bankName: 'Bank',
+      bankAccountNumber: '00123', initialBalance: '100.00').createPayload();
+    final result = await repo.createAccount(payload);
+    expect(requests.single.method, 'POST');
+    expect(requests.single.path, '/accounts');
+    expect(requests.single.data, payload);
+    expect(result.id, 7);
+    expect(result.type, AccountType.regular);
+  });
+  test('TC-IT-ACC-179 update HTTP contract', () async {
+    final requests = <RequestOptions>[];
+    final repo = _httpRepo(requests, {'account': _json(7)..['account_name'] = 'Renamed'});
+    final result = await repo.updateAccount(7, {'account_name': 'Renamed'});
+    expect(requests.single.method, 'PATCH');
+    expect(requests.single.path, '/accounts/7');
+    expect(requests.single.data, {'account_name': 'Renamed'});
+    expect(result.name, 'Renamed');
+  });
+  test('TC-IT-ACC-180 reactivation refreshes list detail and Home', () async {
+    final repo = _Repo();
+    repo.summary.complete(_summary());
+    final c = _container(repo);
+    final subscription = c.listen(accountDetailProvider(3), (_, _) {});
+    addTearDown(subscription.close);
+    await c.read(accountDetailProvider(3).future);
+    final before = c.read(homeRefreshSignalProvider);
+    final result = await c.read(accountMutationProvider.notifier)
+      .setStatus(_account(3), AccountStatus.active);
+    await c.pump();
+    final detail = await c.read(accountDetailProvider(3).future);
+    expect(repo.updates.single, {'status': 'ACTIVE'});
+    expect(result?.status, AccountStatus.active);
+    expect(detail.status, AccountStatus.active);
+    expect(repo.detailCalls, greaterThanOrEqualTo(2));
+    expect(repo.listCalls, 1);
+    expect(c.read(homeRefreshSignalProvider), before + 1);
+  });
+  test('TC-IT-ACC-181 rejected status change does not refresh', () async {
+    final repo = _Repo()..updateError = const ConflictApiException('Rejected');
+    final c = _container(repo);
+    final before = c.read(homeRefreshSignalProvider);
+    final result = await c.read(accountMutationProvider.notifier)
+      .setStatus(_account(1), AccountStatus.inactive);
+    expect(result, isNull);
+    expect(c.read(accountMutationProvider).error, isA<ConflictApiException>());
+    expect(c.read(accountMutationProvider).isSubmitting, isFalse);
+    expect(repo.listCalls, 0);
+    expect(c.read(homeRefreshSignalProvider), before);
+  });
+
+}
+
+ApiAccountsRepository _httpRepo(List<RequestOptions> requests, Map<String, dynamic> data) {
+  final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+  dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+    requests.add(options);
+    handler.resolve(Response<Object?>(requestOptions: options, statusCode: 200,
+      data: {'success': true, 'data': data}));
+  }));
+  addTearDown(() => dio.close(force: true));
+  return ApiAccountsRepository(ApiClient(dio));
 }
 
 Future<void> _fillForm(WidgetTester tester, _Repo repo, {int? field, String? value}) async {
@@ -187,15 +301,23 @@ class _Repo implements AccountsRepository {
   final createResult = Completer<Account>();
   final creates = <Map<String, dynamic>>[];
   final updates = <Map<String, dynamic>>[];
+  int listCalls = 0;
+  int detailCalls = 0;
+  Object? updateError;
+  final changed = <int, Account>{};
   @override
   Future<AccountPage> getAccounts({required AccountsFilter filter, required int page, int perPage = 15}) async {
+    listCalls++;
     if (filter == AccountsFilter.active && page == 2) return next.future;
     return _page(filter == AccountsFilter.inactive ? 3 : 1, page, 2);
   }
   @override
   Future<AccountSummary> getSummary() => summary.future;
   @override
-  Future<Account> getAccount(int id) async => _account(id);
+  Future<Account> getAccount(int id) async {
+    detailCalls++;
+    return changed[id] ?? _account(id);
+  }
   @override
   Future<Account> createAccount(Map<String, dynamic> payload) {
     creates.add(payload);
@@ -204,16 +326,20 @@ class _Repo implements AccountsRepository {
   @override
   Future<Account> updateAccount(int id, Map<String, dynamic> payload) async {
     updates.add(payload);
-    return _account(id);
+    if (updateError != null) throw updateError!;
+    final account = Account.fromJson(_json(id)..addAll(payload));
+    changed[id] = account;
+    return account;
   }
 }
 
-Account _account(int id) => Account.fromJson({
+Account _account(int id) => Account.fromJson(_json(id));
+Map<String, dynamic> _json(int id) => {
   'account_id': id, 'account_name': 'Account $id', 'account_type': 'REGULAR',
   'bank_name': 'Bank', 'bank_account_number': '00123',
   'initial_balance': '100.00', 'current_balance': '100.00',
   'status': id == 3 ? 'INACTIVE' : 'ACTIVE', 'created_at': null,
-});
+};
 AccountPage _page(int id, int page, int last) => AccountPage(
   accounts: [_account(id)],
   pagination: AccountPagination(currentPage: page, perPage: 15, total: 16, lastPage: last),
