@@ -1796,3 +1796,12 @@ Xem [11a-integration-points.md](11a-integration-points.md) để truy vết TC-I
 ## SAV — Mục tiêu tiết kiệm
 
 [Thiết kế và RTM SAV](11-sav-test-cases.md): 132 IT, 0 UT mới, 194 điều kiện (168 đầy đủ thiết kế, 13 một phần, 13 chưa bao phủ theo phân loại ban đầu; cần audit oracle/fixture trước thực thi). NOT RUN. Không phải coverage thực thi.
+
+
+## Quy tắc chống trùng defect khi thực thi kiểm thử
+
+- Trước khi tạo DEF mới, bắt buộc đọc phiên bản mới nhất của `13-defect-report.md`, đối chiếu toàn bộ module, kể cả defect Closed, theo hành vi sai, yêu cầu vi phạm, điều kiện tái hiện và nguyên nhân gốc (RCA). Không chỉ so tên lỗi hoặc mã module.
+- Nếu cùng defect đã tồn tại, giữ nguyên mã DEF; bổ sung mã TC duy nhất vào register và chi tiết lỗi, cập nhật bằng chứng run/build, expected/actual, phạm vi ảnh hưởng và ánh xạ TC/RTM. Không tạo DEF mới, không tăng tổng số defect. Nếu lỗi đã Closed nhưng tái hiện, ghi nhận regression và đề xuất Reopen kèm bằng chứng.
+- Nếu biểu hiện giống nhau nhưng RCA khác hoặc vi phạm độc lập, chỉ tạo DEF mới khi có căn cứ phân biệt. Nếu chưa đủ bằng chứng xác định trùng, ghi nghi vấn trong `14-qa-log.md`, liên kết DEF ứng viên và TC; không tự gộp hoặc tạo lỗi xác nhận.
+- FAIL do script, fixture, môi trường hoặc expected sai không được ghi thành defect sản phẩm. Không sửa expected để che lỗi. Một defect có thể liên kết nhiều TC/module; một TC có thể liên kết nhiều defect độc lập nếu có bằng chứng.
+- Ví dụ: TC-IT-RPT-001 và 002 cùng DEF-RPT-001 vì validation bỏ qua kỳ sau áp dụng mặc định. Lỗi tràn tổng thu RPT và tràn tổng số dư ACC phải đối chiếu vị trí RCA trước khi quyết định gộp, không gộp chỉ vì cùng SQLSTATE.
