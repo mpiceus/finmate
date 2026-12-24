@@ -80,6 +80,9 @@ class ReportsAnalyticsApiTest extends TestCase
         $response = $this->withToken($token)->getJson('/api/v1/reports/accounts?date_from=2026-11-01&date_to=2026-11-10')->assertOk();
         $sourceRow = collect($response->json('data.accounts'))->firstWhere('account_id', $source->account_id);
         $destinationRow = collect($response->json('data.accounts'))->firstWhere('account_id', $destination->account_id);
+        $this->assertSame('1000.00', $sourceRow['income']);
+        $this->assertSame('500.00', $sourceRow['expense']);
+        $this->assertSame('2500.00', $sourceRow['available_balance']);
         $this->assertSame('500.00', $sourceRow['net_cash_flow']);
         $this->assertSame('2000.00', $sourceRow['transfer_out']);
         $this->assertSame('1000.00', $sourceRow['reserved_balance']);
@@ -200,6 +203,71 @@ class ReportsAnalyticsApiTest extends TestCase
         $this->transaction($account, 'EXPENSE', '4250000.00', '2026-11-05 03:00:00', ['category_id'=>$category->category_id]);
         $this->withToken($token)->getJson('/api/v1/reports/overview?date_from=2026-11-01&date_to=2026-11-10')
             ->assertOk()->assertJsonPath('data.warning_summary.budget_warnings', 1);
+    }
+
+
+    public function test_tc_it_rpt_006_active_account_snapshot(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $active = $this->account($user, '1000.00');
+        $this->account($user, '500.00')->update(['status'=>'INACTIVE']);
+        $goal = SavingGoal::query()->create(['user_id'=>$user->user_id,'name'=>'Goal','target_amount'=>'1000.00','start_date'=>'2026-11-01','deadline'=>'2026-12-01','status'=>'IN_PROGRESS']);
+        GoalContribution::query()->create(['goal_id'=>$goal->goal_id,'account_id'=>$active->account_id,'amount'=>'200.00','contribution_date'=>'2026-11-02','entry_type'=>'CONTRIBUTION']);
+        $this->withToken($token)->getJson('/api/v1/reports/overview')->assertOk()
+            ->assertJsonPath('data.current_snapshot.total_current_balance','1000.00')
+            ->assertJsonPath('data.current_snapshot.total_reserved_balance','200.00')
+            ->assertJsonPath('data.current_snapshot.total_available_balance','800.00');
+    }
+
+    public function test_tc_it_rpt_008_empty_snapshot(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $this->withToken($token)->getJson('/api/v1/reports/overview')->assertOk()
+            ->assertJsonPath('data.current_snapshot.total_current_balance','0.00')
+            ->assertJsonPath('data.current_snapshot.total_reserved_balance','0.00')
+            ->assertJsonPath('data.current_snapshot.total_available_balance','0.00');
+    }
+
+    public function test_tc_it_rpt_010_excludes_transactions_before_period(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user,'1000.00');
+        $this->transaction($account,'INCOME','100.00','2026-10-31 03:00:00');
+        $this->transaction($account,'EXPENSE','50.00','2026-10-31 04:00:00');
+        $this->transaction($account,'INCOME','200.00','2026-11-05 03:00:00');
+        $before = Transaction::query()->where('account_id',$account->account_id)->orderBy('transaction_id')->get()->toArray();
+        $this->withToken($token)->getJson('/api/v1/reports/cash-flow?date_from=2026-11-01&date_to=2026-11-10')->assertOk()
+            ->assertJsonPath('data.total_income','200.00')->assertJsonPath('data.total_expense','0.00');
+        $this->assertSame($before, Transaction::query()->where('account_id',$account->account_id)->orderBy('transaction_id')->get()->toArray());
+    }
+
+    public function test_tc_it_rpt_012_negative_net_cash_flow(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user,'1000.00');
+        $this->transaction($account,'INCOME','200.00','2026-11-05 03:00:00');
+        $this->transaction($account,'EXPENSE','500.00','2026-11-05 04:00:00');
+        $this->withToken($token)->getJson('/api/v1/reports/cash-flow')->assertOk()
+            ->assertJsonPath('data.net_cash_flow','-300.00');
+    }
+
+    public function test_tc_it_rpt_019_category_percentage_precision(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user,'1000.00');
+        $a = $this->category($user,'EXPENSE','A');
+        $b = $this->category($user,'EXPENSE','B');
+        $this->transaction($account,'EXPENSE','2.00','2026-11-05 03:00:00',['category_id'=>$a->category_id]);
+        $this->transaction($account,'EXPENSE','1.00','2026-11-05 03:00:00',['category_id'=>$b->category_id]);
+        $this->withToken($token)->getJson('/api/v1/reports/categories?type=EXPENSE')->assertOk()
+            ->assertJsonPath('data.total_amount','3.00')
+            ->assertJsonPath('data.hierarchy.0.percentage','66.66')
+            ->assertJsonPath('data.hierarchy.1.percentage','33.33');
     }
 
     private function userWithToken(): array
