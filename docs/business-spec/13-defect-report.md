@@ -18,7 +18,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 
 | Tổng | Open | Closed | S2 | S3 |
 |---|---|---|---|---|
-| 7 | 7 | 0 | 2 | 5 |
+| 11 | 11 | 0 | 2 | 9 |
 
 ## 2. Defect Register
 
@@ -31,6 +31,11 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-ACC-001 | ACC | Tràn kiểu dữ liệu khi tổng hợp số dư | TC-IT-ACC-157 | S3 Minor | P3 Medium | Open |
 | DEF-REC-001 | REC | Dự báo sai số dư khi xác nhận/hủy kỳ đồng thời | TC-IT-REC-761–764 | S2 Major (đề xuất) | P1 | Open |
 | DEF-BUD-001 | BUD | API chấp nhận spent_amount=null | TC-IT-BUD-053, TC-IT-BUD-054 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open |
+
+| DEF-RPT-001 | RPT | Bỏ qua kiểm tra kỳ khi thiếu ngày kết thúc | TC-IT-RPT-001, TC-IT-RPT-002 | S3 Minor | P3 Medium | Open |
+| DEF-RPT-002 | RPT | Tràn số tổng thu | TC-IT-RPT-003 | S3 Minor | P3 Medium | Open |
+| DEF-RPT-003 | RPT | Giao dịch đúng hiện tại bị tính là tương lai | TC-IT-RPT-004 | S3 Minor | P3 Medium | Open |
+| DEF-RPT-004 | RPT | Tổng quan bỏ sót cảnh báo ngân sách | TC-IT-RPT-005 | S3 Minor | P3 Medium | Open |
 
 ## 3. Chi tiết lỗi và lịch sử phân tích
 
@@ -219,3 +224,15 @@ Không mở thêm defect từ ba ca này khi chưa thống nhất quy tắc sử
 ### BUD — Xác minh sau làm rõ nghiệp vụ
 
 Run [51510772373](https://github.com/mpiceus/finmate/actions/runs/51510772373), commit test 9f8c968: 358 tests, 2394 assertions, 5 failures (3 AUT, 2 BUD-053/054). TC-111 và 112 PASS theo log tổng hợp. Q-BUD-03 CLOSED; Q-BUD-01 và Q-BUD-02 OPEN, xem bảng nghi vấn trong Test Cases. DEF-BUD-001 vẫn Open. Không sửa sản phẩm. Tổng BUD 127 TC: 119 PASS, 2 FAIL, 6 OBSERVED, 0 NOT RUN; chưa đối chiếu JUnit từng ca.
+
+
+## RPT — Defect xác nhận 24/12/2026
+
+Người dùng duyệt 4 defect, mức Medium; ánh xạ S3/P3 theo quy ước register. Run #9 và #11 tái hiện cùng 5 failure. Build 022882b9da428755dc579b27bae30f2afa0d1f5a, nhánh testing/backend-rpt, PHP 8.3/PostgreSQL test độc lập. [Run #11](https://github.com/mpiceus/finmate/actions/runs/51519212615). Không sửa sản phẩm.
+
+| Defect | Yêu cầu | Tái hiện | Expected | Actual | RCA | Đề xuất |
+|---|---|---|---|---|---|---|
+| DEF-RPT-001 | DC-RPT-02, DC-RPT-05 | Cash-flow, date_from=2010-01-01 hoặc 2026-11-11, bỏ date_to; clock 10/11/2026 | 422 | 200 | ShowReportRequest chỉ kiểm tra độ dài khi có cả hai ngày; date_to sometimes; ActualTransactionReportService::period gán mặc định sau validation. | Kiểm tra kỳ đã chuẩn hóa trước truy vấn; IT-036 đối chứng PASS. |
+| DEF-RPT-002 | BR-RPT-04, BR-RPT-07 | Hai nguồn, mỗi nguồn thu 6000000000000.00 | 200; tổng 12000000000000.00 | 500; SQLSTATE 22003 | ActualTransactionReportService::totals ép SUM về numeric(15,2). | Dùng miền tổng đủ lớn, giữ decimal; retest tổng thu/chi. |
+| DEF-RPT-003 | BR-RPT-03 | Thu 100000 đúng 10/11/2026 12:00 ICT, kỳ 01–11/11 | Thu 100000, future count 0 | Future count 1 | ActualTransactionReportService dùng <= now cho thực tế và >= now cho tương lai. | Tách biên tương lai > now, vẫn giữ biên đầu kỳ. |
+| DEF-RPT-004 | BR-RPT-23, BR-BUD-08 | Ngân sách 5000000, ngưỡng 80%, chi 4250000, không mục tiêu | 1 cảnh báo | 0 cảnh báo | BudgetSummaryService trả warning_status WARNING; ReportService::overview chỉ đếm planning_warnings. | Tổng hợp cảnh báo ngưỡng và kế hoạch, tránh đếm trùng theo quy tắc thống nhất. |
