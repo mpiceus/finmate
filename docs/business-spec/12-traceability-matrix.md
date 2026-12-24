@@ -165,10 +165,10 @@ Run [51252386506-1](https://github.com/mpiceus/finmate/actions/runs/51252386506)
 | COND-ACC-056 | FR-ACC-07, FR-ACC-08, BR-ACC-09, BR-ACC-10, BR-ACC-11, DC-ACC-09, NFR-REL-04 | TC-IT-ACC-104 | Đã ánh xạ | — |
 | COND-ACC-057 | FR-ACC-07, FR-ACC-08, BR-ACC-09, BR-ACC-10, BR-ACC-11, DC-ACC-09, NFR-REL-04 | TC-IT-ACC-105 | Đã ánh xạ | — |
 | COND-ACC-058 | FR-ACC-07, FR-ACC-08, BR-ACC-09, BR-ACC-10, BR-ACC-11, DC-ACC-09, NFR-REL-04 | TC-IT-ACC-106, TC-IT-ACC-107 | Đã ánh xạ | — |
-| COND-ACC-059 | FR-ACC-04, BR-ACC-12 | — | Chờ ánh xạ liên module | SAV; chưa cấp TC chính thức |
-| COND-ACC-060 | FR-ACC-04, BR-ACC-12 | — | Chờ ánh xạ liên module | SAV; chưa cấp TC chính thức |
-| COND-ACC-061 | FR-ACC-04, BR-ACC-12 | — | Chờ ánh xạ liên module | SAV; chưa cấp TC chính thức |
-| COND-ACC-062 | FR-ACC-04, BR-ACC-12 | — | Chờ ánh xạ liên module | SAV; chưa cấp TC chính thức |
+| COND-ACC-059 | FR-ACC-04, BR-ACC-12 | TC-IT-SAV-007 | Đã ánh xạ thiết kế | NOT RUN |
+| COND-ACC-060 | FR-ACC-04, BR-ACC-12 | TC-IT-SAV-007 | Đã ánh xạ thiết kế | NOT RUN |
+| COND-ACC-061 | FR-ACC-04, BR-ACC-12 | TC-IT-SAV-016 | Đã ánh xạ thiết kế | NOT RUN |
+| COND-ACC-062 | FR-ACC-04, BR-ACC-12 | TC-IT-SAV-062 | Đã ánh xạ thiết kế | NOT RUN |
 | COND-ACC-063 | FR-ACC-03, DC-COM-04 | TC-IT-ACC-108 | Đã ánh xạ | — |
 | COND-ACC-064 | FR-ACC-03, DC-COM-04 | TC-IT-ACC-109 | Đã ánh xạ | — |
 | COND-ACC-065 | FR-ACC-03, DC-COM-04 | TC-IT-ACC-110 | Đã ánh xạ | — |
@@ -995,3 +995,8 @@ Nguồn quản lý tập trung nghi vấn: [Q&A Log](14-qa-log.md). Giữ mã v�
 ### Điểm tích hợp (IP)
 
 Xem [11a-integration-points.md](11a-integration-points.md) để truy vết TC-IT ↔ IP, thành phần phối hợp, dữ liệu gửi/nhận và nội dung kiểm tra giao tiếp, nhất quán, xử lý lỗi. Mã TC mới phải có ánh xạ IP; không thay đổi expected hay kết quả chỉ vì bổ sung IP. Ánh xạ hồi cứu AUT/ACC/CAT/TXN/REC/BUD là mức thiết kế, chưa audit từng assertion.
+
+
+## SAV — Mục tiêu tiết kiệm
+
+[Thiết kế và RTM SAV](11-sav-test-cases.md): 132 IT, 0 UT mới, 194 điều kiện (168 đầy đủ thiết kế, 13 một phần, 13 chưa bao phủ theo phân loại ban đầu; cần audit oracle/fixture trước thực thi). NOT RUN. Không phải coverage thực thi.
