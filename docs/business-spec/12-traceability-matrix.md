@@ -987,3 +987,6 @@ Run [51510772373](https://github.com/mpiceus/finmate/actions/runs/51510772373): 
 ## RPT — Báo cáo
 
 [RTM chi tiết 114 điều kiện RPT](11-rpt-test-cases.md#rtm-rpt-thiết-kế-không-phải-thực-thi). 95 điều kiện có IT liên quan (một phần, chưa xác minh assertion); 19 chưa bao phủ IT backend. Không suy diễn tỷ lệ thực thi.
+
+
+Nguồn quản lý tập trung nghi vấn: [Q&A Log](14-qa-log.md). Giữ mã và ánh xạ tại tài liệu này; đồng bộ trạng thái khi có quyết định mới.
