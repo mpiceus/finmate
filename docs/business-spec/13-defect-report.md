@@ -18,7 +18,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 
 | Tổng | Open | Closed | S2 | S3 |
 |---|---|---|---|---|
-| 6 | 6 | 0 | 2 | 4 |
+| 7 | 7 | 0 | 2 | 5 |
 
 ## 2. Defect Register
 
@@ -30,6 +30,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-AUT-004 | AUT | HTTP 500 khi đăng ký đồng thời cùng email | TC-IT-AUT-074 | S3 Minor | P3 Medium | Open |
 | DEF-ACC-001 | ACC | Tràn kiểu dữ liệu khi tổng hợp số dư | TC-IT-ACC-157 | S3 Minor | P3 Medium | Open |
 | DEF-REC-001 | REC | Dự báo sai số dư khi xác nhận/hủy kỳ đồng thời | TC-IT-REC-761–764 | S2 Major (đề xuất) | P1 | Open |
+| DEF-BUD-001 | BUD | API chấp nhận spent_amount=null | TC-IT-BUD-053, TC-IT-BUD-054 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open |
 
 ## 3. Chi tiết lỗi và lịch sử phân tích
 
@@ -173,3 +174,18 @@ Phân loại S3/P3 dựa trên lỗi tổng hợp ở điều kiện biên hiế
 | Ảnh hưởng | Dự báo sai 100.000 đồng trong fixture; có thể làm sai quyết định chi tiêu. Chưa chứng minh sai số dư lưu trữ hoặc ảnh hưởng production. |
 | Đề xuất | Đọc trong snapshot nhất quán PostgreSQL (ví dụ REPEATABLE READ), kiểm chứng cả bốn interleaving; chưa sửa code. |
 | Minh chứng | [Lần đầu](https://github.com/mpiceus/finmate/actions/runs/51316253506), [Retest](https://github.com/mpiceus/finmate/actions/runs/51317964085/job/158533544814). HTML/JUnit/PNG đã upload; ảnh chưa xem trực quan. |
+
+
+## DEF-BUD-001 — API chấp nhận trường tổng chi không được phép truyền
+
+| Trường | Nội dung |
+|---|---|
+| Trạng thái | Open; S3 Minor / P2 High đề xuất, chưa duyệt phân loại. |
+| Yêu cầu | DC-BUD-06, FR-BUD-06, BR-BUD-09; COND-BUD-067; TC-IT-BUD-053/054. |
+| Tái hiện | Người dùng hợp lệ gửi POST /api/v1/budgets với payload hợp lệ kèm spent_amount=null; PATCH /api/v1/budgets/{id} với spent_amount=null. |
+| Expected | Cả hai HTTP 422; không thay đổi DB hoặc tổng chi. |
+| Actual | POST 201, PATCH 200; tái hiện tại run #95 và #100. Assertion HTTP thất bại trước assertion DB. |
+| RCA | StoreBudgetRequest và UpdateBudgetRequest dùng prohibited, cho phép null. BudgetService chỉ ghi các trường được phép; tổng chi được tính từ giao dịch. |
+| Ảnh hưởng | Vi phạm validation/hợp đồng API; chưa chứng minh sửa trực tiếp tổng chi hoặc mất dữ liệu. |
+| Đề xuất | Dùng missing nếu trường phải hoàn toàn vắng mặt; retest POST/PATCH với null và giá trị khác null, đối chiếu DB. Chưa sửa sản phẩm. |
+| Minh chứng | [Run #95](https://github.com/mpiceus/finmate/actions/runs/51321579965), [Run #100](https://github.com/mpiceus/finmate/actions/runs/51323344054/job/158551878826), build d467d810bff75d69fe2562dee7405d71063531ad, PostgreSQL test độc lập. |
