@@ -18,7 +18,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 
 | Tổng | Open | Closed | S2 | S3 |
 |---|---|---|---|---|
-| 11 | 11 | 0 | 2 | 9 |
+| 12 | 12 | 0 | 2 | 10 |
 
 ## 2. Defect Register
 
@@ -36,6 +36,8 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-RPT-002 | RPT | Tràn số tổng thu | TC-IT-RPT-003 | S3 Minor | P3 Medium | Open |
 | DEF-RPT-003 | RPT | Giao dịch đúng hiện tại bị tính là tương lai | TC-IT-RPT-004 | S3 Minor | P3 Medium | Open |
 | DEF-RPT-004 | RPT | Tổng quan bỏ sót cảnh báo ngân sách | TC-IT-RPT-005 | S3 Minor | P3 Medium | Open |
+
+| DEF-SAV-001 | SAV | Tính ngày tiết kiệm trước ngày bắt đầu mục tiêu | TC-IT-SAV-001 | S3 Minor (đề xuất) | P2 (đề xuất) | Open |
 
 ## 3. Chi tiết lỗi và lịch sử phân tích
 
@@ -245,3 +247,20 @@ Người dùng duyệt 4 defect, mức Medium; ánh xạ S3/P3 theo quy ước r
 - Nếu biểu hiện giống nhau nhưng RCA khác hoặc vi phạm độc lập, chỉ tạo DEF mới khi có căn cứ phân biệt. Nếu chưa đủ bằng chứng xác định trùng, ghi nghi vấn trong `14-qa-log.md`, liên kết DEF ứng viên và TC; không tự gộp hoặc tạo lỗi xác nhận.
 - FAIL do script, fixture, môi trường hoặc expected sai không được ghi thành defect sản phẩm. Không sửa expected để che lỗi. Một defect có thể liên kết nhiều TC/module; một TC có thể liên kết nhiều defect độc lập nếu có bằng chứng.
 - Ví dụ: TC-IT-RPT-001 và 002 cùng DEF-RPT-001 vì validation bỏ qua kỳ sau áp dụng mặc định. Lỗi tràn tổng thu RPT và tràn tổng số dư ACC phải đối chiếu vị trí RCA trước khi quyết định gộp, không gộp chỉ vì cùng SQLSTATE.
+
+
+### DEF-SAV-001 — Tính ngày tiết kiệm trước ngày bắt đầu mục tiêu
+
+| Trường | Nội dung |
+|---|---|
+| Trạng thái | Open; FAIL xác nhận; S3/P2 đề xuất, chưa duyệt |
+| Ánh xạ | TC-IT-SAV-001; FR-SAV-10; BR-SAV-18; NFR-REL-06; COND-SAV-097, COND-SAV-194 |
+| Tái hiện | Ngày nghiệp vụ 01/12/2026; tạo goal start 11/12, deadline 20/12, target 2000000; GET summary |
+| Expected | 10 ngày; daily 200000 |
+| Actual | 20 ngày (assertion FAIL); daily 100000 suy ra từ code, chưa xác nhận độc lập |
+| RCA | GoalPlanningService::goalProjection dùng today thay vì max(today,start_date); khác mốc phân bổ budget |
+| Ảnh hưởng | Đề xuất mức tiết kiệm mỗi ngày thấp hơn cần thiết; không có bằng chứng mất tiền |
+| Đề xuất | Đồng nhất mốc bắt đầu với BR-SAV-18; retest ngày tương lai và ngày hiện tại; chưa sửa sản phẩm |
+| Build / evidence | testing/backend-sav, 0d884f0281e1ded26a8a22916ab447611adadc63; [CI](https://github.com/mpiceus/finmate/actions/runs/51521411194) |
+
+SAV-043 không phải defect: fixture 10:00 UTC nằm sau thời điểm giả lập 12:00 ICT; sửa thành 03:00 UTC, giữ expected AT_RISK; retest PASS cùng run trên.
