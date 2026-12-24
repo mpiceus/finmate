@@ -173,6 +173,35 @@ class ReportsAnalyticsApiTest extends TestCase
             ->assertJsonPath('data.future_dated_transactions', 0);
     }
 
+
+    public function test_tc_it_rpt_001_omitted_end_does_not_bypass_range_limit(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $this->withToken($token)->getJson('/api/v1/reports/cash-flow?date_from=2010-01-01')
+            ->assertUnprocessable();
+    }
+
+    public function test_tc_it_rpt_002_start_after_default_end_is_invalid(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $this->withToken($token)->getJson('/api/v1/reports/cash-flow?date_from=2026-11-11')
+            ->assertUnprocessable();
+    }
+
+    public function test_tc_it_rpt_005_overview_counts_budget_threshold_warning(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '5000000.00');
+        $category = $this->category($user, 'EXPENSE', 'Expense');
+        Budget::query()->create(['user_id'=>$user->user_id, 'name'=>'November', 'limit_amount'=>'5000000.00', 'start_date'=>'2026-11-01', 'end_date'=>'2026-11-30', 'alert_threshold'=>'80.00', 'status'=>'ACTIVE']);
+        $this->transaction($account, 'EXPENSE', '4250000.00', '2026-11-05 03:00:00', ['category_id'=>$category->category_id]);
+        $this->withToken($token)->getJson('/api/v1/reports/overview?date_from=2026-11-01&date_to=2026-11-10')
+            ->assertOk()->assertJsonPath('data.warning_summary.budget_warnings', 1);
+    }
+
     private function userWithToken(): array
     {
         $user = User::factory()->create();
