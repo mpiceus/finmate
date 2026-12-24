@@ -264,10 +264,53 @@ class BudgetAllocationCasesTest extends TestCase
             $this->assertSame(0,\Illuminate\Support\Facades\Artisan::call('finmate:snapshot-budget-goals'));
             $final=$read();
         }
+        if($mode==='extend'){
+            $response->assertOk();
+            $this->assertSame('2026-12-20',$b->fresh()->end_date->toDateString());
+            foreach(['total_goal_allocation'=>'4000000.00','effective_budget'=>'1000000.00','remaining_budget_days'=>20,'daily_spending_capacity'=>'50000.00','goal_allocation_historical_snapshot'=>false] as $key=>$value)
+                $this->assertSame($value,$after['summary'][$key]);
+            $this->assertCount(1,$after['snapshot']);
+            $this->assertNull($after['snapshot'][0]['finalized_at']);
+            $this->assertSame('4000000.00',$after['snapshot'][0]['total_goal_allocation']);
+            $this->assertSame('4000000.00',$final['summary']['total_goal_allocation']);
+            $this->assertTrue($final['summary']['goal_allocation_historical_snapshot']);
+            $this->assertCount(1,$final['snapshot']);
+            $this->assertNotNull($final['snapshot'][0]['finalized_at']);
+            $this->assertSame('4000000.00',$final['snapshot'][0]['total_goal_allocation']);
+        }
         fwrite(STDERR,"\nBUD followup ".json_encode(['mode'=>$mode,'before'=>$before,'http'=>$response->status(),'after'=>$after,'final'=>$final,'shortened_original_plan_reference'=>'1500000.00'])."\n");
     }
     public static function followupModes(): array
     {
         return ['TC-IT-BUD-110'=>['shorten'],'TC-IT-BUD-111'=>['extend']];
+    }
+
+    public function test_tc_it_bud_112(): void
+    {
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-10 12:00:00','Asia/Ho_Chi_Minh'));
+        $u=User::factory()->create();
+        $token=$u->createToken('test')->plainTextToken;
+        $b=$this->budget($u,'2026-11-01','2026-11-30');
+        $account=$this->account($u);
+        $g=$this->goal($token,['start_date'=>'2026-11-01','deadline'=>'2026-12-30']);
+        $this->contribute($token,$g,$account,'1000000.00');
+        $cat=\App\Models\Category::query()->create(['user_id'=>$u->user_id,'category_name'=>'Food','category_type'=>'EXPENSE','status'=>'ACTIVE']);
+        $txn=$this->requestAs($token,'POST','/transactions',['account_id'=>$account->account_id,'category_id'=>$cat->category_id,'transaction_type'=>'EXPENSE','amount'=>'500000.00','transaction_date'=>'2026-11-10 01:00:00'])->assertCreated()->json('data.transaction.transaction_id');
+        $this->clock();
+        $this->assertSame(0,\Illuminate\Support\Facades\Artisan::call('finmate:snapshot-budget-goals'));
+        $read=fn()=>[
+            'transactions'=>\App\Models\Transaction::query()->where('account_id',$account->account_id)->orderBy('transaction_id')->get()->toArray(),
+            'balance'=>$this->requestAs($token,'GET','/accounts/'.$account->account_id)->assertOk()->json('data.account.current_balance'),
+            'saved'=>$this->requestAs($token,'GET','/saving-goals/'.$g)->assertOk()->json('data.goal.summary.saved_amount'),
+        ];
+        $before=$read();
+        $this->assertNotNull($txn);
+        $this->assertNotEmpty($before['transactions']);
+        $this->assertSame('9500000.00',$before['balance']);
+        $this->assertSame('1000000.00',$before['saved']);
+        $this->requestAs($token,'PATCH','/budgets/'.$b->budget_id,['end_date'=>'2026-11-05'])->assertOk();
+        $this->assertSame('2026-11-05',$b->fresh()->end_date->toDateString());
+        $this->assertSame($before,$read());
+        $this->requestAs($token,'GET','/budgets/'.$b->budget_id.'/summary')->assertOk()->assertJsonPath('data.summary.spent_amount','0.00');
     }
 }
