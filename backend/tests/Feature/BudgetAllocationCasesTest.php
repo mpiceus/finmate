@@ -130,7 +130,12 @@ class BudgetAllocationCasesTest extends TestCase
         $this->contribute($token,$g,$account,'2000000.00');
         $category=\App\Models\Category::query()->create(['user_id'=>$u->user_id,'category_name'=>'Food','category_type'=>'EXPENSE','status'=>'ACTIVE']);
         foreach([['2000000.00','1500000.00','150000.00'],['1500000.00','0.00','0.00']] as [$amount,$remaining,$daily]){
-            $this->requestAs($token,'POST','/transactions',['account_id'=>$account->account_id,'category_id'=>$category->category_id,'transaction_type'=>'EXPENSE','amount'=>$amount,'transaction_date'=>'2026-12-01T08:00:00+07:00'])->assertCreated();
+            // 08:00 Vietnam = 01:00 UTC; backend persists UTC timestamps.
+            $created=$this->requestAs($token,'POST','/transactions',['account_id'=>$account->account_id,'category_id'=>$category->category_id,'transaction_type'=>'EXPENSE','amount'=>$amount,'transaction_date'=>'2026-12-01 01:00:00'])->assertCreated();
+            $txn=\App\Models\Transaction::query()->findOrFail($created->json('data.transaction.transaction_id'));
+            $this->assertSame('2026-12-01 01:00:00',$txn->getRawOriginal('transaction_date'));
+            $this->assertSame('COMPLETED',$txn->status);
+            $this->assertSame($amount,(string)$txn->amount);
             $this->requestAs($token,'GET','/budgets/'.$b->budget_id.'/summary')->assertOk()
                 ->assertJsonPath('data.summary.effective_budget','3500000.00')
                 ->assertJsonPath('data.summary.remaining_effective_budget',$remaining)
