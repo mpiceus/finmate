@@ -1000,3 +1000,17 @@ Xem [11a-integration-points.md](11a-integration-points.md) để truy vết TC-I
 ## SAV — Mục tiêu tiết kiệm
 
 [Thiết kế và RTM SAV](11-sav-test-cases.md): 132 IT, 0 UT mới, 194 điều kiện (168 đầy đủ thiết kế, 13 một phần, 13 chưa bao phủ theo phân loại ban đầu; cần audit oracle/fixture trước thực thi). NOT RUN. Không phải coverage thực thi.
+
+
+### RPT — Tổng kết thực thi ưu tiên 24/12/2026
+
+Run [#11](https://github.com/mpiceus/finmate/actions/runs/51519212615), build 022882b9da428755dc579b27bae30f2afa0d1f5a: 38 lượt PHPUnit, 33 pass, 5 fail, 185 assertions. 40 TC chọn, 27 không chọn; không đồng nhất lượt PHPUnit với TC. Kết quả PASS dưới đây là assertion đã chạy, không khẳng định bao phủ toàn bộ expected/điều kiện; chưa audit JUnit từng dòng. Bốn ca có thiếu assertion/khác fixture đã biết giữ NOT RUN cho toàn bộ thiết kế, dù assertion đại diện PASS. 4 defect Open, không sửa sản phẩm.
+
+| TC | Defect |
+|---|---|
+| TC-IT-RPT-001, TC-IT-RPT-002 | DEF-RPT-001 |
+| TC-IT-RPT-003 | DEF-RPT-002 |
+| TC-IT-RPT-004 | DEF-RPT-003 |
+| TC-IT-RPT-005 | DEF-RPT-004 |
+
+Trạng thái chi tiết: [11-rpt-test-cases.md](11-rpt-test-cases.md#lựa-chọn-thực-thi-utit-core--risk-based--extended). Giữ nguyên coverage thiết kế 13 đầy đủ, 83 một phần, 18 chưa bao phủ; chưa tính coverage thực thi.
