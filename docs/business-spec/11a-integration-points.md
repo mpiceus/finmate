@@ -209,3 +209,7 @@ Các nhánh testing/backend-cat và testing/backend-txn tại thư mục Feature
 | 761, 762, 763, 764 | 03, 07, 08 | Barrier đọc/ghi, projected_balance lần lượt 900000/1100000/900000/900000, events count <= 1 | FAIL — DEF-REC-001 | Không assert đúng một event hay toàn bộ event fields; không suy ra mutation oracle đầy đủ |
 
 CAT/TXN: đã kiểm tra thư mục tests, Feature và Unit trên hai nhánh testing/backend-cat và testing/backend-txn. Không thấy suite chuyên biệt mang mã TC ngoài các suite legacy đã nêu; bảng TC chính thức không có dòng chứa mã CAT/TXN cùng PASS/FAIL/BLOCKED. Chưa đủ căn cứ xác nhận thực thi theo từng mã; không tự gán PASS hoặc kết luận không có kiểm thử. Cần đối chiếu RTM và lịch sử CI riêng. Không thay đổi kết quả thực thi.
+
+## Rà soát bằng chứng — vòng 4
+
+CAT: RTM có 70 dòng chứa mã IT, không có kết quả PASS/FAIL trên các dòng đó. TXN: RTM có 137 dòng chứa mã IT, các dòng mẫu ghi Chưa thực thi; không có PASS/FAIL trên các dòng đó. GitHub Actions API trả total_count=0 cho từng nhánh testing/backend-cat và testing/backend-txn tại thời điểm rà soát. Điều này không phủ nhận suite legacy có thể đã chạy trên nhánh khác; chưa có bằng chứng ánh xạ kết quả theo từng TC chính thức. 181 CAT và 248 TXN là số mã thiết kế, không phải số đã thực thi. Giữ nguyên IP ở mức thiết kế; không tự gán PASS. Phạm vi vòng này chỉ đối chiếu tài liệu và lịch sử nhánh, không chạy test hoặc sửa sản phẩm.
