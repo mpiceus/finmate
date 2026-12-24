@@ -1786,3 +1786,8 @@ BUD — Kết quả run [51510772373](https://github.com/mpiceus/finmate/actions
 
 
 Nguồn quản lý tập trung nghi vấn: [Q&A Log](14-qa-log.md). Giữ mã và ánh xạ tại tài liệu này; đồng bộ trạng thái khi có quyết định mới.
+
+
+### Điểm tích hợp (IP)
+
+Xem [11a-integration-points.md](11a-integration-points.md) để truy vết TC-IT ↔ IP, thành phần phối hợp, dữ liệu gửi/nhận và nội dung kiểm tra giao tiếp, nhất quán, xử lý lỗi. Mã TC mới phải có ánh xạ IP; không thay đổi expected hay kết quả chỉ vì bổ sung IP. Ánh xạ hồi cứu AUT/ACC/CAT/TXN/REC/BUD là mức thiết kế, chưa audit từng assertion.
