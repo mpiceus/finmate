@@ -12,8 +12,12 @@ Nguồn quản lý tập trung các nghi vấn phát sinh khi phân tích và th
 | Q-BUD-02 | TC-IT-BUD-089, TC-IT-BUD-110 | BR-BUD-19, BR-BUD-20 | Rút kỳ 30 còn 15 ngày, snapshot giữ 3000000.00 | Ngày tham chiếu tính lại kỳ quá khứ; xác minh snapshot không còn tương ứng kỳ | OPEN — làm rõ một phần |
 | Q-BUD-03 | TC-IT-BUD-090, TC-IT-BUD-111 | BR-BUD-20 | Mở lại kỳ: 3000000.00 thành 4000000.00, chốt lại 4000000.00 | Xác nhận assertion theo BR mới | CLOSED — TC-111 PASS, run 51510772373 |
 
+| Q-ACC-FE-01 | TC-IT-ACC-186 | FR-ACC-07; NV9 | Hai lần gọi repository PATCH INACTIVE khi request đầu pending | Có bắt buộc khóa thao tác trạng thái đến khi request hoàn tất không? | OPEN — chờ chốt tiêu chí |
+
 ## Quyết định và bằng chứng
 
 Q-BUD-03: cho phép mở lại kỳ, tính theo kế hoạch hiện tại và chốt snapshot mới theo BR-BUD-20. TC-111 PASS theo log tổng hợp [run 51510772373](https://github.com/mpiceus/finmate/actions/runs/51510772373). Q-BUD-01/02 vẫn mở; bằng chứng khảo sát [run 51508409374](https://github.com/mpiceus/finmate/actions/runs/51508409374). REC: xem bằng chứng trong Test Cases và RTM.
 
-Tổng: 5 nghi vấn, 4 OPEN, 1 CLOSED. Chỉ thống kê mã chính thức đã ghi nhận.
+Tổng: 6 nghi vấn, 5 OPEN, 1 CLOSED. Chỉ thống kê mã chính thức đã ghi nhận.
+
+Q-ACC-FE-01: [CI](https://github.com/mpiceus/finmate/actions/runs/51589574058), assertion expected 1 actual 2; chưa chứng minh hậu quả backend, chưa cấp DEF-ACC-004.
