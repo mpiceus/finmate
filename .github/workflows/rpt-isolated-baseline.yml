@@ -58,6 +58,12 @@ jobs:
           git rev-parse HEAD > evidence-rpt/commit.txt
           set -o pipefail
           vendor/bin/phpunit tests/Feature/ReportsAnalyticsApiTest.php --colors=never --log-junit evidence-rpt/baseline.xml 2>&1 | tee evidence-rpt/baseline.log
+      - name: Execute RPT unit cases
+        if: always()
+        run: |
+          mkdir -p evidence-rpt
+          set -o pipefail
+          vendor/bin/phpunit tests/Unit/RptPeriodTest.php --colors=never --log-junit evidence-rpt/unit.xml 2>&1 | tee evidence-rpt/unit.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
