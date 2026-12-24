@@ -841,20 +841,30 @@ class SavingGoalApiTest extends TestCase
 
     public function test_tc_it_sav_068_069_target_valid_boundaries(): void
     {
-        [, $t]=$this->userWithToken();
+        [$u,$t]=$this->userWithToken();
+        $a=$this->account($u,'1000.00');
         foreach (['0.01','9999999999999.99'] as $amount) {
             $g=$this->createGoal($t,['target_amount'=>$amount]);
             $this->assertSame($amount,SavingGoal::query()->findOrFail($g)->target_amount);
+            $this->assertSame('1000.00',$this->savReservation($t,$a)['current_balance']);
+            $this->assertSame('0.00',$this->savReservation($t,$a)['reserved_balance']);
+            $this->assertSame(0,Transaction::query()->where('account_id',$a->account_id)->count());
+            $this->assertSame(0,GoalContribution::query()->where('account_id',$a->account_id)->count());
         }
     }
 
     public function test_tc_it_sav_070_071_072_073_invalid_target_boundaries(): void
     {
         [$u,$t]=$this->userWithToken();
+        $a=$this->account($u,'1000.00');
         foreach (['0','-1','0.001','10000000000000'] as $amount) {
             $this->app['auth']->forgetGuards();
             $this->withToken($t)->postJson('/api/v1/saving-goals',$this->goalPayload(['target_amount'=>$amount]))->assertUnprocessable()->assertJsonValidationErrors('target_amount');
             $this->assertSame(0,SavingGoal::query()->where('user_id',$u->user_id)->count());
+            $this->assertSame('1000.00',$this->savReservation($t,$a)['current_balance']);
+            $this->assertSame('0.00',$this->savReservation($t,$a)['reserved_balance']);
+            $this->assertSame(0,Transaction::query()->where('account_id',$a->account_id)->count());
+            $this->assertSame(0,GoalContribution::query()->where('account_id',$a->account_id)->count());
         }
     }
 
@@ -932,22 +942,32 @@ class SavingGoalApiTest extends TestCase
 
     public function test_tc_it_sav_063_064_name_boundaries(): void
     {
-        [, $t]=$this->userWithToken();
+        [$u,$t]=$this->userWithToken();
+        $a=$this->account($u,'1000.00');
         foreach (['A',str_repeat('B',100)] as $name) {
             $g=$this->createGoal($t,['name'=>$name]);
             $this->assertSame($name,SavingGoal::query()->findOrFail($g)->name);
+            $this->assertSame('1000.00',$this->savReservation($t,$a)['current_balance']);
+            $this->assertSame('0.00',$this->savReservation($t,$a)['reserved_balance']);
+            $this->assertSame(0,Transaction::query()->where('account_id',$a->account_id)->count());
+            $this->assertSame(0,GoalContribution::query()->where('account_id',$a->account_id)->count());
         }
     }
 
     public function test_tc_it_sav_065_066_067_invalid_names(): void
     {
         [$u,$t]=$this->userWithToken();
+        $a=$this->account($u,'1000.00');
         foreach ([null,'',str_repeat('B',101)] as $name) {
             $payload=$this->goalPayload(['name'=>$name]);
             if ($name===null) unset($payload['name']);
             $this->app['auth']->forgetGuards();
             $this->withToken($t)->postJson('/api/v1/saving-goals',$payload)->assertUnprocessable()->assertJsonValidationErrors('name');
             $this->assertSame(0,SavingGoal::query()->where('user_id',$u->user_id)->count());
+            $this->assertSame('1000.00',$this->savReservation($t,$a)['current_balance']);
+            $this->assertSame('0.00',$this->savReservation($t,$a)['reserved_balance']);
+            $this->assertSame(0,Transaction::query()->where('account_id',$a->account_id)->count());
+            $this->assertSame(0,GoalContribution::query()->where('account_id',$a->account_id)->count());
         }
     }
 
@@ -1050,6 +1070,37 @@ class SavingGoalApiTest extends TestCase
             $this->assertSame(1,GoalContribution::query()->where('goal_id',$g)->count());
             $this->assertSame(0,Transaction::query()->where('saving_goal_id',$g)->count());
             $this->assertSame('1000.00',$this->savReservation($t,$a)['reserved_balance']);
+        }
+    }
+
+    public function test_tc_it_sav_049_closed_goals_preserve_historical_budget_allocations(): void
+    {
+        foreach (['CANCELLED','COMPLETED'] as $status) {
+            $this->travelToLocal('2026-12-01');
+            [$u,$t]=$this->userWithToken();
+            $a=$this->account($u,'1500.00');
+            $c=$this->category($u);
+            $old=Budget::query()->create(['user_id'=>$u->user_id,'name'=>'Past','limit_amount'=>'2000.00','start_date'=>'2026-12-01','end_date'=>'2026-12-05','alert_threshold'=>80,'status'=>'ACTIVE']);
+            $future=Budget::query()->create(['user_id'=>$u->user_id,'name'=>'Future','limit_amount'=>'2000.00','start_date'=>'2026-12-06','end_date'=>'2026-12-10','alert_threshold'=>80,'status'=>'ACTIVE']);
+            $g=$this->createGoal($t,['target_amount'=>'1000.00','start_date'=>'2026-12-01','deadline'=>'2026-12-10']);
+            $service=app(\App\Services\BudgetGoalAllocationSnapshotService::class);
+            $this->assertSame('500.00',$service->projection($old)['total_goal_allocation']);
+            $this->assertSame('500.00',$service->projection($future)['total_goal_allocation']);
+            $this->travelToLocal('2026-12-06');
+            $service->refreshUser($u->user_id);
+            $history=$service->projection($old);
+            $this->assertTrue($history['historical_snapshot']);
+            $this->assertSame('500.00',$history['total_goal_allocation']);
+            if ($status==='COMPLETED') {
+                $this->contribute($t,$g,$a,'1000.00')->assertCreated();
+                $this->app['auth']->forgetGuards();
+                $this->withToken($t)->postJson("/api/v1/saving-goals/$g/completion",['expenses'=>[['account_id'=>$a->account_id,'category_id'=>$c->category_id,'amount'=>'700.00']]])->assertCreated();
+            } else {
+                $this->app['auth']->forgetGuards();
+                $this->withToken($t)->deleteJson("/api/v1/saving-goals/$g")->assertNoContent();
+            }
+            $this->assertSame('0.00',$service->projection($future)['total_goal_allocation']);
+            $this->assertSame($history,$service->projection($old));
         }
     }
 
