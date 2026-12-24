@@ -17,6 +17,8 @@ Trạng thái: bộ đặc tả v0.06, rà soát ngày 22/12/2026; chưa xác nh
 | [Kế hoạch kiểm thử](10-test-plan.md) | ENV |
 | [Ca kiểm thử](11-test-cases.md) | TC |
 | [Ma trận truy vết](12-traceability-matrix.md) | Liên kết |
+| [Báo cáo lỗi](13-defect-report.md) | Defect |
+| [Q&A Log](14-qa-log.md) | Nghi vấn nghiệp vụ OPEN/CLOSED |
 
 ## Quy ước
 ID ổn định theo nhóm-phân hệ-số thứ tự. Phân biệt yêu cầu đã phê duyệt, đề xuất và hành vi quan sát từ code. Mỗi yêu cầu có ưu tiên, tiêu chí chấp nhận, căn cứ. Không coi code là chuẩn nghiệp vụ khi có mâu thuẫn. Một TC có thể có nhiều lần chạy theo ENV và phiên bản. Không ghi PASS khi chưa chạy.
