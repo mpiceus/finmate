@@ -956,3 +956,14 @@ Run [51322081207](https://github.com/mpiceus/finmate/actions/runs/51322081207), 
 | Q-REC-FORECAST-02 | BR-REC-15; BR-ACC-10; FR-REC-12 | TC-IT-REC-755, TC-IT-REC-756, TC-IT-REC-757 | OBSERVED; OPEN |
 
 Xem câu hỏi tại [Test Cases](11-test-cases.md#rec--điểm-nghi-vấn-nghiệp-vụ-cần-hỏi-lại). Không tính defect hoặc coverage đầy đủ từ characterization. 242 mã TC duy nhất khớp Test Cases; kết quả hiện hành 214 PASS, 4 FAIL, 24 OBSERVED, 0 NOT RUN theo log tổng hợp. Không thay đổi ánh xạ thiết kế.
+
+
+### BUD — Ánh xạ nghi vấn đang mở
+
+| Mã nghi vấn | Căn cứ | TC liên quan | Trạng thái |
+|---|---|---|---|
+| Q-BUD-01 | BR-BUD-18 | TC-IT-BUD-088, TC-IT-BUD-109 | OPEN; OBSERVED / PASS assertion |
+| Q-BUD-02 | BR-BUD-19, BR-BUD-20; COND-BUD-152 | TC-IT-BUD-089, TC-IT-BUD-110 | OPEN; OBSERVED |
+| Q-BUD-03 | BR-BUD-20; COND-BUD-153 | TC-IT-BUD-090, TC-IT-BUD-111 | OPEN; OBSERVED / chờ kết quả oracle mới |
+
+Chi tiết tại [Test Cases](11-test-cases.md#bud--điểm-nghi-vấn-nghiệp-vụ-cần-xác-minh). Không tính OPEN là FAIL hoặc coverage đầy đủ.
