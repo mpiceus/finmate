@@ -1805,3 +1805,17 @@ Xem [11a-integration-points.md](11a-integration-points.md) để truy vết TC-I
 - Nếu biểu hiện giống nhau nhưng RCA khác hoặc vi phạm độc lập, chỉ tạo DEF mới khi có căn cứ phân biệt. Nếu chưa đủ bằng chứng xác định trùng, ghi nghi vấn trong `14-qa-log.md`, liên kết DEF ứng viên và TC; không tự gộp hoặc tạo lỗi xác nhận.
 - FAIL do script, fixture, môi trường hoặc expected sai không được ghi thành defect sản phẩm. Không sửa expected để che lỗi. Một defect có thể liên kết nhiều TC/module; một TC có thể liên kết nhiều defect độc lập nếu có bằng chứng.
 - Ví dụ: TC-IT-RPT-001 và 002 cùng DEF-RPT-001 vì validation bỏ qua kỳ sau áp dụng mặc định. Lỗi tràn tổng thu RPT và tràn tổng số dư ACC phải đối chiếu vị trí RCA trước khi quyết định gộp, không gộp chỉ vì cùng SQLSTATE.
+
+
+### RPT — Tổng kết thực thi ưu tiên 24/12/2026
+
+Run [#11](https://github.com/mpiceus/finmate/actions/runs/51519212615), build 022882b9da428755dc579b27bae30f2afa0d1f5a: 38 lượt PHPUnit, 33 pass, 5 fail, 185 assertions. 40 TC chọn, 27 không chọn; không đồng nhất lượt PHPUnit với TC. Kết quả PASS dưới đây là assertion đã chạy, không khẳng định bao phủ toàn bộ expected/điều kiện; chưa audit JUnit từng dòng. Bốn ca có thiếu assertion/khác fixture đã biết giữ NOT RUN cho toàn bộ thiết kế, dù assertion đại diện PASS. 4 defect Open, không sửa sản phẩm.
+
+| TC | Defect |
+|---|---|
+| TC-IT-RPT-001, TC-IT-RPT-002 | DEF-RPT-001 |
+| TC-IT-RPT-003 | DEF-RPT-002 |
+| TC-IT-RPT-004 | DEF-RPT-003 |
+| TC-IT-RPT-005 | DEF-RPT-004 |
+
+Trạng thái chi tiết: [11-rpt-test-cases.md](11-rpt-test-cases.md#lựa-chọn-thực-thi-utit-core--risk-based--extended). Giữ nguyên coverage thiết kế 13 đầy đủ, 83 một phần, 18 chưa bao phủ; chưa tính coverage thực thi.
