@@ -1791,3 +1791,8 @@ Nguồn quản lý tập trung nghi vấn: [Q&A Log](14-qa-log.md). Giữ mã v�
 ### Điểm tích hợp (IP)
 
 Xem [11a-integration-points.md](11a-integration-points.md) để truy vết TC-IT ↔ IP, thành phần phối hợp, dữ liệu gửi/nhận và nội dung kiểm tra giao tiếp, nhất quán, xử lý lỗi. Mã TC mới phải có ánh xạ IP; không thay đổi expected hay kết quả chỉ vì bổ sung IP. Ánh xạ hồi cứu AUT/ACC/CAT/TXN/REC/BUD là mức thiết kế, chưa audit từng assertion.
+
+
+## SAV — Mục tiêu tiết kiệm
+
+[Thiết kế và RTM SAV](11-sav-test-cases.md): 132 IT, 0 UT mới, 194 điều kiện (168 đầy đủ thiết kế, 13 một phần, 13 chưa bao phủ theo phân loại ban đầu; cần audit oracle/fixture trước thực thi). NOT RUN. Không phải coverage thực thi.
