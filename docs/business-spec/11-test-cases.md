@@ -1783,3 +1783,6 @@ BUD — Kết quả run [51510772373](https://github.com/mpiceus/finmate/actions
 ## RPT — Báo cáo
 
 [Xem thiết kế UT/IT RPT (6 UT, 61 IT; NOT RUN)](11-rpt-test-cases.md).
+
+
+Nguồn quản lý tập trung nghi vấn: [Q&A Log](14-qa-log.md). Giữ mã và ánh xạ tại tài liệu này; đồng bộ trạng thái khi có quyết định mới.
