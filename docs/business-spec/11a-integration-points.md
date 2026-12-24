@@ -322,3 +322,57 @@ Căn cứ danh sách chức năng 02-function-list.md và routes API nhánh feat
 | F-BUD-14 | IP-BUD-03, IP-BUD-04 |
 
 Loại trừ: F-AUT-03/04/07/08 (Facebook/Apple chưa triển khai); F-ACC-09/10 (kết nối/đồng bộ ngân hàng chưa triển khai); F-TXN-18/19/20 (đồng bộ ngân hàng chưa triển khai); F-BUD-02 (ngân sách theo danh mục chưa triển khai). F-TXN-06–09 (AI) chuyển phiên phụ trách, không phải ngoài phạm vi sản phẩm. SAV/RPT không đánh giá trong vòng này. Tổng 59 chức năng / 38 IP. Lưu ý IP-REC-06 tra cứu kỳ có thể kích hoạt materialization, không mặc định read-only DB; IP-REC-02 là điểm liên quan. Cần xác minh oracle tương ứng trước khi tuyên bố bao phủ thực thi.
+
+## RPT — Báo cáo và thống kê
+
+Căn cứ [11-rpt-test-cases.md](11-rpt-test-cases.md), ReportController, ReportService, ShowReportRequest trên feature. Phạm vi API/backend; không xác nhận UI hoặc kết quả thực thi.
+
+| Mã IP | Thành phần phối hợp | Dữ liệu gửi | Dữ liệu nhận | Rủi ro/kiểm tra |
+|---|---|---|---|---|
+| IP-RPT-01 | Sanctum / ShowReportRequest → ReportController → ReportService | token, user_id xác thực, date_from, date_to, group_by, type | validated filters; JSON success/data/message hoặc 401/422 | Quyền, validation, mặc định, cách ly user |
+| IP-RPT-02 | ReportService → ActualTransactionReportService → Transaction / Account DB | user_id, from, to, actual_to, timezone, transaction_type, amount, transaction_date | total_income, total_expense, net_cash_flow, time_series, future_dated_transactions | Biên UTC, decimal, không đếm transfer/cancelled/future vào thu chi, zero-fill |
+| IP-RPT-03 | ReportService → ActualTransactionReportService / Category DB | category_id, parent_category_id, category_type, amount | hierarchy, direct_amount, aggregate_amount, percentage, uncategorized | Không đếm đôi, cây nhiều cấp, tỷ trọng |
+| IP-RPT-04 | ReportService → GoalBalanceService / Account DB và actual transactions | account_id, status, amount, source/destination, reservation summaries | current_balance, reserved_balance, available_balance, reservation_shortfall, transfer_in/out | Snapshot độc lập kỳ, ACTIVE overview, lịch sử INACTIVE |
+| IP-RPT-05 | ReportService → BudgetSummaryService / Budget DB | user_id, kỳ giao nhau, budget, ngày nghiệp vụ | budgets[].summary, planning_warnings | Kỳ giao nhau, summary toàn kỳ, cảnh báo ngưỡng (nghi vấn IT-005) |
+| IP-RPT-06 | ReportService → GoalPlanningService / GoalBalanceService / SavingGoal / goal_contributions | goal_id, target_amount, deadline, contribution_date, entry_type, amount, group_by | planning_status, saved_amount, progress_time_series[].actual_saved, warnings | Snapshot khác chuỗi lịch sử, release, completed, future contribution |
+| IP-RPT-07 | ReportService → ActualTransactionReportService / RecurringForecastService / RecurringOccurrence DB | user_id, recurring_occurrence_id, status, occurrence_date, period | actual, occurrences.due_count/overdue_count/upcoming_count, forecast | Tách actual/projected, kỳ báo cáo không đổi forecast hiện tại |
+| IP-RPT-08 | ReportService overview → actual / goalBalances / budgetSummaries / goalPlanning / recurringForecast | user_id, period, ACTIVE accounts/budgets, IN_PROGRESS goals, forecast | period_metrics, current_snapshot, warning_summary | Tổng hợp đúng chủ, cảnh báo từng nhóm, snapshot độc lập kỳ |
+
+### Ánh xạ TC → IP (61 IT)
+
+| Mã IP (nhóm) | Mã TC |
+|---|---|
+| IP-RPT-01 | TC-IT-RPT-001, TC-IT-RPT-002, TC-IT-RPT-026, TC-IT-RPT-027, TC-IT-RPT-028, TC-IT-RPT-029, TC-IT-RPT-031, TC-IT-RPT-032, TC-IT-RPT-036, TC-IT-RPT-056, TC-IT-RPT-057, TC-IT-RPT-058 |
+| IP-RPT-01, IP-RPT-02 | TC-IT-RPT-003, TC-IT-RPT-004, TC-IT-RPT-009, TC-IT-RPT-010, TC-IT-RPT-011, TC-IT-RPT-012, TC-IT-RPT-013, TC-IT-RPT-014, TC-IT-RPT-022, TC-IT-RPT-023, TC-IT-RPT-024, TC-IT-RPT-025, TC-IT-RPT-030, TC-IT-RPT-034, TC-IT-RPT-035, TC-IT-RPT-037, TC-IT-RPT-038, TC-IT-RPT-060, TC-IT-RPT-061 |
+| IP-RPT-01, IP-RPT-05, IP-RPT-08 | TC-IT-RPT-005 |
+| IP-RPT-01, IP-RPT-04, IP-RPT-08 | TC-IT-RPT-006, TC-IT-RPT-007, TC-IT-RPT-008, TC-IT-RPT-054 |
+| IP-RPT-01, IP-RPT-02, IP-RPT-03 | TC-IT-RPT-015, TC-IT-RPT-016, TC-IT-RPT-017, TC-IT-RPT-018, TC-IT-RPT-019, TC-IT-RPT-020, TC-IT-RPT-021, TC-IT-RPT-033 |
+| IP-RPT-01, IP-RPT-02, IP-RPT-04 | TC-IT-RPT-039, TC-IT-RPT-040, TC-IT-RPT-041 |
+| IP-RPT-01, IP-RPT-05 | TC-IT-RPT-042, TC-IT-RPT-043, TC-IT-RPT-044, TC-IT-RPT-045 |
+| IP-RPT-01, IP-RPT-04, IP-RPT-06 | TC-IT-RPT-046, TC-IT-RPT-047, TC-IT-RPT-048, TC-IT-RPT-049 |
+| IP-RPT-01, IP-RPT-02, IP-RPT-07 | TC-IT-RPT-050, TC-IT-RPT-051 |
+| IP-RPT-01, IP-RPT-06, IP-RPT-08 | TC-IT-RPT-052 |
+| IP-RPT-01, IP-RPT-07, IP-RPT-08 | TC-IT-RPT-053 |
+| IP-RPT-01, IP-RPT-04, IP-RPT-05, IP-RPT-06, IP-RPT-07, IP-RPT-08 | TC-IT-RPT-055 |
+| IP-RPT-01, IP-RPT-02, IP-RPT-03, IP-RPT-04, IP-RPT-05, IP-RPT-06, IP-RPT-07, IP-RPT-08 | TC-IT-RPT-059 |
+
+IP-01 là biên API chung, không có nghĩa mọi TC đều assert lỗi xác thực. TC validation 422/401 dừng tại biên; TC-059 gọi cả 7 endpoint. Các TC-001–005 giữ nguyên nghi vấn thiết kế, không xác nhận defect. Không gán UT vào IP.
+
+### Ánh xạ F → IP và giới hạn UI
+
+| Chức năng | IP | Phạm vi |
+|---|---|---|
+| F-RPT-01, F-RPT-12 | IP-RPT-04, IP-RPT-08 | Backend snapshot |
+| F-RPT-02,03,04,05 | IP-RPT-02 | Dữ liệu biểu đồ; render UI chưa kiểm tra |
+| F-RPT-06 | IP-RPT-03 | Backend; UI loại INCOME cần ST |
+| F-RPT-08 | IP-RPT-01, IP-RPT-02 | Kỳ API; chọn kỳ lịch UI cần ST |
+| F-RPT-09 | IP-RPT-05 | Backend |
+| F-RPT-10,11 | IP-RPT-06 | Dữ liệu tiến độ; biểu đồ UI cần ST |
+| F-RPT-13 | IP-TXN-04 (tham chiếu) | Trang chủ gọi dữ liệu giao dịch; giới hạn 5 và hiển thị chưa có TC RPT backend |
+| F-RPT-14 | IP-REC-06, IP-REC-07 (tham chiếu) | Trang chủ kỳ/dự báo; giới hạn 3 và hiển thị chưa có TC RPT backend |
+| F-RPT-15 | IP-RPT-04 | Backend |
+| F-RPT-16 | IP-RPT-07 | Backend |
+| F-RPT-17 | IP-RPT-06 | Backend |
+| F-RPT-18 | IP-RPT-08 | Backend |
+
+F-RPT-07 chưa triển khai. F-RPT-13/14 tham chiếu luồng nghiệp vụ, không xác nhận call frontend cụ thể khi chưa đọc code frontend. Giữ các khoảng trống UI/ST theo RTM RPT; không mở rộng TC trong phiên này. Không thay đổi tài liệu thiết kế TC hoặc kết quả thực thi RPT đang chạy.
