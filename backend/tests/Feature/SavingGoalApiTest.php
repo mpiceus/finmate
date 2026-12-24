@@ -405,9 +405,12 @@ class SavingGoalApiTest extends TestCase
         [, $otherToken]=$this->userWithToken();
         $account=$this->account($user,'1000.00');
         $goal=$this->createGoal($token);
-        $this->contribute($token,$goal,$account,'500.00')->assertCreated();
         $this->app['auth']->forgetGuards();
-        $this->withToken($otherToken)->getJson("/api/v1/saving-goals/{$goal}/contributions")->assertNotFound();
+        $this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/contributions",['account_id'=>$account->account_id,'amount'=>'500.00','note'=>'Private contribution fixture'])->assertCreated();
+        $this->app['auth']->forgetGuards();
+        $response=$this->withToken($otherToken)->getJson("/api/v1/saving-goals/{$goal}/contributions")->assertNotFound();
+        $this->assertStringNotContainsString('Private contribution fixture',$response->getContent());
+        $this->assertNull($response->json('data.contributions'));
     }
 
     public function test_tc_it_sav_059_list_requires_authentication(): void
@@ -432,7 +435,7 @@ class SavingGoalApiTest extends TestCase
         foreach (['700.00','600.00'] as $amount) {
             $payload['expenses'][0]['amount']=$amount;
             $this->app['auth']->forgetGuards();
-            $this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/completion",$payload)->assertOk();
+            $this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/completion",$payload)->assertOk()->assertJsonPath('data.transactions.0.transaction_id',$id);
             $txn=Transaction::query()->where('saving_goal_id',$goal)->sole();
             $this->assertSame($id,$txn->transaction_id);
             $this->assertSame('700.00',$txn->amount);
@@ -771,11 +774,15 @@ class SavingGoalApiTest extends TestCase
 
     public function test_tc_it_sav_007_008_reservation_boundaries(): void
     {
+        $this->travelToLocal('2026-12-01');
         [$u,$t]=$this->userWithToken();
         $a=$this->account($u,'1000.00');
         $g=$this->createGoal($t,['target_amount'=>'2000.00']);
         $this->assertSame('1000.00',$this->savReservation($t,$a)['available_balance']);
-        $this->contribute($t,$g,$a,'400.00')->assertCreated();
+        $id=$this->contribute($t,$g,$a,'400.00')->assertCreated()->json('data.contribution.contribution_id');
+        $entry=GoalContribution::query()->findOrFail($id);
+        $this->assertSame('2026-12-01',$entry->contribution_date->toDateString());
+        $this->assertNull($entry->note);
         $row=$this->savReservation($t,$a);
         $this->assertSame('1000.00',$row['current_balance']);
         $this->assertSame('400.00',$row['reserved_balance']);
@@ -853,6 +860,7 @@ class SavingGoalApiTest extends TestCase
 
     public function test_tc_it_sav_016_release_preserves_balance_and_history(): void
     {
+        $this->travelToLocal('2026-12-01');
         [$u,$t]=$this->userWithToken();
         $a=$this->account($u,'1000.00');
         $g=$this->createGoal($t);
@@ -865,7 +873,14 @@ class SavingGoalApiTest extends TestCase
             $this->assertSame($available,$row['available_balance']);
         }
         $this->assertSame('500.00',GoalContribution::query()->findOrFail($id)->amount);
-        $this->assertSame(2,GoalContribution::query()->where('goal_id',$g)->where('entry_type','RELEASE')->count());
+        $releases=GoalContribution::query()->where('goal_id',$g)->where('entry_type','RELEASE')->orderBy('contribution_id')->get();
+        $this->assertCount(2,$releases);
+        $this->assertSame(['200.00','300.00'],$releases->pluck('amount')->all());
+        foreach ($releases as $release) {
+            $this->assertEquals($id,$release->source_contribution_id);
+            $this->assertEquals($a->account_id,$release->account_id);
+            $this->assertSame('2026-12-01',$release->contribution_date->toDateString());
+        }
         $this->assertSame(0,Transaction::query()->where('account_id',$a->account_id)->count());
     }
 
