@@ -219,4 +219,55 @@ class BudgetAllocationCasesTest extends TestCase
     {
         return ['TC-IT-BUD-088'=>['missing'],'TC-IT-BUD-089'=>['shorten'],'TC-IT-BUD-090'=>['extend']];
     }
+
+    public function test_tc_it_bud_109(): void
+    {
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-01 12:00:00','Asia/Ho_Chi_Minh'));
+        $u=User::factory()->create();
+        $token=$u->createToken('test')->plainTextToken;
+        $b=$this->budget($u,'2026-11-01','2026-11-30');
+        $g=$this->goal($token,['target_amount'=>'3000000.00','start_date'=>'2026-11-01','deadline'=>'2026-12-30']);
+        $this->checkAllocation($token,$b,'1500000.00');
+        $this->clock();
+        $q=fn()=>\App\Models\BudgetGoalAllocationSnapshot::query()->where('budget_id',$b->budget_id);
+        $q()->delete();
+        $this->assertSame(0,$q()->count());
+        $before=$this->requestAs($token,'GET','/budgets/'.$b->budget_id.'/summary')->assertOk()->json('data.summary');
+        $this->requestAs($token,'PATCH',"/saving-goals/{$g}",['target_amount'=>'6000000.00'])->assertOk();
+        $after=$this->requestAs($token,'GET','/budgets/'.$b->budget_id.'/summary')->assertOk()->json('data.summary');
+        fwrite(STDERR,"\nBUD-109 ".json_encode(['original'=>'1500000.00','before'=>$before,'after'=>$after,'snapshot'=>$q()->get()->toArray()])."\n");
+        $this->assertSame($before['total_goal_allocation'],$after['total_goal_allocation'],'Historical allocation must not change with current goal');
+        $this->assertTrue($after['goal_allocation_historical_snapshot']);
+        $this->assertSame(1,$q()->count());
+        // Recovery fidelity is diagnostic: BR-BUD-18 does not specify recovery after snapshot loss.
+    }
+
+    #[DataProvider('followupModes')]
+    public function test_snapshot_followup(string $mode): void
+    {
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-01 12:00:00','Asia/Ho_Chi_Minh'));
+        $u=User::factory()->create();
+        $token=$u->createToken('test')->plainTextToken;
+        $b=$this->budget($u,'2026-11-01','2026-11-30');
+        $this->goal($token,['target_amount'=>'6000000.00','start_date'=>'2026-11-01','deadline'=>'2026-12-30']);
+        $this->checkAllocation($token,$b,'3000000.00');
+        $this->clock();
+        $this->assertSame(0,\Illuminate\Support\Facades\Artisan::call('finmate:snapshot-budget-goals'));
+        $q=fn()=>\App\Models\BudgetGoalAllocationSnapshot::query()->where('budget_id',$b->budget_id);
+        $read=fn()=>['budget'=>$b->fresh()->toArray(),'summary'=>$this->requestAs($token,'GET','/budgets/'.$b->budget_id.'/summary')->assertOk()->json('data.summary'),'snapshot'=>$q()->get()->toArray()];
+        $before=$read();
+        $response=$this->requestAs($token,'PATCH','/budgets/'.$b->budget_id,['end_date'=>$mode==='shorten'?'2026-11-15':'2026-12-20']);
+        $after=$read();
+        $final=null;
+        if($mode==='extend'){
+            CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-12-21 12:00:00','Asia/Ho_Chi_Minh'));
+            $this->assertSame(0,\Illuminate\Support\Facades\Artisan::call('finmate:snapshot-budget-goals'));
+            $final=$read();
+        }
+        fwrite(STDERR,"\nBUD followup ".json_encode(['mode'=>$mode,'before'=>$before,'http'=>$response->status(),'after'=>$after,'final'=>$final,'shortened_original_plan_reference'=>'1500000.00'])."\n");
+    }
+    public static function followupModes(): array
+    {
+        return ['TC-IT-BUD-110'=>['shorten'],'TC-IT-BUD-111'=>['extend']];
+    }
 }
