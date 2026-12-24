@@ -506,6 +506,64 @@ class SavingGoalApiTest extends TestCase
         $this->withToken($token)->getJson("/api/v1/saving-goals/{$goal}/summary")->assertOk()->assertJsonPath('data.planning_status','AT_RISK');
     }
 
+
+    public function test_tc_it_sav_031_rollback_after_first_expense(): void
+    {
+        $this->assertCompletionRollbackAt('expense');
+    }
+
+    public function test_tc_it_sav_032_rollback_when_release_fails(): void
+    {
+        $this->assertCompletionRollbackAt('release');
+    }
+
+    private function assertCompletionRollbackAt(string $stage): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$user,$token]=$this->userWithToken();
+        $a=$this->account($user,'1000.00');
+        $b=$this->account($user,'1000.00');
+        $category=$this->category($user);
+        $goal=$this->createGoal($token);
+        $this->contribute($token,$goal,$a,'600.00')->assertCreated();
+        $this->contribute($token,$goal,$b,'400.00')->assertCreated();
+        $observed=0;
+        $dispatcher=\Illuminate\Database\Eloquent\Model::getEventDispatcher();
+        \Illuminate\Database\Eloquent\Model::setEventDispatcher(clone $dispatcher);
+        try {
+            if ($stage==='expense') {
+                Transaction::creating(function ($model) use ($goal,&$observed) {
+                    if ((string)$model->saving_goal_id !== (string)$goal) return;
+                    $observed=Transaction::query()->where('saving_goal_id',$goal)->count();
+                    if ($observed===1) throw new \RuntimeException('SAV injected second expense failure');
+                });
+            } else {
+                GoalContribution::creating(function ($model) use ($goal,&$observed) {
+                    if ((string)$model->goal_id !== (string)$goal || $model->entry_type!=='RELEASE') return;
+                    $observed=Transaction::query()->where('saving_goal_id',$goal)->count();
+                    if ($observed>0) throw new \RuntimeException('SAV injected release failure');
+                });
+            }
+            $this->app['auth']->forgetGuards();
+            $this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/completion",['expenses'=>[
+                ['account_id'=>$a->account_id,'category_id'=>$category->category_id,'amount'=>'600.00'],
+                ['account_id'=>$b->account_id,'category_id'=>$category->category_id,'amount'=>'400.00']
+            ]])->assertStatus(500);
+        } finally {
+            \Illuminate\Database\Eloquent\Model::setEventDispatcher($dispatcher);
+        }
+        $this->assertSame($stage==='expense'?1:2,$observed,'Fault must occur after expense persistence');
+        $this->assertSame(0,Transaction::query()->where('saving_goal_id',$goal)->count());
+        $this->assertSame(2,GoalContribution::query()->where('goal_id',$goal)->count());
+        $this->assertDatabaseHas('saving_goals',['goal_id'=>$goal,'status'=>'IN_PROGRESS']);
+        $this->app['auth']->forgetGuards();
+        $rows=collect($this->withToken($token)->getJson('/api/v1/saving-goals/reservations')->assertOk()->json('data.accounts'))->keyBy('account_id');
+        foreach ([[$a,'600.00'],[$b,'400.00']] as [$account,$reserved]) {
+            $this->assertSame('1000.00',$rows[$account->account_id]['current_balance']);
+            $this->assertSame($reserved,$rows[$account->account_id]['reserved_balance']);
+        }
+    }
+
     private function goalPayload(array $overrides = []): array
     {
         return array_merge(['name' => 'Laptop', 'target_amount' => '1000.00', 'start_date' => '2026-01-01', 'deadline' => '2027-01-01'], $overrides);
