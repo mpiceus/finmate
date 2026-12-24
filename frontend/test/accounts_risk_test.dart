@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:finmate_app/features/accounts/presentation/screens/accounts_screen.dart';
 import 'package:finmate_app/features/accounts/presentation/screens/account_detail_screen.dart';
 import 'package:dio/dio.dart';
 import 'package:finmate_app/core/network/api_client.dart';
@@ -322,6 +323,83 @@ void main() {
     expect(find.text('Deactivate Account'), findsOneWidget);
   });
 
+  testWidgets('TC-IT-ACC-188 filter replaces visible accounts', (tester) async {
+    final repo = _Repo();
+    await _list(tester, repo);
+    expect(find.text('Account 1'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Inactive'));
+    await tester.pumpAndSettle();
+    expect(find.text('Account 1'), findsNothing);
+    expect(find.text('Account 3'), findsOneWidget);
+  });
+  testWidgets('TC-IT-ACC-189 empty inactive list returns to active', (tester) async {
+    final repo = _Repo()..emptyInactive = true;
+    await _list(tester, repo);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Inactive'));
+    await tester.pumpAndSettle();
+    expect(find.text('No inactive accounts'), findsOneWidget);
+    await tester.tap(find.text('Show Active'));
+    await tester.pumpAndSettle();
+    expect(find.text('Account 1'), findsOneWidget);
+  });
+  testWidgets('TC-IT-ACC-190 list retry after network error', (tester) async {
+    final repo = _Repo()..failNextList = true;
+    await _list(tester, repo);
+    expect(find.text('Couldn’t Load Accounts'), findsOneWidget);
+    await tester.tap(find.text('Try Again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Account 1'), findsOneWidget);
+    expect(repo.listCalls, 2);
+  });
+  testWidgets('TC-IT-ACC-191 load more appends and ends pagination', (tester) async {
+    final repo = _Repo();
+    await _list(tester, repo);
+    final button = find.byKey(const Key('load-more-accounts'));
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pump();
+    repo.next.complete(_page(2, 2, 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Account 1'), findsOneWidget);
+    expect(find.text('Account 2'), findsOneWidget);
+    expect(button, findsNothing);
+  });
+  test('TC-UT-ACC-017 pagination failure allows retry', () async {
+    final repo = _Repo()..failNextPage = true;
+    final c = _container(repo);
+    final controller = c.read(accountsControllerProvider.notifier);
+    await controller.load(refreshSummary: false);
+    await controller.loadMore();
+    expect(c.read(accountsControllerProvider).accounts.single.id, 1);
+    expect(c.read(accountsControllerProvider).isLoadingMore, isFalse);
+    expect(c.read(accountsControllerProvider).canLoadMore, isTrue);
+    repo.next.complete(_page(2, 2, 2));
+    await controller.loadMore();
+    expect(c.read(accountsControllerProvider).accounts.map((a) => a.id), [1, 2]);
+    expect(c.read(accountsControllerProvider).canLoadMore, isFalse);
+  });
+  test('TC-IT-ACC-192 lookup loads all pages and preserves status', () async {
+    final repo = _Repo();
+    final c = _container(repo);
+    final result = await c.read(accountLookupProvider.future);
+    expect(result.keys, unorderedEquals([1, 3]));
+    expect(result[3]?.status, AccountStatus.inactive);
+    expect(repo.listQueries, [(AccountsFilter.all, 1, 100), (AccountsFilter.all, 2, 100)]);
+  });
+
+}
+
+Future<void> _list(WidgetTester tester, _Repo repo) async {
+  tester.view.physicalSize = const Size(480, 1300);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  repo.summary.complete(_summary());
+  await tester.pumpWidget(ProviderScope(
+    overrides: [accountsRepositoryProvider.overrideWithValue(repo)],
+    child: MaterialApp(theme: FinMateTheme.light(), home: const AccountsScreen()),
+  ));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _detail(WidgetTester tester, _Repo repo, int id) async {
@@ -385,6 +463,10 @@ class _Repo implements AccountsRepository {
   final creates = <Map<String, dynamic>>[];
   final updates = <Map<String, dynamic>>[];
   int listCalls = 0;
+  bool emptyInactive = false;
+  bool failNextList = false;
+  bool failNextPage = false;
+  final listQueries = <(AccountsFilter, int, int)>[];
   int detailCalls = 0;
   Object? updateError;
   Completer<Account>? pendingUpdate;
@@ -392,6 +474,19 @@ class _Repo implements AccountsRepository {
   @override
   Future<AccountPage> getAccounts({required AccountsFilter filter, required int page, int perPage = 15}) async {
     listCalls++;
+    listQueries.add((filter, page, perPage));
+    if (failNextList) {
+      failNextList = false;
+      throw const NetworkApiException();
+    }
+    if (page == 2 && failNextPage) {
+      failNextPage = false;
+      throw const NetworkApiException();
+    }
+    if (filter == AccountsFilter.all) return _page(page == 1 ? 1 : 3, page, 2);
+    if (filter == AccountsFilter.inactive && emptyInactive) {
+      return const AccountPage(accounts: [], pagination: AccountPagination(currentPage: 1, perPage: 15, total: 0, lastPage: 1));
+    }
     if (filter == AccountsFilter.active && page == 2) return next.future;
     return _page(filter == AccountsFilter.inactive ? 3 : 1, page, 2);
   }
