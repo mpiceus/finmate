@@ -58,3 +58,16 @@ Fixture detail REGULAR ACTIVE id 1 hoặc INACTIVE id 3; fake repository, summar
 | TC-IT-ACC-186 | FR-ACC-07, NV9 | Xác nhận hai lần khi PATCH đầu pending | Tối đa một PATCH; kiểm chứng rủi ro đồng thời, chưa kết luận defect nếu oracle chưa duyệt |
 | TC-IT-ACC-187 | FR-ACC-07 | PATCH lỗi mạng | Cảnh báo kết quả chưa rõ, không báo thành công |
 IP-FE-ACC-04: AccountDetailScreen → dialog → MutationController → Repository → detail provider → UI; Account/status, xác nhận boolean, payload status, Account/error.
+
+## Đợt 5 — danh sách và lookup
+Fixture repository giả lập; mỗi ca độc lập. P2, EP/ST/WB, NOT RUN.
+| TC | Căn cứ | Dữ liệu / bước | Expected |
+|---|---|---|---|
+| TC-IT-ACC-188 | FR-ACC-03 | ACTIVE có id 1; đổi INACTIVE có id 3 | UI chỉ hiện id 3 |
+| TC-IT-ACC-189 | FR-ACC-03 | INACTIVE rỗng; Show Active | Hiện empty state rồi danh sách ACTIVE |
+| TC-IT-ACC-190 | FR-ACC-03 | GET lỗi mạng một lần; Try Again | Hiện lỗi rồi danh sách thành công |
+| TC-IT-ACC-191 | FR-ACC-03 | ACTIVE trang 1/2; Load More | Hiện cả hai nguồn; hết nút tải thêm |
+| TC-UT-ACC-017 | FR-ACC-03 | Trang 2 lỗi lần đầu; gọi loadMore lại | Giữ trang 1, giải phóng loading, retry thành công |
+| TC-IT-ACC-192 | FR-ACC-03, BR-ACC-10/11 | Lookup ALL hai trang, ACTIVE và INACTIVE | Map đủ ID, yêu cầu per_page 100; không suy diễn picker cho phép INACTIVE |
+IP-FE-ACC-05: AccountsScreen → AccountsController → Repository → AccountPage → AccountCard/empty/error; filter, page, danh sách, lỗi.
+IP-FE-ACC-06: accountLookupProvider → Repository → map ID/Account cho consumer liên module; chỉ kiểm tra lookup, chưa kiểm tra picker thực tế.
