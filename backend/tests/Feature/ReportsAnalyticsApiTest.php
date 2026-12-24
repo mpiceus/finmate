@@ -125,11 +125,14 @@ class ReportsAnalyticsApiTest extends TestCase
         $this->occurrence($schedule, '2026-11-20', 'PENDING');
         $this->transaction($account, 'EXPENSE', '500.00', '2026-11-01 03:00:00', ['category_id' => $category->category_id, 'recurring_occurrence_id' => $confirmed->occurrence_id]);
 
-        $this->withToken($token)->getJson('/api/v1/reports/recurring?date_from=2026-11-01&date_to=2026-11-30')
+        $response = $this->withToken($token)->getJson('/api/v1/reports/recurring?date_from=2026-11-01&date_to=2026-11-30')
             ->assertOk()->assertJsonPath('data.actual.confirmed_expense', '500.00')
             ->assertJsonPath('data.actual.transaction_count', 1)
             ->assertJsonPath('data.occurrences.due_count', 1)
             ->assertJsonPath('data.occurrences.overdue_count', 1);
+        $projected = collect($response->json('data.forecast.events'))->where('kind','PROJECTED');
+        $this->assertTrue($projected->contains(fn ($event) => $event['date'] === '2026-11-20' && $event['amount'] === '500.00'));
+        $this->assertFalse($projected->contains(fn ($event) => $event['occurrence_id'] === $confirmed->occurrence_id));
     }
 
     public function test_overview_validation_authentication_and_methods_are_consistent(): void
@@ -393,7 +396,11 @@ class ReportsAnalyticsApiTest extends TestCase
         $this->withToken($token)->getJson($base.'accounts')->assertOk()->assertJsonCount(1,'data.accounts')->assertJsonPath('data.accounts.0.account_id',$ids[0])->assertJsonPath('data.accounts.0.expense','100.00');
         $this->withToken($token)->getJson($base.'budgets')->assertOk()->assertJsonCount(1,'data.budgets')->assertJsonPath('data.budgets.0.budget_id',$ids[2])->assertJsonPath('data.budgets.0.summary.spent_amount','100.00');
         $this->withToken($token)->getJson($base.'saving-goals')->assertOk()->assertJsonCount(1,'data.goals')->assertJsonPath('data.goals.0.goal_id',$ids[3]);
-        $this->withToken($token)->getJson($base.'recurring')->assertOk()->assertJsonPath('data.actual.confirmed_expense','100.00')->assertJsonPath('data.actual.transaction_count',1)->assertJsonPath('data.occurrences.due_count',1);
+        $recurring = $this->withToken($token)->getJson($base.'recurring')->assertOk()->assertJsonPath('data.actual.confirmed_expense','100.00')->assertJsonPath('data.actual.transaction_count',1)->assertJsonPath('data.occurrences.due_count',1);
+        $this->assertNotEmpty($recurring->json('data.forecast.events'));
+        foreach ($recurring->json('data.forecast.events') as $event) {
+            $this->assertSame($ids[0], $event['account_id']);
+        }
     }
 
 
@@ -414,6 +421,49 @@ class ReportsAnalyticsApiTest extends TestCase
         $this->travelToLocal('2026-11-10');
         [$user,$token]=$this->userWithToken();
         $this->withToken($token)->getJson('/api/v1/reports/cash-flow?date_from=2016-01-01&date_to=2026-01-09&group_by=year')->assertUnprocessable();
+    }
+
+
+    public function test_tc_it_rpt_046_goal_progress(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'5000.00');
+        $goal=SavingGoal::query()->create(['user_id'=>$user->user_id,'name'=>'Goal','target_amount'=>'2000.00','start_date'=>'2026-11-01','deadline'=>'2026-11-30','status'=>'IN_PROGRESS']);
+        GoalContribution::query()->create(['goal_id'=>$goal->goal_id,'account_id'=>$account->account_id,'amount'=>'500.00','contribution_date'=>'2026-11-02','entry_type'=>'CONTRIBUTION']);
+        $this->withToken($token)->getJson('/api/v1/reports/saving-goals')->assertOk()->assertJsonPath('data.goals.0.saved_amount','500.00')->assertJsonPath('data.goals.0.progress_percentage','25.00')->assertJsonPath('data.goals.0.status','IN_PROGRESS');
+    }
+
+    public function test_tc_it_rpt_049_completed_goal_after_release(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'5000.00');
+        $goal=SavingGoal::query()->create(['user_id'=>$user->user_id,'name'=>'Goal','target_amount'=>'2000.00','start_date'=>'2026-11-01','deadline'=>'2026-11-30','status'=>'IN_PROGRESS']);
+        $entry=GoalContribution::query()->create(['goal_id'=>$goal->goal_id,'account_id'=>$account->account_id,'amount'=>'2000.00','contribution_date'=>'2026-11-02','entry_type'=>'CONTRIBUTION']);
+        GoalContribution::query()->create(['goal_id'=>$goal->goal_id,'account_id'=>$account->account_id,'amount'=>'2000.00','contribution_date'=>'2026-11-05','entry_type'=>'RELEASE','source_contribution_id'=>$entry->contribution_id]);
+        $goal->update(['status'=>'COMPLETED']);
+        $this->withToken($token)->getJson('/api/v1/reports/saving-goals')->assertOk()->assertJsonPath('data.goals.0.saved_amount','0.00')->assertJsonPath('data.goals.0.progress_percentage','100.00');
+    }
+
+    public function test_tc_it_rpt_052_overdue_goal_warning(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user,$token]=$this->userWithToken();
+        SavingGoal::query()->create(['user_id'=>$user->user_id,'name'=>'Overdue','target_amount'=>'2000.00','start_date'=>'2026-11-01','deadline'=>'2026-11-09','status'=>'IN_PROGRESS']);
+        $this->withToken($token)->getJson('/api/v1/reports/overview')->assertOk()->assertJsonPath('data.warning_summary.goal_warnings',1);
+    }
+
+    public function test_tc_it_rpt_053_recurring_deficit_warning(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'100.00');
+        $category=$this->category($user,'EXPENSE','Rent');
+        $schedule=RecurringSchedule::query()->create(['account_id'=>$account->account_id,'category_id'=>$category->category_id,'name'=>'Rent','transaction_type'=>'EXPENSE','amount'=>'500.00','frequency'=>'MONTHLY','start_date'=>'2026-11-11','next_occurrence'=>'2026-11-11','status'=>'ACTIVE','revision'=>1]);
+        $this->occurrence($schedule,'2026-11-11','PENDING');
+        $response=$this->withToken($token)->getJson('/api/v1/reports/overview')->assertOk();
+        $this->assertGreaterThanOrEqual(1,$response->json('data.warning_summary.recurring_deficit_warnings'));
     }
 
     private function userWithToken(): array
