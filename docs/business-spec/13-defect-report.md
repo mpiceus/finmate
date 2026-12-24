@@ -202,3 +202,15 @@ Trong quá trình thực thi bộ TC BUD ban đầu, run [#101](https://github.c
 | TC-IT-BUD-090 | Mở lại kỳ đã chốt, tính lại snapshot | TC-IT-BUD-111 | Characterization: kiểm tra snapshot sau khi kỳ kết thúc lần nữa |
 
 Ba TC bổ sung đã được đồng ý về phạm vi; chưa hoàn thiện fixture/script và chưa thực thi. Kết quả xác minh sẽ được cập nhật cùng bằng chứng và quyết định phân loại. Không thay đổi logic sản phẩm.
+
+### Kết quả thực thi bổ sung BUD-109–111
+
+Bằng chứng: [workflow](https://github.com/mpiceus/finmate/actions/runs/51508409374), commit script 86ed0d1f6f278b1428b93ef854825371aa1ca30f. Toàn suite: 357 tests, 2362 assertions, 5 failures (3 AUT và 2 BUD-053/054), không có failure mới.
+
+| TC | Kết quả thực tế | Phân loại |
+|---|---|---|
+| TC-IT-BUD-109 | Phân bổ ban đầu 1500000.00; chủ động xóa snapshot; đọc lại 96774.20; sau PATCH mục tiêu vẫn 96774.20, snapshot được chốt | PASS assertion bảo toàn trước/sau PATCH; rủi ro phục hồi khi mất snapshot, không xác nhận defect luồng thông thường |
+| TC-IT-BUD-110 | PATCH 200, kỳ 01–30/11 rút còn 01–15/11, phân bổ giữ 3000000.00 thay vì tham chiếu kế hoạch gốc 1500000.00 | Characterization; cần quyết định nghiệp vụ |
+| TC-IT-BUD-111 | PATCH 200, kéo dài đến 20/12; snapshot 3000000.00 thành 4000000.00, finalized_at null; chốt lại 21/12 giữ 4000000.00, giá trị cũ bị ghi đè | Characterization; cần quyết định nghiệp vụ |
+
+Không mở thêm defect từ ba ca này khi chưa thống nhất quy tắc sửa kỳ đã chốt và phục hồi snapshot. Không thay đổi expected cũ. Kết quả trên thay thế trạng thái chưa thực thi của mục thiết kế bổ sung trước đó.
