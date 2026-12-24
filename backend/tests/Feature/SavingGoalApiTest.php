@@ -466,6 +466,46 @@ class SavingGoalApiTest extends TestCase
             ->assertJsonPath('data.budget_allocations.0.goal_allocation','1000.00');
     }
 
+
+    public function test_tc_it_sav_005_overdue_goal(): void
+    {
+        $this->travelToLocal('2026-11-30');
+        [, $token]=$this->userWithToken();
+        $goal=$this->createGoal($token,['start_date'=>'2026-11-01','deadline'=>'2026-11-30']);
+        $this->travelToLocal('2026-12-01');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson("/api/v1/saving-goals/{$goal}/summary")->assertOk()
+            ->assertJsonPath('data.required_daily_saving',null)->assertJsonPath('data.planning_status','OVERDUE');
+    }
+
+    public function test_tc_it_sav_006_overdue_funded_goal_does_not_auto_complete(): void
+    {
+        $this->travelToLocal('2026-11-30');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'1000.00');
+        $goal=$this->createGoal($token,['start_date'=>'2026-11-01','deadline'=>'2026-11-30']);
+        $this->travelToLocal('2026-12-01');
+        $this->contribute($token,$goal,$account,'1000.00')->assertCreated();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson("/api/v1/saving-goals/{$goal}/summary")->assertOk()
+            ->assertJsonPath('data.planning_status','TARGET_REACHED');
+        $this->assertDatabaseHas('saving_goals',['goal_id'=>$goal,'status'=>'IN_PROGRESS']);
+    }
+
+    public function test_tc_it_sav_043_budget_spending_creates_planning_risk(): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'1000.00');
+        $category=$this->category($user);
+        Budget::query()->create(['user_id'=>$user->user_id,'name'=>'B','limit_amount'=>'1000.00','start_date'=>'2026-12-01','end_date'=>'2026-12-10','alert_threshold'=>80,'status'=>'ACTIVE']);
+        $goal=$this->createGoal($token,['start_date'=>'2026-12-01','deadline'=>'2026-12-10','target_amount'=>'600.00']);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson('/api/v1/transactions',['account_id'=>$account->account_id,'category_id'=>$category->category_id,'transaction_type'=>'EXPENSE','amount'=>'500.00','transaction_date'=>'2026-12-01 10:00:00'])->assertCreated();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson("/api/v1/saving-goals/{$goal}/summary")->assertOk()->assertJsonPath('data.planning_status','AT_RISK');
+    }
+
     private function goalPayload(array $overrides = []): array
     {
         return array_merge(['name' => 'Laptop', 'target_amount' => '1000.00', 'start_date' => '2026-01-01', 'deadline' => '2027-01-01'], $overrides);
