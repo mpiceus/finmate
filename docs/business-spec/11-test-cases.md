@@ -1349,133 +1349,133 @@ Fixture: PostgreSQL cô lập, A/B có token, nguồn đủ số dư, danh mục
 
 | TC | Điều kiện | Yêu cầu | Dữ liệu | Bước | Expected | Kỹ thuật | Ưu tiên / loại | Status |
 |---|---|---|---|---|---|---|---|---|
-| TC-UT-BUD-001 | COND-BUD-055 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06 | chi 0 | summarize() | còn 10000; usage 0; NORMAL | BVA | P2 / FUN | NOT RUN |
-| TC-UT-BUD-002 | COND-BUD-056, COND-BUD-059, COND-BUD-068, COND-BUD-073 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06, FR-BUD-09, BR-BUD-08 | chi 7999.99 | summarize() | còn 2000.01; usage 79.99; NORMAL | BVA | P2 / FUN | NOT RUN |
-| TC-UT-BUD-003 | COND-BUD-069 | FR-BUD-09, BR-BUD-08 | chi 8000 | summarize() | còn 2000; usage 80; WARNING | BVA | P3 / FUN | NOT RUN |
-| TC-UT-BUD-004 | COND-BUD-057, COND-BUD-071 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06, FR-BUD-09, BR-BUD-08 | chi 10000 | summarize() | còn 0; usage 100; EXCEEDED | BVA | P2 / FUN | NOT RUN |
-| TC-UT-BUD-005 | COND-BUD-058, COND-BUD-072 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06, FR-BUD-09, BR-BUD-08 | chi 12000 | summarize() | còn -2000; usage 120; EXCEEDED | BVA | P2 / FUN | NOT RUN |
-| TC-UT-BUD-006 | COND-BUD-069 | FR-BUD-09, BR-BUD-08 | chi 0, threshold 0 | summarize() | WARNING | BVA | P3 / FUN | NOT RUN |
-| TC-UT-BUD-007 | COND-BUD-086, COND-BUD-087 | FR-BUD-12, BR-BUD-10, BR-BUD-11 | allocation 3000, chi 2000 | summarize() | effective 7000; còn khả dụng 5000; daily 500 | BVA | P2 / FUN | NOT RUN |
-| TC-UT-BUD-008 | COND-BUD-088, COND-BUD-105 | FR-BUD-12, BR-BUD-10, BR-BUD-11, FR-BUD-14, BR-BUD-13 | allocation 3000, chi 7000 | summarize() | còn khả dụng 0; daily 0; không cảnh báo mất cân đối | BVA | P2 / FUN | NOT RUN |
-| TC-UT-BUD-009 | COND-BUD-089, COND-BUD-104 | FR-BUD-12, BR-BUD-10, BR-BUD-11, FR-BUD-14, BR-BUD-13 | allocation 3000, chi 8000 | summarize() | còn khả dụng -1000; daily -100; EFFECTIVE_BUDGET_EXCEEDED và NEGATIVE_DAILY_SPENDING_CAPACITY | BVA | P2 / FUN | NOT RUN |
-| TC-UT-BUD-010 | COND-BUD-085 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | allocation 12000, chi 0 | summarize() | effective -2000; daily -200; đủ ba cảnh báo | BVA | P2 / FUN | NOT RUN |
-| TC-UT-BUD-011 | COND-BUD-095 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | 30/01–02/02/2026, hôm nay 30/01, limit 400 | summarize() | 4 ngày; daily 100 | BVA | P2 / FUN | NOT RUN |
-| TC-UT-BUD-012 | COND-BUD-097 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | 28/02–01/03/2028, hôm nay 28/02, limit 300 | summarize() | 3 ngày; daily 100 | BVA | P2 / FUN | NOT RUN |
-| TC-UT-BUD-013 | COND-BUD-098 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | còn khả dụng 100.01, 2 ngày | summarize() | daily 50.01 | BVA | P2 / FUN | NOT RUN |
-| TC-UT-BUD-014 | COND-BUD-099 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | còn khả dụng -100.01, 2 ngày | summarize() | daily -50.01 | BVA | P2 / FUN | NOT RUN |
-| TC-UT-BUD-015 | — | BR-BUD-12 | còn khả dụng 100, 3 ngày | summarize() | daily 33.33 | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-001 | COND-BUD-013, COND-BUD-017, COND-BUD-039, COND-BUD-110 | FR-BUD-01, DC-BUD-03, BR-BUD-02, DC-BUD-04, FR-BUD-09, BR-BUD-15, DC-BUD-05, FR-BUD-07, FR-BUD-08, NFR-SEC-02 | payload mặc định | POST /budgets; GET detail | 201; ACTIVE; threshold 80; detail 200 đúng ID | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-002 | COND-BUD-016 | FR-BUD-01, BR-BUD-02, DC-BUD-04 | end_date=start_date | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-003 | COND-BUD-001 | FR-BUD-01, DC-BUD-01 | name 1 ký tự | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-004 | COND-BUD-002 | FR-BUD-01, DC-BUD-01 | name 100 ký tự | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-005 | COND-BUD-005 | FR-BUD-01, DC-BUD-01 | name 101 ký tự | POST /budgets | 422; errors.name; DB không đổi | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-006 | COND-BUD-003 | FR-BUD-01, DC-BUD-01 | thiếu name | POST /budgets | 422; errors.name; DB không đổi | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-007 | COND-BUD-004 | FR-BUD-01, DC-BUD-01 | name rỗng | POST /budgets | 422; errors.name; DB không đổi | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-008 | COND-BUD-006 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | limit_amount=0.01 | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-009 | COND-BUD-007 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | limit_amount=9999999999999.99 | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-010 | COND-BUD-008 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | limit_amount=0 | POST /budgets | 422; errors.limit_amount; DB không đổi | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-011 | COND-BUD-009 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | limit_amount=-1 | POST /budgets | 422; errors.limit_amount; DB không đổi | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-012 | COND-BUD-010 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | limit_amount=0.001 | POST /budgets | 422; errors.limit_amount; DB không đổi | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-013 | COND-BUD-011 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | limit_amount=10000000000000 | POST /budgets | 422; errors.limit_amount; DB không đổi | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-014 | COND-BUD-012 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | thiếu limit_amount | POST /budgets | 422; errors.limit_amount; DB không đổi | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-015 | COND-BUD-014 | FR-BUD-01, DC-BUD-03 | thiếu start_date | POST /budgets | 422; errors.start_date; DB không đổi | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-016 | COND-BUD-015 | FR-BUD-01, DC-BUD-03 | start_date=abc | POST /budgets | 422; errors.start_date; DB không đổi | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-017 | COND-BUD-018 | FR-BUD-01, BR-BUD-02, DC-BUD-04 | thiếu end_date | POST /budgets | 422; errors.end_date; DB không đổi | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-018 | COND-BUD-019 | FR-BUD-01, BR-BUD-02, DC-BUD-04 | end_date=2026-11-30 | POST /budgets | 422; errors.end_date; DB không đổi | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-019 | COND-BUD-020 | FR-BUD-01, BR-BUD-02, DC-BUD-04 | end_date=abc | POST /budgets | 422; errors.end_date; DB không đổi | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-020 | COND-BUD-032 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | alert_threshold=0 | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P3 / FUN | NOT RUN |
-| TC-IT-BUD-021 | COND-BUD-034 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | alert_threshold=100 | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P3 / FUN | NOT RUN |
-| TC-IT-BUD-022 | COND-BUD-035 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | alert_threshold=80.01 | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P3 / FUN | NOT RUN |
-| TC-IT-BUD-023 | COND-BUD-036 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | alert_threshold=-0.01 | POST /budgets | 422; errors.alert_threshold; DB không đổi | BVA | P3 / FUN | NOT RUN |
-| TC-IT-BUD-024 | COND-BUD-037 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | alert_threshold=100.01 | POST /budgets | 422; errors.alert_threshold; DB không đổi | BVA | P3 / FUN | NOT RUN |
-| TC-IT-BUD-025 | COND-BUD-038 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | alert_threshold=80.001 | POST /budgets | 422; errors.alert_threshold; DB không đổi | BVA | P3 / FUN | NOT RUN |
-| TC-IT-BUD-026 | COND-BUD-040 | FR-BUD-01, FR-BUD-09, BR-BUD-15, DC-BUD-05 | alert_threshold=null | POST /budgets | 422; errors.alert_threshold; DB không đổi | BVA | P3 / FUN | NOT RUN |
-| TC-IT-BUD-027 | COND-BUD-021 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | kỳ cũ A 10–20/12 ACTIVE trừ khi nêu khác; 10–20/12 | POST /budgets | 409 | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-028 | COND-BUD-022 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | kỳ cũ A 10–20/12 ACTIVE trừ khi nêu khác; 12–18/12 | POST /budgets | 409 | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-029 | COND-BUD-024 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | kỳ cũ A 10–20/12 ACTIVE trừ khi nêu khác; 05–15/12 | POST /budgets | 409 | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-030 | COND-BUD-026 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | kỳ cũ A 10–20/12 ACTIVE trừ khi nêu khác; 20–25/12 | POST /budgets | 409 | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-031 | COND-BUD-027 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | kỳ cũ A 10–20/12 ACTIVE trừ khi nêu khác; 21–31/12 | POST /budgets | 201 | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-032 | COND-BUD-028 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | kỳ cũ A 10–20/12 ACTIVE trừ khi nêu khác; B tạo 10–20/12 | POST /budgets | 201; chủ B | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-033 | COND-BUD-029 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | kỳ cũ A 10–20/12 ACTIVE trừ khi nêu khác; kỳ cũ INACTIVE; A tạo 10–20/12 | POST /budgets | 201 | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-034 | — | BR-BUD-03 | A chưa có ngân sách; hai kỳ trùng 10–20/12 | POST /budgets đồng thời | 201 và 409; đúng một ACTIVE | Concurrency | P2 / FUN | NOT RUN |
-| TC-IT-BUD-035 | COND-BUD-030, COND-BUD-112 | FR-BUD-01, FR-BUD-10, BR-BUD-03, BR-BUD-01, BR-BUD-02, DC-BUD-07 | name=Ngân sách mới | PATCH /budgets/{id} | 200; tên mới | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-036 | COND-BUD-113 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | limit=1000000; chi 2000000 | PATCH /budgets/{id} | 200; còn -1000000; usage 200; EXCEEDED | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-037 | COND-BUD-114 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | clock 30/12; chi 500000 ngày 02, 1000000 ngày 10, 500000 ngày 28; sửa kỳ 05–25/12 | PATCH /budgets/{id} | 200; spent 1000000 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-038 | COND-BUD-033, COND-BUD-113 | FR-BUD-01, FR-BUD-10, DC-BUD-05, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | name mới, limit 6000000, threshold 80; chi 2000000 | PATCH /budgets/{id} | 200; còn 4000000; lưu đúng | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-039 | — | — (bổ sung/kiểm chứng) | name 101 ký tự | PATCH /budgets/{id} | 422; errors.name | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-040 | — | — (bổ sung/kiểm chứng) | limit 10000000000000 | PATCH /budgets/{id} | 422; errors.limit_amount | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-041 | — | — (bổ sung/kiểm chứng) | end trước start hiện tại | PATCH /budgets/{id} | 422; errors.end_date | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-042 | — | — (bổ sung/kiểm chứng) | start 20/12, end 10/12 | PATCH /budgets/{id} | 422 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-043 | COND-BUD-026 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | B1 01–10/12, B2 20–31/12; sửa B1 end 20/12 | PATCH /budgets/{id} | 409 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-044 | COND-BUD-115 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | status INACTIVE | PATCH /budgets/{id} | 200; INACTIVE | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-045 | COND-BUD-115 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | INACTIVE không chồng kỳ; status ACTIVE | PATCH /budgets/{id} | 200; ACTIVE | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-046 | COND-BUD-143 | FR-BUD-10, BR-BUD-03, DC-BUD-07 | INACTIVE chồng kỳ ACTIVE; status ACTIVE | PATCH /budgets/{id} | 409; vẫn INACTIVE | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-047 | COND-BUD-116 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | status INVALID | PATCH /budgets/{id} | 422; errors.status | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-048 | COND-BUD-117, COND-BUD-118, COND-BUD-150 | FR-BUD-11, BR-BUD-14, NFR-REL-04, FR-BUD-08 | chi 2000000; số dư 8000000 | DELETE /budgets/{id}; GET /budgets/{id}/summary | 204; giữ bản ghi INACTIVE; giao dịch không đổi; số dư 8000000; summary 200 spent 2000000 | EP | P1 / FUN | NOT RUN |
-| TC-IT-BUD-049 | COND-BUD-136 | FR-BUD-01, DC-COM-02, NFR-SEC-06 | user_id=B | POST /budgets | 422; không đổi DB hoặc tổng chi | EP | P2 / SEC | NOT RUN |
-| TC-IT-BUD-050 | COND-BUD-138 | FR-BUD-01, DC-COM-03, NFR-SEC-06 | budget_id tự gán | POST /budgets | 422; không đổi DB hoặc tổng chi | EP | P2 / SEC | NOT RUN |
-| TC-IT-BUD-051 | COND-BUD-137 | FR-BUD-01, DC-COM-06, NFR-SEC-06 | status INACTIVE | POST /budgets | 422; không đổi DB hoặc tổng chi | EP | P2 / SEC | NOT RUN |
-| TC-IT-BUD-052 | COND-BUD-067, COND-BUD-139 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02, FR-BUD-01, DC-COM-07, NFR-SEC-06 | spent_amount=1000000 | POST /budgets | 422; không đổi DB hoặc tổng chi | EP | P2 / SEC | NOT RUN |
-| TC-IT-BUD-053 | COND-BUD-067 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | spent_amount=null | POST /budgets | 422; không đổi DB hoặc tổng chi | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-054 | COND-BUD-067 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | spent_amount=null | PATCH /budgets/{id} | 422; không đổi DB hoặc tổng chi | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-055 | COND-BUD-140 | FR-BUD-07, NFR-SEC-01, NFR-SEC-05 | không token | GET /budgets | 401 | EP | P1 / SEC | NOT RUN |
-| TC-IT-BUD-056 | COND-BUD-141 | FR-BUD-07, NFR-SEC-01, NFR-SEC-05 | token sai | GET /budgets | 401 | EP | P1 / SEC | NOT RUN |
-| TC-IT-BUD-057 | COND-BUD-142 | FR-BUD-07, NFR-SEC-01, NFR-SEC-05 | token đã thu hồi | GET /budgets | 401 | EP | P1 / SEC | NOT RUN |
-| TC-IT-BUD-058 | COND-BUD-111 | FR-BUD-07, FR-BUD-08, NFR-SEC-02 | ID của B, token A | GET detail | 404 | EP | P1 / SEC | NOT RUN |
-| TC-IT-BUD-059 | COND-BUD-111 | FR-BUD-07, FR-BUD-08, NFR-SEC-02 | ID của B, token A | GET /budgets/{id}/summary | 404 | EP | P1 / SEC | NOT RUN |
-| TC-IT-BUD-060 | COND-BUD-148 | FR-BUD-10, NFR-SEC-02 | ID của B, token A | PATCH /budgets/{id} | 404; DB không đổi | EP | P1 / SEC | NOT RUN |
-| TC-IT-BUD-061 | COND-BUD-149 | FR-BUD-11, NFR-SEC-02 | ID của B, token A | DELETE /budgets/{id} | 404; DB không đổi | EP | P1 / SEC | NOT RUN |
-| TC-IT-BUD-062 | COND-BUD-042, COND-BUD-047, COND-BUD-051 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | chi 300000+700000 hai nguồn; thu 2000000; chi hủy 500000 | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 1000000 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-063 | COND-BUD-043, COND-BUD-045 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | chi 100000 trước kỳ 1 giây; 200000 đầu kỳ 00:00 | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 200000 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-064 | COND-BUD-044, COND-BUD-046 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | clock 02/01/2027; chi 300000 cuối kỳ 23:59:59; 400000 sau kỳ 00:00 | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 300000 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-065 | COND-BUD-048 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | transfer 1000000 | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 0 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-066 | COND-BUD-049 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | đóng góp SAV 1000000 | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 0 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-067 | COND-BUD-050, COND-BUD-083 | FR-BUD-06, BR-BUD-04, BR-BUD-05, FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | chi tương lai 500000; không goal | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 0; còn khả dụng 5000000 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-068 | COND-BUD-054 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | B chi 1000000 | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 0 | EP | P1 / FUN | NOT RUN |
-| TC-IT-BUD-069 | COND-BUD-041, COND-BUD-060, COND-BUD-061, COND-BUD-062, COND-BUD-063, COND-BUD-064, COND-BUD-065, COND-BUD-070, COND-BUD-101 | FR-BUD-06, BR-BUD-04, BR-BUD-05, BR-BUD-09, DC-BUD-06, NFR-REL-02, FR-BUD-09, BR-BUD-08, FR-BUD-13, BR-BUD-12, NFR-REL-06 | tạo chi 500000; tăng 4500000; giảm 200000; chuyển ra kỳ; chuyển vào kỳ; hủy | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent lần lượt 500000,4500000,200000,0,200000,0; remaining=5000000-spent; usage 10,90,4,0,4,0; WARNING tại 90; daily=remaining/10 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-070 | COND-BUD-066 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | chi tương lai 500000; tiến clock đến hiệu lực | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 0 rồi 500000 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-071 | COND-BUD-052, COND-BUD-053, COND-BUD-084 | FR-BUD-06, BR-BUD-04, BR-BUD-05, FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | REC PENDING 100000; xác nhận; đọc lại hai lần; không goal | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 0 rồi 100000; còn khả dụng 5000000 rồi 4900000; không cộng trùng | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-072 | COND-BUD-059, COND-BUD-068, COND-BUD-073 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06, FR-BUD-09, BR-BUD-08 | limit 10000; threshold 80; chi 7999.99 | GET /budgets/{id}/summary | 79.99; còn 2000.01; NORMAL | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-073 | COND-BUD-069 | FR-BUD-09, BR-BUD-08 | limit 10000; threshold 80; chi 8000 | GET /budgets/{id}/summary | 80; còn 2000; WARNING | BVA | P3 / FUN | NOT RUN |
-| TC-IT-BUD-074 | COND-BUD-058, COND-BUD-072 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06, FR-BUD-09, BR-BUD-08 | limit 10000; threshold 80; chi 12000 | GET /budgets/{id}/summary | 120; còn -2000; EXCEEDED | BVA | P2 / FUN | NOT RUN |
-| TC-IT-BUD-075 | COND-BUD-074 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | không goal | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 0 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-076 | COND-BUD-075 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | G1 không deadline | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 0 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-077 | COND-BUD-076 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | G1 deadline đã qua | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 0 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-078 | COND-BUD-077 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | G1 đã đủ tiền | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 0 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-079 | — | — (bổ sung/kiểm chứng) | G1 của B | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 0 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-080 | COND-BUD-078 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | G1 chuẩn | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 1500000 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-081 | COND-BUD-079 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | G1 + goal còn thiếu 1000000 deadline 20/12 | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 2000000 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-082 | — | — (bổ sung/kiểm chứng) | budget 21–31/12 | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 0 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-083 | COND-BUD-080 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | goal thiếu 100 trong 3 ngày; 3 budget một ngày | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 33.34,33.33,33.33; tổng 100 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-084 | COND-BUD-080 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | goal thiếu 0.01 trong 3 ngày; 3 budget một ngày | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 0.01,0,0; tổng 0.01 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-085 | COND-BUD-144, COND-BUD-145, COND-BUD-146 | FR-BUD-12, BR-BUD-16 | G1; đóng góp 1000000; giải phóng khoản vừa đóng; tăng target 1000000 | thiết lập SAV rồi GET /budgets/{id}/summary | allocation allocation 1500000,1000000,1500000,2000000; spent không đổi | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-086 | COND-BUD-081, COND-BUD-082 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | budget tháng 11 đã chốt allocation 1500000; sau kỳ đóng góp, giải phóng, sửa target | GET /budgets/{id}/summary | allocation 1500000; historical=true; snapshot ID và finalized_at không đổi | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-087 | COND-BUD-147 | FR-BUD-12, BR-BUD-18 | budget hết kỳ đã chốt | artisan finmate:snapshot-budget-goals hai lần | không trùng snapshot; dữ liệu không đổi | EP | P2 / FUN | NOT RUN |
+| TC-UT-BUD-001 | COND-BUD-055 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06 | chi 0 | summarize() | còn 10000; usage 0; NORMAL | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-UT-BUD-002 | COND-BUD-056, COND-BUD-059, COND-BUD-068, COND-BUD-073 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06, FR-BUD-09, BR-BUD-08 | chi 7999.99 | summarize() | còn 2000.01; usage 79.99; NORMAL | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-UT-BUD-003 | COND-BUD-069 | FR-BUD-09, BR-BUD-08 | chi 8000 | summarize() | còn 2000; usage 80; WARNING | BVA | P3 / FUN | PASS (log tổng hợp) |
+| TC-UT-BUD-004 | COND-BUD-057, COND-BUD-071 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06, FR-BUD-09, BR-BUD-08 | chi 10000 | summarize() | còn 0; usage 100; EXCEEDED | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-UT-BUD-005 | COND-BUD-058, COND-BUD-072 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06, FR-BUD-09, BR-BUD-08 | chi 12000 | summarize() | còn -2000; usage 120; EXCEEDED | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-UT-BUD-006 | COND-BUD-069 | FR-BUD-09, BR-BUD-08 | chi 0, threshold 0 | summarize() | WARNING | BVA | P3 / FUN | PASS (log tổng hợp) |
+| TC-UT-BUD-007 | COND-BUD-086, COND-BUD-087 | FR-BUD-12, BR-BUD-10, BR-BUD-11 | allocation 3000, chi 2000 | summarize() | effective 7000; còn khả dụng 5000; daily 500 | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-UT-BUD-008 | COND-BUD-088, COND-BUD-105 | FR-BUD-12, BR-BUD-10, BR-BUD-11, FR-BUD-14, BR-BUD-13 | allocation 3000, chi 7000 | summarize() | còn khả dụng 0; daily 0; không cảnh báo mất cân đối | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-UT-BUD-009 | COND-BUD-089, COND-BUD-104 | FR-BUD-12, BR-BUD-10, BR-BUD-11, FR-BUD-14, BR-BUD-13 | allocation 3000, chi 8000 | summarize() | còn khả dụng -1000; daily -100; EFFECTIVE_BUDGET_EXCEEDED và NEGATIVE_DAILY_SPENDING_CAPACITY | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-UT-BUD-010 | COND-BUD-085 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | allocation 12000, chi 0 | summarize() | effective -2000; daily -200; đủ ba cảnh báo | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-UT-BUD-011 | COND-BUD-095 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | 30/01–02/02/2026, hôm nay 30/01, limit 400 | summarize() | 4 ngày; daily 100 | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-UT-BUD-012 | COND-BUD-097 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | 28/02–01/03/2028, hôm nay 28/02, limit 300 | summarize() | 3 ngày; daily 100 | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-UT-BUD-013 | COND-BUD-098 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | còn khả dụng 100.01, 2 ngày | summarize() | daily 50.01 | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-UT-BUD-014 | COND-BUD-099 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | còn khả dụng -100.01, 2 ngày | summarize() | daily -50.01 | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-UT-BUD-015 | — | BR-BUD-12 | còn khả dụng 100, 3 ngày | summarize() | daily 33.33 | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-001 | COND-BUD-013, COND-BUD-017, COND-BUD-039, COND-BUD-110 | FR-BUD-01, DC-BUD-03, BR-BUD-02, DC-BUD-04, FR-BUD-09, BR-BUD-15, DC-BUD-05, FR-BUD-07, FR-BUD-08, NFR-SEC-02 | payload mặc định | POST /budgets; GET detail | 201; ACTIVE; threshold 80; detail 200 đúng ID | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-002 | COND-BUD-016 | FR-BUD-01, BR-BUD-02, DC-BUD-04 | end_date=start_date | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-003 | COND-BUD-001 | FR-BUD-01, DC-BUD-01 | name 1 ký tự | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-004 | COND-BUD-002 | FR-BUD-01, DC-BUD-01 | name 100 ký tự | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-005 | COND-BUD-005 | FR-BUD-01, DC-BUD-01 | name 101 ký tự | POST /budgets | 422; errors.name; DB không đổi | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-006 | COND-BUD-003 | FR-BUD-01, DC-BUD-01 | thiếu name | POST /budgets | 422; errors.name; DB không đổi | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-007 | COND-BUD-004 | FR-BUD-01, DC-BUD-01 | name rỗng | POST /budgets | 422; errors.name; DB không đổi | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-008 | COND-BUD-006 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | limit_amount=0.01 | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-009 | COND-BUD-007 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | limit_amount=9999999999999.99 | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-010 | COND-BUD-008 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | limit_amount=0 | POST /budgets | 422; errors.limit_amount; DB không đổi | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-011 | COND-BUD-009 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | limit_amount=-1 | POST /budgets | 422; errors.limit_amount; DB không đổi | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-012 | COND-BUD-010 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | limit_amount=0.001 | POST /budgets | 422; errors.limit_amount; DB không đổi | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-013 | COND-BUD-011 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | limit_amount=10000000000000 | POST /budgets | 422; errors.limit_amount; DB không đổi | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-014 | COND-BUD-012 | FR-BUD-01, BR-BUD-01, DC-BUD-02 | thiếu limit_amount | POST /budgets | 422; errors.limit_amount; DB không đổi | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-015 | COND-BUD-014 | FR-BUD-01, DC-BUD-03 | thiếu start_date | POST /budgets | 422; errors.start_date; DB không đổi | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-016 | COND-BUD-015 | FR-BUD-01, DC-BUD-03 | start_date=abc | POST /budgets | 422; errors.start_date; DB không đổi | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-017 | COND-BUD-018 | FR-BUD-01, BR-BUD-02, DC-BUD-04 | thiếu end_date | POST /budgets | 422; errors.end_date; DB không đổi | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-018 | COND-BUD-019 | FR-BUD-01, BR-BUD-02, DC-BUD-04 | end_date=2026-11-30 | POST /budgets | 422; errors.end_date; DB không đổi | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-019 | COND-BUD-020 | FR-BUD-01, BR-BUD-02, DC-BUD-04 | end_date=abc | POST /budgets | 422; errors.end_date; DB không đổi | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-020 | COND-BUD-032 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | alert_threshold=0 | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P3 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-021 | COND-BUD-034 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | alert_threshold=100 | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P3 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-022 | COND-BUD-035 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | alert_threshold=80.01 | POST /budgets | 201; lưu chính xác; ACTIVE | BVA | P3 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-023 | COND-BUD-036 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | alert_threshold=-0.01 | POST /budgets | 422; errors.alert_threshold; DB không đổi | BVA | P3 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-024 | COND-BUD-037 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | alert_threshold=100.01 | POST /budgets | 422; errors.alert_threshold; DB không đổi | BVA | P3 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-025 | COND-BUD-038 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | alert_threshold=80.001 | POST /budgets | 422; errors.alert_threshold; DB không đổi | BVA | P3 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-026 | COND-BUD-040 | FR-BUD-01, FR-BUD-09, BR-BUD-15, DC-BUD-05 | alert_threshold=null | POST /budgets | 422; errors.alert_threshold; DB không đổi | BVA | P3 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-027 | COND-BUD-021 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | kỳ cũ A 10–20/12 ACTIVE trừ khi nêu khác; 10–20/12 | POST /budgets | 409 | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-028 | COND-BUD-022 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | kỳ cũ A 10–20/12 ACTIVE trừ khi nêu khác; 12–18/12 | POST /budgets | 409 | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-029 | COND-BUD-024 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | kỳ cũ A 10–20/12 ACTIVE trừ khi nêu khác; 05–15/12 | POST /budgets | 409 | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-030 | COND-BUD-026 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | kỳ cũ A 10–20/12 ACTIVE trừ khi nêu khác; 20–25/12 | POST /budgets | 409 | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-031 | COND-BUD-027 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | kỳ cũ A 10–20/12 ACTIVE trừ khi nêu khác; 21–31/12 | POST /budgets | 201 | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-032 | COND-BUD-028 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | kỳ cũ A 10–20/12 ACTIVE trừ khi nêu khác; B tạo 10–20/12 | POST /budgets | 201; chủ B | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-033 | COND-BUD-029 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | kỳ cũ A 10–20/12 ACTIVE trừ khi nêu khác; kỳ cũ INACTIVE; A tạo 10–20/12 | POST /budgets | 201 | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-034 | — | BR-BUD-03 | A chưa có ngân sách; hai kỳ trùng 10–20/12 | POST /budgets đồng thời | 201 và 409; đúng một ACTIVE | Concurrency | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-035 | COND-BUD-030, COND-BUD-112 | FR-BUD-01, FR-BUD-10, BR-BUD-03, BR-BUD-01, BR-BUD-02, DC-BUD-07 | name=Ngân sách mới | PATCH /budgets/{id} | 200; tên mới | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-036 | COND-BUD-113 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | limit=1000000; chi 2000000 | PATCH /budgets/{id} | 200; còn -1000000; usage 200; EXCEEDED | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-037 | COND-BUD-114 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | clock 30/12; chi 500000 ngày 02, 1000000 ngày 10, 500000 ngày 28; sửa kỳ 05–25/12 | PATCH /budgets/{id} | 200; spent 1000000 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-038 | COND-BUD-033, COND-BUD-113 | FR-BUD-01, FR-BUD-10, DC-BUD-05, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | name mới, limit 6000000, threshold 80; chi 2000000 | PATCH /budgets/{id} | 200; còn 4000000; lưu đúng | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-039 | — | — (bổ sung/kiểm chứng) | name 101 ký tự | PATCH /budgets/{id} | 422; errors.name | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-040 | — | — (bổ sung/kiểm chứng) | limit 10000000000000 | PATCH /budgets/{id} | 422; errors.limit_amount | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-041 | — | — (bổ sung/kiểm chứng) | end trước start hiện tại | PATCH /budgets/{id} | 422; errors.end_date | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-042 | — | — (bổ sung/kiểm chứng) | start 20/12, end 10/12 | PATCH /budgets/{id} | 422 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-043 | COND-BUD-026 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | B1 01–10/12, B2 20–31/12; sửa B1 end 20/12 | PATCH /budgets/{id} | 409 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-044 | COND-BUD-115 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | status INACTIVE | PATCH /budgets/{id} | 200; INACTIVE | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-045 | COND-BUD-115 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | INACTIVE không chồng kỳ; status ACTIVE | PATCH /budgets/{id} | 200; ACTIVE | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-046 | COND-BUD-143 | FR-BUD-10, BR-BUD-03, DC-BUD-07 | INACTIVE chồng kỳ ACTIVE; status ACTIVE | PATCH /budgets/{id} | 409; vẫn INACTIVE | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-047 | COND-BUD-116 | FR-BUD-10, BR-BUD-01, BR-BUD-02, BR-BUD-03, DC-BUD-07 | status INVALID | PATCH /budgets/{id} | 422; errors.status | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-048 | COND-BUD-117, COND-BUD-118, COND-BUD-150 | FR-BUD-11, BR-BUD-14, NFR-REL-04, FR-BUD-08 | chi 2000000; số dư 8000000 | DELETE /budgets/{id}; GET /budgets/{id}/summary | 204; giữ bản ghi INACTIVE; giao dịch không đổi; số dư 8000000; summary 200 spent 2000000 | EP | P1 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-049 | COND-BUD-136 | FR-BUD-01, DC-COM-02, NFR-SEC-06 | user_id=B | POST /budgets | 422; không đổi DB hoặc tổng chi | EP | P2 / SEC | PASS (log tổng hợp) |
+| TC-IT-BUD-050 | COND-BUD-138 | FR-BUD-01, DC-COM-03, NFR-SEC-06 | budget_id tự gán | POST /budgets | 422; không đổi DB hoặc tổng chi | EP | P2 / SEC | PASS (log tổng hợp) |
+| TC-IT-BUD-051 | COND-BUD-137 | FR-BUD-01, DC-COM-06, NFR-SEC-06 | status INACTIVE | POST /budgets | 422; không đổi DB hoặc tổng chi | EP | P2 / SEC | PASS (log tổng hợp) |
+| TC-IT-BUD-052 | COND-BUD-067, COND-BUD-139 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02, FR-BUD-01, DC-COM-07, NFR-SEC-06 | spent_amount=1000000 | POST /budgets | 422; không đổi DB hoặc tổng chi | EP | P2 / SEC | PASS (log tổng hợp) |
+| TC-IT-BUD-053 | COND-BUD-067 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | spent_amount=null | POST /budgets | 422; không đổi DB hoặc tổng chi | EP | P2 / FUN | FAIL — DEF-BUD-001 |
+| TC-IT-BUD-054 | COND-BUD-067 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | spent_amount=null | PATCH /budgets/{id} | 422; không đổi DB hoặc tổng chi | EP | P2 / FUN | FAIL — DEF-BUD-001 |
+| TC-IT-BUD-055 | COND-BUD-140 | FR-BUD-07, NFR-SEC-01, NFR-SEC-05 | không token | GET /budgets | 401 | EP | P1 / SEC | PASS (log tổng hợp) |
+| TC-IT-BUD-056 | COND-BUD-141 | FR-BUD-07, NFR-SEC-01, NFR-SEC-05 | token sai | GET /budgets | 401 | EP | P1 / SEC | PASS (log tổng hợp) |
+| TC-IT-BUD-057 | COND-BUD-142 | FR-BUD-07, NFR-SEC-01, NFR-SEC-05 | token đã thu hồi | GET /budgets | 401 | EP | P1 / SEC | PASS (log tổng hợp) |
+| TC-IT-BUD-058 | COND-BUD-111 | FR-BUD-07, FR-BUD-08, NFR-SEC-02 | ID của B, token A | GET detail | 404 | EP | P1 / SEC | PASS (log tổng hợp) |
+| TC-IT-BUD-059 | COND-BUD-111 | FR-BUD-07, FR-BUD-08, NFR-SEC-02 | ID của B, token A | GET /budgets/{id}/summary | 404 | EP | P1 / SEC | PASS (log tổng hợp) |
+| TC-IT-BUD-060 | COND-BUD-148 | FR-BUD-10, NFR-SEC-02 | ID của B, token A | PATCH /budgets/{id} | 404; DB không đổi | EP | P1 / SEC | PASS (log tổng hợp) |
+| TC-IT-BUD-061 | COND-BUD-149 | FR-BUD-11, NFR-SEC-02 | ID của B, token A | DELETE /budgets/{id} | 404; DB không đổi | EP | P1 / SEC | PASS (log tổng hợp) |
+| TC-IT-BUD-062 | COND-BUD-042, COND-BUD-047, COND-BUD-051 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | chi 300000+700000 hai nguồn; thu 2000000; chi hủy 500000 | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 1000000 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-063 | COND-BUD-043, COND-BUD-045 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | chi 100000 trước kỳ 1 giây; 200000 đầu kỳ 00:00 | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 200000 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-064 | COND-BUD-044, COND-BUD-046 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | clock 02/01/2027; chi 300000 cuối kỳ 23:59:59; 400000 sau kỳ 00:00 | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 300000 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-065 | COND-BUD-048 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | transfer 1000000 | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 0 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-066 | COND-BUD-049 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | đóng góp SAV 1000000 | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 0 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-067 | COND-BUD-050, COND-BUD-083 | FR-BUD-06, BR-BUD-04, BR-BUD-05, FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | chi tương lai 500000; không goal | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 0; còn khả dụng 5000000 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-068 | COND-BUD-054 | FR-BUD-06, BR-BUD-04, BR-BUD-05 | B chi 1000000 | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 0 | EP | P1 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-069 | COND-BUD-041, COND-BUD-060, COND-BUD-061, COND-BUD-062, COND-BUD-063, COND-BUD-064, COND-BUD-065, COND-BUD-070, COND-BUD-101 | FR-BUD-06, BR-BUD-04, BR-BUD-05, BR-BUD-09, DC-BUD-06, NFR-REL-02, FR-BUD-09, BR-BUD-08, FR-BUD-13, BR-BUD-12, NFR-REL-06 | tạo chi 500000; tăng 4500000; giảm 200000; chuyển ra kỳ; chuyển vào kỳ; hủy | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent lần lượt 500000,4500000,200000,0,200000,0; remaining=5000000-spent; usage 10,90,4,0,4,0; WARNING tại 90; daily=remaining/10 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-070 | COND-BUD-066 | FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | chi tương lai 500000; tiến clock đến hiệu lực | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 0 rồi 500000 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-071 | COND-BUD-052, COND-BUD-053, COND-BUD-084 | FR-BUD-06, BR-BUD-04, BR-BUD-05, FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | REC PENDING 100000; xác nhận; đọc lại hai lần; không goal | thao tác TXN/REC/SAV rồi GET /budgets/{id}/summary | spent 0 rồi 100000; còn khả dụng 5000000 rồi 4900000; không cộng trùng | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-072 | COND-BUD-059, COND-BUD-068, COND-BUD-073 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06, FR-BUD-09, BR-BUD-08 | limit 10000; threshold 80; chi 7999.99 | GET /budgets/{id}/summary | 79.99; còn 2000.01; NORMAL | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-073 | COND-BUD-069 | FR-BUD-09, BR-BUD-08 | limit 10000; threshold 80; chi 8000 | GET /budgets/{id}/summary | 80; còn 2000; WARNING | BVA | P3 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-074 | COND-BUD-058, COND-BUD-072 | FR-BUD-06, BR-BUD-06, BR-BUD-07, NFR-REL-06, FR-BUD-09, BR-BUD-08 | limit 10000; threshold 80; chi 12000 | GET /budgets/{id}/summary | 120; còn -2000; EXCEEDED | BVA | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-075 | COND-BUD-074 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | không goal | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 0 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-076 | COND-BUD-075 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | G1 không deadline | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 0 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-077 | COND-BUD-076 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | G1 deadline đã qua | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 0 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-078 | COND-BUD-077 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | G1 đã đủ tiền | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 0 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-079 | — | — (bổ sung/kiểm chứng) | G1 của B | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 0 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-080 | COND-BUD-078 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | G1 chuẩn | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 1500000 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-081 | COND-BUD-079 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | G1 + goal còn thiếu 1000000 deadline 20/12 | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 2000000 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-082 | — | — (bổ sung/kiểm chứng) | budget 21–31/12 | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 0 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-083 | COND-BUD-080 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | goal thiếu 100 trong 3 ngày; 3 budget một ngày | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 33.34,33.33,33.33; tổng 100 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-084 | COND-BUD-080 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | goal thiếu 0.01 trong 3 ngày; 3 budget một ngày | thiết lập SAV rồi GET /budgets/{id}/summary | allocation 0.01,0,0; tổng 0.01 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-085 | COND-BUD-144, COND-BUD-145, COND-BUD-146 | FR-BUD-12, BR-BUD-16 | G1; đóng góp 1000000; giải phóng khoản vừa đóng; tăng target 1000000 | thiết lập SAV rồi GET /budgets/{id}/summary | allocation allocation 1500000,1000000,1500000,2000000; spent không đổi | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-086 | COND-BUD-081, COND-BUD-082 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | budget tháng 11 đã chốt allocation 1500000; sau kỳ đóng góp, giải phóng, sửa target | GET /budgets/{id}/summary | allocation 1500000; historical=true; snapshot ID và finalized_at không đổi | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-087 | COND-BUD-147 | FR-BUD-12, BR-BUD-18 | budget hết kỳ đã chốt | artisan finmate:snapshot-budget-goals hai lần | không trùng snapshot; dữ liệu không đổi | EP | P2 / FUN | PASS (log tổng hợp) |
 | TC-IT-BUD-088 | — | — (bổ sung/kiểm chứng) | budget hết kỳ thiếu snapshot; thay đổi goal | GET /budgets/{id}/summary | Characterization: ghi allocation trước/sau, snapshot DB; chưa có oracle | EP | P2 / FUN | OBSERVED; Q-BUD-01 OPEN |
 | TC-IT-BUD-089 | — | — (bổ sung/kiểm chứng) | rút ngắn kỳ đã chốt | PATCH /budgets/{id}; GET /budgets/{id}/summary | Characterization: ghi kỳ và snapshot trước/sau | EP | P2 / FUN | OBSERVED; Q-BUD-02 OPEN |
-| TC-IT-BUD-090 | — | — (bổ sung/kiểm chứng) | kéo dài kỳ đã chốt sang hiện tại | PATCH /budgets/{id}; GET /budgets/{id}/summary | Characterization: ghi kỳ, historical flag, snapshot trước/sau | EP | P2 / FUN | OBSERVED; Q-BUD-03 OPEN |
-| TC-IT-BUD-091 | COND-BUD-086, COND-BUD-087, COND-BUD-088, COND-BUD-092, COND-BUD-105, COND-BUD-107 | FR-BUD-12, BR-BUD-10, BR-BUD-11, FR-BUD-13, BR-BUD-12, NFR-REL-06, FR-BUD-14, BR-BUD-13 | limit 5000000; allocation 1500000; chi 2000000 rồi thêm 1500000; 10 ngày | GET /budgets/{id}/summary | effective 3500000; còn 1500000 rồi 0; daily 150000 rồi 0; không cảnh báo mất cân đối | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-092 | COND-BUD-085, COND-BUD-089, COND-BUD-100, COND-BUD-102, COND-BUD-104, COND-BUD-106, COND-BUD-108 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18, FR-BUD-13, BR-BUD-12, NFR-REL-06, FR-BUD-14, BR-BUD-13 | limit 5000000; allocation 6000000; chi 0; 10 ngày | GET /budgets/{id}/summary | effective và còn -1000000; daily -100000; đủ ba cảnh báo | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-093 | COND-BUD-090, COND-BUD-091 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | limit 3100000; không chi/goal; clock 30/11 23:59:59 rồi 01/12 00:00 | GET /budgets/{id}/summary | 31 ngày cả hai; daily 100000 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-094 | COND-BUD-093 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | limit 3100000; không chi/goal; clock 31/12 00:00 | GET /budgets/{id}/summary | 1 ngày; daily 3100000 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-095 | COND-BUD-094 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | clock 01/01/2027 00:00 | GET /budgets/{id}/summary | 0 ngày; daily null | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-096 | COND-BUD-119, COND-BUD-125 | FR-BUD-07, DC-COM-04, DC-COM-05 | không page/per_page | GET /budgets | 200; page 1; per_page 15 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-097 | COND-BUD-121 | FR-BUD-07, DC-COM-04 | page=0 | GET /budgets | 422; errors.page | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-098 | COND-BUD-128 | FR-BUD-07, DC-COM-05 | per_page=100 | GET /budgets | 200; per_page 100 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-099 | COND-BUD-131 | FR-BUD-07, DC-COM-05 | per_page=101 | GET /budgets | 422; errors.per_page | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-100 | COND-BUD-109, COND-BUD-120, COND-BUD-134, COND-BUD-135 | FR-BUD-07, FR-BUD-08, NFR-SEC-02, DC-COM-04, DC-COM-05 | A 5 budget INACTIVE cùng start; B 2; per_page=2, page 1–4 | GET /budgets | 200; 2,2,1,0; total 5; ID tăng dần, không trùng, không có B | EP | P1 / SEC | NOT RUN |
-| TC-IT-BUD-101 | — | — (bổ sung/kiểm chứng) | lọc ACTIVE rồi INACTIVE | GET /budgets | 200; đúng trạng thái | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-102 | — | — (bổ sung/kiểm chứng) | lọc 15–25/12; budget 01–20 và 01–10 | GET /budgets | 200; chỉ 01–20 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-103 | — | — (bổ sung/kiểm chứng) | sort limit_amount asc; 100,2,10 | GET /budgets | 200; 2,10,100 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-104 | — | — (bổ sung/kiểm chứng) | start 2026-12-01, end 12/31/2026 | POST /budgets | Characterization: ghi HTTP, validation, ngày lưu | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-105 | — | — (bổ sung/kiểm chứng) | end 12/31/2026 | PATCH /budgets/{id} | Characterization: ghi HTTP, ngày lưu, overlap | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-106 | — | — (bổ sung/kiểm chứng) | limit 9999999999999.99; hai chi 6000000000000 từ hai nguồn đủ tiền; 10 ngày | GET /budgets/{id}/summary | spent 12000000000000; remaining -2000000000000.01; usage 120.00; EXCEEDED; daily -200000000000.00 | EP | P2 / FUN | NOT RUN |
-| TC-IT-BUD-107 | COND-BUD-143 | FR-BUD-10, BR-BUD-03, DC-BUD-07 | hai INACTIVE chồng kỳ; kích hoạt đồng thời | PATCH /budgets/{id} đồng thời | 200 và 409; đúng một ACTIVE | Concurrency | P2 / FUN | NOT RUN |
-| TC-IT-BUD-108 | COND-BUD-031 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | A chưa có budget; kỳ 01–15 và 16–31/12 | POST /budgets đồng thời | 201 và 201; hai ACTIVE không chồng kỳ | Concurrency | P1 / FUN | NOT RUN |
-| TC-IT-BUD-109 | — | BR-BUD-18 (khảo sát phục hồi) | kỳ 01–30/11, goal 3 triệu đến 30/12; xóa snapshot sau hết kỳ | GET summary; PATCH goal 6 triệu; GET summary | Phân bổ ngay trước/sau PATCH bằng nhau; snapshot được chốt; ghi sai lệch so với 1,5 triệu ban đầu | Risk-based | P2 / FUN | PASS (assertion; run 51508409374); Q-BUD-01 OPEN |
-| TC-IT-BUD-110 | COND-BUD-151, COND-BUD-152 | FR-BUD-10, FR-BUD-12, BR-BUD-19, BR-BUD-20 | kỳ 01–30/11 đã chốt 3 triệu; sửa end 15/11 | PATCH budget; GET summary | 200; kỳ mới được lưu; khảo sát snapshot; oracle số tiền chờ ngày tham chiếu | EP | P2 / FUN | OBSERVED (run 51508409374; oracle mới chưa đủ); Q-BUD-02 OPEN |
-| TC-IT-BUD-111 | COND-BUD-151, COND-BUD-153 | FR-BUD-10, FR-BUD-12, BR-BUD-19, BR-BUD-20 | goal 6 triệu 01/11–30/12, kỳ 01–30/11; ngày 01/12 kéo dài đến 20/12 | PATCH budget; GET summary; ngày 21/12 chốt lại | 200; phân bổ 4 triệu, effective 1 triệu, 20 ngày, daily 50000, historical false; chốt lại 4 triệu, historical true, một snapshot | EP | P2 / FUN | NOT RUN (oracle mới; run cũ OBSERVED); Q-BUD-03 OPEN |
-| TC-IT-BUD-112 | COND-BUD-154 | FR-BUD-10, BR-BUD-21, NFR-REL-02 | kỳ đã hết có giao dịch và đóng góp tiết kiệm; ghi dữ liệu và số dư trước | PATCH ngày kết thúc; đọc lại giao dịch, nguồn, mục tiêu | 200; kỳ mới đúng; giao dịch, số dư và saved_amount không đổi | Risk-based | P2 / FUN | NOT RUN |
+| TC-IT-BUD-090 | — | — (bổ sung/kiểm chứng) | kéo dài kỳ đã chốt sang hiện tại | PATCH /budgets/{id}; GET /budgets/{id}/summary | Characterization: ghi kỳ, historical flag, snapshot trước/sau | EP | P2 / FUN | OBSERVED; Q-BUD-03 CLOSED |
+| TC-IT-BUD-091 | COND-BUD-086, COND-BUD-087, COND-BUD-088, COND-BUD-092, COND-BUD-105, COND-BUD-107 | FR-BUD-12, BR-BUD-10, BR-BUD-11, FR-BUD-13, BR-BUD-12, NFR-REL-06, FR-BUD-14, BR-BUD-13 | limit 5000000; allocation 1500000; chi 2000000 rồi thêm 1500000; 10 ngày | GET /budgets/{id}/summary | effective 3500000; còn 1500000 rồi 0; daily 150000 rồi 0; không cảnh báo mất cân đối | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-092 | COND-BUD-085, COND-BUD-089, COND-BUD-100, COND-BUD-102, COND-BUD-104, COND-BUD-106, COND-BUD-108 | FR-BUD-12, BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18, FR-BUD-13, BR-BUD-12, NFR-REL-06, FR-BUD-14, BR-BUD-13 | limit 5000000; allocation 6000000; chi 0; 10 ngày | GET /budgets/{id}/summary | effective và còn -1000000; daily -100000; đủ ba cảnh báo | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-093 | COND-BUD-090, COND-BUD-091 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | limit 3100000; không chi/goal; clock 30/11 23:59:59 rồi 01/12 00:00 | GET /budgets/{id}/summary | 31 ngày cả hai; daily 100000 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-094 | COND-BUD-093 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | limit 3100000; không chi/goal; clock 31/12 00:00 | GET /budgets/{id}/summary | 1 ngày; daily 3100000 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-095 | COND-BUD-094 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | clock 01/01/2027 00:00 | GET /budgets/{id}/summary | 0 ngày; daily null | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-096 | COND-BUD-119, COND-BUD-125 | FR-BUD-07, DC-COM-04, DC-COM-05 | không page/per_page | GET /budgets | 200; page 1; per_page 15 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-097 | COND-BUD-121 | FR-BUD-07, DC-COM-04 | page=0 | GET /budgets | 422; errors.page | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-098 | COND-BUD-128 | FR-BUD-07, DC-COM-05 | per_page=100 | GET /budgets | 200; per_page 100 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-099 | COND-BUD-131 | FR-BUD-07, DC-COM-05 | per_page=101 | GET /budgets | 422; errors.per_page | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-100 | COND-BUD-109, COND-BUD-120, COND-BUD-134, COND-BUD-135 | FR-BUD-07, FR-BUD-08, NFR-SEC-02, DC-COM-04, DC-COM-05 | A 5 budget INACTIVE cùng start; B 2; per_page=2, page 1–4 | GET /budgets | 200; 2,2,1,0; total 5; ID tăng dần, không trùng, không có B | EP | P1 / SEC | PASS (log tổng hợp) |
+| TC-IT-BUD-101 | — | — (bổ sung/kiểm chứng) | lọc ACTIVE rồi INACTIVE | GET /budgets | 200; đúng trạng thái | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-102 | — | — (bổ sung/kiểm chứng) | lọc 15–25/12; budget 01–20 và 01–10 | GET /budgets | 200; chỉ 01–20 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-103 | — | — (bổ sung/kiểm chứng) | sort limit_amount asc; 100,2,10 | GET /budgets | 200; 2,10,100 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-104 | — | — (bổ sung/kiểm chứng) | start 2026-12-01, end 12/31/2026 | POST /budgets | Characterization: ghi HTTP, validation, ngày lưu | EP | P2 / FUN | OBSERVED |
+| TC-IT-BUD-105 | — | — (bổ sung/kiểm chứng) | end 12/31/2026 | PATCH /budgets/{id} | Characterization: ghi HTTP, ngày lưu, overlap | EP | P2 / FUN | OBSERVED |
+| TC-IT-BUD-106 | — | — (bổ sung/kiểm chứng) | limit 9999999999999.99; hai chi 6000000000000 từ hai nguồn đủ tiền; 10 ngày | GET /budgets/{id}/summary | spent 12000000000000; remaining -2000000000000.01; usage 120.00; EXCEEDED; daily -200000000000.00 | EP | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-107 | COND-BUD-143 | FR-BUD-10, BR-BUD-03, DC-BUD-07 | hai INACTIVE chồng kỳ; kích hoạt đồng thời | PATCH /budgets/{id} đồng thời | 200 và 409; đúng một ACTIVE | Concurrency | P2 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-108 | COND-BUD-031 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | A chưa có budget; kỳ 01–15 và 16–31/12 | POST /budgets đồng thời | 201 và 201; hai ACTIVE không chồng kỳ | Concurrency | P1 / FUN | PASS (log tổng hợp) |
+| TC-IT-BUD-109 | — | BR-BUD-18 (khảo sát phục hồi) | kỳ 01–30/11, goal 3 triệu đến 30/12; xóa snapshot sau hết kỳ | GET summary; PATCH goal 6 triệu; GET summary | Phân bổ ngay trước/sau PATCH bằng nhau; snapshot được chốt; ghi sai lệch so với 1,5 triệu ban đầu | Risk-based | P2 / FUN | PASS assertion; Q-BUD-01 OPEN |
+| TC-IT-BUD-110 | COND-BUD-151, COND-BUD-152 | FR-BUD-10, FR-BUD-12, BR-BUD-19, BR-BUD-20 | kỳ 01–30/11 đã chốt 3 triệu; sửa end 15/11 | PATCH budget; GET summary | 200; kỳ mới được lưu; khảo sát snapshot; oracle số tiền chờ ngày tham chiếu | EP | P2 / FUN | OBSERVED; Q-BUD-02 OPEN |
+| TC-IT-BUD-111 | COND-BUD-151, COND-BUD-153 | FR-BUD-10, FR-BUD-12, BR-BUD-19, BR-BUD-20 | goal 6 triệu 01/11–30/12, kỳ 01–30/11; ngày 01/12 kéo dài đến 20/12 | PATCH budget; GET summary; ngày 21/12 chốt lại | 200; phân bổ 4 triệu, effective 1 triệu, 20 ngày, daily 50000, historical false; chốt lại 4 triệu, historical true, một snapshot | EP | P2 / FUN | PASS; Q-BUD-03 CLOSED |
+| TC-IT-BUD-112 | COND-BUD-154 | FR-BUD-10, BR-BUD-21, NFR-REL-02 | kỳ đã hết có giao dịch và đóng góp tiết kiệm; ghi dữ liệu và số dư trước | PATCH ngày kết thúc; đọc lại giao dịch, nguồn, mục tiêu | 200; kỳ mới đúng; giao dịch, số dư và saved_amount không đổi | Risk-based | P2 / FUN | PASS |
 
 Tái sử dụng BudgetApiTest.php (8 methods) và BudgetGoalIntegrationTest.php (6 methods) trên testing/backend; đối chiếu assertion, tách dataset khi cần, không coi script hiện hữu là PASS. Nghi vấn source: BudgetService (concurrency, overlap), BudgetSummaryService (timezone, precision), BudgetGoalAllocationSnapshotService (snapshot thiếu/sửa kỳ), StoreBudgetRequest/UpdateBudgetRequest (null protected, định dạng ngày). Characterization: IT-088–090,104–105.
 
@@ -1772,6 +1772,9 @@ Cả hai là điểm nghi vấn yêu cầu, chưa phải defect; giữ 5 TC OBSE
 |---|---|---|---|---|---|
 | Q-BUD-01 | TC-IT-BUD-088, TC-IT-BUD-109 | BR-BUD-18 | Mất snapshot: 1500000.00 thành 96774.20; không đổi sau PATCH goal | Yêu cầu phục hồi chính xác lịch sử khi mất snapshot | OPEN — chưa có quy tắc phục hồi |
 | Q-BUD-02 | TC-IT-BUD-089, TC-IT-BUD-110 | BR-BUD-19, BR-BUD-20 | Rút kỳ 30 còn 15 ngày, snapshot giữ 3000000.00 | Ngày tham chiếu tính lại kỳ quá khứ; xác minh snapshot không còn tương ứng kỳ | OPEN — làm rõ một phần |
-| Q-BUD-03 | TC-IT-BUD-090, TC-IT-BUD-111 | BR-BUD-20 | Mở lại kỳ: 3000000.00 thành 4000000.00, chốt lại 4000000.00 | Xác nhận assertion theo BR mới | OPEN — chờ xác nhận CI mới |
+| Q-BUD-03 | TC-IT-BUD-090, TC-IT-BUD-111 | BR-BUD-20 | Mở lại kỳ: 3000000.00 thành 4000000.00, chốt lại 4000000.00 | Xác nhận assertion theo BR mới | CLOSED — TC-111 PASS, run 51510772373 |
 
 Bằng chứng khảo sát: https://github.com/mpiceus/finmate/actions/runs/51508409374. OPEN là trạng thái nghi vấn, độc lập với kết quả thực thi TC. Không xóa lịch sử khi đóng nghi vấn.
+
+
+BUD — Kết quả run [51510772373](https://github.com/mpiceus/finmate/actions/runs/51510772373): 127 TC, 119 PASS (gồm 109 PASS assertion), 2 FAIL, 6 OBSERVED, 0 NOT RUN. Trạng thái PASS suy từ log tổng hợp và danh sách failure, chưa đối chiếu JUnit từng TC hoặc xác nhận đầy đủ từng assertion (đặc biệt 048 kiểm tra số dư gián tiếp). Q-BUD-01/02 OPEN; Q-BUD-03 CLOSED.
