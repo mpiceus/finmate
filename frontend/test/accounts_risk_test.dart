@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:finmate_app/features/accounts/presentation/screens/account_detail_screen.dart';
 import 'package:dio/dio.dart';
 import 'package:finmate_app/core/network/api_client.dart';
 import 'package:finmate_app/features/home/presentation/providers/home_controller.dart';
@@ -257,6 +258,88 @@ void main() {
     expect(c.read(homeRefreshSignalProvider), before);
   });
 
+  testWidgets('TC-IT-ACC-182 cancel deactivation', (tester) async {
+    final repo = _Repo();
+    await _detail(tester, repo, 1);
+    await _statusDialog(tester, 'Deactivate Account');
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(repo.updates, isEmpty);
+    expect(find.text('Deactivate Account'), findsOneWidget);
+  });
+  for (final entry in <(int, int, String, String, String)>[
+    (183, 1, 'Deactivate', 'INACTIVE', 'Reactivate Account'),
+    (184, 3, 'Reactivate', 'ACTIVE', 'Deactivate Account'),
+  ]) {
+    testWidgets('TC-IT-ACC-${entry.$1} confirms status and refreshes UI', (tester) async {
+      final repo = _Repo();
+      repo.summary.complete(_summary());
+      await _detail(tester, repo, entry.$2);
+      await _statusDialog(tester, '${entry.$3} Account');
+      await tester.tap(find.widgetWithText(FilledButton, entry.$3));
+      await tester.pumpAndSettle();
+      expect(repo.updates.single, {'status': entry.$4});
+      expect(find.text(entry.$5), findsOneWidget);
+    });
+  }
+  testWidgets('TC-IT-ACC-185 Cash cannot change status from detail', (tester) async {
+    final repo = _Repo();
+    repo.changed[1] = Account.fromJson(_json(1)
+      ..['account_type'] = 'CASH'
+      ..['bank_name'] = null
+      ..['bank_account_number'] = null);
+    await _detail(tester, repo, 1);
+    expect(find.text('Protected Account'), findsOneWidget);
+    expect(find.text('Deactivate Account'), findsNothing);
+    expect(find.text('Reactivate Account'), findsNothing);
+    expect(repo.updates, isEmpty);
+  });
+  testWidgets('TC-IT-ACC-186 pending status request prevents duplicate confirmation', (tester) async {
+    final repo = _Repo()..pendingUpdate = Completer<Account>();
+    await _detail(tester, repo, 1);
+    await _statusDialog(tester, 'Deactivate Account');
+    await tester.tap(find.widgetWithText(FilledButton, 'Deactivate'));
+    await tester.pumpAndSettle();
+    expect(repo.updates, hasLength(1));
+    final button = find.widgetWithText(FilledButton, 'Deactivate Account');
+    if (button.evaluate().isNotEmpty && tester.widget<FilledButton>(button).onPressed != null) {
+      await _statusDialog(tester, 'Deactivate Account');
+      await tester.tap(find.widgetWithText(FilledButton, 'Deactivate'));
+      await tester.pumpAndSettle();
+    }
+    expect(repo.updates, hasLength(1));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+  testWidgets('TC-IT-ACC-187 status network failure warns unknown outcome', (tester) async {
+    final repo = _Repo()..updateError = const NetworkApiException();
+    await _detail(tester, repo, 1);
+    await _statusDialog(tester, 'Deactivate Account');
+    await tester.tap(find.widgetWithText(FilledButton, 'Deactivate'));
+    await tester.pumpAndSettle();
+    expect(repo.updates, hasLength(1));
+    expect(find.text('The result is unknown. Refresh account details before trying again.'), findsOneWidget);
+    expect(find.text('Account deactivated.'), findsNothing);
+    expect(find.text('Deactivate Account'), findsOneWidget);
+  });
+
+}
+
+Future<void> _detail(WidgetTester tester, _Repo repo, int id) async {
+  tester.view.physicalSize = const Size(480, 1100);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(ProviderScope(
+    overrides: [accountsRepositoryProvider.overrideWithValue(repo)],
+    child: MaterialApp(theme: FinMateTheme.light(), home: AccountDetailScreen(accountId: id)),
+  ));
+  await tester.pumpAndSettle();
+}
+Future<void> _statusDialog(WidgetTester tester, String label) async {
+  final button = find.widgetWithText(FilledButton, label);
+  await tester.ensureVisible(button);
+  await tester.tap(button);
+  await tester.pumpAndSettle();
 }
 
 ApiAccountsRepository _httpRepo(List<RequestOptions> requests, Map<String, dynamic> data) {
@@ -304,6 +387,7 @@ class _Repo implements AccountsRepository {
   int listCalls = 0;
   int detailCalls = 0;
   Object? updateError;
+  Completer<Account>? pendingUpdate;
   final changed = <int, Account>{};
   @override
   Future<AccountPage> getAccounts({required AccountsFilter filter, required int page, int perPage = 15}) async {
@@ -327,6 +411,7 @@ class _Repo implements AccountsRepository {
   Future<Account> updateAccount(int id, Map<String, dynamic> payload) async {
     updates.add(payload);
     if (updateError != null) throw updateError!;
+    if (pendingUpdate != null) return pendingUpdate!.future;
     final account = Account.fromJson(_json(id)..addAll(payload));
     changed[id] = account;
     return account;
