@@ -232,64 +232,78 @@ Giữ nguyên toàn bộ thiết kế. NOT RUN không đồng nghĩa PASS; các 
 | TC-UT-RPT-004 | PASS | CI run 51516780516; 6 UT, 42 assertions tổng. |
 | TC-UT-RPT-005 | PASS | CI run 51516780516; 6 UT, 42 assertions tổng. |
 | TC-UT-RPT-006 | PASS | CI run 51516780516; 6 UT, 42 assertions tổng. |
-| TC-IT-RPT-001 | NOT RUN | Đã có script; chờ đối chiếu CI. |
-| TC-IT-RPT-002 | NOT RUN | Đã có script; chờ đối chiếu CI. |
-| TC-IT-RPT-003 | NOT RUN | Đã có script; chờ đối chiếu CI. |
-| TC-IT-RPT-004 | NOT RUN | Đã có script; chờ đối chiếu CI. |
-| TC-IT-RPT-005 | NOT RUN | Đã có script; chờ đối chiếu CI. |
-| TC-IT-RPT-006 | NOT RUN | Đã có script; chờ đối chiếu CI. |
+| TC-IT-RPT-001 | FAIL | Run #11; DEF-RPT-001. |
+| TC-IT-RPT-002 | FAIL | Run #11; DEF-RPT-001. |
+| TC-IT-RPT-003 | FAIL | Run #11; DEF-RPT-002. |
+| TC-IT-RPT-004 | FAIL | Run #11; DEF-RPT-003. |
+| TC-IT-RPT-005 | FAIL | Run #11; DEF-RPT-004. |
+| TC-IT-RPT-006 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
 | TC-IT-RPT-007 | NOT RUN | Snapshot đã có IT-006; đổi kỳ ít rủi ro hơn. |
-| TC-IT-RPT-008 | NOT RUN | Đã có script; chờ đối chiếu CI. |
-| TC-IT-RPT-009 | NOT RUN | Tái sử dụng baseline; kiểm tra assertion và kết quả trên commit mới. |
-| TC-IT-RPT-010 | NOT RUN | Đã có script; chờ đối chiếu CI. |
+| TC-IT-RPT-008 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
+| TC-IT-RPT-009 | NOT RUN | Assertion đại diện PASS Run #11; Baseline kiểm tra tổng và một số điểm chuỗi, chưa đủ mọi điểm. |
+| TC-IT-RPT-010 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
 | TC-IT-RPT-011 | NOT RUN | Chấp nhận rủi ro lịch sử INACTIVE; IT-040 kiểm tra nguồn. |
-| TC-IT-RPT-012 | NOT RUN | Đã có script; chờ đối chiếu CI. |
+| TC-IT-RPT-012 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
 | TC-IT-RPT-013 | NOT RUN | Net bằng 0 đã có dữ liệu rỗng; phép trừ đã kiểm tra. |
-| TC-IT-RPT-014 | NOT RUN | Đã có script; chờ đối chiếu CI. |
-| TC-IT-RPT-015 | NOT RUN | Tái sử dụng baseline; kiểm tra assertion và kết quả trên commit mới. |
+| TC-IT-RPT-014 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
+| TC-IT-RPT-015 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
 | TC-IT-RPT-016 | NOT RUN | Cây sâu ít gặp; IT-015 kiểm tra cộng dồn cha/con. |
 | TC-IT-RPT-017 | NOT RUN | IT-015 đại diện cộng dồn. |
 | TC-IT-RPT-018 | NOT RUN | IT-015 đại diện cộng dồn. |
-| TC-IT-RPT-019 | NOT RUN | Đã có script; chờ đối chiếu CI. |
+| TC-IT-RPT-019 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
 | TC-IT-RPT-020 | NOT RUN | Dữ liệu rỗng đã kiểm tra ở overview; chấp nhận rủi ro riêng danh mục. |
-| TC-IT-RPT-021 | NOT RUN | Chọn bổ sung: nghiệp vụ/rủi ro quan trọng. |
-| TC-IT-RPT-022 | NOT RUN | Đã có script; chờ đối chiếu CI. |
+| TC-IT-RPT-021 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
+| TC-IT-RPT-022 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
 | TC-IT-RPT-023 | NOT RUN | Nhóm tháng chuyển ST/extended; chưa bao phủ backend. |
 | TC-IT-RPT-024 | NOT RUN | Nhóm năm ít dùng; chấp nhận rủi ro. |
 | TC-IT-RPT-025 | NOT RUN | Chuỗi ngày rỗng đã có IT-009. |
-| TC-IT-RPT-026 | NOT RUN | Tái sử dụng baseline; kiểm tra assertion và kết quả trên commit mới. |
-| TC-IT-RPT-027 | NOT RUN | Tái sử dụng baseline; kiểm tra assertion và kết quả trên commit mới. |
+| TC-IT-RPT-026 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
+| TC-IT-RPT-027 | NOT RUN | Assertion đại diện PASS Run #11; Baseline ngày sai có thêm date_to; chưa đúng fixture chỉ date_from. |
 | TC-IT-RPT-028 | NOT RUN | Ngày sai định dạng có IT-027; chấp nhận rủi ro ngày không tồn tại. |
-| TC-IT-RPT-029 | NOT RUN | Tái sử dụng baseline; kiểm tra assertion và kết quả trên commit mới. |
+| TC-IT-RPT-029 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
 | TC-IT-RPT-030 | NOT RUN | Mặc định ngày được dùng ở các ca cash-flow; không kiểm riêng số điểm. |
 | TC-IT-RPT-031 | NOT RUN | Enum không hợp lệ; chấp nhận rủi ro riêng type. |
 | TC-IT-RPT-032 | NOT RUN | Tương tự IT-031; chưa kiểm riêng. |
 | TC-IT-RPT-033 | NOT RUN | Mặc định EXPENSE được dùng ở IT-059. |
 | TC-IT-RPT-034 | NOT RUN | Biên dưới giới hạn; ưu tiên IT-036 và IT-001. |
 | TC-IT-RPT-035 | NOT RUN | Biên đúng giới hạn; chấp nhận rủi ro từ chối nhầm. |
-| TC-IT-RPT-036 | NOT RUN | Chọn bổ sung: nghiệp vụ/rủi ro quan trọng. |
+| TC-IT-RPT-036 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
 | TC-IT-RPT-037 | NOT RUN | UT-001 và các IT mặc định đại diện; không kiểm riêng toàn bộ expected. |
 | TC-IT-RPT-038 | NOT RUN | Năm nhuận ít gặp; chấp nhận rủi ro. |
-| TC-IT-RPT-039 | NOT RUN | Tái sử dụng baseline; kiểm tra assertion và kết quả trên commit mới. |
-| TC-IT-RPT-040 | NOT RUN | Đã có script; chờ đối chiếu CI. |
+| TC-IT-RPT-039 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
+| TC-IT-RPT-040 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
 | TC-IT-RPT-041 | NOT RUN | Snapshot nguồn đã có IT-039; không kiểm riêng đổi kỳ. |
 | TC-IT-RPT-042 | NOT RUN | IT-045 dùng kỳ giao nhau. |
 | TC-IT-RPT-043 | NOT RUN | Ngân sách ngoài kỳ; chấp nhận rủi ro lọc riêng. |
 | TC-IT-RPT-044 | NOT RUN | Ngân sách INACTIVE ít gặp; chấp nhận rủi ro. |
-| TC-IT-RPT-045 | NOT RUN | Đã có script; chờ đối chiếu CI. |
-| TC-IT-RPT-046 | NOT RUN | Chọn bổ sung: nghiệp vụ/rủi ro quan trọng. |
-| TC-IT-RPT-047 | NOT RUN | Đã có script; chờ đối chiếu CI. |
+| TC-IT-RPT-045 | NOT RUN | Assertion đại diện PASS Run #11; Đã kiểm spent 700; chưa đối chiếu API chi tiết. |
+| TC-IT-RPT-046 | NOT RUN | Assertion đại diện PASS Run #11; Đã kiểm saved/progress/status; chưa đối chiếu API chi tiết. |
+| TC-IT-RPT-047 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
 | TC-IT-RPT-048 | NOT RUN | Đóng góp tương lai ít gặp; chấp nhận rủi ro. |
-| TC-IT-RPT-049 | NOT RUN | Chọn bổ sung: nghiệp vụ/rủi ro quan trọng. |
-| TC-IT-RPT-050 | NOT RUN | Tái sử dụng baseline; kiểm tra assertion và kết quả trên commit mới. |
+| TC-IT-RPT-049 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
+| TC-IT-RPT-050 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
 | TC-IT-RPT-051 | NOT RUN | Snapshot định kỳ đổi kỳ; chấp nhận rủi ro, IT-050 đại diện. |
-| TC-IT-RPT-052 | NOT RUN | Chọn bổ sung: nghiệp vụ/rủi ro quan trọng. |
-| TC-IT-RPT-053 | NOT RUN | Chọn bổ sung: nghiệp vụ/rủi ro quan trọng. |
-| TC-IT-RPT-054 | NOT RUN | Đã có script; chờ đối chiếu CI. |
-| TC-IT-RPT-055 | NOT RUN | Đã có script; chờ đối chiếu CI. |
-| TC-IT-RPT-056 | NOT RUN | Tái sử dụng baseline; kiểm tra assertion và kết quả trên commit mới. |
-| TC-IT-RPT-057 | NOT RUN | Đã có script; chờ đối chiếu CI. |
-| TC-IT-RPT-058 | NOT RUN | Đã có script; chờ đối chiếu CI. |
-| TC-IT-RPT-059 | NOT RUN | Đã có script; chờ đối chiếu CI. |
+| TC-IT-RPT-052 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
+| TC-IT-RPT-053 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
+| TC-IT-RPT-054 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
+| TC-IT-RPT-055 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
+| TC-IT-RPT-056 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
+| TC-IT-RPT-057 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
+| TC-IT-RPT-058 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
+| TC-IT-RPT-059 | PASS | Assertion thực thi PASS Run #11; chưa audit toàn bộ expected. |
 | TC-IT-RPT-060 | NOT RUN | Chuỗi 7 ngày tương tự IT-009. |
 | TC-IT-RPT-061 | NOT RUN | Chuỗi 30 ngày tương tự IT-009. |
+
+
+### RPT — Tổng kết thực thi ưu tiên 24/12/2026
+
+Run [#11](https://github.com/mpiceus/finmate/actions/runs/51519212615), build 022882b9da428755dc579b27bae30f2afa0d1f5a: 38 lượt PHPUnit, 33 pass, 5 fail, 185 assertions. 40 TC chọn, 27 không chọn; không đồng nhất lượt PHPUnit với TC. Kết quả PASS dưới đây là assertion đã chạy, không khẳng định bao phủ toàn bộ expected/điều kiện; chưa audit JUnit từng dòng. Bốn ca có thiếu assertion/khác fixture đã biết giữ NOT RUN cho toàn bộ thiết kế, dù assertion đại diện PASS. 4 defect Open, không sửa sản phẩm.
+
+| TC | Defect |
+|---|---|
+| TC-IT-RPT-001, TC-IT-RPT-002 | DEF-RPT-001 |
+| TC-IT-RPT-003 | DEF-RPT-002 |
+| TC-IT-RPT-004 | DEF-RPT-003 |
+| TC-IT-RPT-005 | DEF-RPT-004 |
+
+Trạng thái chi tiết: [11-rpt-test-cases.md](11-rpt-test-cases.md#lựa-chọn-thực-thi-utit-core--risk-based--extended). Giữ nguyên coverage thiết kế 13 đầy đủ, 83 một phần, 18 chưa bao phủ; chưa tính coverage thực thi.
