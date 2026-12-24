@@ -46,3 +46,15 @@ Fixture HTTP interceptor trả envelope giả lập, không kết nối mạng; 
 | TC-IT-ACC-181 | FR-ACC-07, BR-ACC-11 | 409 on deactivate | No success result or Home refresh; preserve error | P2 |
 IP-FE-ACC-02: Repository → ApiClient → Dio, method/path/query/payload → envelope JSON → Account/AccountPage/AccountSummary (173–179).
 IP-FE-ACC-03: MutationController → Repository → AccountsController/detail provider/HomeRefreshSignal, status payload → Account/error → refresh state (180–181).
+
+## Đợt 4 — IT giao diện trạng thái
+Fixture detail REGULAR ACTIVE id 1 hoặc INACTIVE id 3; fake repository, summary hoàn tất. Mỗi ca mở detail, chọn thao tác, xác nhận/hủy theo bảng, kiểm tra payload và UI. P2, ST/WB, NOT RUN.
+| TC | Căn cứ | Thao tác | Expected |
+|---|---|---|---|
+| TC-IT-ACC-182 | FR-ACC-07 | Deactivate rồi Cancel | Không PATCH, giữ ACTIVE |
+| TC-IT-ACC-183 | FR-ACC-07, BR-ACC-11 | Xác nhận Deactivate | PATCH INACTIVE một lần; UI Reactivate |
+| TC-IT-ACC-184 | FR-ACC-08 | Xác nhận Reactivate | PATCH ACTIVE một lần; UI Deactivate |
+| TC-IT-ACC-185 | BR-ACC-09 | Detail CASH | Không có nút đổi trạng thái |
+| TC-IT-ACC-186 | FR-ACC-07, NV9 | Xác nhận hai lần khi PATCH đầu pending | Tối đa một PATCH; kiểm chứng rủi ro đồng thời, chưa kết luận defect nếu oracle chưa duyệt |
+| TC-IT-ACC-187 | FR-ACC-07 | PATCH lỗi mạng | Cảnh báo kết quả chưa rõ, không báo thành công |
+IP-FE-ACC-04: AccountDetailScreen → dialog → MutationController → Repository → detail provider → UI; Account/status, xác nhận boolean, payload status, Account/error.
