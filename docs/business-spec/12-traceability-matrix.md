@@ -911,6 +911,10 @@ Evidence: [log](https://github.com/mpiceus/finmate/actions/runs/51271139690/job/
 | COND-BUD-148 | FR-BUD-10, NFR-SEC-02 | TC-IT-BUD-060 | Đầy đủ (thiết kế) | — |
 | COND-BUD-149 | FR-BUD-11, NFR-SEC-02 | TC-IT-BUD-061 | Đầy đủ (thiết kế) | — |
 | COND-BUD-150 | FR-BUD-08, FR-BUD-11, BR-BUD-14 | TC-IT-BUD-048 | Một phần | Chưa có S; không tính đủ mọi mức |
+| COND-BUD-151 | FR-BUD-10, BR-BUD-19 | TC-IT-BUD-110, TC-IT-BUD-111 | Một phần | Kỳ hợp lệ; kiểm tra từ chối chồng kỳ dùng ca hiện có nhưng chưa riêng kỳ đã hết |
+| COND-BUD-152 | FR-BUD-10, FR-BUD-12, BR-BUD-20 | TC-IT-BUD-110 | Một phần | Chưa có oracle số tiền cho kỳ quá khứ |
+| COND-BUD-153 | FR-BUD-12, BR-BUD-20 | TC-IT-BUD-111 | Đầy đủ (thiết kế) | Oracle mới chưa chạy |
+| COND-BUD-154 | FR-BUD-10, BR-BUD-21, NFR-REL-02 | TC-IT-BUD-112 | Đầy đủ (thiết kế) | Chưa chạy |
 
 123 TC (15 UT, 108 IT), 150 điều kiện: 91 đầy đủ, 46 một phần, 13 chưa bao phủ; 5 characterization ngoài coverage. NOT RUN toàn bộ.
 
