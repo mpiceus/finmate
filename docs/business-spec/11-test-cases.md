@@ -1778,3 +1778,8 @@ Bằng chứng khảo sát: https://github.com/mpiceus/finmate/actions/runs/5150
 
 
 BUD — Kết quả run [51510772373](https://github.com/mpiceus/finmate/actions/runs/51510772373): 127 TC, 119 PASS (gồm 109 PASS assertion), 2 FAIL, 6 OBSERVED, 0 NOT RUN. Trạng thái PASS suy từ log tổng hợp và danh sách failure, chưa đối chiếu JUnit từng TC hoặc xác nhận đầy đủ từng assertion (đặc biệt 048 kiểm tra số dư gián tiếp). Q-BUD-01/02 OPEN; Q-BUD-03 CLOSED.
+
+
+## RPT — Báo cáo
+
+[Xem thiết kế UT/IT RPT (6 UT, 61 IT; NOT RUN)](11-rpt-test-cases.md).
