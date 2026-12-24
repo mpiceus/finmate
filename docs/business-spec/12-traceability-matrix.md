@@ -982,3 +982,8 @@ Chi tiết tại [Test Cases](11-test-cases.md#bud--điểm-nghi-vấn-nghiệp-
 | TC-IT-BUD-112 | PASS | COND-BUD-154; BR-BUD-21 |
 
 Run [51510772373](https://github.com/mpiceus/finmate/actions/runs/51510772373): 119 PASS, 2 FAIL, 6 OBSERVED, 0 NOT RUN theo log tổng hợp; chưa audit JUnit/assertion từng ca.
+
+
+## RPT — Báo cáo
+
+[RTM chi tiết 114 điều kiện RPT](11-rpt-test-cases.md#rtm-rpt-thiết-kế-không-phải-thực-thi). 95 điều kiện có IT liên quan (một phần, chưa xác minh assertion); 19 chưa bao phủ IT backend. Không suy diễn tỷ lệ thực thi.
