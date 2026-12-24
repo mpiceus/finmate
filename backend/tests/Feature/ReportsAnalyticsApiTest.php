@@ -270,6 +270,56 @@ class ReportsAnalyticsApiTest extends TestCase
             ->assertJsonPath('data.hierarchy.1.percentage','33.33');
     }
 
+
+    public function test_tc_it_rpt_045_budget_spending_uses_full_budget_period(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user,'5000.00');
+        $category = $this->category($user,'EXPENSE','Expense');
+        Budget::query()->create(['user_id'=>$user->user_id,'name'=>'November','limit_amount'=>'5000.00','start_date'=>'2026-11-01','end_date'=>'2026-11-30','alert_threshold'=>'80.00','status'=>'ACTIVE']);
+        $this->transaction($account,'EXPENSE','500.00','2026-11-02 03:00:00',['category_id'=>$category->category_id]);
+        $this->transaction($account,'EXPENSE','200.00','2026-11-06 03:00:00',['category_id'=>$category->category_id]);
+        $this->withToken($token)->getJson('/api/v1/reports/budgets?date_from=2026-11-05&date_to=2026-11-10')->assertOk()
+            ->assertJsonPath('data.budgets.0.summary.spent_amount','700.00');
+    }
+
+    public function test_tc_it_rpt_047_goal_series_carries_opening_balance(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user,'5000.00');
+        $goal = SavingGoal::query()->create(['user_id'=>$user->user_id,'name'=>'Goal','target_amount'=>'3000.00','start_date'=>'2026-11-01','deadline'=>'2026-11-30','status'=>'IN_PROGRESS']);
+        $first = GoalContribution::query()->create(['goal_id'=>$goal->goal_id,'account_id'=>$account->account_id,'amount'=>'1000.00','contribution_date'=>'2026-11-02','entry_type'=>'CONTRIBUTION']);
+        GoalContribution::query()->create(['goal_id'=>$goal->goal_id,'account_id'=>$account->account_id,'amount'=>'300.00','contribution_date'=>'2026-11-06','entry_type'=>'CONTRIBUTION']);
+        GoalContribution::query()->create(['goal_id'=>$goal->goal_id,'account_id'=>$account->account_id,'amount'=>'200.00','contribution_date'=>'2026-11-08','entry_type'=>'RELEASE','source_contribution_id'=>$first->contribution_id]);
+        $response = $this->withToken($token)->getJson('/api/v1/reports/saving-goals?date_from=2026-11-05&date_to=2026-11-10&group_by=day')->assertOk();
+        $this->assertSame(['1000.00','1300.00','1300.00','1100.00','1100.00','1100.00'],array_column($response->json('data.goals.0.progress_time_series'),'actual_saved'));
+    }
+
+    public function test_tc_it_rpt_055_no_warnings_for_empty_user(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $this->withToken($token)->getJson('/api/v1/reports/overview')->assertOk()
+            ->assertJsonPath('data.warning_summary.budget_warnings',0)
+            ->assertJsonPath('data.warning_summary.goal_warnings',0)
+            ->assertJsonPath('data.warning_summary.recurring_deficit_warnings',0)
+            ->assertJsonPath('data.warning_summary.reservation_shortfalls',0);
+    }
+
+    public function test_tc_it_rpt_057_invalid_token(): void
+    {
+        $this->withToken('invalid-rpt-token')->getJson('/api/v1/reports/overview')->assertUnauthorized();
+    }
+
+    public function test_tc_it_rpt_058_revoked_token(): void
+    {
+        [$user, $token] = $this->userWithToken();
+        $user->tokens()->delete();
+        $this->withToken($token)->getJson('/api/v1/reports/overview')->assertUnauthorized();
+    }
+
     private function userWithToken(): array
     {
         $user = User::factory()->create();
