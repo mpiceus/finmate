@@ -396,6 +396,26 @@ class ReportsAnalyticsApiTest extends TestCase
         $this->withToken($token)->getJson($base.'recurring')->assertOk()->assertJsonPath('data.actual.confirmed_expense','100.00')->assertJsonPath('data.actual.transaction_count',1)->assertJsonPath('data.occurrences.due_count',1);
     }
 
+
+    public function test_tc_it_rpt_021_income_category_report(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'1000.00');
+        $income=$this->category($user,'INCOME','Income');
+        $expense=$this->category($user,'EXPENSE','Expense');
+        $this->transaction($account,'INCOME','200.00','2026-11-05 03:00:00',['category_id'=>$income->category_id]);
+        $this->transaction($account,'EXPENSE','100.00','2026-11-05 04:00:00',['category_id'=>$expense->category_id]);
+        $this->withToken($token)->getJson('/api/v1/reports/categories?type=INCOME')->assertOk()->assertJsonPath('data.total_amount','200.00')->assertJsonCount(1,'data.hierarchy')->assertJsonPath('data.hierarchy.0.category_id',$income->category_id);
+    }
+
+    public function test_tc_it_rpt_036_explicit_range_above_limit(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user,$token]=$this->userWithToken();
+        $this->withToken($token)->getJson('/api/v1/reports/cash-flow?date_from=2016-01-01&date_to=2026-01-09&group_by=year')->assertUnprocessable();
+    }
+
     private function userWithToken(): array
     {
         $user = User::factory()->create();
