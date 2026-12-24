@@ -367,6 +367,35 @@ class ReportsAnalyticsApiTest extends TestCase
         $this->withToken($token)->getJson('/api/v1/reports/overview')->assertOk()->assertJsonPath('data.warning_summary.reservation_shortfalls',1);
     }
 
+
+    public function test_tc_it_rpt_059_all_reports_isolate_users(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user,$token]=$this->userWithToken();
+        $other=User::factory()->create();
+        foreach ([[$user,'100.00','A'],[$other,'900.00','B']] as [$owner,$amount,$name]) {
+            $account=$this->account($owner,'1000.00');
+            $category=$this->category($owner,'EXPENSE','Category '.$name);
+            $budget=Budget::query()->create(['user_id'=>$owner->user_id,'name'=>'Budget '.$name,'limit_amount'=>'5000.00','start_date'=>'2026-11-01','end_date'=>'2026-11-30','alert_threshold'=>'80.00','status'=>'ACTIVE']);
+            $goal=SavingGoal::query()->create(['user_id'=>$owner->user_id,'name'=>'Goal '.$name,'target_amount'=>'3000.00','start_date'=>'2026-11-01','deadline'=>'2026-11-30','status'=>'IN_PROGRESS']);
+            $schedule=RecurringSchedule::query()->create(['account_id'=>$account->account_id,'category_id'=>$category->category_id,'name'=>'Schedule '.$name,'transaction_type'=>'EXPENSE','amount'=>$amount,'frequency'=>'MONTHLY','start_date'=>'2026-11-01','next_occurrence'=>'2026-11-01','status'=>'ACTIVE','revision'=>1]);
+            $confirmed=$this->occurrence($schedule,'2026-11-01','CONFIRMED');
+            $this->transaction($account,'EXPENSE',$amount,'2026-11-01 03:00:00',['category_id'=>$category->category_id,'recurring_occurrence_id'=>$confirmed->occurrence_id]);
+            $this->occurrence($schedule,'2026-11-10','PENDING');
+            if ($name==='A') {
+                $ids=[$account->account_id,$category->category_id,$budget->budget_id,$goal->goal_id];
+            }
+        }
+        $base='/api/v1/reports/';
+        $this->withToken($token)->getJson($base.'overview')->assertOk()->assertJsonPath('data.period_metrics.total_expense','100.00')->assertJsonPath('data.current_snapshot.total_current_balance','900.00')->assertJsonPath('data.current_snapshot.active_budgets',1)->assertJsonPath('data.current_snapshot.active_saving_goals',1);
+        $this->withToken($token)->getJson($base.'cash-flow')->assertOk()->assertJsonPath('data.total_expense','100.00');
+        $this->withToken($token)->getJson($base.'categories')->assertOk()->assertJsonCount(1,'data.hierarchy')->assertJsonPath('data.hierarchy.0.category_id',$ids[1])->assertJsonPath('data.total_amount','100.00');
+        $this->withToken($token)->getJson($base.'accounts')->assertOk()->assertJsonCount(1,'data.accounts')->assertJsonPath('data.accounts.0.account_id',$ids[0])->assertJsonPath('data.accounts.0.expense','100.00');
+        $this->withToken($token)->getJson($base.'budgets')->assertOk()->assertJsonCount(1,'data.budgets')->assertJsonPath('data.budgets.0.budget_id',$ids[2])->assertJsonPath('data.budgets.0.summary.spent_amount','100.00');
+        $this->withToken($token)->getJson($base.'saving-goals')->assertOk()->assertJsonCount(1,'data.goals')->assertJsonPath('data.goals.0.goal_id',$ids[3]);
+        $this->withToken($token)->getJson($base.'recurring')->assertOk()->assertJsonPath('data.actual.confirmed_expense','100.00')->assertJsonPath('data.actual.transaction_count',1)->assertJsonPath('data.occurrences.due_count',1);
+    }
+
     private function userWithToken(): array
     {
         $user = User::factory()->create();
