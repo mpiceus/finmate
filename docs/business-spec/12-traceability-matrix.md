@@ -1014,3 +1014,8 @@ Run [#11](https://github.com/mpiceus/finmate/actions/runs/51519212615), build 02
 | TC-IT-RPT-005 | DEF-RPT-004 |
 
 Trạng thái chi tiết: [11-rpt-test-cases.md](11-rpt-test-cases.md#lựa-chọn-thực-thi-utit-core--risk-based--extended). Giữ nguyên coverage thiết kế 13 đầy đủ, 83 một phần, 18 chưa bao phủ; chưa tính coverage thực thi.
+
+
+### RPT — Audit mã hai chiều hoàn tất
+
+114 điều kiện nguồn và 114 dòng RTM, 67 TC duy nhất; 107 cặp TC–COND hai chiều, thiếu 0, thừa 0 sau bổ sung 8 ánh xạ UT. Kết quả TC: 31 PASS theo assertion, 5 FAIL, 31 NOT RUN (27 không chọn, 4 chưa đủ expected). Xem commit [1544eeb](https://github.com/mpiceus/finmate/commit/1544eeb8a4e3246ff8e3f90ea3f03f47bae9cb44). Không nâng coverage thiết kế hoặc tuyên bố audit JUnit toàn bộ.
