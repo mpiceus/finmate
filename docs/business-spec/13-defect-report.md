@@ -18,7 +18,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 
 | Tổng | Open | Closed | S2 | S3 |
 |---|---|---|---|---|
-| 12 | 12 | 0 | 2 | 10 |
+| 14 | 14 | 0 | 3 | 11 |
 
 ## 2. Defect Register
 
@@ -29,6 +29,8 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-AUT-003 | AUT | Validation chấp nhận email vượt 254 octet | TC-IT-AUT-073 | S3 Minor | P3 Medium | Open |
 | DEF-AUT-004 | AUT | HTTP 500 khi đăng ký đồng thời cùng email | TC-IT-AUT-074 | S3 Minor | P3 Medium | Open |
 | DEF-ACC-001 | ACC | Tràn kiểu dữ liệu khi tổng hợp số dư | TC-IT-ACC-157 | S3 Minor | P3 Medium | Open |
+| DEF-ACC-002 | ACC | Treo trạng thái tải khi đổi bộ lọc | TC-UT-ACC-013, TC-UT-ACC-014 | S2 Major | P2 High | Open |
+| DEF-ACC-003 | ACC | Bắt buộc nhập số dư ban đầu | TC-IT-ACC-158 | S3 Minor | P3 Medium | Open |
 | DEF-REC-001 | REC | Dự báo sai số dư khi xác nhận/hủy kỳ đồng thời | TC-IT-REC-761–764 | S2 Major (đề xuất) | P1 | Open |
 | DEF-BUD-001 | BUD | API chấp nhận spent_amount=null | TC-IT-BUD-053, TC-IT-BUD-054 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open |
 
@@ -264,3 +266,29 @@ Người dùng duyệt 4 defect, mức Medium; ánh xạ S3/P3 theo quy ước r
 | Build / evidence | testing/backend-sav, 0d884f0281e1ded26a8a22916ab447611adadc63; [CI](https://github.com/mpiceus/finmate/actions/runs/51521411194) |
 
 SAV-043 không phải defect: fixture 10:00 UTC nằm sau thời điểm giả lập 12:00 ICT; sửa thành 03:00 UTC, giữ expected AT_RISK; retest PASS cùng run trên.
+
+### DEF-ACC-002 — Treo trạng thái tải khi đổi bộ lọc
+| Trường | Nội dung |
+|---|---|
+| Trạng thái | Open; S2/P2 duyệt 24/12/2026 |
+| TC / yêu cầu | TC-UT-ACC-013/014; FR-ACC-03/05 |
+| Tái hiện | Tải trang tiếp hoặc summary đang pending, đổi filter rồi hoàn tất response cũ |
+| Expected | Giải phóng loading, tiếp tục tải được dữ liệu |
+| Actual | isLoadingMore hoặc isSummaryLoading vẫn true |
+| RCA | AccountsController dùng chung generation; bỏ response cũ nhưng không reset cờ loading khi đổi filter |
+| Ảnh hưởng | Không tải thêm được hoặc summary không hoàn tất đến khi refresh phù hợp; không chứng minh mất dữ liệu |
+| Đề xuất | Quản lý vòng đời request và reset cờ tương ứng; retest cả hai TC |
+| Evidence | testing/frontend-acc 09532da; [CI](https://github.com/mpiceus/finmate/actions/runs/51589574058); fake repository |
+
+### DEF-ACC-003 — Bắt buộc nhập số dư ban đầu
+| Trường | Nội dung |
+|---|---|
+| Trạng thái | Open; S3/P3 duyệt 24/12/2026 |
+| TC / yêu cầu | TC-IT-ACC-158; FR-ACC-02, DC-ACC-06 |
+| Tái hiện | Tạo REGULAR với tên, ngân hàng, số tài khoản hợp lệ; xóa số dư mặc định 0; lưu |
+| Expected | Cho tạo khi không nhập số dư; bỏ trường hoặc gửi 0 hợp lệ |
+| Actual | Không gọi repository |
+| RCA | _money trong account_form_screen.dart yêu cầu ít nhất một chữ số |
+| Ảnh hưởng | Phải nhập 0 thủ công; không chứng minh lỗi backend |
+| Đề xuất | Cho phép bỏ trống khi tạo và chuẩn hóa payload; không nới validation giá trị sai |
+| Evidence | testing/frontend-acc 09532da; [CI](https://github.com/mpiceus/finmate/actions/runs/51589574058); widget test |
