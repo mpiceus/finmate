@@ -323,6 +323,86 @@ class SavingGoalApiTest extends TestCase
         $this->assertDatabaseHas('saving_goals',['goal_id'=>$goal,'status'=>'IN_PROGRESS']);
     }
 
+
+    public function test_tc_it_sav_020_release_entry_cannot_be_released(): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'1000.00');
+        $goal=$this->createGoal($token);
+        $source=$this->contribute($token,$goal,$account,'500.00')->assertCreated()->json('data.contribution.contribution_id');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/contributions/{$source}/releases",['amount'=>'100.00'])->assertCreated();
+        $release=GoalContribution::query()->where('goal_id',$goal)->where('entry_type','RELEASE')->firstOrFail()->contribution_id;
+        $this->app['auth']->forgetGuards();
+        $response=$this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/contributions/{$release}/releases",['amount'=>'50.00']);
+        $this->assertContains($response->status(),[404,409,422]);
+        $this->assertSame(2,GoalContribution::query()->where('goal_id',$goal)->count());
+    }
+
+    public function test_tc_it_sav_021_release_cannot_cross_goals(): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'1000.00');
+        $g1=$this->createGoal($token,['name'=>'G1']);
+        $g2=$this->createGoal($token,['name'=>'G2']);
+        $source=$this->contribute($token,$g1,$account,'500.00')->assertCreated()->json('data.contribution.contribution_id');
+        $this->app['auth']->forgetGuards();
+        $response=$this->withToken($token)->postJson("/api/v1/saving-goals/{$g2}/contributions/{$source}/releases",['amount'=>'100.00']);
+        $this->assertContains($response->status(),[404,409,422]);
+        $this->assertSame(1,GoalContribution::query()->where('goal_id',$g1)->count());
+        $this->assertSame(0,GoalContribution::query()->where('goal_id',$g2)->count());
+    }
+
+    public function test_tc_it_sav_038_target_equal_to_saved_stays_in_progress(): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'1000.00');
+        $goal=$this->createGoal($token);
+        $this->contribute($token,$goal,$account,'600.00')->assertCreated();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->patchJson("/api/v1/saving-goals/{$goal}",['target_amount'=>'600.00'])->assertOk();
+        $this->assertDatabaseHas('saving_goals',['goal_id'=>$goal,'status'=>'IN_PROGRESS','target_amount'=>'600.00']);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson("/api/v1/saving-goals/{$goal}/summary")->assertOk()->assertJsonPath('data.remaining_amount','0.00');
+    }
+
+    public function test_tc_it_sav_062_reservations_aggregate_across_goals(): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'1000.00');
+        $g1=$this->createGoal($token,['name'=>'G1']);
+        $g2=$this->createGoal($token,['name'=>'G2']);
+        $this->contribute($token,$g1,$account,'200.00')->assertCreated();
+        $this->contribute($token,$g2,$account,'300.00')->assertCreated();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/v1/saving-goals/reservations')->assertOk()
+            ->assertJsonPath('data.accounts.0.current_balance','1000.00')
+            ->assertJsonPath('data.accounts.0.reserved_balance','500.00')
+            ->assertJsonPath('data.accounts.0.available_balance','500.00');
+        $this->assertSame(0,Transaction::query()->where('account_id',$account->account_id)->count());
+    }
+
+    public function test_tc_it_sav_054_foreign_contribution_history_is_private(): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$user,$token]=$this->userWithToken();
+        [, $otherToken]=$this->userWithToken();
+        $account=$this->account($user,'1000.00');
+        $goal=$this->createGoal($token);
+        $this->contribute($token,$goal,$account,'500.00')->assertCreated();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($otherToken)->getJson("/api/v1/saving-goals/{$goal}/contributions")->assertNotFound();
+    }
+
+    public function test_tc_it_sav_059_list_requires_authentication(): void
+    {
+        $this->getJson('/api/v1/saving-goals')->assertUnauthorized();
+    }
+
     private function goalPayload(array $overrides = []): array
     {
         return array_merge(['name' => 'Laptop', 'target_amount' => '1000.00', 'start_date' => '2026-01-01', 'deadline' => '2027-01-01'], $overrides);
