@@ -189,3 +189,16 @@ Phân loại S3/P3 dựa trên lỗi tổng hợp ở điều kiện biên hiế
 | Ảnh hưởng | Vi phạm validation/hợp đồng API; chưa chứng minh sửa trực tiếp tổng chi hoặc mất dữ liệu. |
 | Đề xuất | Dùng missing nếu trường phải hoàn toàn vắng mặt; retest POST/PATCH với null và giá trị khác null, đối chiếu DB. Chưa sửa sản phẩm. |
 | Minh chứng | [Run #95](https://github.com/mpiceus/finmate/actions/runs/51321579965), [Run #100](https://github.com/mpiceus/finmate/actions/runs/51323344054/job/158551878826), build d467d810bff75d69fe2562dee7405d71063531ad, PostgreSQL test độc lập. |
+
+
+## BUD — Phát hiện nghi vấn trong thực thi và thiết kế kiểm thử bổ sung (24/12/2026)
+
+Trong quá trình thực thi bộ TC BUD ban đầu, run [#101](https://github.com/mpiceus/finmate/actions/runs/51506840943) ghi nhận các hành vi chưa có oracle tại TC-IT-BUD-088/089/090. Đối chiếu BR-BUD-16/18 và mã nguồn snapshot cho thấy rủi ro bảo toàn lịch sử. Nhóm quyết định bổ sung TC xác minh theo hướng risk-based, không sửa expected hồi tố và không kết luận defect chỉ từ characterization.
+
+| TC phát hiện | Nghi vấn | TC bổ sung dự kiến | Tiêu chí |
+|---|---|---|---|
+| TC-IT-BUD-088 | Thiếu snapshot, tái dựng lịch sử từ mục tiêu hiện tại | TC-IT-BUD-109 | Đối chứng phân bổ trước/sau thay đổi mục tiêu theo BR-BUD-18 |
+| TC-IT-BUD-089 | Rút ngắn kỳ đã chốt nhưng giữ phân bổ cũ | TC-IT-BUD-110 | Characterization: đối chiếu kỳ và phân bổ |
+| TC-IT-BUD-090 | Mở lại kỳ đã chốt, tính lại snapshot | TC-IT-BUD-111 | Characterization: kiểm tra snapshot sau khi kỳ kết thúc lần nữa |
+
+Ba TC bổ sung đã được đồng ý về phạm vi; chưa hoàn thiện fixture/script và chưa thực thi. Kết quả xác minh sẽ được cập nhật cùng bằng chứng và quyết định phân loại. Không thay đổi logic sản phẩm.
