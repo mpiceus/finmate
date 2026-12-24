@@ -93,6 +93,9 @@ class SavingGoalConcurrencyTest extends TestCase
         $this->assertReservation($t,$a,'800.00','0.00','800.00');
         $txn=Transaction::query()->where('saving_goal_id',$g)->sole();
         $this->assertSame('700.00',$txn->amount);
+        foreach ($results as $result) {
+            $this->assertEquals($txn->transaction_id,$result['body']['data']['transactions'][0]['transaction_id']);
+        }
     }
     private function assertReservation(string $token, Account $account, string $current, string $reserved, string $available): void
     {
