@@ -663,6 +663,88 @@ class SavingGoalApiTest extends TestCase
         $this->assertSame(1,Transaction::query()->where('saving_goal_id',$goal)->count());
     }
 
+    public function test_tc_it_sav_003_rounding_after_release(): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$u,$t]=$this->userWithToken();
+        $a=$this->account($u,'1000.00');
+        $g=$this->createGoal($t,['target_amount'=>'300.00','start_date'=>'2026-12-01','deadline'=>'2026-12-03']);
+        $id=$this->contribute($t,$g,$a,'250.00')->assertCreated()->json('data.contribution.contribution_id');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($t)->postJson("/api/v1/saving-goals/$g/contributions/$id/releases",['amount'=>'50.00'])->assertCreated();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($t)->getJson("/api/v1/saving-goals/$g/summary")->assertOk()->assertJsonPath('data.saved_amount','200.00')->assertJsonPath('data.remaining_amount','100.00')->assertJsonPath('data.progress_percentage','66.66')->assertJsonPath('data.required_daily_saving','33.34');
+    }
+
+    public function test_tc_it_sav_004_omitted_deadline(): void
+    {
+        [, $t]=$this->userWithToken();
+        $payload=$this->goalPayload();unset($payload['deadline']);
+        $g=$this->withToken($t)->postJson('/api/v1/saving-goals',$payload)->assertCreated()->json('data.goal.goal_id');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($t)->getJson("/api/v1/saving-goals/$g/summary")->assertOk()->assertJsonPath('data.required_daily_saving',null)->assertJsonPath('data.remaining_days',null);
+    }
+
+    public function test_tc_it_sav_010_011_012_rejection_preserves_data(): void
+    {
+        [$u,$t]=$this->userWithToken();
+        [$v]=$this->userWithToken();
+        $a=$this->account($u,'2000.00');
+        $b=$this->account($v,'2000.00');
+        $g=$this->createGoal($t,['target_amount'=>'500.00']);
+        $this->contribute($t,$g,$a,'500.01')->assertConflict();
+        $this->assertSame(0,GoalContribution::query()->where('goal_id',$g)->count());
+        $this->contribute($t,$g,$b,'10.00')->assertUnprocessable();
+        $this->assertSame(0,GoalContribution::query()->where('goal_id',$g)->count());
+        $a->update(['status'=>'INACTIVE']);
+        $this->contribute($t,$g,$a,'10.00')->assertUnprocessable();
+        $this->assertSame(0,GoalContribution::query()->where('goal_id',$g)->count());
+        $this->assertSame('2000.00',$a->fresh()->initial_balance);
+        $this->assertSame(0,Transaction::query()->whereIn('account_id',[$a->account_id,$b->account_id])->count());
+    }
+
+    public function test_tc_it_sav_037_increase_target(): void
+    {
+        [$u,$t]=$this->userWithToken();
+        $a=$this->account($u,'1000.00');
+        $g=$this->createGoal($t);
+        $this->contribute($t,$g,$a,'600.00')->assertCreated();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($t)->patchJson("/api/v1/saving-goals/$g",['target_amount'=>'1200.00'])->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($t)->getJson("/api/v1/saving-goals/$g/summary")->assertOk()->assertJsonPath('data.saved_amount','600.00')->assertJsonPath('data.progress_percentage','50.00')->assertJsonPath('data.remaining_amount','600.00');
+        $this->assertDatabaseHas('saving_goals',['goal_id'=>$g,'target_amount'=>'1200.00']);
+    }
+
+    public function test_tc_it_sav_042_048_budget_risk_does_not_block_create_or_update(): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$u,$t]=$this->userWithToken();
+        Budget::query()->create(['user_id'=>$u->user_id,'name'=>'B','limit_amount'=>'1000.00','start_date'=>'2026-12-01','end_date'=>'2026-12-10','alert_threshold'=>80,'status'=>'ACTIVE']);
+        $g=$this->createGoal($t,['target_amount'=>'1200.00','start_date'=>'2026-12-01','deadline'=>'2026-12-10']);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($t)->getJson("/api/v1/saving-goals/$g/summary")->assertOk()->assertJsonPath('data.planning_status','NOT_FEASIBLE');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($t)->patchJson("/api/v1/saving-goals/$g",['target_amount'=>'600.00'])->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($t)->getJson("/api/v1/saving-goals/$g/summary")->assertOk()->assertJsonPath('data.planning_status','ON_TRACK');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($t)->patchJson("/api/v1/saving-goals/$g",['target_amount'=>'1200.00'])->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($t)->getJson("/api/v1/saving-goals/$g/summary")->assertOk()->assertJsonPath('data.planning_status','NOT_FEASIBLE');
+    }
+
+    public function test_tc_it_sav_060_061_invalid_and_revoked_token(): void
+    {
+        [$u,$t]=$this->userWithToken();
+        $g=$this->createGoal($t);
+        $this->app['auth']->forgetGuards();
+        $this->withToken('invalid-token')->getJson("/api/v1/saving-goals/$g/summary")->assertUnauthorized();
+        $u->tokens()->delete();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($t)->getJson("/api/v1/saving-goals/$g/summary")->assertUnauthorized();
+    }
+
     private function goalPayload(array $overrides = []): array
     {
         return array_merge(['name' => 'Laptop', 'target_amount' => '1000.00', 'start_date' => '2026-01-01', 'deadline' => '2027-01-01'], $overrides);
