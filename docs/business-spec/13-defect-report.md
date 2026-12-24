@@ -236,3 +236,12 @@ Người dùng duyệt 4 defect, mức Medium; ánh xạ S3/P3 theo quy ước r
 | DEF-RPT-002 | BR-RPT-04, BR-RPT-07 | Hai nguồn, mỗi nguồn thu 6000000000000.00 | 200; tổng 12000000000000.00 | 500; SQLSTATE 22003 | ActualTransactionReportService::totals ép SUM về numeric(15,2). | Dùng miền tổng đủ lớn, giữ decimal; retest tổng thu/chi. |
 | DEF-RPT-003 | BR-RPT-03 | Thu 100000 đúng 10/11/2026 12:00 ICT, kỳ 01–11/11 | Thu 100000, future count 0 | Future count 1 | ActualTransactionReportService dùng <= now cho thực tế và >= now cho tương lai. | Tách biên tương lai > now, vẫn giữ biên đầu kỳ. |
 | DEF-RPT-004 | BR-RPT-23, BR-BUD-08 | Ngân sách 5000000, ngưỡng 80%, chi 4250000, không mục tiêu | 1 cảnh báo | 0 cảnh báo | BudgetSummaryService trả warning_status WARNING; ReportService::overview chỉ đếm planning_warnings. | Tổng hợp cảnh báo ngưỡng và kế hoạch, tránh đếm trùng theo quy tắc thống nhất. |
+
+
+## Quy tắc chống trùng defect khi thực thi kiểm thử
+
+- Trước khi tạo DEF mới, bắt buộc đọc phiên bản mới nhất của `13-defect-report.md`, đối chiếu toàn bộ module, kể cả defect Closed, theo hành vi sai, yêu cầu vi phạm, điều kiện tái hiện và nguyên nhân gốc (RCA). Không chỉ so tên lỗi hoặc mã module.
+- Nếu cùng defect đã tồn tại, giữ nguyên mã DEF; bổ sung mã TC duy nhất vào register và chi tiết lỗi, cập nhật bằng chứng run/build, expected/actual, phạm vi ảnh hưởng và ánh xạ TC/RTM. Không tạo DEF mới, không tăng tổng số defect. Nếu lỗi đã Closed nhưng tái hiện, ghi nhận regression và đề xuất Reopen kèm bằng chứng.
+- Nếu biểu hiện giống nhau nhưng RCA khác hoặc vi phạm độc lập, chỉ tạo DEF mới khi có căn cứ phân biệt. Nếu chưa đủ bằng chứng xác định trùng, ghi nghi vấn trong `14-qa-log.md`, liên kết DEF ứng viên và TC; không tự gộp hoặc tạo lỗi xác nhận.
+- FAIL do script, fixture, môi trường hoặc expected sai không được ghi thành defect sản phẩm. Không sửa expected để che lỗi. Một defect có thể liên kết nhiều TC/module; một TC có thể liên kết nhiều defect độc lập nếu có bằng chứng.
+- Ví dụ: TC-IT-RPT-001 và 002 cùng DEF-RPT-001 vì validation bỏ qua kỳ sau áp dụng mặc định. Lỗi tràn tổng thu RPT và tràn tổng số dư ACC phải đối chiếu vị trí RCA trước khi quyết định gộp, không gộp chỉ vì cùng SQLSTATE.
