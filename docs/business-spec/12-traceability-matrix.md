@@ -913,8 +913,8 @@ Evidence: [log](https://github.com/mpiceus/finmate/actions/runs/51271139690/job/
 | COND-BUD-150 | FR-BUD-08, FR-BUD-11, BR-BUD-14 | TC-IT-BUD-048 | Một phần | Chưa có S; không tính đủ mọi mức |
 | COND-BUD-151 | FR-BUD-10, BR-BUD-19 | TC-IT-BUD-110, TC-IT-BUD-111 | Một phần | Kỳ hợp lệ; kiểm tra từ chối chồng kỳ dùng ca hiện có nhưng chưa riêng kỳ đã hết |
 | COND-BUD-152 | FR-BUD-10, FR-BUD-12, BR-BUD-20 | TC-IT-BUD-110 | Một phần | Chưa có oracle số tiền cho kỳ quá khứ |
-| COND-BUD-153 | FR-BUD-12, BR-BUD-20 | TC-IT-BUD-111 | Đầy đủ (thiết kế) | Oracle mới chưa chạy |
-| COND-BUD-154 | FR-BUD-10, BR-BUD-21, NFR-REL-02 | TC-IT-BUD-112 | Đầy đủ (thiết kế) | Chưa chạy |
+| COND-BUD-153 | FR-BUD-12, BR-BUD-20 | TC-IT-BUD-111 | Đầy đủ (thiết kế) | PASS theo log tổng hợp run 51510772373 |
+| COND-BUD-154 | FR-BUD-10, BR-BUD-21, NFR-REL-02 | TC-IT-BUD-112 | Đầy đủ (thiết kế) | PASS theo log tổng hợp run 51510772373 |
 
 123 TC (15 UT, 108 IT), 150 điều kiện: 91 đầy đủ, 46 một phần, 13 chưa bao phủ; 5 characterization ngoài coverage. NOT RUN toàn bộ.
 
@@ -964,6 +964,21 @@ Xem câu hỏi tại [Test Cases](11-test-cases.md#rec--điểm-nghi-vấn-nghi�
 |---|---|---|---|
 | Q-BUD-01 | BR-BUD-18 | TC-IT-BUD-088, TC-IT-BUD-109 | OPEN; OBSERVED / PASS assertion |
 | Q-BUD-02 | BR-BUD-19, BR-BUD-20; COND-BUD-152 | TC-IT-BUD-089, TC-IT-BUD-110 | OPEN; OBSERVED |
-| Q-BUD-03 | BR-BUD-20; COND-BUD-153 | TC-IT-BUD-090, TC-IT-BUD-111 | OPEN; OBSERVED / chờ kết quả oracle mới |
+| Q-BUD-03 | BR-BUD-20; COND-BUD-153 | TC-IT-BUD-090, TC-IT-BUD-111 | CLOSED; OBSERVED / PASS (run 51510772373) |
 
 Chi tiết tại [Test Cases](11-test-cases.md#bud--điểm-nghi-vấn-nghiệp-vụ-cần-xác-minh). Không tính OPEN là FAIL hoặc coverage đầy đủ.
+
+
+### BUD — Đối soát mã và kết quả
+
+127 mã TC duy nhất (15 UT, 112 IT); mọi ánh xạ TC → COND-BUD trong Test Cases có ánh xạ ngược trong RTM. 154 điều kiện: 93 đầy đủ thiết kế, 48 một phần, 13 chưa bao phủ; 141/154 = 91.56% có ánh xạ. Không đồng nhất coverage thiết kế với coverage thực thi.
+
+| TC | Kết quả | Liên kết |
+|---|---|---|
+| TC-IT-BUD-053, TC-IT-BUD-054 | FAIL | DEF-BUD-001 |
+| TC-IT-BUD-088, TC-IT-BUD-109 | OBSERVED / PASS assertion | Q-BUD-01 OPEN |
+| TC-IT-BUD-089, TC-IT-BUD-110 | OBSERVED | Q-BUD-02 OPEN |
+| TC-IT-BUD-090, TC-IT-BUD-111 | OBSERVED / PASS | Q-BUD-03 CLOSED |
+| TC-IT-BUD-112 | PASS | COND-BUD-154; BR-BUD-21 |
+
+Run [51510772373](https://github.com/mpiceus/finmate/actions/runs/51510772373): 119 PASS, 2 FAIL, 6 OBSERVED, 0 NOT RUN theo log tổng hợp; chưa audit JUnit/assertion từng ca.
