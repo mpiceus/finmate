@@ -745,6 +745,94 @@ class SavingGoalApiTest extends TestCase
         $this->withToken($t)->getJson("/api/v1/saving-goals/$g/summary")->assertUnauthorized();
     }
 
+    private function savReservation(string $token, Account $account): array
+    {
+        $this->app['auth']->forgetGuards();
+        return collect($this->withToken($token)->getJson('/api/v1/saving-goals/reservations')->assertOk()->json('data.accounts'))->keyBy('account_id')[$account->account_id];
+    }
+
+    public function test_tc_it_sav_007_008_reservation_boundaries(): void
+    {
+        [$u,$t]=$this->userWithToken();
+        $a=$this->account($u,'1000.00');
+        $g=$this->createGoal($t,['target_amount'=>'2000.00']);
+        $this->assertSame('1000.00',$this->savReservation($t,$a)['available_balance']);
+        $this->contribute($t,$g,$a,'400.00')->assertCreated();
+        $row=$this->savReservation($t,$a);
+        $this->assertSame('1000.00',$row['current_balance']);
+        $this->assertSame('400.00',$row['reserved_balance']);
+        $this->assertSame('600.00',$row['available_balance']);
+        $this->contribute($t,$g,$a,'600.00')->assertCreated();
+        $this->assertSame('0.00',$this->savReservation($t,$a)['available_balance']);
+        $this->assertSame(0,Transaction::query()->where('account_id',$a->account_id)->count());
+    }
+
+    public function test_tc_it_sav_015_expense_shortfall_exact(): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$u,$t]=$this->userWithToken();
+        $a=$this->account($u,'1000.00');
+        $c=$this->category($u);
+        $g=$this->createGoal($t);
+        $this->contribute($t,$g,$a,'800.00')->assertCreated();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($t)->postJson('/api/v1/transactions',['account_id'=>$a->account_id,'category_id'=>$c->category_id,'transaction_type'=>'EXPENSE','amount'=>'500.00','transaction_date'=>'2026-12-01 03:00:00'])->assertCreated()->assertJsonPath('data.reservation_warnings.0.reservation_shortfall','300.00');
+        $row=$this->savReservation($t,$a);
+        $this->assertSame('500.00',$row['current_balance']);
+        $this->assertSame('800.00',$row['reserved_balance']);
+        $this->assertSame('-300.00',$row['available_balance']);
+        $this->assertSame('800.00',GoalContribution::query()->where('goal_id',$g)->value('amount'));
+    }
+
+    public function test_tc_it_sav_025_027_completion_balances(): void
+    {
+        foreach ([false,true] as $multi) {
+            [$u,$t]=$this->userWithToken();
+            $a=$this->account($u,$multi?'1000.00':'1500.00');
+            $c=$this->category($u);
+            $g=$this->createGoal($t);
+            $this->contribute($t,$g,$a,$multi?'600.00':'1000.00')->assertCreated();
+            $expenses=[['account_id'=>$a->account_id,'category_id'=>$c->category_id,'amount'=>$multi?'500.00':'1000.00']];
+            if ($multi) {
+                $b=$this->account($u,'1000.00');
+                $this->contribute($t,$g,$b,'400.00')->assertCreated();
+                $expenses[]=['account_id'=>$b->account_id,'category_id'=>$c->category_id,'amount'=>'300.00'];
+            }
+            $this->app['auth']->forgetGuards();
+            $this->withToken($t)->postJson("/api/v1/saving-goals/$g/completion",['expenses'=>$expenses])->assertCreated()->assertJsonPath('data.goal.status','COMPLETED');
+            $row=$this->savReservation($t,$a);
+            $this->assertSame('500.00',$row['current_balance']);
+            $this->assertSame('0.00',$row['reserved_balance']);
+            if ($multi) {
+                $row=$this->savReservation($t,$b);
+                $this->assertSame('700.00',$row['current_balance']);
+                $this->assertSame('0.00',$row['reserved_balance']);
+            }
+            $this->assertSame($multi?2:1,Transaction::query()->where('saving_goal_id',$g)->count());
+            $this->app['auth']->forgetGuards();
+            $this->withToken($t)->getJson("/api/v1/saving-goals/$g/summary")->assertOk()->assertJsonPath('data.saved_amount','0.00')->assertJsonPath('data.remaining_amount','0.00')->assertJsonPath('data.progress_percentage','100.00')->assertJsonPath('data.required_daily_saving',null);
+        }
+    }
+
+    public function test_tc_it_sav_068_069_target_valid_boundaries(): void
+    {
+        [, $t]=$this->userWithToken();
+        foreach (['0.01','9999999999999.99'] as $amount) {
+            $g=$this->createGoal($t,['target_amount'=>$amount]);
+            $this->assertSame($amount,SavingGoal::query()->findOrFail($g)->target_amount);
+        }
+    }
+
+    public function test_tc_it_sav_070_071_072_073_invalid_target_boundaries(): void
+    {
+        [$u,$t]=$this->userWithToken();
+        foreach (['0','-1','0.001','10000000000000'] as $amount) {
+            $this->app['auth']->forgetGuards();
+            $this->withToken($t)->postJson('/api/v1/saving-goals',$this->goalPayload(['target_amount'=>$amount]))->assertUnprocessable()->assertJsonValidationErrors('target_amount');
+            $this->assertSame(0,SavingGoal::query()->where('user_id',$u->user_id)->count());
+        }
+    }
+
     private function goalPayload(array $overrides = []): array
     {
         return array_merge(['name' => 'Laptop', 'target_amount' => '1000.00', 'start_date' => '2026-01-01', 'deadline' => '2027-01-01'], $overrides);
