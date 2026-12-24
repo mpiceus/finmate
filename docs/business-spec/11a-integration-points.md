@@ -171,9 +171,50 @@
 | IP-BUD-01, IP-BUD-04, IP-BUD-05 | TC-IT-BUD-109, TC-IT-BUD-110, TC-IT-BUD-111 |
 | IP-BUD-01, IP-BUD-07 | TC-IT-BUD-112 |
 
+## SAV
+
+| Mã IP | Thành phần phối hợp | Dữ liệu gửi | Dữ liệu nhận / kết quả | Rủi ro và nội dung kiểm tra |
+|---|---|---|---|---|
+| IP-SAV-01 | SavingGoalController / FormRequest → SavingGoalService → SavingGoal / DB | user_id từ xác thực, goal_id, name, target_amount, start_date, deadline, description; payload contribution/release/completion tại biên validation | goal hoặc lỗi validation/conflict; không ghi dữ liệu khi từ chối | CRUD, trường cấm, ngày hợp lệ, target không thấp hơn saved; validation có thể dừng trước service |
+| IP-SAV-02 | SavingGoalService → GoalBalanceService → GoalContribution / DB | goal_id, account_id, amount, contribution_date, note, contribution_id, entry_type, source_contribution_id | saved_amount, remainingForContribution, CONTRIBUTION/RELEASE hoặc lỗi | Giới hạn đóng góp/giải phóng, đúng chủ và trạng thái, giữ lịch sử, hiệu lực ngay kể cả ngày tương lai; hủy giải phóng đúng nguồn |
+| IP-SAV-03 | GoalBalanceService → AccountBalanceService / Account / Transaction / GoalContribution (SAV–ACC) | account_id, current_balance, các khoản đóng góp và giải phóng | reserved_balance, available_balance, reservation_shortfall | Tổng reserve nhiều goal, không đổi current khi góp/release, chi thực tế không tự mất reserve |
+| IP-SAV-04 | SavingGoalService → TransactionService → Account / CategoryAvailabilityService / Transaction / DB (SAV–TXN–CAT); đối chiếu API giao dịch | user_id, goal_id, expenses gồm account_id, category_id, amount, transaction_date, note; saving_goal_id, transaction_type=EXPENSE | transactions, trạng thái COMPLETED, release, hoặc lỗi; retry trả giao dịch cũ | Đủ tiền, tổng chi từng nguồn, đúng chủ/loại danh mục, hiệu lực giao dịch tương lai, không tạo trùng; TXN-056 tham chiếu bảo vệ giao dịch hoàn thành |
+| IP-SAV-05 | SavingGoalController → GoalPlanningService → GoalBalanceService; đồng hồ/múi giờ nghiệp vụ | target_amount, saved_amount, status, start_date, deadline, business date | remaining_amount, progress_percentage, target_reached, số ngày, mức tiết kiệm/ngày, planning_status | Chính xác decimal, ngày bao gồm hai đầu, ngày bắt đầu tương lai, deadline null/quá hạn, trạng thái kết thúc |
+| IP-SAV-06 | GoalPlanningService → GoalAllocationService / BudgetSummaryService → Budget / DB; GoalAllocationService → GoalBalanceService (SAV–BUD) | goal, budget, asOf, start/deadline, remaining, limit, spent, tổng phân bổ | allocation_amount, budget_allocations, feasibility, planning_status, forecast basis | Giao kỳ, ưu tiên NOT_FEASIBLE/AT_RISK, bằng biên, không cam kết dòng tiền khi thiếu dữ liệu; BUD-083–086 tham chiếu phân bổ |
+| IP-SAV-07 | Sanctum / IndexSavingGoalRequest → SavingGoalController → DB / Resource | token, user_id, goal_id, filter, sort, page, per_page | list/detail/history/pagination hoặc 401/404/422 | Cách ly chủ, thứ tự ngày/ID, phân trang, token thu hồi |
+| IP-SAV-08 | SavingGoalService → FinancialLockService → PostgreSQL transaction | user_id, account IDs, goal_id, contribution_id, các thao tác ghi đồng thời | commit/rollback, conflict, bản ghi duy nhất | Race, idempotence, rollback sau ghi thực; cần kết nối độc lập và fault injection phù hợp |
+| IP-SAV-09 | SavingGoalService → BudgetGoalAllocationSnapshotService → DB | user_id, trạng thái goal, thay đổi target/deadline/contribution/release, kỳ ngân sách | snapshot chốt/cập nhật, phân bổ tương lai | Bảo toàn lịch sử, loại phân bổ tương lai khi kết thúc; TC-049 chỉ ánh xạ mục tiêu thiết kế, chưa audit assertion snapshot |
+
+### Ánh xạ TC → IP
+
+| Mã IP (nhóm) | Mã TC |
+|---|---|
+| IP-SAV-01, IP-SAV-05 | TC-IT-SAV-001, TC-IT-SAV-002, TC-IT-SAV-004 |
+| IP-SAV-05 | TC-IT-SAV-003, TC-IT-SAV-005, TC-IT-SAV-006 |
+| IP-SAV-02, IP-SAV-03 | TC-IT-SAV-007, TC-IT-SAV-008, TC-IT-SAV-009, TC-IT-SAV-010, TC-IT-SAV-011, TC-IT-SAV-012, TC-IT-SAV-062 |
+| IP-SAV-02, IP-SAV-03, IP-SAV-08 | TC-IT-SAV-013, TC-IT-SAV-014 |
+| IP-SAV-03, IP-SAV-04 | TC-IT-SAV-015 |
+| IP-SAV-02, IP-SAV-03 | TC-IT-SAV-016, TC-IT-SAV-017, TC-IT-SAV-020, TC-IT-SAV-021, TC-IT-SAV-022, TC-IT-SAV-055, TC-IT-SAV-056, TC-IT-SAV-057, TC-IT-SAV-058 |
+| IP-SAV-02, IP-SAV-08 | TC-IT-SAV-018 |
+| IP-SAV-01 | TC-IT-SAV-019, TC-IT-SAV-063, TC-IT-SAV-064, TC-IT-SAV-065, TC-IT-SAV-066, TC-IT-SAV-067, TC-IT-SAV-068, TC-IT-SAV-069, TC-IT-SAV-070, TC-IT-SAV-071, TC-IT-SAV-072, TC-IT-SAV-073, TC-IT-SAV-074, TC-IT-SAV-075, TC-IT-SAV-076, TC-IT-SAV-077, TC-IT-SAV-078, TC-IT-SAV-079, TC-IT-SAV-080, TC-IT-SAV-081, TC-IT-SAV-082, TC-IT-SAV-083, TC-IT-SAV-084, TC-IT-SAV-087, TC-IT-SAV-088, TC-IT-SAV-089, TC-IT-SAV-090, TC-IT-SAV-091, TC-IT-SAV-092, TC-IT-SAV-093, TC-IT-SAV-096, TC-IT-SAV-097, TC-IT-SAV-098, TC-IT-SAV-099, TC-IT-SAV-100, TC-IT-SAV-101, TC-IT-SAV-102, TC-IT-SAV-103, TC-IT-SAV-104, TC-IT-SAV-106, TC-IT-SAV-107, TC-IT-SAV-112, TC-IT-SAV-113, TC-IT-SAV-114, TC-IT-SAV-115, TC-IT-SAV-116, TC-IT-SAV-117, TC-IT-SAV-118, TC-IT-SAV-126, TC-IT-SAV-127, TC-IT-SAV-128, TC-IT-SAV-129, TC-IT-SAV-130, TC-IT-SAV-131, TC-IT-SAV-132 |
+| IP-SAV-07 | TC-IT-SAV-023, TC-IT-SAV-050, TC-IT-SAV-051, TC-IT-SAV-052, TC-IT-SAV-053, TC-IT-SAV-054, TC-IT-SAV-059, TC-IT-SAV-060, TC-IT-SAV-061, TC-IT-SAV-119, TC-IT-SAV-120, TC-IT-SAV-121, TC-IT-SAV-122, TC-IT-SAV-123, TC-IT-SAV-124, TC-IT-SAV-125 |
+| IP-SAV-04 | TC-IT-SAV-024, TC-IT-SAV-028, TC-IT-SAV-029, TC-IT-SAV-034, TC-IT-SAV-105, TC-IT-SAV-108, TC-IT-SAV-109, TC-IT-SAV-110, TC-IT-SAV-111 |
+| IP-SAV-03, IP-SAV-04, IP-SAV-05 | TC-IT-SAV-025 |
+| IP-SAV-03, IP-SAV-04 | TC-IT-SAV-026, TC-IT-SAV-027, TC-IT-SAV-033 |
+| IP-SAV-04, IP-SAV-08 | TC-IT-SAV-030, TC-IT-SAV-031, TC-IT-SAV-032 |
+| IP-SAV-02, IP-SAV-03, IP-SAV-05 | TC-IT-SAV-035 |
+| IP-SAV-01, IP-SAV-02 | TC-IT-SAV-036, TC-IT-SAV-039, TC-IT-SAV-040, TC-IT-SAV-041 |
+| IP-SAV-01, IP-SAV-05 | TC-IT-SAV-037, TC-IT-SAV-038 |
+| IP-SAV-01, IP-SAV-05, IP-SAV-06 | TC-IT-SAV-042, TC-IT-SAV-048 |
+| IP-SAV-05, IP-SAV-06 | TC-IT-SAV-043, TC-IT-SAV-044, TC-IT-SAV-045, TC-IT-SAV-046, TC-IT-SAV-047 |
+| IP-SAV-04, IP-SAV-06, IP-SAV-09 | TC-IT-SAV-049 |
+| IP-SAV-01, IP-SAV-02 | TC-IT-SAV-085, TC-IT-SAV-086, TC-IT-SAV-094, TC-IT-SAV-095 |
+
+Đối soát danh sách: 132/132 mã IT SAV có ánh xạ, không thiếu, không trùng dòng phân nhóm, không có mã ngoài danh sách. Ánh xạ theo dữ liệu/thao tác/expected thiết kế, không khẳng định mọi service được gọi hoặc mọi assertion đã có. Các ca từ chối tại validation chỉ kiểm tra biên; IP-SAV-04 gồm cả từ chối trước khi tạo transaction. IP-SAV-09 cần audit riêng oracle snapshot. Không thay đổi mã, expected hoặc trạng thái NOT RUN.
+
 ## Quy tắc duy trì
 
-TC-IT mới phải xác định IP liên quan, input/output tại biên và expected về giao tiếp, nhất quán hoặc lỗi. Không bắt buộc một TC kiểm tra mọi khía cạnh. UT không bắt buộc IP. Không đổi mã TC, expected hoặc kết quả thực thi khi bổ sung ánh xạ. SAV/RPT/AI bổ sung khi thiết kế tương ứng. Các ánh xạ nhiều IP cần xác nhận khi audit assertion; không coi số IP có TC là tỷ lệ coverage thực thi.
+TC-IT mới phải xác định IP liên quan, input/output tại biên và expected về giao tiếp, nhất quán hoặc lỗi. Không bắt buộc một TC kiểm tra mọi khía cạnh. UT không bắt buộc IP. Không đổi mã TC, expected hoặc kết quả thực thi khi bổ sung ánh xạ. RPT/AI bổ sung khi thiết kế tương ứng. Các ánh xạ nhiều IP cần xác nhận khi audit assertion; không coi số IP có TC là tỷ lệ coverage thực thi.
 
 ## Rà soát ánh xạ — vòng 1
 
