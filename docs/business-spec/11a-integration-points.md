@@ -109,18 +109,19 @@
 | IP-REC-05 | RecurringScheduleService → OccurrenceMaterializationService / RecurrenceCalculator / DB | revision, thay đổi lịch, pause/resume, business date | schedule, snapshot, SUPPRESSED/PENDING | Giữ lịch sử, reconcile, rollback |
 | IP-REC-06 | Sanctum / Index requests → Schedule/Occurrence controllers → DB / Resource | token, IDs, filters, dates, sort,page | list/detail/pagination hoặc 401/404/422 | Đúng chủ, display_state, read-only |
 | IP-REC-07 | RecurringForecastController → RecurringForecastService → AccountBalanceService / RecurrenceCalculator / DB | user_id, account_id, actual transactions, schedules, occurrences, horizon | events ACTUAL/PROJECTED, projected_balance,warnings | Không đếm đôi, thứ tự, deficit, không ghi DB |
-| IP-REC-08 | Internal scheduler controller / FinancialLockService → materialization / PostgreSQL | scheduler secret, user_id, schedule lock | 401/503 hoặc created_count; commit/rollback | Secret, concurrency, idempotence; môi trường test |
+| IP-REC-08 | Internal scheduler controller hoặc các luồng ghi đồng thời → FinancialLockService / PostgreSQL; forecast đọc đồng thời với ghi | scheduler secret, user_id, schedule lock | 401/503 hoặc created_count; commit/rollback | Secret (chỉ TC scheduler), concurrency, idempotence; môi trường test |
 
 ### Ánh xạ TC → IP
 
 | Mã IP (nhóm) | Mã TC |
 |---|---|
 | IP-REC-01 | TC-IT-REC-001, TC-IT-REC-002, TC-IT-REC-003, TC-IT-REC-004, TC-IT-REC-005, TC-IT-REC-011, TC-IT-REC-012, TC-IT-REC-013, TC-IT-REC-014, TC-IT-REC-020, TC-IT-REC-021, TC-IT-REC-022, TC-IT-REC-023, TC-IT-REC-024, TC-IT-REC-025, TC-IT-REC-026, TC-IT-REC-037, TC-IT-REC-038, TC-IT-REC-039, TC-IT-REC-040, TC-IT-REC-041, TC-IT-REC-049, TC-IT-REC-050, TC-IT-REC-051, TC-IT-REC-052, TC-IT-REC-053, TC-IT-REC-054, TC-IT-REC-062, TC-IT-REC-063, TC-IT-REC-064, TC-IT-REC-065, TC-IT-REC-066, TC-IT-REC-067, TC-IT-REC-072, TC-IT-REC-073, TC-IT-REC-074, TC-IT-REC-082, TC-IT-REC-084, TC-IT-REC-085, TC-IT-REC-086, TC-IT-REC-087, TC-IT-REC-091, TC-IT-REC-092, TC-IT-REC-093, TC-IT-REC-094, TC-IT-REC-095, TC-IT-REC-266, TC-IT-REC-504 |
-| IP-REC-02 | TC-IT-REC-098, TC-IT-REC-099, TC-IT-REC-100, TC-IT-REC-101, TC-IT-REC-102, TC-IT-REC-103, TC-IT-REC-105, TC-IT-REC-106, TC-IT-REC-107, TC-IT-REC-114, TC-IT-REC-117, TC-IT-REC-122, TC-IT-REC-123 |
-| IP-REC-02, IP-REC-08 | TC-IT-REC-113, TC-IT-REC-121, TC-IT-REC-133, TC-IT-REC-138, TC-IT-REC-139 |
-| IP-REC-03 | TC-IT-REC-148, TC-IT-REC-151, TC-IT-REC-157, TC-IT-REC-188, TC-IT-REC-189, TC-IT-REC-190, TC-IT-REC-192, TC-IT-REC-194, TC-IT-REC-201, TC-IT-REC-207, TC-IT-REC-208, TC-IT-REC-221, TC-IT-REC-233, TC-IT-REC-240, TC-IT-REC-251, TC-IT-REC-253, TC-IT-REC-255, TC-IT-REC-260, TC-IT-REC-261, TC-IT-REC-262, TC-IT-REC-263, TC-IT-REC-264, TC-IT-REC-265 |
-| IP-REC-03, IP-REC-08 | TC-IT-REC-228, TC-IT-REC-230, TC-IT-REC-239 |
-| IP-REC-03, IP-REC-04 | TC-IT-REC-270, TC-IT-REC-282, TC-IT-REC-302 |
+| IP-REC-02 | TC-IT-REC-098, TC-IT-REC-099, TC-IT-REC-100, TC-IT-REC-101, TC-IT-REC-102, TC-IT-REC-103, TC-IT-REC-105, TC-IT-REC-106, TC-IT-REC-107, TC-IT-REC-114, TC-IT-REC-117, TC-IT-REC-123 |
+| IP-REC-02, IP-REC-08 | TC-IT-REC-113, TC-IT-REC-121, TC-IT-REC-122, TC-IT-REC-133, TC-IT-REC-138, TC-IT-REC-139 |
+| IP-REC-03 | TC-IT-REC-148, TC-IT-REC-151, TC-IT-REC-157, TC-IT-REC-188, TC-IT-REC-189, TC-IT-REC-190, TC-IT-REC-192, TC-IT-REC-194, TC-IT-REC-201, TC-IT-REC-207, TC-IT-REC-208, TC-IT-REC-221, TC-IT-REC-233, TC-IT-REC-251, TC-IT-REC-253, TC-IT-REC-255, TC-IT-REC-260, TC-IT-REC-261, TC-IT-REC-262, TC-IT-REC-263, TC-IT-REC-264, TC-IT-REC-265 |
+| IP-REC-03, IP-REC-08 | TC-IT-REC-228, TC-IT-REC-230, TC-IT-REC-239, TC-IT-REC-240 |
+| IP-REC-03, IP-REC-04 | TC-IT-REC-270, TC-IT-REC-282 |
+| IP-REC-03, IP-REC-04, IP-REC-08 | TC-IT-REC-302 |
 | IP-REC-04 | TC-IT-REC-271, TC-IT-REC-278, TC-IT-REC-315, TC-IT-REC-316, TC-IT-REC-317, TC-IT-REC-318, TC-IT-REC-320 |
 | IP-REC-05 | TC-IT-REC-331, TC-IT-REC-332, TC-IT-REC-333, TC-IT-REC-344, TC-IT-REC-349, TC-IT-REC-350, TC-IT-REC-351, TC-IT-REC-392, TC-IT-REC-415, TC-IT-REC-416, TC-IT-REC-417, TC-IT-REC-418, TC-IT-REC-419, TC-IT-REC-420, TC-IT-REC-421, TC-IT-REC-422, TC-IT-REC-423, TC-IT-REC-424, TC-IT-REC-425, TC-IT-REC-426, TC-IT-REC-427, TC-IT-REC-428, TC-IT-REC-429, TC-IT-REC-430, TC-IT-REC-440, TC-IT-REC-453, TC-IT-REC-454, TC-IT-REC-455, TC-IT-REC-466, TC-IT-REC-492, TC-IT-REC-495, TC-IT-REC-496, TC-IT-REC-497, TC-IT-REC-498, TC-IT-REC-499, TC-IT-REC-500, TC-IT-REC-501, TC-IT-REC-502, TC-IT-REC-503 |
 | IP-REC-01, IP-REC-03 | TC-IT-REC-321 |
@@ -128,14 +129,14 @@
 | IP-REC-02, IP-REC-05 | TC-IT-REC-448, TC-IT-REC-493 |
 | IP-REC-06 | TC-IT-REC-096, TC-IT-REC-097, TC-IT-REC-537, TC-IT-REC-538, TC-IT-REC-539, TC-IT-REC-540, TC-IT-REC-541, TC-IT-REC-542, TC-IT-REC-543, TC-IT-REC-544, TC-IT-REC-545, TC-IT-REC-546, TC-IT-REC-547, TC-IT-REC-548, TC-IT-REC-549, TC-IT-REC-550, TC-IT-REC-551, TC-IT-REC-552, TC-IT-REC-553, TC-IT-REC-557, TC-IT-REC-560, TC-IT-REC-579, TC-IT-REC-593, TC-IT-REC-621, TC-IT-REC-622, TC-IT-REC-623, TC-IT-REC-624, TC-IT-REC-625, TC-IT-REC-626, TC-IT-REC-627, TC-IT-REC-628, TC-IT-REC-629, TC-IT-REC-630, TC-IT-REC-631, TC-IT-REC-632, TC-IT-REC-633, TC-IT-REC-634, TC-IT-REC-635, TC-IT-REC-636, TC-IT-REC-637, TC-IT-REC-646, TC-IT-REC-657, TC-IT-REC-765 |
 | IP-REC-01, IP-REC-07 | TC-IT-REC-659, TC-IT-REC-671, TC-IT-REC-672 |
-| IP-REC-07 | TC-IT-REC-680, TC-IT-REC-694, TC-IT-REC-699, TC-IT-REC-725, TC-IT-REC-731, TC-IT-REC-751, TC-IT-REC-752, TC-IT-REC-753, TC-IT-REC-754, TC-IT-REC-755, TC-IT-REC-756, TC-IT-REC-760, TC-IT-REC-762 |
+| IP-REC-07 | TC-IT-REC-680, TC-IT-REC-694, TC-IT-REC-699, TC-IT-REC-725, TC-IT-REC-731, TC-IT-REC-751, TC-IT-REC-752, TC-IT-REC-753, TC-IT-REC-754, TC-IT-REC-755, TC-IT-REC-756, TC-IT-REC-760 |
+| IP-REC-03, IP-REC-07, IP-REC-08 | TC-IT-REC-761, TC-IT-REC-762, TC-IT-REC-763, TC-IT-REC-764 |
 | IP-REC-02, IP-REC-03, IP-REC-07 | TC-IT-REC-696 |
 | IP-REC-01, IP-REC-02 | TC-IT-REC-146 |
 | IP-REC-01, IP-REC-05 | TC-IT-REC-147 |
 | IP-REC-01, IP-REC-02, IP-REC-03 | TC-IT-REC-149, TC-IT-REC-150 |
 | IP-REC-02, IP-REC-06 | TC-IT-REC-655, TC-IT-REC-656 |
 | IP-REC-02, IP-REC-07 | TC-IT-REC-695, TC-IT-REC-757, TC-IT-REC-758, TC-IT-REC-759 |
-| IP-REC-03, IP-REC-07, IP-REC-08 | TC-IT-REC-761, TC-IT-REC-763, TC-IT-REC-764 |
 | IP-REC-05, IP-REC-08 | TC-IT-REC-407, TC-IT-REC-489 |
 | IP-REC-02, IP-REC-05, IP-REC-08 | TC-IT-REC-482 |
 | IP-REC-04, IP-REC-06 | TC-IT-REC-274 |
@@ -193,3 +194,18 @@ Phân loại bằng chứng: trực tiếp = assertion quan sát response hoặc
 | BUD / IP-BUD-01/02 | [BudgetConcurrencyCasesTest](https://github.com/mpiceus/finmate/blob/testing/backend-budget/backend/tests/Feature/BudgetConcurrencyCasesTest.php) | PostgreSQL test DB, worker success, HTTP statuses, ACTIVE count, kỳ không chồng | Trực tiếp với kết quả ghi đồng thời; không suy ra toàn bộ cơ chế khóa nội bộ |
 
 Các nhánh testing/backend-cat và testing/backend-txn tại thư mục Feature hiện chỉ có các suite legacy tương ứng, chưa thấy suite chuyên biệt mang mã TC như ACC/BUD. Cần kiểm tra các thư mục test khác và lịch sử/RTM trước khi kết luận thiếu script. Chưa audit hết 1.005 TC; không công bố tỷ lệ coverage assertion. Ưu tiên xác minh mapping legacy và TC FAIL/P1 tiếp theo. Không bổ sung TC hoặc sửa script trong vòng rà soát này.
+
+## Rà soát assertion — vòng 3
+
+Đối chiếu đầy đủ 10 dataset của RecurringConcurrencyTest.php với TC và bảng kết quả REC. IP-REC-08 bao gồm kiểm tra nhất quán đồng thời, không đồng nghĩa kiểm tra scheduler secret hoặc chứng minh khóa nội bộ.
+
+| TC-IT-REC | IP | Oracle thực tế trong script | Kết quả đã ghi | Giới hạn |
+|---|---|---|---|---|
+| 121, 122 | 02, 08 | Hai session khác PID, HTTP 200/200, đúng hai ngày, không transaction COMPLETED | PASS | Không kiểm tra mọi trường snapshot |
+| 239 | 03, 08 | 200/201, một transaction COMPLETED, cùng ID, balance service | PASS | Balance expected suy từ amount DB, không assert riêng amount 100000 |
+| 240 | 03, 08 | 201/409, một transaction COMPLETED, balance service | PASS | Không assert riêng amount thuộc 100000/200000 |
+| 302 | 03, 04, 08 | 200/409 hoặc 201/409, trạng thái SKIPPED/CONFIRMED, count 0/1, balance | PASS | Không kiểm tra mọi field |
+| 482 | 02, 05, 08 | PAUSED, không PENDING tương lai, ngày duy nhất, không transaction COMPLETED | PASS | Không assert mọi trạng thái lịch sử |
+| 761, 762, 763, 764 | 03, 07, 08 | Barrier đọc/ghi, projected_balance lần lượt 900000/1100000/900000/900000, events count <= 1 | FAIL — DEF-REC-001 | Không assert đúng một event hay toàn bộ event fields; không suy ra mutation oracle đầy đủ |
+
+CAT/TXN: đã kiểm tra thư mục tests, Feature và Unit trên hai nhánh testing/backend-cat và testing/backend-txn. Không thấy suite chuyên biệt mang mã TC ngoài các suite legacy đã nêu; bảng TC chính thức không có dòng chứa mã CAT/TXN cùng PASS/FAIL/BLOCKED. Chưa đủ căn cứ xác nhận thực thi theo từng mã; không tự gán PASS hoặc kết luận không có kiểm thử. Cần đối chiếu RTM và lịch sử CI riêng. Không thay đổi kết quả thực thi.
