@@ -1,0 +1,176 @@
+# Điểm tích hợp và dữ liệu trao đổi (Integration Points)
+
+[Chỉ mục](README.md) · [Test Cases](11-test-cases.md) · [RTM](12-traceability-matrix.md)
+
+Đáp ứng mục thiết kế IT: xác định thành phần phối hợp, dữ liệu trao đổi, giao tiếp, nhất quán và xử lý lỗi. Phạm vi backend API/service/PostgreSQL; client là bên gửi HTTP mô phỏng, không tuyên bố đã kiểm thử Flutter hoặc Google thật. Nguồn: [routes](../../backend/routes/api.php), [API contracts](../api-contracts.md), [API flow](../api-flow.md), Controller và service trên feature. Các liên kết tương đối trong tài liệu trỏ nhánh hiện tại; đối chiếu mã nguồn tại [feature](https://github.com/mpiceus/finmate/tree/feature/backend/app). Mũi tên biểu diễn giao tiếp hoặc luồng dữ liệu nghiệp vụ, không nhất thiết là lời gọi trực tiếp. IP là đối tượng thiết kế, không phải trạng thái thực thi. Ánh xạ dưới đây là phân loại hồi cứu theo fixture, thao tác và nội dung TC; chưa audit từng assertion, không suy diễn coverage đầy đủ. TC validation có thể dừng trước service/DB; kiểm tra không ghi dữ liệu là mục tiêu tại biên, không khẳng định service được gọi.
+
+## AUT
+
+| Mã IP | Thành phần phối hợp | Dữ liệu gửi | Dữ liệu nhận / kết quả | Rủi ro và nội dung kiểm tra |
+|---|---|---|---|---|
+| IP-AUT-01 | AuthController / RegisterRequest → UserProvisioningService → User, Account, Category / DB | full_name, email, password, confirmation | user, CASH, default categories, token hoặc 422 | Đăng ký nguyên tử, duy nhất email, không tạo dữ liệu khi lỗi |
+| IP-AUT-02 | AuthController → User / Hash / Sanctum | email, password | user, Bearer token hoặc 401/422 | Credentials, token mới, không lộ hash |
+| IP-AUT-03 | AuthController → GoogleIdTokenVerifier → UserProvisioningService | id_token; identity đã xác minh | user, token hoặc 401/409/422 | Mock verifier, không gọi Google thật; chống trùng user |
+| IP-AUT-04 | Sanctum → UserController / AuthController → User và token store | Bearer token, full_name | profile hoặc 401/422; logout 204 | Đúng chủ, revoke token hiện tại, không sửa field cấm |
+| IP-AUT-05 | UpdatePasswordRequest → UserController → Hash / token store | current_password, password, confirmation | profile; token hiện tại giữ, token khác revoke | Sai mật khẩu không đổi dữ liệu; login mới/cũ |
+
+### Ánh xạ TC → IP
+
+| Mã IP (nhóm) | Mã TC |
+|---|---|
+| IP-AUT-01 | TC-IT-AUT-001, TC-IT-AUT-002, TC-IT-AUT-003, TC-IT-AUT-004, TC-IT-AUT-005, TC-IT-AUT-006, TC-IT-AUT-007, TC-IT-AUT-008, TC-IT-AUT-009, TC-IT-AUT-010, TC-IT-AUT-031, TC-IT-AUT-032, TC-IT-AUT-033, TC-IT-AUT-034, TC-IT-AUT-035, TC-IT-AUT-036, TC-IT-AUT-037, TC-IT-AUT-038, TC-IT-AUT-039, TC-IT-AUT-040, TC-IT-AUT-041, TC-IT-AUT-042, TC-IT-AUT-060, TC-IT-AUT-061, TC-IT-AUT-062, TC-IT-AUT-072, TC-IT-AUT-073, TC-IT-AUT-074, TC-IT-AUT-075, TC-IT-AUT-076, TC-IT-AUT-077, TC-IT-AUT-078, TC-IT-AUT-079, TC-IT-AUT-080, TC-IT-AUT-081, TC-IT-AUT-082, TC-IT-AUT-083 |
+| IP-AUT-03 | TC-IT-AUT-011, TC-IT-AUT-012, TC-IT-AUT-013, TC-IT-AUT-014, TC-IT-AUT-015, TC-IT-AUT-048, TC-IT-AUT-049, TC-IT-AUT-050, TC-IT-AUT-071 |
+| IP-AUT-02 | TC-IT-AUT-016, TC-IT-AUT-017, TC-IT-AUT-018, TC-IT-AUT-019, TC-IT-AUT-043, TC-IT-AUT-058, TC-IT-AUT-063, TC-IT-AUT-064, TC-IT-AUT-065, TC-IT-AUT-066, TC-IT-AUT-067 |
+| IP-AUT-04 | TC-IT-AUT-020, TC-IT-AUT-021, TC-IT-AUT-022, TC-IT-AUT-023, TC-IT-AUT-028, TC-IT-AUT-029, TC-IT-AUT-030, TC-IT-AUT-051, TC-IT-AUT-052, TC-IT-AUT-053, TC-IT-AUT-054, TC-IT-AUT-055 |
+| IP-AUT-05 | TC-IT-AUT-024, TC-IT-AUT-025, TC-IT-AUT-026, TC-IT-AUT-027, TC-IT-AUT-044, TC-IT-AUT-045, TC-IT-AUT-046, TC-IT-AUT-047, TC-IT-AUT-056, TC-IT-AUT-057, TC-IT-AUT-059, TC-IT-AUT-068, TC-IT-AUT-069, TC-IT-AUT-070 |
+
+## ACC
+
+| Mã IP | Thành phần phối hợp | Dữ liệu gửi | Dữ liệu nhận / kết quả | Rủi ro và nội dung kiểm tra |
+|---|---|---|---|---|
+| IP-ACC-01 | UserProvisioningService → Account / DB | user_id | CASH mặc định | Không nhân bản khi login |
+| IP-ACC-02 | AccountController / FormRequest → AccountService → Account / DB | name,type,bank fields,initial_balance,status,user_id | Account hoặc 422/409 | Trùng tài khoản, trường cấm, trạng thái và lịch sử |
+| IP-ACC-03 | AccountController → AccountBalanceService → Account / Transaction | account_id,user_id,initial_balance,amount,date,status,source/destination | current_balance, summary | Thu chi chuyển tiền, thời điểm, số lẻ |
+| IP-ACC-04 | AccountService ↔ Transaction / dữ liệu nguồn | account_id,status,initial_balance, lịch sử transaction | chấp nhận hoặc conflict; dữ liệu giữ nguyên | Không đổi initial sau lịch sử; inactive/reactivate và giao dịch |
+| IP-ACC-05 | Sanctum / IndexAccountRequest → AccountController → DB / Resource | token, account_id, filter, sort, page | Account/list/pagination hoặc 401/404/422 | Phân quyền, lọc, phân trang |
+| IP-ACC-06 | Account / Transaction ↔ GoalBalanceService (luồng nghiệp vụ) | current_balance, reserved_balance | available_balance, shortfall | Không tự mất reserve khi thay đổi số dư |
+
+### Ánh xạ TC → IP
+
+| Mã IP (nhóm) | Mã TC |
+|---|---|
+| IP-ACC-01 | TC-IT-ACC-001 |
+| IP-ACC-02 | TC-IT-ACC-002, TC-IT-ACC-003, TC-IT-ACC-004, TC-IT-ACC-005, TC-IT-ACC-006, TC-IT-ACC-007, TC-IT-ACC-008, TC-IT-ACC-009, TC-IT-ACC-010, TC-IT-ACC-011, TC-IT-ACC-012, TC-IT-ACC-013, TC-IT-ACC-014, TC-IT-ACC-015, TC-IT-ACC-016, TC-IT-ACC-017, TC-IT-ACC-018, TC-IT-ACC-019, TC-IT-ACC-020, TC-IT-ACC-021, TC-IT-ACC-022, TC-IT-ACC-023, TC-IT-ACC-024, TC-IT-ACC-025, TC-IT-ACC-026, TC-IT-ACC-027, TC-IT-ACC-028, TC-IT-ACC-029, TC-IT-ACC-030, TC-IT-ACC-031, TC-IT-ACC-032, TC-IT-ACC-033, TC-IT-ACC-034, TC-IT-ACC-035, TC-IT-ACC-036, TC-IT-ACC-037, TC-IT-ACC-038, TC-IT-ACC-039, TC-IT-ACC-040, TC-IT-ACC-041, TC-IT-ACC-042, TC-IT-ACC-044, TC-IT-ACC-045, TC-IT-ACC-046, TC-IT-ACC-061, TC-IT-ACC-063, TC-IT-ACC-064, TC-IT-ACC-065, TC-IT-ACC-066, TC-IT-ACC-067, TC-IT-ACC-070, TC-IT-ACC-072, TC-IT-ACC-073, TC-IT-ACC-074, TC-IT-ACC-075, TC-IT-ACC-076, TC-IT-ACC-077, TC-IT-ACC-078, TC-IT-ACC-079, TC-IT-ACC-080, TC-IT-ACC-081, TC-IT-ACC-082, TC-IT-ACC-083, TC-IT-ACC-084, TC-IT-ACC-085, TC-IT-ACC-086, TC-IT-ACC-087, TC-IT-ACC-088, TC-IT-ACC-089, TC-IT-ACC-090, TC-IT-ACC-091, TC-IT-ACC-092, TC-IT-ACC-093, TC-IT-ACC-094, TC-IT-ACC-095, TC-IT-ACC-096, TC-IT-ACC-097 |
+| IP-ACC-02, IP-ACC-03 | TC-IT-ACC-043, TC-IT-ACC-071 |
+| IP-ACC-03, IP-ACC-04 | TC-IT-ACC-047, TC-IT-ACC-056 |
+| IP-ACC-03 | TC-IT-ACC-048, TC-IT-ACC-049, TC-IT-ACC-050, TC-IT-ACC-051, TC-IT-ACC-052, TC-IT-ACC-053, TC-IT-ACC-054, TC-IT-ACC-055, TC-IT-ACC-057, TC-IT-ACC-058, TC-IT-ACC-059, TC-IT-ACC-060 |
+| IP-ACC-02, IP-ACC-04 | TC-IT-ACC-062, TC-IT-ACC-068, TC-IT-ACC-069 |
+| IP-ACC-02, IP-ACC-03, IP-ACC-04 | TC-IT-ACC-098, TC-IT-ACC-099, TC-IT-ACC-100, TC-IT-ACC-101, TC-IT-ACC-102, TC-IT-ACC-103, TC-IT-ACC-104, TC-IT-ACC-105, TC-IT-ACC-106, TC-IT-ACC-107, TC-IT-ACC-156, TC-IT-ACC-157 |
+| IP-ACC-05 | TC-IT-ACC-108, TC-IT-ACC-109, TC-IT-ACC-110, TC-IT-ACC-111, TC-IT-ACC-112, TC-IT-ACC-113, TC-IT-ACC-114, TC-IT-ACC-115, TC-IT-ACC-116, TC-IT-ACC-117, TC-IT-ACC-118, TC-IT-ACC-119, TC-IT-ACC-120, TC-IT-ACC-121, TC-IT-ACC-122, TC-IT-ACC-123, TC-IT-ACC-124, TC-IT-ACC-125, TC-IT-ACC-126, TC-IT-ACC-127, TC-IT-ACC-128, TC-IT-ACC-129, TC-IT-ACC-130, TC-IT-ACC-131, TC-IT-ACC-132, TC-IT-ACC-133, TC-IT-ACC-134, TC-IT-ACC-135, TC-IT-ACC-136, TC-IT-ACC-137, TC-IT-ACC-138, TC-IT-ACC-139, TC-IT-ACC-140, TC-IT-ACC-141, TC-IT-ACC-142, TC-IT-ACC-143, TC-IT-ACC-144, TC-IT-ACC-145, TC-IT-ACC-146, TC-IT-ACC-147, TC-IT-ACC-148, TC-IT-ACC-149, TC-IT-ACC-150, TC-IT-ACC-151, TC-IT-ACC-152, TC-IT-ACC-153, TC-IT-ACC-154 |
+| IP-ACC-02, IP-ACC-03, IP-ACC-04, IP-ACC-06 | TC-IT-ACC-155 |
+
+## CAT
+
+| Mã IP | Thành phần phối hợp | Dữ liệu gửi | Dữ liệu nhận / kết quả | Rủi ro và nội dung kiểm tra |
+|---|---|---|---|---|
+| IP-CAT-01 | UserProvisioningService → Category / DB | user_id, bộ danh mục mặc định | danh mục theo chủ | Không nhân bản, giữ lịch sử |
+| IP-CAT-02 | CategoryController / FormRequest → CategoryService → Category / DB | name,type,need_type,icon,parent_id,status | Category hoặc 422/409 | Trường cấm, duy nhất, cây không chu trình |
+| IP-CAT-03 | CategoryController → CategoryAvailabilityService → CategoryResource | category_id, parent_category_id, status, tổ tiên | is_available_for_transactions, children | Tính khả dụng và cây đúng |
+| IP-CAT-04 | TransactionService → CategoryAvailabilityService / Category | category_id,type,user_id, trạng thái tổ tiên | cho phép hoặc từ chối transaction | Không giao dịch sai loại/chủ; lịch sử không đổi |
+| IP-CAT-05 | CategoryService → DB transaction / khóa user | user_id, category_id, parent_id, thao tác đồng thời | trạng thái/cây nhất quán | Không chu trình, không mất dữ liệu |
+| IP-CAT-06 | Sanctum / IndexCategoryRequest → CategoryController → DB / Resource | token, id, filter, sort, tree, page | list/tree/detail hoặc 401/404/422 | Cách ly chủ, phân trang |
+
+### Ánh xạ TC → IP
+
+| Mã IP (nhóm) | Mã TC |
+|---|---|
+| IP-CAT-01 | TC-IT-CAT-001, TC-IT-CAT-002, TC-IT-CAT-003 |
+| IP-CAT-02 | TC-IT-CAT-004, TC-IT-CAT-005, TC-IT-CAT-006, TC-IT-CAT-007, TC-IT-CAT-008, TC-IT-CAT-009, TC-IT-CAT-010, TC-IT-CAT-011, TC-IT-CAT-012, TC-IT-CAT-013, TC-IT-CAT-014, TC-IT-CAT-015, TC-IT-CAT-016, TC-IT-CAT-017, TC-IT-CAT-018, TC-IT-CAT-019, TC-IT-CAT-020, TC-IT-CAT-021, TC-IT-CAT-022, TC-IT-CAT-023, TC-IT-CAT-024, TC-IT-CAT-025, TC-IT-CAT-026, TC-IT-CAT-027, TC-IT-CAT-028, TC-IT-CAT-029, TC-IT-CAT-030, TC-IT-CAT-031, TC-IT-CAT-049, TC-IT-CAT-050, TC-IT-CAT-051, TC-IT-CAT-052, TC-IT-CAT-053, TC-IT-CAT-054, TC-IT-CAT-055, TC-IT-CAT-056, TC-IT-CAT-057, TC-IT-CAT-058, TC-IT-CAT-059, TC-IT-CAT-060, TC-IT-CAT-071, TC-IT-CAT-072, TC-IT-CAT-073, TC-IT-CAT-074, TC-IT-CAT-075, TC-IT-CAT-076, TC-IT-CAT-077, TC-IT-CAT-078, TC-IT-CAT-079, TC-IT-CAT-080, TC-IT-CAT-081, TC-IT-CAT-082, TC-IT-CAT-083, TC-IT-CAT-084, TC-IT-CAT-085, TC-IT-CAT-086, TC-IT-CAT-087, TC-IT-CAT-088, TC-IT-CAT-089, TC-IT-CAT-090, TC-IT-CAT-091, TC-IT-CAT-092 |
+| IP-CAT-02, IP-CAT-03 | TC-IT-CAT-032, TC-IT-CAT-033, TC-IT-CAT-034, TC-IT-CAT-035, TC-IT-CAT-036, TC-IT-CAT-037, TC-IT-CAT-038, TC-IT-CAT-039, TC-IT-CAT-040, TC-IT-CAT-041, TC-IT-CAT-042, TC-IT-CAT-043, TC-IT-CAT-044, TC-IT-CAT-045, TC-IT-CAT-046, TC-IT-CAT-047, TC-IT-CAT-048, TC-IT-CAT-061, TC-IT-CAT-062, TC-IT-CAT-063, TC-IT-CAT-064, TC-IT-CAT-065, TC-IT-CAT-066, TC-IT-CAT-095, TC-IT-CAT-096, TC-IT-CAT-097, TC-IT-CAT-098, TC-IT-CAT-099, TC-IT-CAT-100, TC-IT-CAT-101, TC-IT-CAT-102, TC-IT-CAT-103, TC-IT-CAT-104 |
+| IP-CAT-02, IP-CAT-05 | TC-IT-CAT-067, TC-IT-CAT-068, TC-IT-CAT-069 |
+| IP-CAT-02, IP-CAT-04, IP-CAT-05 | TC-IT-CAT-070 |
+| IP-CAT-02, IP-CAT-03, IP-CAT-04 | TC-IT-CAT-093, TC-IT-CAT-094 |
+| IP-CAT-03, IP-CAT-04 | TC-IT-CAT-105, TC-IT-CAT-106, TC-IT-CAT-117 |
+| IP-CAT-04 | TC-IT-CAT-107, TC-IT-CAT-108, TC-IT-CAT-109, TC-IT-CAT-110, TC-IT-CAT-111, TC-IT-CAT-112, TC-IT-CAT-113, TC-IT-CAT-114, TC-IT-CAT-115, TC-IT-CAT-116, TC-IT-CAT-118, TC-IT-CAT-119 |
+| IP-CAT-03, IP-CAT-06 | TC-IT-CAT-120, TC-IT-CAT-121, TC-IT-CAT-122, TC-IT-CAT-123, TC-IT-CAT-124, TC-IT-CAT-125, TC-IT-CAT-126, TC-IT-CAT-127, TC-IT-CAT-128, TC-IT-CAT-129, TC-IT-CAT-130, TC-IT-CAT-152 |
+| IP-CAT-06 | TC-IT-CAT-131, TC-IT-CAT-132, TC-IT-CAT-133, TC-IT-CAT-134, TC-IT-CAT-135, TC-IT-CAT-136, TC-IT-CAT-137, TC-IT-CAT-138, TC-IT-CAT-139, TC-IT-CAT-140, TC-IT-CAT-141, TC-IT-CAT-142, TC-IT-CAT-143, TC-IT-CAT-144, TC-IT-CAT-145, TC-IT-CAT-146, TC-IT-CAT-147, TC-IT-CAT-148, TC-IT-CAT-149, TC-IT-CAT-150, TC-IT-CAT-151, TC-IT-CAT-153, TC-IT-CAT-154, TC-IT-CAT-155, TC-IT-CAT-156, TC-IT-CAT-157, TC-IT-CAT-158, TC-IT-CAT-159, TC-IT-CAT-160, TC-IT-CAT-161, TC-IT-CAT-162, TC-IT-CAT-163, TC-IT-CAT-164, TC-IT-CAT-165, TC-IT-CAT-166, TC-IT-CAT-167, TC-IT-CAT-168, TC-IT-CAT-169, TC-IT-CAT-170, TC-IT-CAT-171, TC-IT-CAT-172, TC-IT-CAT-173, TC-IT-CAT-174, TC-IT-CAT-175, TC-IT-CAT-176, TC-IT-CAT-177, TC-IT-CAT-178, TC-IT-CAT-179, TC-IT-CAT-180, TC-IT-CAT-181 |
+
+## TXN
+
+| Mã IP | Thành phần phối hợp | Dữ liệu gửi | Dữ liệu nhận / kết quả | Rủi ro và nội dung kiểm tra |
+|---|---|---|---|---|
+| IP-TXN-01 | TransactionController / FormRequest → TransactionService → Transaction / DB | account_id,category_id,type,amount,date,note,location,image,destination_id | transaction hoặc 422/409 | Validation, CRUD, field cấm |
+| IP-TXN-02 | TransactionService → AccountBalanceService / Account / CategoryAvailabilityService | user_id, nguồn/đích, category, type, amount, timeline | validation, balance/timeline hợp lệ hoặc conflict | Không âm, đúng chủ/loại, transfer hai nguồn |
+| IP-TXN-03 | TransactionService ↔ RecurringOccurrence / SavingGoal-linked transaction | transaction_id, occurrence_id, saving_goal_id,status | trạng thái giao dịch/kỳ hoặc conflict | Hủy confirm, bảo vệ giao dịch hoàn thành goal |
+| IP-TXN-04 | Sanctum / IndexTransactionRequest → TransactionController → DB / Resource | token, id, filters, dates, sort,page | transaction/list/pagination hoặc 401/404/422 | Không rò dữ liệu, lọc source/destination |
+| IP-TXN-05 | TransactionService → FinancialLockService → PostgreSQL | user_id, account IDs, transaction mutation | commit/rollback, conflict | Race, rollback, retry |
+| IP-TXN-06 | TransactionController → GoalBalanceService | user_id, current/reserved balance | reservation_warnings, available/shortfall qua API liên quan | Không tự release, cảnh báo thiếu reserve |
+
+### Ánh xạ TC → IP
+
+| Mã IP (nhóm) | Mã TC |
+|---|---|
+| IP-TXN-01, IP-TXN-02 | TC-IT-TXN-001, TC-IT-TXN-002, TC-IT-TXN-003, TC-IT-TXN-004, TC-IT-TXN-005, TC-IT-TXN-006, TC-IT-TXN-007, TC-IT-TXN-008, TC-IT-TXN-009, TC-IT-TXN-010, TC-IT-TXN-011, TC-IT-TXN-012, TC-IT-TXN-013, TC-IT-TXN-014, TC-IT-TXN-015, TC-IT-TXN-016, TC-IT-TXN-017, TC-IT-TXN-018, TC-IT-TXN-019, TC-IT-TXN-020, TC-IT-TXN-021, TC-IT-TXN-022, TC-IT-TXN-023, TC-IT-TXN-024, TC-IT-TXN-025, TC-IT-TXN-026, TC-IT-TXN-027, TC-IT-TXN-028, TC-IT-TXN-029, TC-IT-TXN-030, TC-IT-TXN-031, TC-IT-TXN-032, TC-IT-TXN-033, TC-IT-TXN-034, TC-IT-TXN-035, TC-IT-TXN-036, TC-IT-TXN-037, TC-IT-TXN-038, TC-IT-TXN-039, TC-IT-TXN-040, TC-IT-TXN-041, TC-IT-TXN-042, TC-IT-TXN-043, TC-IT-TXN-044, TC-IT-TXN-045, TC-IT-TXN-046, TC-IT-TXN-047, TC-IT-TXN-048, TC-IT-TXN-049, TC-IT-TXN-050, TC-IT-TXN-051, TC-IT-TXN-052, TC-IT-TXN-053, TC-IT-TXN-054, TC-IT-TXN-055, TC-IT-TXN-056, TC-IT-TXN-058, TC-IT-TXN-059, TC-IT-TXN-060, TC-IT-TXN-082, TC-IT-TXN-083, TC-IT-TXN-084, TC-IT-TXN-085, TC-IT-TXN-086, TC-IT-TXN-087, TC-IT-TXN-088, TC-IT-TXN-089, TC-IT-TXN-090, TC-IT-TXN-091, TC-IT-TXN-092, TC-IT-TXN-093, TC-IT-TXN-094, TC-IT-TXN-095, TC-IT-TXN-096, TC-IT-TXN-097, TC-IT-TXN-098, TC-IT-TXN-099, TC-IT-TXN-100, TC-IT-TXN-101, TC-IT-TXN-102, TC-IT-TXN-103, TC-IT-TXN-104, TC-IT-TXN-105, TC-IT-TXN-106, TC-IT-TXN-107, TC-IT-TXN-108, TC-IT-TXN-126, TC-IT-TXN-127, TC-IT-TXN-128, TC-IT-TXN-129, TC-IT-TXN-130, TC-IT-TXN-131, TC-IT-TXN-132, TC-IT-TXN-133, TC-IT-TXN-134, TC-IT-TXN-135, TC-IT-TXN-136, TC-IT-TXN-137, TC-IT-TXN-138, TC-IT-TXN-139, TC-IT-TXN-140, TC-IT-TXN-141, TC-IT-TXN-204, TC-IT-TXN-205, TC-IT-TXN-206, TC-IT-TXN-207, TC-IT-TXN-209, TC-IT-TXN-210, TC-IT-TXN-211, TC-IT-TXN-212, TC-IT-TXN-213, TC-IT-TXN-215 |
+| IP-TXN-01, IP-TXN-02, IP-TXN-03 | TC-IT-TXN-057, TC-IT-TXN-110, TC-IT-TXN-111, TC-IT-TXN-208, TC-IT-TXN-214 |
+| IP-TXN-02 | TC-IT-TXN-061, TC-IT-TXN-062, TC-IT-TXN-063, TC-IT-TXN-064, TC-IT-TXN-065, TC-IT-TXN-066, TC-IT-TXN-067, TC-IT-TXN-068, TC-IT-TXN-069, TC-IT-TXN-070, TC-IT-TXN-071, TC-IT-TXN-072, TC-IT-TXN-073, TC-IT-TXN-074, TC-IT-TXN-075, TC-IT-TXN-076, TC-IT-TXN-077, TC-IT-TXN-078, TC-IT-TXN-079, TC-IT-TXN-080, TC-IT-TXN-081, TC-IT-TXN-109, TC-IT-TXN-112, TC-IT-TXN-113, TC-IT-TXN-114, TC-IT-TXN-115, TC-IT-TXN-116, TC-IT-TXN-117, TC-IT-TXN-118, TC-IT-TXN-119, TC-IT-TXN-120, TC-IT-TXN-121, TC-IT-TXN-122, TC-IT-TXN-123, TC-IT-TXN-124, TC-IT-TXN-125 |
+| IP-TXN-04 | TC-IT-TXN-142, TC-IT-TXN-143, TC-IT-TXN-144, TC-IT-TXN-147, TC-IT-TXN-148, TC-IT-TXN-149, TC-IT-TXN-150, TC-IT-TXN-151, TC-IT-TXN-152, TC-IT-TXN-153, TC-IT-TXN-154, TC-IT-TXN-155, TC-IT-TXN-156, TC-IT-TXN-157, TC-IT-TXN-158, TC-IT-TXN-159, TC-IT-TXN-160, TC-IT-TXN-161, TC-IT-TXN-162, TC-IT-TXN-163, TC-IT-TXN-164, TC-IT-TXN-165, TC-IT-TXN-166, TC-IT-TXN-167, TC-IT-TXN-168, TC-IT-TXN-169, TC-IT-TXN-170, TC-IT-TXN-171, TC-IT-TXN-172, TC-IT-TXN-173, TC-IT-TXN-174, TC-IT-TXN-175, TC-IT-TXN-176, TC-IT-TXN-177, TC-IT-TXN-178, TC-IT-TXN-179, TC-IT-TXN-180, TC-IT-TXN-181, TC-IT-TXN-182, TC-IT-TXN-183, TC-IT-TXN-184, TC-IT-TXN-185, TC-IT-TXN-186, TC-IT-TXN-187, TC-IT-TXN-188, TC-IT-TXN-189, TC-IT-TXN-190, TC-IT-TXN-191, TC-IT-TXN-192, TC-IT-TXN-193, TC-IT-TXN-194, TC-IT-TXN-195, TC-IT-TXN-196, TC-IT-TXN-197, TC-IT-TXN-198, TC-IT-TXN-199, TC-IT-TXN-200, TC-IT-TXN-201, TC-IT-TXN-202, TC-IT-TXN-203, TC-IT-TXN-216, TC-IT-TXN-217, TC-IT-TXN-218, TC-IT-TXN-222 |
+| IP-TXN-01, IP-TXN-02, IP-TXN-04 | TC-IT-TXN-145, TC-IT-TXN-146, TC-IT-TXN-219, TC-IT-TXN-220, TC-IT-TXN-221 |
+| IP-TXN-02, IP-TXN-05 | TC-IT-TXN-223, TC-IT-TXN-224, TC-IT-TXN-225, TC-IT-TXN-226, TC-IT-TXN-227, TC-IT-TXN-228, TC-IT-TXN-229, TC-IT-TXN-230, TC-IT-TXN-231, TC-IT-TXN-232, TC-IT-TXN-233, TC-IT-TXN-234, TC-IT-TXN-235, TC-IT-TXN-236, TC-IT-TXN-237, TC-IT-TXN-238 |
+| IP-TXN-02, IP-TXN-06 | TC-IT-TXN-239, TC-IT-TXN-240, TC-IT-TXN-241, TC-IT-TXN-242, TC-IT-TXN-243, TC-IT-TXN-244, TC-IT-TXN-245, TC-IT-TXN-246, TC-IT-TXN-247, TC-IT-TXN-248 |
+
+## REC
+
+| Mã IP | Thành phần phối hợp | Dữ liệu gửi | Dữ liệu nhận / kết quả | Rủi ro và nội dung kiểm tra |
+|---|---|---|---|---|
+| IP-REC-01 | RecurringScheduleController / FormRequest → RecurringScheduleService → Account / CategoryAvailabilityService / DB | account_id,category_id,name,type,amount,frequency,start/end | schedule hoặc 422/409 | Đúng chủ, loại, trạng thái, dữ liệu lịch |
+| IP-REC-02 | RecurringScheduleService / scheduler / manual API → OccurrenceMaterializationService → RecurringOccurrence / DB | schedule_id, revision, cursor, through, snapshot fields | created_count, PENDING snapshots | Chu kỳ, không trùng, không tạo transaction |
+| IP-REC-03 | RecurringOccurrenceController → TransactionService → AccountBalanceService / Occurrence / Transaction | occurrence_id, snapshot, overrides amount/account/date/note | occurrence, transaction, balance hoặc 409/422 | Confirm atomic, retry, cancel, rollback |
+| IP-REC-04 | RecurringOccurrenceController → RecurringOccurrenceService → DB | occurrence_id,status, skip/reopen | occurrence hoặc 409 | Chuyển trạng thái, không tạo transaction |
+| IP-REC-05 | RecurringScheduleService → OccurrenceMaterializationService / RecurrenceCalculator / DB | revision, thay đổi lịch, pause/resume, business date | schedule, snapshot, SUPPRESSED/PENDING | Giữ lịch sử, reconcile, rollback |
+| IP-REC-06 | Sanctum / Index requests → Schedule/Occurrence controllers → DB / Resource | token, IDs, filters, dates, sort,page | list/detail/pagination hoặc 401/404/422 | Đúng chủ, display_state, read-only |
+| IP-REC-07 | RecurringForecastController → RecurringForecastService → AccountBalanceService / RecurrenceCalculator / DB | user_id, account_id, actual transactions, schedules, occurrences, horizon | events ACTUAL/PROJECTED, projected_balance,warnings | Không đếm đôi, thứ tự, deficit, không ghi DB |
+| IP-REC-08 | Internal scheduler controller / FinancialLockService → materialization / PostgreSQL | scheduler secret, user_id, schedule lock | 401/503 hoặc created_count; commit/rollback | Secret, concurrency, idempotence; môi trường test |
+
+### Ánh xạ TC → IP
+
+| Mã IP (nhóm) | Mã TC |
+|---|---|
+| IP-REC-01 | TC-IT-REC-001, TC-IT-REC-002, TC-IT-REC-003, TC-IT-REC-004, TC-IT-REC-005, TC-IT-REC-011, TC-IT-REC-012, TC-IT-REC-013, TC-IT-REC-014, TC-IT-REC-020, TC-IT-REC-021, TC-IT-REC-022, TC-IT-REC-023, TC-IT-REC-024, TC-IT-REC-025, TC-IT-REC-026, TC-IT-REC-037, TC-IT-REC-038, TC-IT-REC-039, TC-IT-REC-040, TC-IT-REC-041, TC-IT-REC-049, TC-IT-REC-050, TC-IT-REC-051, TC-IT-REC-052, TC-IT-REC-053, TC-IT-REC-054, TC-IT-REC-062, TC-IT-REC-063, TC-IT-REC-064, TC-IT-REC-065, TC-IT-REC-066, TC-IT-REC-067, TC-IT-REC-072, TC-IT-REC-073, TC-IT-REC-074, TC-IT-REC-082, TC-IT-REC-084, TC-IT-REC-085, TC-IT-REC-086, TC-IT-REC-087, TC-IT-REC-091, TC-IT-REC-092, TC-IT-REC-093, TC-IT-REC-094, TC-IT-REC-095, TC-IT-REC-266, TC-IT-REC-504 |
+| IP-REC-02 | TC-IT-REC-098, TC-IT-REC-099, TC-IT-REC-100, TC-IT-REC-101, TC-IT-REC-102, TC-IT-REC-103, TC-IT-REC-105, TC-IT-REC-106, TC-IT-REC-107, TC-IT-REC-114, TC-IT-REC-117, TC-IT-REC-122, TC-IT-REC-123 |
+| IP-REC-02, IP-REC-08 | TC-IT-REC-113, TC-IT-REC-121, TC-IT-REC-133, TC-IT-REC-138, TC-IT-REC-139 |
+| IP-REC-03 | TC-IT-REC-148, TC-IT-REC-151, TC-IT-REC-157, TC-IT-REC-188, TC-IT-REC-189, TC-IT-REC-190, TC-IT-REC-192, TC-IT-REC-194, TC-IT-REC-201, TC-IT-REC-207, TC-IT-REC-208, TC-IT-REC-221, TC-IT-REC-233, TC-IT-REC-240, TC-IT-REC-251, TC-IT-REC-253, TC-IT-REC-255, TC-IT-REC-260, TC-IT-REC-261, TC-IT-REC-262, TC-IT-REC-263, TC-IT-REC-264, TC-IT-REC-265 |
+| IP-REC-03, IP-REC-08 | TC-IT-REC-228, TC-IT-REC-230, TC-IT-REC-239 |
+| IP-REC-03, IP-REC-04 | TC-IT-REC-270, TC-IT-REC-282, TC-IT-REC-302 |
+| IP-REC-04 | TC-IT-REC-271, TC-IT-REC-278, TC-IT-REC-315, TC-IT-REC-316, TC-IT-REC-317, TC-IT-REC-318, TC-IT-REC-320 |
+| IP-REC-05 | TC-IT-REC-331, TC-IT-REC-332, TC-IT-REC-333, TC-IT-REC-344, TC-IT-REC-349, TC-IT-REC-350, TC-IT-REC-351, TC-IT-REC-392, TC-IT-REC-415, TC-IT-REC-416, TC-IT-REC-417, TC-IT-REC-418, TC-IT-REC-419, TC-IT-REC-420, TC-IT-REC-421, TC-IT-REC-422, TC-IT-REC-423, TC-IT-REC-424, TC-IT-REC-425, TC-IT-REC-426, TC-IT-REC-427, TC-IT-REC-428, TC-IT-REC-429, TC-IT-REC-430, TC-IT-REC-440, TC-IT-REC-453, TC-IT-REC-454, TC-IT-REC-455, TC-IT-REC-466, TC-IT-REC-492, TC-IT-REC-495, TC-IT-REC-496, TC-IT-REC-497, TC-IT-REC-498, TC-IT-REC-499, TC-IT-REC-500, TC-IT-REC-501, TC-IT-REC-502, TC-IT-REC-503 |
+| IP-REC-01, IP-REC-03 | TC-IT-REC-321 |
+| IP-REC-03, IP-REC-05 | TC-IT-REC-334, TC-IT-REC-494 |
+| IP-REC-02, IP-REC-05 | TC-IT-REC-448, TC-IT-REC-493 |
+| IP-REC-06 | TC-IT-REC-096, TC-IT-REC-097, TC-IT-REC-537, TC-IT-REC-538, TC-IT-REC-539, TC-IT-REC-540, TC-IT-REC-541, TC-IT-REC-542, TC-IT-REC-543, TC-IT-REC-544, TC-IT-REC-545, TC-IT-REC-546, TC-IT-REC-547, TC-IT-REC-548, TC-IT-REC-549, TC-IT-REC-550, TC-IT-REC-551, TC-IT-REC-552, TC-IT-REC-553, TC-IT-REC-557, TC-IT-REC-560, TC-IT-REC-579, TC-IT-REC-593, TC-IT-REC-621, TC-IT-REC-622, TC-IT-REC-623, TC-IT-REC-624, TC-IT-REC-625, TC-IT-REC-626, TC-IT-REC-627, TC-IT-REC-628, TC-IT-REC-629, TC-IT-REC-630, TC-IT-REC-631, TC-IT-REC-632, TC-IT-REC-633, TC-IT-REC-634, TC-IT-REC-635, TC-IT-REC-636, TC-IT-REC-637, TC-IT-REC-646, TC-IT-REC-657, TC-IT-REC-765 |
+| IP-REC-01, IP-REC-07 | TC-IT-REC-659, TC-IT-REC-671, TC-IT-REC-672 |
+| IP-REC-07 | TC-IT-REC-680, TC-IT-REC-694, TC-IT-REC-699, TC-IT-REC-725, TC-IT-REC-731, TC-IT-REC-751, TC-IT-REC-752, TC-IT-REC-753, TC-IT-REC-754, TC-IT-REC-755, TC-IT-REC-756, TC-IT-REC-760, TC-IT-REC-762 |
+| IP-REC-02, IP-REC-03, IP-REC-07 | TC-IT-REC-696 |
+| IP-REC-01, IP-REC-02 | TC-IT-REC-146 |
+| IP-REC-01, IP-REC-05 | TC-IT-REC-147 |
+| IP-REC-01, IP-REC-02, IP-REC-03 | TC-IT-REC-149, TC-IT-REC-150 |
+| IP-REC-02, IP-REC-06 | TC-IT-REC-655, TC-IT-REC-656 |
+| IP-REC-02, IP-REC-07 | TC-IT-REC-695, TC-IT-REC-757, TC-IT-REC-758, TC-IT-REC-759 |
+| IP-REC-03, IP-REC-07, IP-REC-08 | TC-IT-REC-761, TC-IT-REC-763, TC-IT-REC-764 |
+| IP-REC-05, IP-REC-08 | TC-IT-REC-407, TC-IT-REC-489 |
+| IP-REC-02, IP-REC-05, IP-REC-08 | TC-IT-REC-482 |
+| IP-REC-04, IP-REC-06 | TC-IT-REC-274 |
+| IP-REC-03, IP-REC-07 | TC-IT-REC-698 |
+
+## BUD
+
+| Mã IP | Thành phần phối hợp | Dữ liệu gửi | Dữ liệu nhận / kết quả | Rủi ro và nội dung kiểm tra |
+|---|---|---|---|---|
+| IP-BUD-01 | BudgetController / FormRequest → BudgetService → Budget / DB | name,limit,start/end,threshold,status,user_id | Budget hoặc 422/409/204 | Validation, CRUD, trường cấm, lịch sử |
+| IP-BUD-02 | BudgetService → FinancialLockService → PostgreSQL | user_id, budget_id, kỳ, status | commit/rollback hoặc 409 | Chống chồng kỳ, đồng thời |
+| IP-BUD-03 | BudgetSummaryService → ActualTransactionReportService → Transaction / Account | user_id, UTC range, COMPLETED EXPENSE | spent_amount, remaining, usage, warning | Biên ngày, future, transfer, confirm, sửa/hủy |
+| IP-BUD-04 | BudgetSummaryService → BudgetGoalAllocationSnapshotService → GoalAllocationService / DB | Budget, goal target/deadline/saved, ngày tham chiếu | allocation, historical flag, effective/daily/warnings | Phân bổ, làm tròn, snapshot |
+| IP-BUD-05 | BudgetService → BudgetGoalAllocationSnapshotService → DB | user_id, kỳ sửa, snapshot, finalized_at | snapshot cập nhật/chốt lại | Bảo toàn lịch sử và kỳ sửa |
+| IP-BUD-06 | Sanctum / IndexBudgetRequest → BudgetController → DB / Resource | token, budget_id, filter, sort,page | list/detail/summary hoặc 401/404/422 | Đúng chủ, phân trang |
+| IP-BUD-07 | Budget mutation ↔ Transaction / Account / SavingGoal (đối chiếu liên API) | budget dates, transaction rows, balance,saved_amount | dữ liệu tài chính không đổi | Không làm mất giao dịch hoặc thay đổi số dư |
+
+### Ánh xạ TC → IP
+
+| Mã IP (nhóm) | Mã TC |
+|---|---|
+| IP-BUD-01 | TC-IT-BUD-001, TC-IT-BUD-002, TC-IT-BUD-003, TC-IT-BUD-004, TC-IT-BUD-005, TC-IT-BUD-006, TC-IT-BUD-007, TC-IT-BUD-008, TC-IT-BUD-009, TC-IT-BUD-010, TC-IT-BUD-011, TC-IT-BUD-012, TC-IT-BUD-013, TC-IT-BUD-014, TC-IT-BUD-015, TC-IT-BUD-016, TC-IT-BUD-017, TC-IT-BUD-018, TC-IT-BUD-019, TC-IT-BUD-020, TC-IT-BUD-021, TC-IT-BUD-022, TC-IT-BUD-023, TC-IT-BUD-024, TC-IT-BUD-025, TC-IT-BUD-026, TC-IT-BUD-035, TC-IT-BUD-039, TC-IT-BUD-040, TC-IT-BUD-041, TC-IT-BUD-042, TC-IT-BUD-044, TC-IT-BUD-045, TC-IT-BUD-046, TC-IT-BUD-047, TC-IT-BUD-049, TC-IT-BUD-050, TC-IT-BUD-051, TC-IT-BUD-052, TC-IT-BUD-053, TC-IT-BUD-054 |
+| IP-BUD-01, IP-BUD-02 | TC-IT-BUD-027, TC-IT-BUD-028, TC-IT-BUD-029, TC-IT-BUD-030, TC-IT-BUD-031, TC-IT-BUD-032, TC-IT-BUD-033, TC-IT-BUD-034, TC-IT-BUD-043 |
+| IP-BUD-01, IP-BUD-03 | TC-IT-BUD-036, TC-IT-BUD-037, TC-IT-BUD-038 |
+| IP-BUD-01, IP-BUD-03, IP-BUD-07 | TC-IT-BUD-048 |
+| IP-BUD-01, IP-BUD-06 | TC-IT-BUD-055, TC-IT-BUD-056, TC-IT-BUD-057, TC-IT-BUD-058, TC-IT-BUD-059, TC-IT-BUD-060, TC-IT-BUD-061 |
+| IP-BUD-03 | TC-IT-BUD-062, TC-IT-BUD-063, TC-IT-BUD-064, TC-IT-BUD-065, TC-IT-BUD-067, TC-IT-BUD-068, TC-IT-BUD-069, TC-IT-BUD-070, TC-IT-BUD-071, TC-IT-BUD-072, TC-IT-BUD-073, TC-IT-BUD-074, TC-IT-BUD-075, TC-IT-BUD-106 |
+| IP-BUD-03, IP-BUD-04 | TC-IT-BUD-066, TC-IT-BUD-091 |
+| IP-BUD-04 | TC-IT-BUD-076, TC-IT-BUD-077, TC-IT-BUD-078, TC-IT-BUD-079, TC-IT-BUD-080, TC-IT-BUD-081, TC-IT-BUD-082, TC-IT-BUD-083, TC-IT-BUD-084, TC-IT-BUD-085, TC-IT-BUD-092 |
+| IP-BUD-04, IP-BUD-05 | TC-IT-BUD-086, TC-IT-BUD-087, TC-IT-BUD-088, TC-IT-BUD-089, TC-IT-BUD-090 |
+| IP-BUD-06 | TC-IT-BUD-093, TC-IT-BUD-094, TC-IT-BUD-095, TC-IT-BUD-096, TC-IT-BUD-097, TC-IT-BUD-098, TC-IT-BUD-099, TC-IT-BUD-100, TC-IT-BUD-101, TC-IT-BUD-102, TC-IT-BUD-103, TC-IT-BUD-104, TC-IT-BUD-105 |
+| IP-BUD-02 | TC-IT-BUD-107, TC-IT-BUD-108 |
+| IP-BUD-01, IP-BUD-04, IP-BUD-05 | TC-IT-BUD-109, TC-IT-BUD-110, TC-IT-BUD-111 |
+| IP-BUD-01, IP-BUD-07 | TC-IT-BUD-112 |
+
+## Quy tắc duy trì
+
+TC-IT mới phải xác định IP liên quan, input/output tại biên và expected về giao tiếp, nhất quán hoặc lỗi. Không bắt buộc một TC kiểm tra mọi khía cạnh. UT không bắt buộc IP. Không đổi mã TC, expected hoặc kết quả thực thi khi bổ sung ánh xạ. SAV/RPT/AI bổ sung khi thiết kế tương ứng. Các ánh xạ nhiều IP cần xác nhận khi audit assertion; không coi số IP có TC là tỷ lệ coverage thực thi.
