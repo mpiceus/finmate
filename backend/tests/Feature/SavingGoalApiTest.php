@@ -615,6 +615,52 @@ class SavingGoalApiTest extends TestCase
         }
     }
 
+
+    public function test_tc_it_sav_040_041_closed_goals_reject_updates(): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'2000.00');
+        $category=$this->category($user);
+        foreach (['COMPLETED','CANCELLED'] as $status) {
+            $goal=$this->createGoal($token,['name'=>$status]);
+            $this->contribute($token,$goal,$account,'1000.00')->assertCreated();
+            $this->app['auth']->forgetGuards();
+            if ($status==='COMPLETED') {
+                $this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/completion",['expenses'=>[
+                    ['account_id'=>$account->account_id,'category_id'=>$category->category_id,'amount'=>'700.00']
+                ]])->assertCreated();
+            } else {
+                $this->withToken($token)->deleteJson("/api/v1/saving-goals/{$goal}")->assertNoContent();
+            }
+            $this->app['auth']->forgetGuards();
+            $response=$this->withToken($token)->patchJson("/api/v1/saving-goals/{$goal}",['target_amount'=>'1200.00']);
+            $this->assertContains($response->status(),[409,422],$status);
+            $this->assertDatabaseHas('saving_goals',['goal_id'=>$goal,'status'=>$status,'target_amount'=>'1000.00']);
+        }
+    }
+
+    public function test_tc_it_sav_036_completed_goal_cannot_be_cancelled(): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'1500.00');
+        $category=$this->category($user);
+        $goal=$this->createGoal($token);
+        $this->contribute($token,$goal,$account,'1000.00')->assertCreated();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/completion",['expenses'=>[
+            ['account_id'=>$account->account_id,'category_id'=>$category->category_id,'amount'=>'700.00']
+        ]])->assertCreated();
+        $count=GoalContribution::query()->where('goal_id',$goal)->count();
+        $this->app['auth']->forgetGuards();
+        $response=$this->withToken($token)->deleteJson("/api/v1/saving-goals/{$goal}");
+        $this->assertContains($response->status(),[409,422]);
+        $this->assertDatabaseHas('saving_goals',['goal_id'=>$goal,'status'=>'COMPLETED']);
+        $this->assertSame($count,GoalContribution::query()->where('goal_id',$goal)->count());
+        $this->assertSame(1,Transaction::query()->where('saving_goal_id',$goal)->count());
+    }
+
     private function goalPayload(array $overrides = []): array
     {
         return array_merge(['name' => 'Laptop', 'target_amount' => '1000.00', 'start_date' => '2026-01-01', 'deadline' => '2027-01-01'], $overrides);
