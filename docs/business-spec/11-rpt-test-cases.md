@@ -81,132 +81,132 @@ Bước UT: cố định clock, gọi period với filters (ngày ISO đầy đ�
 | TC-IT-RPT-060 | cash-flow | Kỳ 02–08/11; group_by=day; không giao dịch | 7 điểm 0 | COND-RPT-020 | FR-RPT-05, BR-RPT-13, BR-RPT-14 | P2 | Phân vùng tương đương / biên |
 | TC-IT-RPT-061 | cash-flow | Kỳ 01–30/10; group_by=day; không giao dịch | 30 điểm 0 | COND-RPT-021 | FR-RPT-05, BR-RPT-13, BR-RPT-14 | P2 | Phân vùng tương đương / biên |
 
-## Nghi vấn (chưa xác nhận defect)
+## Phát hiện khi thiết kế và kết quả xác minh
 
-- IT-001/002: ShowReportRequest chỉ kiểm tra khoảng khi đủ hai ngày; mặc định có thể bỏ qua giới hạn hoặc thứ tự.
-- IT-003: ActualTransactionReportService::totals ép SUM numeric(15,2), nguy cơ overflow.
-- IT-004: futureDatedCount dùng >= now trong khi query thực tế dùng <= now.
-- IT-005: ReportService overview đếm planning_warnings, có thể bỏ warning_status ngưỡng chi.
+- DEF-RPT-001 (đã xác nhận), IT-001/002: ShowReportRequest chỉ kiểm tra khoảng khi đủ hai ngày; mặc định có thể bỏ qua giới hạn hoặc thứ tự.
+- DEF-RPT-002 (đã xác nhận), IT-003: ActualTransactionReportService::totals ép SUM numeric(15,2), nguy cơ overflow.
+- DEF-RPT-003 (đã xác nhận), IT-004: futureDatedCount dùng >= now trong khi query thực tế dùng <= now.
+- DEF-RPT-004 (đã xác nhận), IT-005: ReportService overview đếm planning_warnings, có thể bỏ warning_status ngưỡng chi.
 - ST: reports_repository.dart cố định EXPENSE, cần kiểm tra FR-RPT-06 thống kê thu nhập trên UI.
 
 ## RTM RPT (thiết kế, không phải thực thi)
 
-| Điều kiện | TC liên quan | Trạng thái thiết kế | Ghi chú |
-|---|---|---|---|
-| COND-RPT-001 | TC-IT-RPT-006 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-002 | TC-IT-RPT-006 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-003 | TC-IT-RPT-006 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-004 | TC-IT-RPT-007 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-005 | TC-IT-RPT-008 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-006 | TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-007 | TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-008 | TC-IT-RPT-010 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-009 | TC-IT-RPT-010 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-010 | TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-011 | TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-012 | TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-013 | TC-IT-RPT-011 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-014 | TC-IT-RPT-011 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-015 | TC-IT-RPT-009, TC-IT-RPT-059 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-016 | TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-017 | TC-IT-RPT-012 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-018 | TC-IT-RPT-013 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-019 | TC-IT-RPT-025 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-020 | TC-IT-RPT-060 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-021 | TC-IT-RPT-061 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-022 | TC-IT-RPT-023 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-023 | TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-024 | TC-IT-RPT-025 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-025 | TC-IT-RPT-017 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-026 | TC-IT-RPT-018 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-027 | TC-IT-RPT-015 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-028 | TC-IT-RPT-016 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-029 | TC-IT-RPT-015 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-030 | TC-IT-RPT-019 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-031 | TC-IT-RPT-020 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-032 | TC-IT-RPT-021 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-033 | TC-IT-RPT-015 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-034 | TC-IT-RPT-022 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-035 | — | Chưa bao phủ | Frontend: lựa chọn kỳ lịch; cần test tháng 28/30/31 ngày và tuần thứ Hai–Chủ nhật; NC-02 |
-| COND-RPT-036 | — | Chưa bao phủ | Frontend: lựa chọn kỳ lịch; cần test tháng 28/30/31 ngày và tuần thứ Hai–Chủ nhật; NC-02 |
-| COND-RPT-037 | TC-IT-RPT-038 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-038 | — | Chưa bao phủ | Frontend: lựa chọn kỳ lịch; cần test tháng 28/30/31 ngày và tuần thứ Hai–Chủ nhật; NC-02 |
-| COND-RPT-039 | — | Chưa bao phủ | Frontend: lựa chọn kỳ lịch; cần test tháng 28/30/31 ngày và tuần thứ Hai–Chủ nhật; NC-02 |
-| COND-RPT-040 | TC-IT-RPT-024 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-041 | TC-IT-RPT-022 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-042 | TC-IT-RPT-022 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-043 | TC-IT-RPT-037 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-044 | TC-IT-RPT-037 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-045 | TC-IT-RPT-026 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
-| COND-RPT-046 | TC-IT-RPT-025 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-047 | TC-IT-RPT-023 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-048 | TC-IT-RPT-024 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-049 | TC-IT-RPT-030 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-050 | TC-IT-RPT-029 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
-| COND-RPT-051 | TC-IT-RPT-021 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-052 | TC-IT-RPT-015 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-053 | TC-IT-RPT-033 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-054 | TC-IT-RPT-031 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
-| COND-RPT-055 | TC-IT-RPT-032 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
-| COND-RPT-056 | TC-IT-RPT-034 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
-| COND-RPT-057 | TC-IT-RPT-035 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
-| COND-RPT-058 | TC-IT-RPT-036 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
-| COND-RPT-059 | TC-IT-RPT-042 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-060 | TC-IT-RPT-043 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-061 | TC-IT-RPT-045 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-062 | TC-IT-RPT-045 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-063 | TC-IT-RPT-046 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-064 | — | Chưa bao phủ | ST: đối chiếu biểu đồ tiến độ với tỷ lệ; NC-02 |
-| COND-RPT-065 | TC-IT-RPT-046 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-066 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 |
-| COND-RPT-067 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 |
-| COND-RPT-068 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 |
-| COND-RPT-069 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 |
-| COND-RPT-070 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 |
-| COND-RPT-071 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 |
-| COND-RPT-072 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 |
-| COND-RPT-073 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 |
-| COND-RPT-074 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 |
-| COND-RPT-075 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 |
-| COND-RPT-076 | TC-IT-RPT-039 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-077 | TC-IT-RPT-039 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-078 | TC-IT-RPT-039 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-079 | TC-IT-RPT-039 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-080 | TC-IT-RPT-039 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-081 | TC-IT-RPT-050 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-082 | TC-IT-RPT-050 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-083 | TC-IT-RPT-050 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-084 | TC-IT-RPT-047 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-085 | TC-IT-RPT-047 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-086 | TC-IT-RPT-047 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-087 | TC-IT-RPT-047 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-088 | TC-IT-RPT-005 | Một phần | Kiểm tra cảnh báo ngưỡng; chưa kiểm tra UI và các loại cảnh báo ngân sách khác |
-| COND-RPT-089 | TC-IT-RPT-052 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-090 | TC-IT-RPT-053 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-091 | TC-IT-RPT-054 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-092 | TC-IT-RPT-055 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-093 | TC-IT-RPT-056 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
-| COND-RPT-094 | TC-IT-RPT-057 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
-| COND-RPT-095 | TC-IT-RPT-058 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
-| COND-RPT-96 | TC-IT-RPT-016 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-97 | TC-IT-RPT-020 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-98 | TC-IT-RPT-014 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-99 | TC-IT-RPT-004, TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-100 | TC-IT-RPT-040 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-101 | TC-IT-RPT-041 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-102 | TC-IT-RPT-044 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-103 | TC-IT-RPT-051 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-104 | TC-IT-RPT-051 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-105 | TC-IT-RPT-048 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-106 | — | Chưa bao phủ | Frontend: tái sử dụng reports_test.dart kiểm tra phản hồi cũ; NC-02 |
-| COND-RPT-107 | TC-IT-RPT-027, TC-IT-RPT-028 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-108 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 |
-| COND-RPT-109 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 |
-| COND-RPT-110 | TC-IT-RPT-005 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
-| COND-RPT-111 | TC-IT-RPT-002 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
-| COND-RPT-112 | TC-IT-RPT-001 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
-| COND-RPT-113 | TC-IT-RPT-003 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện; NOT RUN |
-| COND-RPT-114 | TC-IT-RPT-049 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng |
+| Điều kiện | TC liên quan | Trạng thái thiết kế | Ghi chú | Kết quả TC (không phải coverage) |
+|---|---|---|---|---|
+| COND-RPT-001 | TC-IT-RPT-006 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-006: PASS |
+| COND-RPT-002 | TC-IT-RPT-006 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-006: PASS |
+| COND-RPT-003 | TC-IT-RPT-006 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-006: PASS |
+| COND-RPT-004 | TC-IT-RPT-007 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-007: NOT RUN |
+| COND-RPT-005 | TC-IT-RPT-008 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-008: PASS |
+| COND-RPT-006 | TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-009: NOT RUN |
+| COND-RPT-007 | TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-009: NOT RUN |
+| COND-RPT-008 | TC-IT-RPT-010 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-010: PASS |
+| COND-RPT-009 | TC-IT-RPT-010 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-010: PASS |
+| COND-RPT-010 | TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-009: NOT RUN |
+| COND-RPT-011 | TC-UT-RPT-003, TC-UT-RPT-004, TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-UT-RPT-003: PASS; TC-UT-RPT-004: PASS; TC-IT-RPT-009: NOT RUN |
+| COND-RPT-012 | TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-009: NOT RUN |
+| COND-RPT-013 | TC-IT-RPT-011 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-011: NOT RUN |
+| COND-RPT-014 | TC-IT-RPT-011 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-011: NOT RUN |
+| COND-RPT-015 | TC-IT-RPT-009, TC-IT-RPT-059 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-009: NOT RUN; TC-IT-RPT-059: PASS |
+| COND-RPT-016 | TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-009: NOT RUN |
+| COND-RPT-017 | TC-IT-RPT-012 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-012: PASS |
+| COND-RPT-018 | TC-IT-RPT-013 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-013: NOT RUN |
+| COND-RPT-019 | TC-IT-RPT-025 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-025: NOT RUN |
+| COND-RPT-020 | TC-IT-RPT-060 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-060: NOT RUN |
+| COND-RPT-021 | TC-IT-RPT-061 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-061: NOT RUN |
+| COND-RPT-022 | TC-IT-RPT-023 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-023: NOT RUN |
+| COND-RPT-023 | TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-009: NOT RUN |
+| COND-RPT-024 | TC-IT-RPT-025 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-025: NOT RUN |
+| COND-RPT-025 | TC-IT-RPT-017 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-017: NOT RUN |
+| COND-RPT-026 | TC-IT-RPT-018 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-018: NOT RUN |
+| COND-RPT-027 | TC-IT-RPT-015 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-015: PASS |
+| COND-RPT-028 | TC-IT-RPT-016 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-016: NOT RUN |
+| COND-RPT-029 | TC-IT-RPT-015 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-015: PASS |
+| COND-RPT-030 | TC-IT-RPT-019 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-019: PASS |
+| COND-RPT-031 | TC-IT-RPT-020 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-020: NOT RUN |
+| COND-RPT-032 | TC-IT-RPT-021 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-021: PASS |
+| COND-RPT-033 | TC-IT-RPT-015 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-015: PASS |
+| COND-RPT-034 | TC-IT-RPT-022 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-022: PASS |
+| COND-RPT-035 | — | Chưa bao phủ | Frontend: lựa chọn kỳ lịch; cần test tháng 28/30/31 ngày và tuần thứ Hai–Chủ nhật; NC-02 | Chưa có TC |
+| COND-RPT-036 | — | Chưa bao phủ | Frontend: lựa chọn kỳ lịch; cần test tháng 28/30/31 ngày và tuần thứ Hai–Chủ nhật; NC-02 | Chưa có TC |
+| COND-RPT-037 | TC-IT-RPT-038 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-038: NOT RUN |
+| COND-RPT-038 | — | Chưa bao phủ | Frontend: lựa chọn kỳ lịch; cần test tháng 28/30/31 ngày và tuần thứ Hai–Chủ nhật; NC-02 | Chưa có TC |
+| COND-RPT-039 | — | Chưa bao phủ | Frontend: lựa chọn kỳ lịch; cần test tháng 28/30/31 ngày và tuần thứ Hai–Chủ nhật; NC-02 | Chưa có TC |
+| COND-RPT-040 | TC-IT-RPT-024 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-024: NOT RUN |
+| COND-RPT-041 | TC-UT-RPT-002, TC-IT-RPT-022 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-UT-RPT-002: PASS; TC-IT-RPT-022: PASS |
+| COND-RPT-042 | TC-UT-RPT-002, TC-IT-RPT-022 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-UT-RPT-002: PASS; TC-IT-RPT-022: PASS |
+| COND-RPT-043 | TC-UT-RPT-001, TC-UT-RPT-006, TC-IT-RPT-037 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-UT-RPT-001: PASS; TC-UT-RPT-006: PASS; TC-IT-RPT-037: NOT RUN |
+| COND-RPT-044 | TC-UT-RPT-001, TC-UT-RPT-005, TC-IT-RPT-037 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-UT-RPT-001: PASS; TC-UT-RPT-005: PASS; TC-IT-RPT-037: NOT RUN |
+| COND-RPT-045 | TC-IT-RPT-026 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện | TC-IT-RPT-026: PASS |
+| COND-RPT-046 | TC-IT-RPT-025 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-025: NOT RUN |
+| COND-RPT-047 | TC-IT-RPT-023 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-023: NOT RUN |
+| COND-RPT-048 | TC-IT-RPT-024 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-024: NOT RUN |
+| COND-RPT-049 | TC-IT-RPT-030 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-030: NOT RUN |
+| COND-RPT-050 | TC-IT-RPT-029 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện | TC-IT-RPT-029: PASS |
+| COND-RPT-051 | TC-IT-RPT-021 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-021: PASS |
+| COND-RPT-052 | TC-IT-RPT-015 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-015: PASS |
+| COND-RPT-053 | TC-IT-RPT-033 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-033: NOT RUN |
+| COND-RPT-054 | TC-IT-RPT-031 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện | TC-IT-RPT-031: NOT RUN |
+| COND-RPT-055 | TC-IT-RPT-032 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện | TC-IT-RPT-032: NOT RUN |
+| COND-RPT-056 | TC-IT-RPT-034 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện | TC-IT-RPT-034: NOT RUN |
+| COND-RPT-057 | TC-IT-RPT-035 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện | TC-IT-RPT-035: NOT RUN |
+| COND-RPT-058 | TC-IT-RPT-036 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện | TC-IT-RPT-036: PASS |
+| COND-RPT-059 | TC-IT-RPT-042 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-042: NOT RUN |
+| COND-RPT-060 | TC-IT-RPT-043 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-043: NOT RUN |
+| COND-RPT-061 | TC-IT-RPT-045 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-045: NOT RUN |
+| COND-RPT-062 | TC-IT-RPT-045 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-045: NOT RUN |
+| COND-RPT-063 | TC-IT-RPT-046 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-046: NOT RUN |
+| COND-RPT-064 | — | Chưa bao phủ | ST: đối chiếu biểu đồ tiến độ với tỷ lệ; NC-02 | Chưa có TC |
+| COND-RPT-065 | TC-IT-RPT-046 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-046: NOT RUN |
+| COND-RPT-066 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 | Chưa có TC |
+| COND-RPT-067 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 | Chưa có TC |
+| COND-RPT-068 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 | Chưa có TC |
+| COND-RPT-069 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 | Chưa có TC |
+| COND-RPT-070 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 | Chưa có TC |
+| COND-RPT-071 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 | Chưa có TC |
+| COND-RPT-072 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 | Chưa có TC |
+| COND-RPT-073 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 | Chưa có TC |
+| COND-RPT-074 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 | Chưa có TC |
+| COND-RPT-075 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 | Chưa có TC |
+| COND-RPT-076 | TC-IT-RPT-039 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-039: PASS |
+| COND-RPT-077 | TC-IT-RPT-039 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-039: PASS |
+| COND-RPT-078 | TC-IT-RPT-039 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-039: PASS |
+| COND-RPT-079 | TC-IT-RPT-039 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-039: PASS |
+| COND-RPT-080 | TC-IT-RPT-039 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-039: PASS |
+| COND-RPT-081 | TC-IT-RPT-050 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-050: PASS |
+| COND-RPT-082 | TC-IT-RPT-050 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-050: PASS |
+| COND-RPT-083 | TC-IT-RPT-050 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-050: PASS |
+| COND-RPT-084 | TC-IT-RPT-047 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-047: PASS |
+| COND-RPT-085 | TC-IT-RPT-047 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-047: PASS |
+| COND-RPT-086 | TC-IT-RPT-047 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-047: PASS |
+| COND-RPT-087 | TC-IT-RPT-047 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-047: PASS |
+| COND-RPT-088 | TC-IT-RPT-005 | Một phần | Kiểm tra cảnh báo ngưỡng; chưa kiểm tra UI và các loại cảnh báo ngân sách khác | TC-IT-RPT-005: FAIL |
+| COND-RPT-089 | TC-IT-RPT-052 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-052: PASS |
+| COND-RPT-090 | TC-IT-RPT-053 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-053: PASS |
+| COND-RPT-091 | TC-IT-RPT-054 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-054: PASS |
+| COND-RPT-092 | TC-IT-RPT-055 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-055: PASS |
+| COND-RPT-093 | TC-IT-RPT-056 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện | TC-IT-RPT-056: PASS |
+| COND-RPT-094 | TC-IT-RPT-057 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện | TC-IT-RPT-057: PASS |
+| COND-RPT-095 | TC-IT-RPT-058 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện | TC-IT-RPT-058: PASS |
+| COND-RPT-96 | TC-IT-RPT-016 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-016: NOT RUN |
+| COND-RPT-97 | TC-IT-RPT-020 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-020: NOT RUN |
+| COND-RPT-98 | TC-IT-RPT-014 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-014: PASS |
+| COND-RPT-99 | TC-IT-RPT-004, TC-IT-RPT-009 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-004: FAIL; TC-IT-RPT-009: NOT RUN |
+| COND-RPT-100 | TC-IT-RPT-040 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-040: PASS |
+| COND-RPT-101 | TC-IT-RPT-041 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-041: NOT RUN |
+| COND-RPT-102 | TC-IT-RPT-044 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-044: NOT RUN |
+| COND-RPT-103 | TC-IT-RPT-051 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-051: NOT RUN |
+| COND-RPT-104 | TC-IT-RPT-051 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-051: NOT RUN |
+| COND-RPT-105 | TC-IT-RPT-048 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-048: NOT RUN |
+| COND-RPT-106 | — | Chưa bao phủ | Frontend: tái sử dụng reports_test.dart kiểm tra phản hồi cũ; NC-02 | Chưa có TC |
+| COND-RPT-107 | TC-IT-RPT-027, TC-IT-RPT-028 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-027: NOT RUN; TC-IT-RPT-028: NOT RUN |
+| COND-RPT-108 | — | Chưa bao phủ | Frontend: danh sách giao dịch gần đây và phân trang; NC-02 | Chưa có TC |
+| COND-RPT-109 | — | Chưa bao phủ | Frontend: danh sách kỳ định kỳ, giới hạn và dự báo/phân trang; NC-02 | Chưa có TC |
+| COND-RPT-110 | TC-IT-RPT-005 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-005: FAIL |
+| COND-RPT-111 | TC-IT-RPT-002 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện | TC-IT-RPT-002: FAIL |
+| COND-RPT-112 | TC-IT-RPT-001 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện | TC-IT-RPT-001: FAIL |
+| COND-RPT-113 | TC-IT-RPT-003 | Đầy đủ (thiết kế) | Expected trực tiếp kiểm tra điều kiện | TC-IT-RPT-003: FAIL |
+| COND-RPT-114 | TC-IT-RPT-049 | Một phần | Có thiết kế backend; cần xác minh assertion chi tiết và phần UI nếu áp dụng | TC-IT-RPT-049: PASS |
 
 FR-RPT-07 chưa triển khai (NC-03). DC-RPT-04 dùng enum chữ hoa theo cột ràng buộc; cột expected chữ thường cần xác nhận. Không sửa đặc tả.
 
@@ -307,3 +307,8 @@ Run [#11](https://github.com/mpiceus/finmate/actions/runs/51519212615), build 02
 | TC-IT-RPT-005 | DEF-RPT-004 |
 
 Trạng thái chi tiết: [11-rpt-test-cases.md](11-rpt-test-cases.md#lựa-chọn-thực-thi-utit-core--risk-based--extended). Giữ nguyên coverage thiết kế 13 đầy đủ, 83 một phần, 18 chưa bao phủ; chưa tính coverage thực thi.
+
+
+### Audit mã RTM
+
+Đối chiếu hai chiều TC ↔ COND với 10a-test-conditions.md: 114 điều kiện nguồn, 114 dòng RTM, 67 mã TC có trạng thái. Bổ sung 8 ánh xạ thiếu (COND-RPT-011 → TC-UT-RPT-003; COND-RPT-011 → TC-UT-RPT-004; COND-RPT-041 → TC-UT-RPT-002; COND-RPT-042 → TC-UT-RPT-002; COND-RPT-043 → TC-UT-RPT-001; COND-RPT-043 → TC-UT-RPT-006; COND-RPT-044 → TC-UT-RPT-001; COND-RPT-044 → TC-UT-RPT-005); loại 0 ánh xạ không có trong thiết kế TC. Giữ nguyên mã điều kiện gốc (kể cả 96–99), không đổi expected. Cột kết quả TC không đại diện coverage thực thi; PASS theo assertion đã chạy. 
