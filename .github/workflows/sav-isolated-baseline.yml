@@ -58,6 +58,12 @@ jobs:
           git rev-parse HEAD > evidence-sav/commit.txt
           set -o pipefail
           vendor/bin/phpunit tests/Feature/SavingGoalApiTest.php --colors=never --log-junit evidence-sav/baseline.xml 2>&1 | tee evidence-sav/baseline.log
+      - name: Execute SAV concurrency
+        if: always()
+        run: |
+          mkdir -p evidence-sav
+          set -o pipefail
+          vendor/bin/phpunit tests/Feature/SavingGoalConcurrencyTest.php --colors=never --log-junit evidence-sav/concurrency.xml 2>&1 | tee evidence-sav/concurrency.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
