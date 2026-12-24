@@ -2,7 +2,7 @@
 
 [Chỉ mục](README.md) · [Test Cases](11-test-cases.md) · [RTM](12-traceability-matrix.md)
 
-Đáp ứng mục thiết kế IT: xác định thành phần phối hợp, dữ liệu trao đổi, giao tiếp, nhất quán và xử lý lỗi. Phạm vi backend API/service/PostgreSQL; client là bên gửi HTTP mô phỏng, không tuyên bố đã kiểm thử Flutter hoặc Google thật. Nguồn: [routes](../../backend/routes/api.php), [API contracts](../api-contracts.md), [API flow](../api-flow.md), Controller và service trên feature. Các liên kết tương đối trong tài liệu trỏ nhánh hiện tại; đối chiếu mã nguồn tại [feature](https://github.com/mpiceus/finmate/tree/feature/backend/app). Mũi tên biểu diễn giao tiếp hoặc luồng dữ liệu nghiệp vụ, không nhất thiết là lời gọi trực tiếp. IP là đối tượng thiết kế, không phải trạng thái thực thi. Ánh xạ dưới đây là phân loại hồi cứu theo fixture, thao tác và nội dung TC; chưa audit từng assertion, không suy diễn coverage đầy đủ. TC validation có thể dừng trước service/DB; kiểm tra không ghi dữ liệu là mục tiêu tại biên, không khẳng định service được gọi.
+Đáp ứng mục thiết kế IT: xác định thành phần phối hợp, dữ liệu trao đổi, giao tiếp, nhất quán và xử lý lỗi. Phạm vi backend API/service/PostgreSQL; client là bên gửi HTTP mô phỏng, không tuyên bố đã kiểm thử Flutter hoặc Google thật. Nguồn: [routes](https://github.com/mpiceus/finmate/blob/feature/backend/routes/api.php), [API contracts](../api-contracts.md), [API flow](../api-flow.md), Controller và service trên feature. Các liên kết tương đối trong tài liệu trỏ nhánh hiện tại; đối chiếu mã nguồn tại [feature](https://github.com/mpiceus/finmate/tree/feature/backend/app). Mũi tên biểu diễn giao tiếp hoặc luồng dữ liệu nghiệp vụ, không nhất thiết là lời gọi trực tiếp. IP là đối tượng thiết kế, không phải trạng thái thực thi. Ánh xạ dưới đây là phân loại hồi cứu theo fixture, thao tác và nội dung TC; chưa audit từng assertion, không suy diễn coverage đầy đủ. TC validation có thể dừng trước service/DB; kiểm tra không ghi dữ liệu là mục tiêu tại biên, không khẳng định service được gọi.
 
 ## AUT
 
@@ -29,7 +29,7 @@
 | Mã IP | Thành phần phối hợp | Dữ liệu gửi | Dữ liệu nhận / kết quả | Rủi ro và nội dung kiểm tra |
 |---|---|---|---|---|
 | IP-ACC-01 | UserProvisioningService → Account / DB | user_id | CASH mặc định | Không nhân bản khi login |
-| IP-ACC-02 | AccountController / FormRequest → AccountService → Account / DB | name,type,bank fields,initial_balance,status,user_id | Account hoặc 422/409 | Trùng tài khoản, trường cấm, trạng thái và lịch sử |
+| IP-ACC-02 | AccountController / FormRequest → AccountService → Account / DB | account_name,account_type,bank_name,bank_account_number,initial_balance,status,user_id | Account hoặc 422/409 | Trùng tài khoản, trường cấm, trạng thái và lịch sử |
 | IP-ACC-03 | AccountController → AccountBalanceService → Account / Transaction | account_id,user_id,initial_balance,amount,date,status,source/destination | current_balance, summary | Thu chi chuyển tiền, thời điểm, số lẻ |
 | IP-ACC-04 | AccountService ↔ Transaction / dữ liệu nguồn | account_id,status,initial_balance, lịch sử transaction | chấp nhận hoặc conflict; dữ liệu giữ nguyên | Không đổi initial sau lịch sử; inactive/reactivate và giao dịch |
 | IP-ACC-05 | Sanctum / IndexAccountRequest → AccountController → DB / Resource | token, account_id, filter, sort, page | Account/list/pagination hoặc 401/404/422 | Phân quyền, lọc, phân trang |
@@ -54,7 +54,7 @@
 | Mã IP | Thành phần phối hợp | Dữ liệu gửi | Dữ liệu nhận / kết quả | Rủi ro và nội dung kiểm tra |
 |---|---|---|---|---|
 | IP-CAT-01 | UserProvisioningService → Category / DB | user_id, bộ danh mục mặc định | danh mục theo chủ | Không nhân bản, giữ lịch sử |
-| IP-CAT-02 | CategoryController / FormRequest → CategoryService → Category / DB | name,type,need_type,icon,parent_id,status | Category hoặc 422/409 | Trường cấm, duy nhất, cây không chu trình |
+| IP-CAT-02 | CategoryController / FormRequest → CategoryService → Category / DB | category_name,category_type, parent_category_id, status và các trường tùy chọn theo FormRequest | Category hoặc 422/409 | Trường cấm, duy nhất, cây không chu trình |
 | IP-CAT-03 | CategoryController → CategoryAvailabilityService → CategoryResource | category_id, parent_category_id, status, tổ tiên | is_available_for_transactions, children | Tính khả dụng và cây đúng |
 | IP-CAT-04 | TransactionService → CategoryAvailabilityService / Category | category_id,type,user_id, trạng thái tổ tiên | cho phép hoặc từ chối transaction | Không giao dịch sai loại/chủ; lịch sử không đổi |
 | IP-CAT-05 | CategoryService → DB transaction / khóa user | user_id, category_id, parent_id, thao tác đồng thời | trạng thái/cây nhất quán | Không chu trình, không mất dữ liệu |
@@ -64,8 +64,8 @@
 
 | Mã IP (nhóm) | Mã TC |
 |---|---|
-| IP-CAT-01 | TC-IT-CAT-001, TC-IT-CAT-002, TC-IT-CAT-003 |
-| IP-CAT-02 | TC-IT-CAT-004, TC-IT-CAT-005, TC-IT-CAT-006, TC-IT-CAT-007, TC-IT-CAT-008, TC-IT-CAT-009, TC-IT-CAT-010, TC-IT-CAT-011, TC-IT-CAT-012, TC-IT-CAT-013, TC-IT-CAT-014, TC-IT-CAT-015, TC-IT-CAT-016, TC-IT-CAT-017, TC-IT-CAT-018, TC-IT-CAT-019, TC-IT-CAT-020, TC-IT-CAT-021, TC-IT-CAT-022, TC-IT-CAT-023, TC-IT-CAT-024, TC-IT-CAT-025, TC-IT-CAT-026, TC-IT-CAT-027, TC-IT-CAT-028, TC-IT-CAT-029, TC-IT-CAT-030, TC-IT-CAT-031, TC-IT-CAT-049, TC-IT-CAT-050, TC-IT-CAT-051, TC-IT-CAT-052, TC-IT-CAT-053, TC-IT-CAT-054, TC-IT-CAT-055, TC-IT-CAT-056, TC-IT-CAT-057, TC-IT-CAT-058, TC-IT-CAT-059, TC-IT-CAT-060, TC-IT-CAT-071, TC-IT-CAT-072, TC-IT-CAT-073, TC-IT-CAT-074, TC-IT-CAT-075, TC-IT-CAT-076, TC-IT-CAT-077, TC-IT-CAT-078, TC-IT-CAT-079, TC-IT-CAT-080, TC-IT-CAT-081, TC-IT-CAT-082, TC-IT-CAT-083, TC-IT-CAT-084, TC-IT-CAT-085, TC-IT-CAT-086, TC-IT-CAT-087, TC-IT-CAT-088, TC-IT-CAT-089, TC-IT-CAT-090, TC-IT-CAT-091, TC-IT-CAT-092 |
+| IP-CAT-01 | TC-IT-CAT-001, TC-IT-CAT-002 |
+| IP-CAT-02 | TC-IT-CAT-003, TC-IT-CAT-004, TC-IT-CAT-005, TC-IT-CAT-006, TC-IT-CAT-007, TC-IT-CAT-008, TC-IT-CAT-009, TC-IT-CAT-010, TC-IT-CAT-011, TC-IT-CAT-012, TC-IT-CAT-013, TC-IT-CAT-014, TC-IT-CAT-015, TC-IT-CAT-016, TC-IT-CAT-017, TC-IT-CAT-018, TC-IT-CAT-019, TC-IT-CAT-020, TC-IT-CAT-021, TC-IT-CAT-022, TC-IT-CAT-023, TC-IT-CAT-024, TC-IT-CAT-025, TC-IT-CAT-026, TC-IT-CAT-027, TC-IT-CAT-028, TC-IT-CAT-029, TC-IT-CAT-030, TC-IT-CAT-031, TC-IT-CAT-049, TC-IT-CAT-050, TC-IT-CAT-051, TC-IT-CAT-052, TC-IT-CAT-053, TC-IT-CAT-054, TC-IT-CAT-055, TC-IT-CAT-056, TC-IT-CAT-057, TC-IT-CAT-058, TC-IT-CAT-059, TC-IT-CAT-060, TC-IT-CAT-071, TC-IT-CAT-072, TC-IT-CAT-073, TC-IT-CAT-074, TC-IT-CAT-075, TC-IT-CAT-076, TC-IT-CAT-077, TC-IT-CAT-078, TC-IT-CAT-079, TC-IT-CAT-080, TC-IT-CAT-081, TC-IT-CAT-082, TC-IT-CAT-083, TC-IT-CAT-084, TC-IT-CAT-085, TC-IT-CAT-086, TC-IT-CAT-087, TC-IT-CAT-088, TC-IT-CAT-089, TC-IT-CAT-090, TC-IT-CAT-091, TC-IT-CAT-092 |
 | IP-CAT-02, IP-CAT-03 | TC-IT-CAT-032, TC-IT-CAT-033, TC-IT-CAT-034, TC-IT-CAT-035, TC-IT-CAT-036, TC-IT-CAT-037, TC-IT-CAT-038, TC-IT-CAT-039, TC-IT-CAT-040, TC-IT-CAT-041, TC-IT-CAT-042, TC-IT-CAT-043, TC-IT-CAT-044, TC-IT-CAT-045, TC-IT-CAT-046, TC-IT-CAT-047, TC-IT-CAT-048, TC-IT-CAT-061, TC-IT-CAT-062, TC-IT-CAT-063, TC-IT-CAT-064, TC-IT-CAT-065, TC-IT-CAT-066, TC-IT-CAT-095, TC-IT-CAT-096, TC-IT-CAT-097, TC-IT-CAT-098, TC-IT-CAT-099, TC-IT-CAT-100, TC-IT-CAT-101, TC-IT-CAT-102, TC-IT-CAT-103, TC-IT-CAT-104 |
 | IP-CAT-02, IP-CAT-05 | TC-IT-CAT-067, TC-IT-CAT-068, TC-IT-CAT-069 |
 | IP-CAT-02, IP-CAT-04, IP-CAT-05 | TC-IT-CAT-070 |
@@ -79,7 +79,7 @@
 
 | Mã IP | Thành phần phối hợp | Dữ liệu gửi | Dữ liệu nhận / kết quả | Rủi ro và nội dung kiểm tra |
 |---|---|---|---|---|
-| IP-TXN-01 | TransactionController / FormRequest → TransactionService → Transaction / DB | account_id,category_id,type,amount,date,note,location,image,destination_id | transaction hoặc 422/409 | Validation, CRUD, field cấm |
+| IP-TXN-01 | TransactionController / FormRequest → TransactionService → Transaction / DB | account_id,category_id,transaction_type,amount,transaction_date,destination_account_id và các trường tùy chọn theo FormRequest | transaction hoặc 422/409 | Validation, CRUD, field cấm |
 | IP-TXN-02 | TransactionService → AccountBalanceService / Account / CategoryAvailabilityService | user_id, nguồn/đích, category, type, amount, timeline | validation, balance/timeline hợp lệ hoặc conflict | Không âm, đúng chủ/loại, transfer hai nguồn |
 | IP-TXN-03 | TransactionService ↔ RecurringOccurrence / SavingGoal-linked transaction | transaction_id, occurrence_id, saving_goal_id,status | trạng thái giao dịch/kỳ hoặc conflict | Hủy confirm, bảo vệ giao dịch hoàn thành goal |
 | IP-TXN-04 | Sanctum / IndexTransactionRequest → TransactionController → DB / Resource | token, id, filters, dates, sort,page | transaction/list/pagination hoặc 401/404/422 | Không rò dữ liệu, lọc source/destination |
@@ -158,19 +158,22 @@
 | Mã IP (nhóm) | Mã TC |
 |---|---|
 | IP-BUD-01 | TC-IT-BUD-001, TC-IT-BUD-002, TC-IT-BUD-003, TC-IT-BUD-004, TC-IT-BUD-005, TC-IT-BUD-006, TC-IT-BUD-007, TC-IT-BUD-008, TC-IT-BUD-009, TC-IT-BUD-010, TC-IT-BUD-011, TC-IT-BUD-012, TC-IT-BUD-013, TC-IT-BUD-014, TC-IT-BUD-015, TC-IT-BUD-016, TC-IT-BUD-017, TC-IT-BUD-018, TC-IT-BUD-019, TC-IT-BUD-020, TC-IT-BUD-021, TC-IT-BUD-022, TC-IT-BUD-023, TC-IT-BUD-024, TC-IT-BUD-025, TC-IT-BUD-026, TC-IT-BUD-035, TC-IT-BUD-039, TC-IT-BUD-040, TC-IT-BUD-041, TC-IT-BUD-042, TC-IT-BUD-044, TC-IT-BUD-045, TC-IT-BUD-046, TC-IT-BUD-047, TC-IT-BUD-049, TC-IT-BUD-050, TC-IT-BUD-051, TC-IT-BUD-052, TC-IT-BUD-053, TC-IT-BUD-054 |
-| IP-BUD-01, IP-BUD-02 | TC-IT-BUD-027, TC-IT-BUD-028, TC-IT-BUD-029, TC-IT-BUD-030, TC-IT-BUD-031, TC-IT-BUD-032, TC-IT-BUD-033, TC-IT-BUD-034, TC-IT-BUD-043 |
+| IP-BUD-01, IP-BUD-02 | TC-IT-BUD-027, TC-IT-BUD-028, TC-IT-BUD-029, TC-IT-BUD-030, TC-IT-BUD-031, TC-IT-BUD-032, TC-IT-BUD-033, TC-IT-BUD-034, TC-IT-BUD-043, TC-IT-BUD-107, TC-IT-BUD-108 |
 | IP-BUD-01, IP-BUD-03 | TC-IT-BUD-036, TC-IT-BUD-037, TC-IT-BUD-038 |
 | IP-BUD-01, IP-BUD-03, IP-BUD-07 | TC-IT-BUD-048 |
 | IP-BUD-01, IP-BUD-06 | TC-IT-BUD-055, TC-IT-BUD-056, TC-IT-BUD-057, TC-IT-BUD-058, TC-IT-BUD-059, TC-IT-BUD-060, TC-IT-BUD-061 |
-| IP-BUD-03 | TC-IT-BUD-062, TC-IT-BUD-063, TC-IT-BUD-064, TC-IT-BUD-065, TC-IT-BUD-067, TC-IT-BUD-068, TC-IT-BUD-069, TC-IT-BUD-070, TC-IT-BUD-071, TC-IT-BUD-072, TC-IT-BUD-073, TC-IT-BUD-074, TC-IT-BUD-075, TC-IT-BUD-106 |
-| IP-BUD-03, IP-BUD-04 | TC-IT-BUD-066, TC-IT-BUD-091 |
+| IP-BUD-03 | TC-IT-BUD-062, TC-IT-BUD-063, TC-IT-BUD-064, TC-IT-BUD-065, TC-IT-BUD-066, TC-IT-BUD-067, TC-IT-BUD-068, TC-IT-BUD-069, TC-IT-BUD-070, TC-IT-BUD-071, TC-IT-BUD-072, TC-IT-BUD-073, TC-IT-BUD-074, TC-IT-BUD-075, TC-IT-BUD-106 |
+| IP-BUD-03, IP-BUD-04 | TC-IT-BUD-091 |
 | IP-BUD-04 | TC-IT-BUD-076, TC-IT-BUD-077, TC-IT-BUD-078, TC-IT-BUD-079, TC-IT-BUD-080, TC-IT-BUD-081, TC-IT-BUD-082, TC-IT-BUD-083, TC-IT-BUD-084, TC-IT-BUD-085, TC-IT-BUD-092 |
 | IP-BUD-04, IP-BUD-05 | TC-IT-BUD-086, TC-IT-BUD-087, TC-IT-BUD-088, TC-IT-BUD-089, TC-IT-BUD-090 |
 | IP-BUD-06 | TC-IT-BUD-093, TC-IT-BUD-094, TC-IT-BUD-095, TC-IT-BUD-096, TC-IT-BUD-097, TC-IT-BUD-098, TC-IT-BUD-099, TC-IT-BUD-100, TC-IT-BUD-101, TC-IT-BUD-102, TC-IT-BUD-103, TC-IT-BUD-104, TC-IT-BUD-105 |
-| IP-BUD-02 | TC-IT-BUD-107, TC-IT-BUD-108 |
 | IP-BUD-01, IP-BUD-04, IP-BUD-05 | TC-IT-BUD-109, TC-IT-BUD-110, TC-IT-BUD-111 |
 | IP-BUD-01, IP-BUD-07 | TC-IT-BUD-112 |
 
 ## Quy tắc duy trì
 
 TC-IT mới phải xác định IP liên quan, input/output tại biên và expected về giao tiếp, nhất quán hoặc lỗi. Không bắt buộc một TC kiểm tra mọi khía cạnh. UT không bắt buộc IP. Không đổi mã TC, expected hoặc kết quả thực thi khi bổ sung ánh xạ. SAV/RPT/AI bổ sung khi thiết kế tương ứng. Các ánh xạ nhiều IP cần xác nhận khi audit assertion; không coi số IP có TC là tỷ lệ coverage thực thi.
+
+## Rà soát ánh xạ — vòng 1
+
+Đối chiếu tự động toàn bộ 1.005 mã IT của sáu nhóm: không thiếu, không trùng, không có mã ngoài danh sách. Rà soát ngữ nghĩa có trọng điểm: CAT-003 là thao tác ngừng danh mục (IP-CAT-02), không phải provisioning; BUD-066 chỉ có oracle spent=0 (IP-BUD-03), không chứng minh phân bổ goal; BUD-107/108 kiểm tra cả thao tác ghi và khóa chống chồng kỳ (IP-BUD-01/02). REC-731 kiểm tra forecast và đối chiếu giao dịch thực tế; không coi đó là kiểm chứng toàn bộ TransactionService. Chuẩn hóa tên trường API và đường dẫn routes. Kết quả này là kiểm tra thiết kế và mẫu ngữ nghĩa, chưa phải audit toàn bộ assertion hoặc xác nhận coverage thực thi. Không thay đổi trạng thái TC.
