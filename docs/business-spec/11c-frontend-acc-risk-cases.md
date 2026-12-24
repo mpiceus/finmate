@@ -71,3 +71,49 @@ Fixture repository giả lập; mỗi ca độc lập. P2, EP/ST/WB, NOT RUN.
 | TC-IT-ACC-192 | FR-ACC-03, BR-ACC-10/11 | Lookup ALL hai trang, ACTIVE và INACTIVE | Map đủ ID, yêu cầu per_page 100; không suy diễn picker cho phép INACTIVE |
 IP-FE-ACC-05: AccountsScreen → AccountsController → Repository → AccountPage → AccountCard/empty/error; filter, page, danh sách, lỗi.
 IP-FE-ACC-06: accountLookupProvider → Repository → map ID/Account cho consumer liên module; chỉ kiểm tra lookup, chưa kiểm tra picker thực tế.
+
+## Kết quả thực thi 24/12/2026
+Build 09532dabf89dc2c59a7a4d2087b491ae46e4beae; [run 51589574058](https://github.com/mpiceus/finmate/actions/runs/51589574058). 66 tests: 62 PASS, 4 FAIL; baseline 26 PASS; bổ sung UT 3/5 PASS, IT 33/35 PASS. Kết quả dưới đây thay thế trạng thái NOT RUN lúc thiết kế.
+| TC | Kết quả | Liên kết |
+|---|---|---|
+| TC-UT-ACC-013 | FAIL | DEF-ACC-002 |
+| TC-UT-ACC-014 | FAIL | DEF-ACC-002 |
+| TC-UT-ACC-015 | PASS | — |
+| TC-UT-ACC-016 | PASS | — |
+| TC-UT-ACC-017 | PASS | — |
+| TC-IT-ACC-158 | FAIL | DEF-ACC-003 |
+| TC-IT-ACC-159 | PASS | — |
+| TC-IT-ACC-160 | PASS | — |
+| TC-IT-ACC-161 | PASS | — |
+| TC-IT-ACC-162 | PASS | — |
+| TC-IT-ACC-163 | PASS | — |
+| TC-IT-ACC-164 | PASS | — |
+| TC-IT-ACC-165 | PASS | — |
+| TC-IT-ACC-166 | PASS | — |
+| TC-IT-ACC-167 | PASS | — |
+| TC-IT-ACC-168 | PASS | — |
+| TC-IT-ACC-169 | PASS | — |
+| TC-IT-ACC-170 | PASS | — |
+| TC-IT-ACC-171 | PASS | — |
+| TC-IT-ACC-172 | PASS | — |
+| TC-IT-ACC-173 | PASS | — |
+| TC-IT-ACC-174 | PASS | — |
+| TC-IT-ACC-175 | PASS | — |
+| TC-IT-ACC-176 | PASS | — |
+| TC-IT-ACC-177 | PASS | — |
+| TC-IT-ACC-178 | PASS | — |
+| TC-IT-ACC-179 | PASS | — |
+| TC-IT-ACC-180 | PASS | — |
+| TC-IT-ACC-181 | PASS | — |
+| TC-IT-ACC-182 | PASS | — |
+| TC-IT-ACC-183 | PASS | — |
+| TC-IT-ACC-184 | PASS | — |
+| TC-IT-ACC-185 | PASS | — |
+| TC-IT-ACC-186 | FAIL | Q-ACC-FE-01 (oracle chưa chốt) |
+| TC-IT-ACC-187 | PASS | — |
+| TC-IT-ACC-188 | PASS | — |
+| TC-IT-ACC-189 | PASS | — |
+| TC-IT-ACC-190 | PASS | — |
+| TC-IT-ACC-191 | PASS | — |
+| TC-IT-ACC-192 | PASS | — |
+Không sửa sản phẩm; không xác nhận backend thực. RTM tập trung và mapping baseline còn cần rà soát.
