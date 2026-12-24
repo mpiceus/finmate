@@ -501,7 +501,7 @@ class SavingGoalApiTest extends TestCase
         Budget::query()->create(['user_id'=>$user->user_id,'name'=>'B','limit_amount'=>'1000.00','start_date'=>'2026-12-01','end_date'=>'2026-12-10','alert_threshold'=>80,'status'=>'ACTIVE']);
         $goal=$this->createGoal($token,['start_date'=>'2026-12-01','deadline'=>'2026-12-10','target_amount'=>'600.00']);
         $this->app['auth']->forgetGuards();
-        $this->withToken($token)->postJson('/api/v1/transactions',['account_id'=>$account->account_id,'category_id'=>$category->category_id,'transaction_type'=>'EXPENSE','amount'=>'500.00','transaction_date'=>'2026-12-01 10:00:00'])->assertCreated();
+        $this->withToken($token)->postJson('/api/v1/transactions',['account_id'=>$account->account_id,'category_id'=>$category->category_id,'transaction_type'=>'EXPENSE','amount'=>'500.00','transaction_date'=>'2026-12-01 03:00:00'])->assertCreated();
         $this->app['auth']->forgetGuards();
         $response=$this->withToken($token)->getJson("/api/v1/saving-goals/{$goal}/summary")->assertOk();
         fwrite(STDERR, "\nSAV043 diagnostic ".json_encode(['summary'=>$response->json('data'),'transactions'=>Transaction::query()->where('account_id',$account->account_id)->get(['transaction_date','status','amount','transaction_type'])->toArray(),'now'=>CarbonImmutable::now(config('finmate.business_timezone'))->toIso8601String()])."\n");
