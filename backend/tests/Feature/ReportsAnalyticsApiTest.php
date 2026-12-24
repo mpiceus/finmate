@@ -145,6 +145,34 @@ class ReportsAnalyticsApiTest extends TestCase
         $this->withToken($token)->postJson('/api/v1/reports/overview')->assertStatus(405);
     }
 
+
+    public function test_tc_it_rpt_003_aggregate_income_exceeds_single_transaction_precision(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $category = $this->category($user, 'INCOME', 'Income');
+        foreach ([$this->account($user, '0.00'), $this->account($user, '0.00')] as $account) {
+            $this->transaction($account, 'INCOME', '6000000000000.00', '2026-11-05 03:00:00', ['category_id' => $category->category_id]);
+        }
+        $this->withToken($token)->getJson('/api/v1/reports/cash-flow?date_from=2026-11-01&date_to=2026-11-10')
+            ->assertOk()
+            ->assertJsonPath('data.total_income', '12000000000000.00')
+            ->assertJsonPath('data.net_cash_flow', '12000000000000.00');
+    }
+
+    public function test_tc_it_rpt_004_transaction_at_now_is_not_future(): void
+    {
+        $this->travelToLocal('2026-11-10');
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '0.00');
+        $category = $this->category($user, 'INCOME', 'Income');
+        $this->transaction($account, 'INCOME', '100000.00', '2026-11-10 05:00:00', ['category_id' => $category->category_id]);
+        $this->withToken($token)->getJson('/api/v1/reports/cash-flow?date_from=2026-11-01&date_to=2026-11-11')
+            ->assertOk()
+            ->assertJsonPath('data.total_income', '100000.00')
+            ->assertJsonPath('data.future_dated_transactions', 0);
+    }
+
     private function userWithToken(): array
     {
         $user = User::factory()->create();
