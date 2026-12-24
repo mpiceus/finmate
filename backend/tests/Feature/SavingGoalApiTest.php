@@ -403,6 +403,69 @@ class SavingGoalApiTest extends TestCase
         $this->getJson('/api/v1/saving-goals')->assertUnauthorized();
     }
 
+
+    public function test_tc_it_sav_029_completion_replay_with_changed_payload(): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$user,$token]=$this->userWithToken();
+        $account=$this->account($user,'1500.00');
+        $category=$this->category($user);
+        $goal=$this->createGoal($token);
+        $this->contribute($token,$goal,$account,'1000.00')->assertCreated();
+        $payload=['expenses'=>[['account_id'=>$account->account_id,'category_id'=>$category->category_id,'amount'=>'700.00']]];
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/completion",$payload)->assertCreated();
+        $id=Transaction::query()->where('saving_goal_id',$goal)->sole()->transaction_id;
+        $count=GoalContribution::query()->where('goal_id',$goal)->count();
+        foreach (['700.00','600.00'] as $amount) {
+            $payload['expenses'][0]['amount']=$amount;
+            $this->app['auth']->forgetGuards();
+            $this->withToken($token)->postJson("/api/v1/saving-goals/{$goal}/completion",$payload)->assertOk();
+            $txn=Transaction::query()->where('saving_goal_id',$goal)->sole();
+            $this->assertSame($id,$txn->transaction_id);
+            $this->assertSame('700.00',$txn->amount);
+            $this->assertSame($count,GoalContribution::query()->where('goal_id',$goal)->count());
+        }
+    }
+
+    public function test_tc_it_sav_035_cancel_twice_releases_each_account_once(): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$user,$token]=$this->userWithToken();
+        $a=$this->account($user,'1000.00');
+        $b=$this->account($user,'1000.00');
+        $goal=$this->createGoal($token);
+        $this->contribute($token,$goal,$a,'600.00')->assertCreated();
+        $this->contribute($token,$goal,$b,'400.00')->assertCreated();
+        for ($i=0;$i<2;$i++) {
+            $this->app['auth']->forgetGuards();
+            $this->withToken($token)->deleteJson("/api/v1/saving-goals/{$goal}")->assertNoContent();
+            $this->assertDatabaseHas('saving_goals',['goal_id'=>$goal,'status'=>'CANCELLED']);
+            $this->assertSame(4,GoalContribution::query()->where('goal_id',$goal)->count());
+        }
+        $this->app['auth']->forgetGuards();
+        $response=$this->withToken($token)->getJson('/api/v1/saving-goals/reservations')->assertOk();
+        $rows=collect($response->json('data.accounts'))->keyBy('account_id');
+        foreach ([$a,$b] as $account) {
+            $this->assertSame('1000.00',$rows[$account->account_id]['current_balance']);
+            $this->assertSame('0.00',$rows[$account->account_id]['reserved_balance']);
+        }
+        $this->assertSame(0,Transaction::query()->whereIn('account_id',[$a->account_id,$b->account_id])->count());
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson("/api/v1/saving-goals/{$goal}/summary")->assertOk()->assertJsonPath('data.required_daily_saving',null);
+    }
+
+    public function test_tc_it_sav_044_exact_budget_limit_is_on_track(): void
+    {
+        $this->travelToLocal('2026-12-01');
+        [$user,$token]=$this->userWithToken();
+        Budget::query()->create(['user_id'=>$user->user_id,'name'=>'B','limit_amount'=>'1000.00','start_date'=>'2026-12-01','end_date'=>'2026-12-10','alert_threshold'=>80,'status'=>'ACTIVE']);
+        $goal=$this->createGoal($token,['start_date'=>'2026-12-01','deadline'=>'2026-12-10','target_amount'=>'1000.00']);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson("/api/v1/saving-goals/{$goal}/summary")->assertOk()->assertJsonPath('data.planning_status','ON_TRACK')
+            ->assertJsonPath('data.budget_allocations.0.goal_allocation','1000.00');
+    }
+
     private function goalPayload(array $overrides = []): array
     {
         return array_merge(['name' => 'Laptop', 'target_amount' => '1000.00', 'start_date' => '2026-01-01', 'deadline' => '2027-01-01'], $overrides);
