@@ -48,6 +48,7 @@ class SavingGoalConcurrencyTest extends TestCase
         $this->assertOneSuccess($this->race($t,[$req,$req]));
         $this->assertSame(1,GoalContribution::query()->where('goal_id',$g)->count());
         $this->assertSame('600.00',GoalContribution::query()->where('goal_id',$g)->value('amount'));
+        $this->assertReservation($t,$a,'2000.00','600.00','1400.00');
     }
     public function test_tc_it_sav_014_two_goals_compete_for_balance(): void
     {
@@ -58,6 +59,8 @@ class SavingGoalConcurrencyTest extends TestCase
         $payload=['account_id'=>$a->account_id,'amount'=>'600.00'];
         $this->assertOneSuccess($this->race($t,[["/api/v1/saving-goals/$g/contributions",$payload],["/api/v1/saving-goals/$h/contributions",$payload]]));
         $this->assertSame(1,GoalContribution::query()->whereIn('goal_id',[$g,$h])->count());
+        $this->assertReservation($t,$a,'1000.00','600.00','400.00');
+        $this->assertSame('600.00',GoalContribution::query()->whereIn('goal_id',[$g,$h])->sole()->amount);
     }
     public function test_tc_it_sav_018_concurrent_releases(): void
     {
@@ -68,6 +71,10 @@ class SavingGoalConcurrencyTest extends TestCase
         $req=["/api/v1/saving-goals/$g/contributions/$id/releases",['amount'=>'300.00']];
         $this->assertOneSuccess($this->race($t,[$req,$req]));
         $this->assertSame(2,GoalContribution::query()->where('goal_id',$g)->count());
+        $this->assertReservation($t,$a,'1000.00','200.00','800.00');
+        $release=GoalContribution::query()->where('goal_id',$g)->where('entry_type','RELEASE')->sole();
+        $this->assertSame('300.00',$release->amount);
+        $this->assertEquals($id,$release->source_contribution_id);
     }
     public function test_tc_it_sav_030_concurrent_completion(): void
     {
@@ -83,6 +90,18 @@ class SavingGoalConcurrencyTest extends TestCase
         $this->assertSame(1,Transaction::query()->where('saving_goal_id',$g)->count());
         $this->assertSame(2,GoalContribution::query()->where('goal_id',$g)->count());
         $this->assertDatabaseHas('saving_goals',['goal_id'=>$g,'status'=>'COMPLETED']);
+        $this->assertReservation($t,$a,'800.00','0.00','800.00');
+        $txn=Transaction::query()->where('saving_goal_id',$g)->sole();
+        $this->assertSame('700.00',$txn->amount);
+    }
+    private function assertReservation(string $token, Account $account, string $current, string $reserved, string $available): void
+    {
+        $this->app['auth']->forgetGuards();
+        $rows=collect($this->withToken($token)->getJson('/api/v1/saving-goals/reservations')->assertOk()->json('data.accounts'))->keyBy('account_id');
+        $row=$rows[$account->account_id];
+        $this->assertSame($current,$row['current_balance']);
+        $this->assertSame($reserved,$row['reserved_balance']);
+        $this->assertSame($available,$row['available_balance']);
     }
     private function assertOneSuccess(array $results): void
     {
