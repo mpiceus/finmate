@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:finmate_app/core/network/api_exception.dart';
 import 'package:finmate_app/features/accounts/data/accounts_repository.dart';
 import 'package:finmate_app/features/accounts/data/models/account.dart';
 import 'package:finmate_app/features/accounts/data/models/account_page.dart';
@@ -88,6 +89,90 @@ void main() {
       num.tryParse(payload['initial_balance'].toString()) == 0, isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+  for (final entry in <(int, int, String)>[
+    (159, 0, ''), (160, 1, ''), (161, 2, ''),
+    (165, 3, '-0.01'), (166, 3, '10000000000000'),
+    (167, 3, '0.001'), (168, 3, 'abc'),
+  ]) {
+    testWidgets('TC-IT-ACC-${entry.$1} rejects invalid form value', (tester) async {
+      final repo = _Repo();
+      await _fillForm(tester, repo, field: entry.$2, value: entry.$3);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+      expect(repo.creates, isEmpty);
+      expect(find.text(entry.$2 == 3
+        ? 'Enter a non-negative amount with up to 2 decimals.'
+        : 'This field is required.'), findsOneWidget);
+    });
+  }
+  for (final entry in <(int, String)>[
+    (162, '0'), (163, '0.01'), (164, '9999999999999.99'),
+  ]) {
+    testWidgets('TC-IT-ACC-${entry.$1} preserves valid balance', (tester) async {
+      final repo = _Repo();
+      await _fillForm(tester, repo, field: 3, value: entry.$2);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+      expect(repo.creates, hasLength(1));
+      expect(repo.creates.single['initial_balance'], entry.$2);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
+  testWidgets('TC-IT-ACC-169 pending submit disables duplicate tap', (tester) async {
+    final repo = _Repo();
+    await _fillForm(tester, repo);
+    final button = find.byType(FilledButton);
+    await tester.tap(button);
+    await tester.pump();
+    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+    await tester.tap(button);
+    await tester.pump();
+    expect(repo.creates, hasLength(1));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+  for (final entry in <(int, int, String, int)>[
+    (170, 0, 'account_name', 101),
+    (171, 1, 'bank_name', 101),
+    (172, 2, 'bank_account_number', 51),
+  ]) {
+    testWidgets('TC-IT-ACC-${entry.$1} maps server field validation', (tester) async {
+      final repo = _Repo();
+      final value = List.filled(entry.$4, 'A').join();
+      await _fillForm(tester, repo, field: entry.$2, value: value);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+      expect(repo.creates, hasLength(1));
+      repo.createResult.completeError(ValidationApiException('Invalid', {
+        entry.$3: ['Too long'],
+      }));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Too long'), findsOneWidget);
+      expect(tester.widget<TextFormField>(find.byType(TextFormField).at(entry.$2))
+        .controller!.text, value);
+      expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNotNull);
+    });
+  }
+
+}
+
+Future<void> _fillForm(WidgetTester tester, _Repo repo, {int? field, String? value}) async {
+  tester.view.physicalSize = const Size(480, 1100);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(ProviderScope(
+    overrides: [accountsRepositoryProvider.overrideWithValue(repo)],
+    child: MaterialApp(theme: FinMateTheme.light(), home: const AccountFormScreen()),
+  ));
+  await tester.pumpAndSettle();
+  final values = ['A', 'Bank', '00123', '0'];
+  if (field != null) values[field] = value!;
+  for (var i = 0; i < values.length; i++) {
+    await tester.enterText(find.byType(TextFormField).at(i), values[i]);
+  }
+  await tester.ensureVisible(find.byType(FilledButton));
+  await tester.pump();
 }
 
 ProviderContainer _container(_Repo repo) {
