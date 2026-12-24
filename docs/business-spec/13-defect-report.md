@@ -214,3 +214,8 @@ Bằng chứng: [workflow](https://github.com/mpiceus/finmate/actions/runs/51508
 | TC-IT-BUD-111 | PATCH 200, kéo dài đến 20/12; snapshot 3000000.00 thành 4000000.00, finalized_at null; chốt lại 21/12 giữ 4000000.00, giá trị cũ bị ghi đè | Characterization; cần quyết định nghiệp vụ |
 
 Không mở thêm defect từ ba ca này khi chưa thống nhất quy tắc sửa kỳ đã chốt và phục hồi snapshot. Không thay đổi expected cũ. Kết quả trên thay thế trạng thái chưa thực thi của mục thiết kế bổ sung trước đó.
+
+
+### BUD — Xác minh sau làm rõ nghiệp vụ
+
+Run [51510772373](https://github.com/mpiceus/finmate/actions/runs/51510772373), commit test 9f8c968: 358 tests, 2394 assertions, 5 failures (3 AUT, 2 BUD-053/054). TC-111 và 112 PASS theo log tổng hợp. Q-BUD-03 CLOSED; Q-BUD-01 và Q-BUD-02 OPEN, xem bảng nghi vấn trong Test Cases. DEF-BUD-001 vẫn Open. Không sửa sản phẩm. Tổng BUD 127 TC: 119 PASS, 2 FAIL, 6 OBSERVED, 0 NOT RUN; chưa đối chiếu JUnit từng ca.
