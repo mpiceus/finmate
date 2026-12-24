@@ -254,3 +254,71 @@ CAT/TXN: đã kiểm tra thư mục tests, Feature và Unit trên hai nhánh tes
 ## Rà soát bằng chứng — vòng 4
 
 CAT: RTM có 70 dòng chứa mã IT, không có kết quả PASS/FAIL trên các dòng đó. TXN: RTM có 137 dòng chứa mã IT, các dòng mẫu ghi Chưa thực thi; không có PASS/FAIL trên các dòng đó. GitHub Actions API trả total_count=0 cho từng nhánh testing/backend-cat và testing/backend-txn tại thời điểm rà soát. Điều này không phủ nhận suite legacy có thể đã chạy trên nhánh khác; chưa có bằng chứng ánh xạ kết quả theo từng TC chính thức. 181 CAT và 248 TXN là số mã thiết kế, không phải số đã thực thi. Giữ nguyên IP ở mức thiết kế; không tự gán PASS. Phạm vi vòng này chỉ đối chiếu tài liệu và lịch sử nhánh, không chạy test hoặc sửa sản phẩm.
+
+## Đối soát chức năng → IP — phạm vi sáu nhóm
+
+Căn cứ danh sách chức năng 02-function-list.md và routes API nhánh feature. Ánh xạ cấp thiết kế, không xác nhận từng assertion. Mỗi mã F dưới đây có ít nhất một IP; các IP bổ trợ có thể được kiểm tra qua luồng liên API. Không chỉnh sửa SAV, RPT, AI đang do phiên khác phụ trách.
+
+| Chức năng | IP tương ứng |
+|---|---|
+| F-AUT-01 | IP-AUT-01 |
+| F-AUT-02 | IP-AUT-03 |
+| F-AUT-05 | IP-AUT-02 |
+| F-AUT-06 | IP-AUT-03 |
+| F-AUT-09 | IP-AUT-04 |
+| F-AUT-10 | IP-AUT-04 |
+| F-AUT-11 | IP-AUT-04 |
+| F-AUT-12 | IP-AUT-05 |
+| F-ACC-01 | IP-ACC-01 |
+| F-ACC-02 | IP-ACC-02, IP-ACC-03 |
+| F-ACC-03 | IP-ACC-03, IP-ACC-05 |
+| F-ACC-04 | IP-ACC-03, IP-ACC-05 |
+| F-ACC-05 | IP-ACC-03 |
+| F-ACC-06 | IP-ACC-02, IP-ACC-03, IP-ACC-04 |
+| F-ACC-07 | IP-ACC-02, IP-ACC-04 |
+| F-ACC-08 | IP-ACC-02, IP-ACC-04 |
+| F-CAT-01 | IP-CAT-01 |
+| F-CAT-02 | IP-CAT-02, IP-CAT-03, IP-CAT-05 |
+| F-CAT-03 | IP-CAT-02, IP-CAT-03, IP-CAT-05 |
+| F-CAT-04 | IP-CAT-02, IP-CAT-03, IP-CAT-04, IP-CAT-05 |
+| F-CAT-05 | IP-CAT-02, IP-CAT-03, IP-CAT-04 |
+| F-CAT-06 | IP-CAT-03, IP-CAT-06 |
+| F-CAT-07 | IP-CAT-03, IP-CAT-06 |
+| F-TXN-01 | IP-TXN-01, IP-TXN-02, IP-TXN-05, IP-TXN-06 |
+| F-TXN-02 | IP-TXN-01, IP-TXN-02, IP-TXN-05, IP-TXN-06 |
+| F-TXN-03 | IP-TXN-01, IP-TXN-02, IP-TXN-05, IP-TXN-06 |
+| F-TXN-04 | IP-TXN-02 |
+| F-TXN-05 | IP-TXN-01 |
+| F-TXN-10 | IP-TXN-01, IP-TXN-02, IP-TXN-03, IP-TXN-05, IP-TXN-06 |
+| F-TXN-11 | IP-TXN-04 |
+| F-TXN-12 | IP-TXN-04 |
+| F-TXN-13 | IP-TXN-04 |
+| F-TXN-14 | IP-TXN-04 |
+| F-TXN-15 | IP-TXN-01, IP-TXN-02 |
+| F-TXN-16 | IP-TXN-02 |
+| F-TXN-17 | IP-TXN-01, IP-TXN-02, IP-TXN-03, IP-TXN-05 |
+| F-REC-01 | IP-REC-01, IP-REC-02 |
+| F-REC-02 | IP-REC-02, IP-REC-08 |
+| F-REC-03 | IP-REC-03, IP-REC-08 |
+| F-REC-04 | IP-REC-04, IP-REC-08 |
+| F-REC-05 | IP-REC-04 |
+| F-REC-06 | IP-REC-01, IP-REC-05 |
+| F-REC-07 | IP-REC-05, IP-REC-08 |
+| F-REC-08 | IP-REC-05 |
+| F-REC-09 | IP-REC-06 |
+| F-REC-10 | IP-REC-06 |
+| F-REC-11 | IP-REC-02, IP-REC-06 |
+| F-REC-12 | IP-REC-07, IP-REC-08 |
+| F-REC-13 | IP-REC-07 |
+| F-BUD-01 | IP-BUD-01, IP-BUD-02 |
+| F-BUD-06 | IP-BUD-03 |
+| F-BUD-07 | IP-BUD-03, IP-BUD-04, IP-BUD-06 |
+| F-BUD-08 | IP-BUD-03, IP-BUD-04, IP-BUD-06 |
+| F-BUD-09 | IP-BUD-03 |
+| F-BUD-10 | IP-BUD-01, IP-BUD-02, IP-BUD-05, IP-BUD-07 |
+| F-BUD-11 | IP-BUD-01, IP-BUD-05, IP-BUD-07 |
+| F-BUD-12 | IP-BUD-03, IP-BUD-04 |
+| F-BUD-13 | IP-BUD-03, IP-BUD-04 |
+| F-BUD-14 | IP-BUD-03, IP-BUD-04 |
+
+Loại trừ: F-AUT-03/04/07/08 (Facebook/Apple chưa triển khai); F-ACC-09/10 (kết nối/đồng bộ ngân hàng chưa triển khai); F-TXN-18/19/20 (đồng bộ ngân hàng chưa triển khai); F-BUD-02 (ngân sách theo danh mục chưa triển khai). F-TXN-06–09 (AI) chuyển phiên phụ trách, không phải ngoài phạm vi sản phẩm. SAV/RPT không đánh giá trong vòng này. Tổng 59 chức năng / 38 IP. Lưu ý IP-REC-06 tra cứu kỳ có thể kích hoạt materialization, không mặc định read-only DB; IP-REC-02 là điểm liên quan. Cần xác minh oracle tương ứng trước khi tuyên bố bao phủ thực thi.
