@@ -742,6 +742,10 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-BUD-148 | BUD | Phân quyền | Người dùng không được sửa ngân sách của người khác | FR-BUD-10 | — | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | SEC |
 | COND-BUD-149 | BUD | Phân quyền | Người dùng không được ngừng ngân sách của người khác | FR-BUD-11 | — | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | SEC |
 | COND-BUD-150 | BUD | Tra cứu | Ngân sách INACTIVE vẫn cho phép tra cứu thông tin tổng hợp lịch sử | FR-BUD-08, FR-BUD-11 | BR-BUD-14 | — | — | RSK-BUD-01, RSK-REL-01 | P1 | I,S | FUN |
+| COND-BUD-151 | BUD | Sửa kỳ đã hết | Chấp nhận kỳ mới hợp lệ | FR-BUD-10 | BR-BUD-19 | DC-BUD-03, DC-BUD-04 | — | RSK-BUD-05 | P2 | I | FUN |
+| COND-BUD-152 | BUD | Snapshot | Snapshot tương ứng kỳ mới; ngày tham chiếu kỳ quá khứ chưa chốt | FR-BUD-10, FR-BUD-12 | BR-BUD-20 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-153 | BUD | Snapshot | Kỳ mở lại tính động và chốt lại đúng phân bổ | FR-BUD-12 | BR-BUD-20 | — | — | RSK-BUD-02 | P2 | I | FUN |
+| COND-BUD-154 | BUD | Toàn vẹn | Sửa kỳ không đổi giao dịch, số dư, tiền tiết kiệm thực tế | FR-BUD-10 | BR-BUD-21 | — | NFR-REL-02 | RSK-REL-01 | P2 | I | FUN,REL |
 
 ### SAV
 
