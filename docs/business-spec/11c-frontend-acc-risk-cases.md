@@ -30,3 +30,19 @@ Fixture form REGULAR, A/Bank/00123/0; thay đúng dữ liệu nêu, nhấn Add A
 | TC-IT-ACC-170 | DC-ACC-01 | Tên 101 ký tự; fake 422 | Lỗi đúng trường, giữ form | EP/BVA/WB P2 |
 | TC-IT-ACC-171 | DC-ACC-03 | Ngân hàng 101 ký tự; fake 422 | Lỗi đúng trường, giữ form | EP/BVA/WB P2 |
 | TC-IT-ACC-172 | DC-ACC-04 | Số tài khoản 51 ký tự; fake 422 | Lỗi đúng trường, giữ form | EP/BVA/WB P2 |
+
+## Đợt 3 — IT hợp đồng và cập nhật
+Fixture HTTP interceptor trả envelope giả lập, không kết nối mạng; gọi repository thật và kiểm tra request/response. TC 180–181 dùng controller/provider thật và fake repository. Tất cả NOT RUN.
+| TC | Căn cứ | Dữ liệu | Expected | Ưu tiên |
+|---|---|---|---|---|
+| TC-IT-ACC-173 | FR-ACC-03 | ACTIVE page 2 | GET /accounts; status ACTIVE, page 2, per_page 15 | P2 |
+| TC-IT-ACC-174 | FR-ACC-03 | INACTIVE page 1 | GET /accounts; status INACTIVE | P2 |
+| TC-IT-ACC-175 | FR-ACC-03 | ALL page 1 per_page 100 | GET /accounts; omit status | P2 |
+| TC-IT-ACC-176 | FR-ACC-05 | summary active 100 all 150 | GET /accounts/summary; preserve both totals | P2 |
+| TC-IT-ACC-177 | FR-ACC-04 | id 7 | GET /accounts/7; response id 7 | P2 |
+| TC-IT-ACC-178 | FR-ACC-02 | REGULAR payload | POST /accounts; exact payload and response | P2 |
+| TC-IT-ACC-179 | FR-ACC-06 | id 7 rename | PATCH /accounts/7; only name | P2 |
+| TC-IT-ACC-180 | FR-ACC-08, BR-ACC-10 | INACTIVE source 3 | PATCH ACTIVE; list reload; detail invalidation; Home signal | P2 |
+| TC-IT-ACC-181 | FR-ACC-07, BR-ACC-11 | 409 on deactivate | No success result or Home refresh; preserve error | P2 |
+IP-FE-ACC-02: Repository → ApiClient → Dio, method/path/query/payload → envelope JSON → Account/AccountPage/AccountSummary (173–179).
+IP-FE-ACC-03: MutationController → Repository → AccountsController/detail provider/HomeRefreshSignal, status payload → Account/error → refresh state (180–181).
