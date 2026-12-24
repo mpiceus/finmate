@@ -156,7 +156,10 @@ Tiêu chí chấp nhận là kết quả mong đợi có thể kiểm chứng, k
 | BR-BUD-15 | Ngưỡng cảnh báo mặc định | Khi không truyền trường ngưỡng cảnh báo lúc tạo ngân sách, sử dụng 80%; nếu truyền giá trị null thì từ chối. | B-BUD-01, B-BUD-02 | F-BUD-01, F-BUD-09 | Quan trọng | Ngưỡng mặc định bằng 80%. |
 | BR-BUD-16 | Xác định phân bổ tiết kiệm | Phân bổ trong kỳ được xác định từ số tiền còn thiếu của các mục tiêu đang thực hiện có thời hạn, tương ứng số ngày giao nhau giữa thời gian tích lũy còn lại và kỳ ngân sách. | B-BUD-05 | F-BUD-12 | Quan trọng | Chỉ tính phần phân bổ thuộc kỳ. |
 | BR-BUD-17 | Độ chính xác phân bổ tiết kiệm | Số tiền còn thiếu được phân bổ đều theo ngày với độ chính xác hai chữ số thập phân; phần dư được phân bổ lần lượt vào các ngày đầu của thời gian tích lũy. | B-BUD-05 | F-BUD-12 | Quan trọng | Tổng phân bổ toàn thời gian bằng số tiền còn thiếu. |
-| BR-BUD-18 | Bảo toàn phân bổ lịch sử | Giá trị phân bổ tiết kiệm của ngân sách đã kết thúc được lưu lại để bảo toàn thông tin kế hoạch tài chính lịch sử. | B-BUD-05 | F-BUD-12 | Quan trọng | Phân bổ lịch sử không thay đổi theo kế hoạch hiện tại. |
+| BR-BUD-18 | Bảo toàn phân bổ lịch sử | Phân bổ đã chốt không thay đổi do cập nhật mục tiêu tiết kiệm nếu thời gian áp dụng ngân sách không đổi. | B-BUD-05 | F-BUD-12 | Quan trọng | Phân bổ lịch sử giữ nguyên khi chỉ thay đổi mục tiêu. |
+| BR-BUD-19 | Chỉnh sửa kỳ đã kết thúc | Cho phép sửa ngày bắt đầu hoặc kết thúc của ngân sách đã hết kỳ, tuân thủ BR-BUD-02 và BR-BUD-03. | B-BUD-03 | F-BUD-10 | Bắt buộc | Chấp nhận kỳ hợp lệ, từ chối kỳ vi phạm. |
+| BR-BUD-20 | Nhất quán khi sửa kỳ | Khi thay đổi kỳ, tính lại chỉ tiêu phụ thuộc thời gian theo kỳ mới và dữ liệu mục tiêu tiết kiệm hiện tại; snapshot phải tương ứng kỳ mới. Kỳ mở lại được tính động và chốt lại khi hết kỳ. Ngày tham chiếu tính lại cho kỳ vẫn nằm trong quá khứ cần xác nhận riêng. | B-BUD-03, B-BUD-05 | F-BUD-10, F-BUD-12 | Quan trọng | Không sử dụng snapshot không tương ứng kỳ mới; chưa xác định oracle số tiền cho kỳ quá khứ. |
+| BR-BUD-21 | Toàn vẹn dữ liệu khi sửa ngân sách | Chỉnh sửa ngân sách không làm thay đổi giao dịch, số dư nguồn tiền hoặc số tiền thực tế đã tiết kiệm. | B-BUD-03 | F-BUD-10 | Bắt buộc | Dữ liệu tài chính thực tế trước và sau không đổi. |
 
 ### 3.7. Quản lý mục tiêu tiết kiệm (SAV)
 
@@ -253,7 +256,7 @@ Các quy tắc trên chưa áp dụng vào phạm vi kiểm thử chức năng p
 | CAT – Quản lý danh mục | 8 | 0 | 8 |
 | TXN – Quản lý giao dịch | 22 | 2 | 24 |
 | REC – Quản lý giao dịch định kỳ | 16 | 0 | 16 |
-| BUD – Quản lý ngân sách | 14 | 0 | 14 |
+| BUD – Quản lý ngân sách | 21 | 0 | 21 |
 | SAV – Quản lý mục tiêu tiết kiệm | 24 | 0 | 24 |
 | RPT – Theo dõi và phân tích tài chính | 11 | 0 | 11 |
-| **Tổng cộng** | **113** | **3** | **116** |
+| **Tổng cộng** | **120** | **3** | **123** |
