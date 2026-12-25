@@ -361,6 +361,55 @@ void main() {
     expect(c.read(transactionMutationProvider).draft.accountId,1);
   });
 
+  testWidgets('TC-IT-TXN-268 goal completion edit rejected', (tester) async {
+    final repo=_RejectedEditRepository();
+    final original=await repo.getTransaction(10);
+    await tester.pumpWidget(ProviderScope(overrides:[
+      transactionsRepositoryProvider.overrideWithValue(repo),
+      transactionLookupsProvider.overrideWith((_) async => _lookups()),
+    ],child:MaterialApp(theme:FinMateTheme.light(),home:TransactionFormScreen(transaction:original))));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('transaction-amount')),'200');
+    await tester.pumpAndSettle();
+    await _saveForm(tester,'Save Changes');
+    expect(repo.patches,[{'amount':'200'}]);
+    expect(find.byType(TransactionFormScreen),findsOneWidget);
+    final c=ProviderScope.containerOf(tester.element(find.byType(TransactionFormScreen)));
+    expect(c.read(transactionMutationProvider).error,isA<ConflictApiException>());
+    expect(c.read(transactionMutationProvider).draft.amount,'200');
+  });
+  testWidgets('TC-IT-TXN-270 reservation warning before returning to list', (tester) async {
+    final repo=_WarningRepository();
+    final router=GoRouter(initialLocation:'/transactions/new',routes:[
+      GoRoute(path:'/transactions/new',builder:(_,__)=>const TransactionFormScreen()),
+      GoRoute(path:'/transactions',builder:(_,__)=>const Scaffold(body:Text('Transaction list'))),
+    ]);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(ProviderScope(overrides:[
+      transactionsRepositoryProvider.overrideWithValue(repo),
+      transactionLookupsProvider.overrideWith((_) async => _lookups()),
+    ],child:MaterialApp.router(theme:FinMateTheme.light(),routerConfig:router)));
+    await tester.pumpAndSettle();
+    final c=ProviderScope.containerOf(tester.element(find.byType(TransactionFormScreen)));
+    c.read(transactionMutationProvider.notifier).updateDraft(TransactionDraft(
+      accountId:1,categoryId:3,amount:'100000',date:DateTime(2026,12,20)));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('transaction-amount')),'100000');
+    await tester.pumpAndSettle();
+    await _saveForm(tester,'Save Expense');
+    await tester.pumpAndSettle();
+    expect(find.text('Reservation Shortfall Warning'),findsOneWidget);
+    expect(find.text('Account #1'),findsOneWidget);
+    expect(find.textContaining('Current'),findsWidgets);
+    expect(find.textContaining('Reserved'),findsWidgets);
+    expect(find.textContaining('Available'),findsWidgets);
+    expect(find.text('Transaction list'),findsNothing);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Transaction list'),findsOneWidget);
+    expect(repo.posts.length,1);
+  });
+
 }
 class _PendingRepository extends _FakeRepository {
   final pending = Completer<TransactionMutationResult>();
@@ -644,4 +693,28 @@ class _FutureDetailRepository extends _FakeRepository {
   Future<Transaction> getTransaction(int id) async => Transaction.fromJson(_json()
     ..['transaction_id']=id..['amount']='100'..['location']='HN'
     ..['transaction_date']=DateTime.now().toUtc().add(const Duration(days:30)).toIso8601String());
+}
+
+class _RejectedEditRepository extends _FakeRepository {
+  final patches=<Map<String,dynamic>>[];
+  @override
+  Future<Transaction> getTransaction(int id) async => Transaction.fromJson(_json()
+    ..['transaction_id']=id..['saving_goal_id']=7..['amount']='100');
+  @override
+  Future<TransactionMutationResult> updateTransaction(int id,Map<String,dynamic> payload) async {
+    patches.add(Map.of(payload));
+    throw const ConflictApiException('Saving goal completion cannot be edited');
+  }
+}
+class _WarningRepository extends _RecordingRepository {
+  @override
+  Future<TransactionMutationResult> createTransaction(Map<String,dynamic> payload) async {
+    posts.add(Map.of(payload));
+    return TransactionMutationResult(transaction:_transaction(10),warnings:[
+      ReservationWarning.fromJson({
+        'account_id':1,'current_balance':'200000','reserved_balance':'600000',
+        'available_balance':'-400000','reservation_shortfall':'400000',
+      }),
+    ]);
+  }
 }
