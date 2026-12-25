@@ -12,6 +12,7 @@ import 'package:finmate_app/features/categories/presentation/screens/categories_
 import 'package:finmate_app/features/categories/presentation/screens/category_detail_screen.dart';
 import 'package:finmate_app/features/categories/presentation/screens/category_form_screen.dart';
 import 'package:finmate_app/features/categories/presentation/widgets/category_widgets.dart';
+import 'package:finmate_app/features/categories/presentation/widgets/hierarchical_category_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -174,6 +175,67 @@ void main() {
       await tester.pump();
     }
     expect(repo.created, hasLength(1));
+  });
+
+  testWidgets('TC-IT-CAT-190 create third level', (tester) async {
+    final parent = _category(2, parentId: 1);
+    final repo = _RiskRepository(tree: [_category(1, children: [parent])]);
+    await _riskForm(tester, repo, form: const CategoryFormScreen(initialParentId: 2));
+    await tester.enterText(find.byType(TextFormField), 'C');
+    await _submitCreate(tester);
+    expect(repo.created.single, {'category_name':'C','category_type':'EXPENSE','parent_category_id':2});
+  });
+  testWidgets('TC-IT-CAT-191 excludes all descendants as parent', (tester) async {
+    final root = _category(1, children: [_category(2, parentId:1, children: [_category(3,parentId:2)])]);
+    final repo = _RiskRepository(tree: [root,_category(4)]);
+    await _riskForm(tester, repo, form: CategoryFormScreen(category: root));
+    await tester.tap(find.text('No parent'));
+    await tester.pumpAndSettle();
+    expect(find.text('Category 2'), findsNothing);
+    expect(find.text('Category 3'), findsNothing);
+    expect(find.text('Category 4'), findsWidgets);
+    // The root name remains in the form text field, not a parent option.
+    expect(find.text('Category 1'), findsOneWidget);
+  });
+  testWidgets('TC-IT-CAT-192 select third level and show breadcrumb', (tester) async {
+    final tree = [_category(1, children: [_category(2,parentId:1,children:[_category(3,parentId:2)])])];
+    int? selected;
+    await _pump(tester, Scaffold(body: StatefulBuilder(builder: (context,setState) =>
+      HierarchicalCategorySelector(categories:tree,value:selected,onChanged:(id)=>setState(()=>selected=id)))), _FakeRepository());
+    await tester.tap(find.byKey(const Key('transaction-category-selector')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('category-expand-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('category-expand-2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('category-node-3')));
+    await tester.pumpAndSettle();
+    expect(selected,3);
+    expect(find.text('Category 1 > Category 2 > Category 3'),findsOneWidget);
+  });
+  testWidgets('TC-IT-CAT-193 search preserves matching ancestor branch', (tester) async {
+    final tree = [_category(1,children:[_category(2,parentId:1,children:[_category(3,parentId:2)])]),_category(4)];
+    await _pump(tester, Scaffold(body: HierarchicalCategorySelector(categories:tree,value:null,onChanged:(_){})),_FakeRepository());
+    await tester.tap(find.byKey(const Key('transaction-category-selector')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('category-search')),'category 3');
+    await tester.pumpAndSettle();
+    for(final id in [1,2,3]) {
+      expect(find.byKey(Key('category-node-$id')),findsOneWidget);
+    }
+    expect(find.byKey(const Key('category-node-4')),findsNothing);
+  });
+  testWidgets('TC-IT-CAT-194 unavailable node cannot be selected (characterization)', (tester) async {
+    int? selected;
+    await _pump(tester, Scaffold(body: HierarchicalCategorySelector(categories:[_category(1,available:false)],value:null,onChanged:(id)=>selected=id)),_FakeRepository());
+    await tester.tap(find.byKey(const Key('transaction-category-selector')));
+    await tester.pumpAndSettle();
+    final node = find.byKey(const Key('category-node-1'));
+    if(node.evaluate().isNotEmpty) {
+      await tester.tap(node);
+      await tester.pumpAndSettle();
+    }
+    expect(selected,isNull);
   });
 
 }
