@@ -105,7 +105,7 @@ home_profile_test.dart: UT 036 initials, UT 037 Profile shows real user; IT 102 
 
 ## Nghi vấn và giới hạn
 
-Q-AUT-FE-01: Google wiring/phạm vi bàn giao (097). Q-AUT-FE-02: cấu hình APK đổi mật khẩu (100; AppConfig mặc định false). Q-AUT-FE-03: chính sách khi storage.clear lỗi (020). Tất cả OPEN, chưa có actual. Rủi ro token rỗng 016; token hết hạn 090/093; cache 094/095; 401 muộn 096; submit liên tục 030 chỉ bao phủ UI, controller concurrency trực tiếp chưa bao phủ (NC-05); email sai 024. Không tạo defect trước khi xác nhận; đối chiếu DEF-AUT hiện có. Không lặp kiểm thử kiểu JSON number, giới hạn SMTP và race DB ở frontend (backend đã có TC); không suy diễn frontend PASS từ backend. Các biến thể ngoài tập đại diện NC-05; kiểm thử thiết bị/backend thật NC-04 nếu thiếu môi trường. Mọi ca NOT RUN vì đang thiết kế. Thu thập evidence theo 11-test-cases.md; chạy baseline trước, không sửa expected hoặc sản phẩm để ép PASS.
+Q-AUT-FE-01: Google wiring/phạm vi bàn giao (097). Q-AUT-FE-02: cấu hình APK đổi mật khẩu (100; AppConfig mặc định false). Q-AUT-FE-03: chính sách khi storage.clear lỗi (020). Tất cả OPEN về phạm vi/chính sách; xem QA Log và kết quả thực thi. Rủi ro token rỗng 016; token hết hạn 090/093; cache 094/095; 401 muộn 096; submit liên tục 030 chỉ bao phủ UI, controller concurrency trực tiếp chưa bao phủ (NC-05); email sai 024. Không tạo defect trước khi xác nhận; đối chiếu DEF-AUT hiện có. Không lặp kiểm thử kiểu JSON number, giới hạn SMTP và race DB ở frontend (backend đã có TC); không suy diễn frontend PASS từ backend. Các biến thể ngoài tập đại diện NC-05; kiểm thử thiết bị/backend thật NC-04 nếu thiếu môi trường. Trạng thái thiết kế ban đầu NOT RUN; xem kết quả thực thi bên dưới. Thu thập evidence theo 11-test-cases.md; chạy baseline trước, không sửa expected hoặc sản phẩm để ép PASS.
 
 ## Test Double — phương pháp và giới hạn
 
@@ -113,7 +113,7 @@ Mock kiểm chứng tương tác (số lần gọi, đối số); Stub cung cấ
 
 | TC (prefix TC-) | Test Double | Mục đích / thành phần thật |
 |---|---|---|
-| UT-AUT-013–016 | HTTP Stub + kiểm tra request 013–014 | AuthRepository và ApiClient thật trong script hiện tại; về mức thực tế là IT frontend hẹp, giữ mã thiết kế và ghi nhận phân loại thực thi; nếu cô lập ApiClient mới là UT thuần |
+| UT-AUT-013–016 | Stub ApiClient + Spy request 013–014 | AuthRepository thật, ApiClient cô lập; UT |
 | UT-AUT-017–020 | Fake TokenStorage; cấu hình ném lỗi 019–020 | AppSession thật; kiểm tra trạng thái phiên và ngoại lệ |
 | UT-AUT-021–022 | Stub repository exception | Controller thật; lỗi validation và lỗi bất ngờ |
 | UT-AUT-023–035,037 | Stub/Mock controller hoặc provider | Widget thật; kiểm tra validation, trạng thái và số lần submit |
@@ -125,3 +125,60 @@ Mock kiểm chứng tương tác (số lần gọi, đối số); Stub cung cấ
 ### Google — điều kiện thực thi
 
 TC-IT-AUT-097 kiểm chứng wiring trước. Nếu có, dùng ID Token giả cố định, xác minh dịch vụ được gọi và token được chuyển đúng API theo contract. Nếu không có, ghi NOT RUN/NC-03 và Q-AUT-FE-01; không giả lập chính chức năng chưa triển khai. Các biến thể token hết hạn, sai chữ ký, audience đã thiết kế backend (COND-AUT-027–029); không lặp frontend nếu không có logic riêng. Google thật và token thật dành cho ST hoặc tích hợp môi trường thật, không dùng tài khoản production. Không tạo thêm TC Google trước khi xác minh wiring.
+
+## Kết quả thực thi AUT frontend — 25/12/2026
+
+48 TC: 35 PASS đầy đủ theo script đã đối chiếu, 8 PASS một phần expected, 3 FAIL, 1 OBSERVED, 1 NOT RUN. 47 TC có thực thi/ánh xạ baseline; không tính 8 ca một phần là PASS đầy đủ. Runner 49 PASS, 3 FAIL (52 lượt, gồm baseline ngoài phạm vi và characterization). [CI #15](https://github.com/mpiceus/finmate/actions/runs/51700903680); build f684473d075af77c5ee91b6e1218156c8fe752a1.
+
+| TC | Yêu cầu | Condition | Kết quả | Defect/QA hoặc giới hạn |
+|---|---|---|---|---|
+| TC-UT-AUT-013 | FR-AUT-05, DC-AUT-04 | COND-AUT-031 | PASS | — |
+| TC-UT-AUT-014 | FR-AUT-01, DC-AUT-01/04 | COND-AUT-001, COND-AUT-004 | PASS | — |
+| TC-UT-AUT-015 | FR-AUT-05 | — | PASS | — |
+| TC-UT-AUT-016 | FR-AUT-05, BR-AUT-02 | — | FAIL | DEF-AUT-006 |
+| TC-UT-AUT-017 | NFR-SEC-11 | — | PASS | — |
+| TC-UT-AUT-018 | NFR-SEC-01/11 | — | PASS | — |
+| TC-UT-AUT-019 | NFR-SEC-11 | — | PASS | — |
+| TC-UT-AUT-020 | NFR-SEC-11 | — | OBSERVED | Q-AUT-FE-03; RAM/storage vẫn có token |
+| TC-UT-AUT-021 | NFR-USA-02 | COND-AUT-002 | PASS | — |
+| TC-UT-AUT-022 | FR-AUT-05 | — | PASS | — |
+| TC-UT-AUT-023 | FR-AUT-01, DC-AUT-01 | COND-AUT-009 | PASS | — |
+| TC-UT-AUT-024 | FR-AUT-01, DC-AUT-02 | COND-AUT-015 | PASS | — |
+| TC-UT-AUT-025 | DC-AUT-05 | COND-AUT-020 | PASS | — |
+| TC-UT-AUT-026 | DC-AUT-05 | COND-AUT-017 | PASS | — |
+| TC-UT-AUT-027 | DC-AUT-06 | COND-AUT-023 | PASS | — |
+| TC-UT-AUT-028 | FR-AUT-05 | — | PASS | — |
+| TC-UT-AUT-029 | DC-AUT-07 | COND-AUT-034 | PASS | — |
+| TC-UT-AUT-030 | FR-AUT-05 | — | PASS | — |
+| TC-UT-AUT-031 | FR-AUT-09, DC-AUT-01 | COND-AUT-037 | PASS | — |
+| TC-UT-AUT-032 | DC-AUT-10 | COND-AUT-038 | PASS | — |
+| TC-UT-AUT-033 | DC-AUT-08 | COND-AUT-042 | PASS | — |
+| TC-UT-AUT-034 | DC-AUT-09 | COND-AUT-046 | PASS | — |
+| TC-UT-AUT-035 | DC-AUT-06 | — | PASS | — |
+| TC-UT-AUT-036 | FR-AUT-10 | — | PASS | — |
+| TC-UT-AUT-037 | FR-AUT-10 | COND-AUT-036 | PASS | — |
+| TC-IT-AUT-084 | FR-AUT-01 | COND-AUT-001 | PASS (một phần expected) | Chưa assert payload đầy đủ và route |
+| TC-IT-AUT-085 | FR-AUT-01, BR-AUT-01 | COND-AUT-002 | PASS | — |
+| TC-IT-AUT-086 | FR-AUT-05 | COND-AUT-031 | PASS (một phần expected) | Chưa assert route |
+| TC-IT-AUT-087 | BR-AUT-02 | COND-AUT-032 | PASS | — |
+| TC-IT-AUT-088 | NFR-SEC-10 | — | PASS | — |
+| TC-IT-AUT-089 | FR-AUT-05 | — | PASS | — |
+| TC-IT-AUT-090 | NFR-SEC-11 | — | PASS | — |
+| TC-IT-AUT-091 | NFR-SEC-01 | — | PASS | — |
+| TC-IT-AUT-092 | NFR-SEC-01 | — | PASS | — |
+| TC-IT-AUT-093 | NFR-SEC-05/11 | COND-AUT-052 | PASS (một phần expected) | Chưa assert redirect |
+| TC-IT-AUT-094 | FR-AUT-11, NFR-SEC-02/11 | COND-AUT-051, COND-AUT-053 | PASS (một phần expected) | Hồ sơ B và token B đúng; chưa mở mọi màn hình |
+| TC-IT-AUT-095 | NFR-SEC-02/11 | — | FAIL | DEF-AUT-007 |
+| TC-IT-AUT-096 | NFR-SEC-02/11 | — | FAIL | DEF-AUT-008 |
+| TC-IT-AUT-097 | FR-AUT-02/06 | COND-AUT-025, COND-AUT-026 | NOT RUN | NC-03; Q-AUT-FE-01 |
+| TC-IT-AUT-098 | FR-AUT-09/10 | COND-AUT-037, COND-AUT-038 | PASS (một phần expected) | Controller/provider; chưa assert UI và email giữ nguyên |
+| TC-IT-AUT-099 | FR-AUT-09, NFR-USA-02 | — | PASS | — |
+| TC-IT-AUT-100 | FR-AUT-12, NFR-SEC-12 | COND-AUT-041, COND-AUT-045, COND-AUT-049 | PASS (một phần expected) | Controller/payload; chưa assert UI flag và thông báo |
+| TC-IT-AUT-101 | BR-AUT-05 | COND-AUT-043 | PASS (một phần expected) | Controller; chưa assert UI flag |
+| TC-IT-AUT-102 | FR-AUT-10 | COND-AUT-036 | PASS | — |
+| TC-IT-AUT-103 | FR-AUT-10 | — | PASS | — |
+| TC-IT-AUT-104 | FR-AUT-09, DC-AUT-01/10 | COND-AUT-037, COND-AUT-038 | PASS | — |
+| TC-IT-AUT-105 | FR-AUT-12 | COND-AUT-041, COND-AUT-045 | PASS (một phần expected) | Baseline chưa assert equality đúng fixture; IT100 có equality fixture khác |
+| TC-IT-AUT-106 | NFR-SEC-11 | — | PASS | — |
+
+Không sửa sản phẩm. Google nút chỉ báo chưa cấu hình. Password widget chạy flag true; mutation IT không kiểm tra flag. 094 lần #14 lỗi harness, #15 PASS phần profile. Các ca một phần cần bổ sung assertion hoặc chuyển ST, không tuyên bố hoàn tất toàn bộ expected.
