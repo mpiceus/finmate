@@ -37,6 +37,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-CAT-001 | CAT | Không có thao tác đổi icon khi sửa danh mục | TC-IT-CAT-188 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Không thể cập nhật icon theo FR-CAT-04. |
 | DEF-CAT-002 | CAT | Hiển thị No parent khi tải cây lỗi | TC-IT-CAT-199 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Người dùng hiểu nhầm danh mục con là danh mục gốc. |
 | DEF-REC-001 | REC | Dự báo sai số dư khi xác nhận/hủy kỳ đồng thời | TC-IT-REC-761–764 | S2 Major (đề xuất) | P1 | Open | Dự báo số dư sai có thể dẫn đến quyết định chi tiêu không phù hợp. |
+| DEF-REC-002 | REC | Hiển thị sai trạng thái kỳ sau khi khôi phục kết quả xác nhận | TC-IT-REC-784 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Người dùng hiểu kỳ SUPPRESSED vẫn PENDING và có thể thử xác nhận lại; chưa chứng minh giao dịch sai được tạo. |
 | DEF-BUD-001 | BUD | API chấp nhận spent_amount=null | TC-IT-BUD-053, TC-IT-BUD-054 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Giá trị chi tiêu null có thể làm dữ liệu ngân sách thiếu nhất quán. |
 
 | DEF-RPT-001 | RPT | Bỏ qua kiểm tra kỳ khi thiếu ngày kết thúc | TC-IT-RPT-001, TC-IT-RPT-002 | S3 Minor | P3 Medium | Open | Kỳ không hợp lệ có thể làm sai phạm vi phân tích hoặc tăng tải truy vấn. |
@@ -314,3 +315,18 @@ CI #17: [CI #17](https://github.com/mpiceus/finmate/actions/runs/51701482979); D
 
 ## CAT frontend — CI #8
 [Run](https://github.com/mpiceus/finmate/actions/runs/51701255390), [artifact](https://github.com/mpiceus/finmate/actions/runs/51701255390/artifacts/17815071772). Không trùng defect register hiện có. DEF-CAT-001: mở edit icon food, expected có control đổi icon theo FR-CAT-04; actual không tìm thấy transport, đối chiếu source icon tĩnh không có control sửa; chưa gửi PATCH. DEF-CAT-002: detail parentId=2, fake tree lỗi mạng; expected không khẳng định No parent, actual No parent; lookup không phân biệt lỗi tải và không có cha. Widget test, fake boundary; chưa xác nhận APK/DB. S3/P2 đề xuất; Open. IT198 PASS sau sửa assertion, không defect. UT039/IT189 xem QA. Tổng register tính 19 mã chính thức, không tính DEF-AUT-005 đề xuất chưa duyệt.
+
+
+## DEF-REC-002 — Hiển thị sai trạng thái kỳ sau khi khôi phục kết quả xác nhận
+
+| Nội dung | Chi tiết |
+|---|---|
+| Yêu cầu | FR-REC-03, BR-REC-07, COND-REC-051; TC-IT-REC-784 |
+| Tiền điều kiện | Kỳ 9 PENDING; stub confirm trả NetworkApiException; lần GET tiếp theo trả SUPPRESSED. |
+| Tái hiện | Mở confirm, xác nhận, chọn Refresh Status. |
+| Expected | Không thông báo SUPPRESSED là PENDING. |
+| Actual | Hiện Still pending. Review the details before retrying. Log REC784 posts=1 pendingMessage=1. |
+| Nguyên nhân | reconcile() trong recurring_screens.dart chỉ phân nhánh CONFIRMED và tất cả trạng thái khác; nhánh còn lại reset mutation và báo pending. |
+| Rủi ro | Hiểu sai trạng thái, thử xác nhận lại; chưa xác minh backend tạo giao dịch sai. |
+| Bằng chứng | [Run 51710953067](https://github.com/mpiceus/finmate/actions/runs/51710953067), [run 51711242770](https://github.com/mpiceus/finmate/actions/runs/51711242770); widget test dùng stub, chưa có ảnh minh chứng. |
+| Trạng thái | Open; không sửa sản phẩm; severity/priority đề xuất. |
