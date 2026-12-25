@@ -1,3 +1,4 @@
+import 'package:finmate_app/core/network/api_exception.dart';
 import 'package:dio/dio.dart';
 import 'package:finmate_app/core/network/api_client.dart';
 import 'package:finmate_app/features/recurring/data/models/recurring_models.dart';
@@ -6,6 +7,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Recurring contracts', () {
+    test('TC-IT-REC-771 maps HTTP 422 validation (partial FE)', () async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+        ..interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+          handler.reject(DioException(requestOptions: options,
+            type: DioExceptionType.badResponse,
+            response: Response(requestOptions: options, statusCode: 422,
+              data: <String,dynamic>{'message':'Invalid amount','errors':{'amount':['Must be positive']}})));
+        }));
+      final repo = ApiRecurringRepository(ApiClient(dio));
+      await expectLater(repo.createSchedule({'amount':'0'}),
+        throwsA(isA<ValidationApiException>().having((e) => e.errors, 'errors', {'amount':['Must be positive']})));
+    });
+
     test('TC-IT-REC-770 create schedule HTTP contract (partial FE)', () async {
       late RequestOptions request;
       final repo = ApiRecurringRepository(_client((options) {
