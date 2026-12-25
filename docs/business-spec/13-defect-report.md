@@ -8,7 +8,7 @@ Các mô tả dưới đây giải thích biểu hiện, kết quả mong đợi
 | DEF-AUT-002 | Email hợp lệ có nhãn tên miền dài 63 octet sau dấu chấm bị từ chối. Ví dụ user@mail.example.com có các nhãn mail, example, com. | HTTP 201 | HTTP 422 | Egulias tính thừa dấu chấm vào nhãn tiếp theo (Off-by-one); cản đăng ký bằng email hợp lệ. |
 | DEF-AUT-003 | Email có tổng độ dài 255 octet vượt giới hạn SMTP 254 octet | HTTP 422 | HTTP 201, DB có user | max:255 cho phép vượt chuẩn; rủi ro dữ liệu email không phù hợp để gửi thư. Chưa kiểm thử gửi thư thực tế. |
 | DEF-AUT-004 | Hai yêu cầu đăng ký cùng email gửi đồng thời | Một HTTP 201, một HTTP 422 lỗi email | Một HTTP 201, một HTTP 500 | Tranh chấp giữa kiểm tra và ghi, PostgreSQL báo 23505; ngoại lệ chưa được xử lý thành lỗi nghiệp vụ. DB vẫn chỉ có một user, một CASH, 57 danh mục. |
-| DEF-AUT-005 (đề xuất) | Phần trước dấu @ (local-part, ví dụ nguyenvana trong nguyenvana@gmail.com) dài 65 octet, vượt giới hạn 64 | HTTP 422 | HTTP 201 | Chưa xác minh nguyên nhân gốc hoặc persistence trực tiếp; chấp nhận email vượt giới hạn thành phần. S3/P3 đề xuất, chưa duyệt. |
+| DEF-AUT-005 (đề xuất) | Phần trước dấu @ (local-part, ví dụ nguyenvana trong nguyenvana@gmail.com) dài 65 octet, vượt giới hạn 64 | HTTP 422 | HTTP 201 | Chưa xác minh nguyên nhân gốc hoặc persistence trực tiếp; chấp nhận email vượt giới hạn thành phần. S3/P3 đề xuất, chưa duyệt. Rủi ro: có thể chấp nhận email không đúng chuẩn, ảnh hưởng khả năng liên lạc; chưa kiểm chứng gửi thư. |
 
 Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên miền, tổng độ dài địa chỉ, độ dài local-part. Với fixture ASCII, số ký tự bằng số octet. Không suy diễn khả năng gửi nhận thư hoặc tần suất xảy ra trên production từ các test này.
 
@@ -22,24 +22,24 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 
 ## 2. Defect Register
 
-| Defect ID | Module | Tên lỗi | Test Case | Severity | Priority | Status |
-|---|---|---|---|---|---|---|
-| DEF-AUT-001 | AUT | Đăng ký chấp nhận họ tên kiểu số | TC-IT-AUT-006 | S2 Major | P2 High | Open |
-| DEF-AUT-002 | AUT | Từ chối email hợp lệ có nhãn DNS 63 octet sau dấu chấm | TC-IT-AUT-061, TC-IT-AUT-072 | S3 Minor | P3 Medium | Open |
-| DEF-AUT-003 | AUT | Validation chấp nhận email vượt 254 octet | TC-IT-AUT-073 | S3 Minor | P3 Medium | Open |
-| DEF-AUT-004 | AUT | HTTP 500 khi đăng ký đồng thời cùng email | TC-IT-AUT-074 | S3 Minor | P3 Medium | Open |
-| DEF-ACC-001 | ACC | Tràn kiểu dữ liệu khi tổng hợp số dư | TC-IT-ACC-157 | S3 Minor | P3 Medium | Open |
-| DEF-ACC-002 | ACC | Treo trạng thái tải khi đổi bộ lọc | TC-UT-ACC-013, TC-UT-ACC-014 | S2 Major | P2 High | Open |
-| DEF-ACC-003 | ACC | Bắt buộc nhập số dư ban đầu | TC-IT-ACC-158 | S3 Minor | P3 Medium | Open |
-| DEF-REC-001 | REC | Dự báo sai số dư khi xác nhận/hủy kỳ đồng thời | TC-IT-REC-761–764 | S2 Major (đề xuất) | P1 | Open |
-| DEF-BUD-001 | BUD | API chấp nhận spent_amount=null | TC-IT-BUD-053, TC-IT-BUD-054 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open |
+| Defect ID | Module | Tên lỗi | Test Case | Severity | Priority | Status | Rủi ro/Ảnh hưởng nghiệp vụ |
+|---|---|---|---|---|---|---| --- |
+| DEF-AUT-001 | AUT | Đăng ký chấp nhận họ tên kiểu số | TC-IT-AUT-006 | S2 Major | P2 High | Open | Hồ sơ sai kiểu dữ liệu, giảm tính toàn vẹn thông tin. |
+| DEF-AUT-002 | AUT | Từ chối email hợp lệ có nhãn DNS 63 octet sau dấu chấm | TC-IT-AUT-061, TC-IT-AUT-072 | S3 Minor | P3 Medium | Open | Người có email hợp lệ ở biên không thể đăng ký. |
+| DEF-AUT-003 | AUT | Validation chấp nhận email vượt 254 octet | TC-IT-AUT-073 | S3 Minor | P3 Medium | Open | Có thể lưu email vượt chuẩn SMTP; chưa kiểm chứng gửi thư. |
+| DEF-AUT-004 | AUT | HTTP 500 khi đăng ký đồng thời cùng email | TC-IT-AUT-074 | S3 Minor | P3 Medium | Open | Đăng ký đồng thời nhận lỗi máy chủ thay vì thông báo email trùng; dữ liệu vẫn duy nhất. |
+| DEF-ACC-001 | ACC | Tràn kiểu dữ liệu khi tổng hợp số dư | TC-IT-ACC-157 | S3 Minor | P3 Medium | Open | Tổng số dư lớn có thể không hiển thị, cản trở theo dõi tài sản. |
+| DEF-ACC-002 | ACC | Treo trạng thái tải khi đổi bộ lọc | TC-UT-ACC-013, TC-UT-ACC-014 | S2 Major | P2 High | Open | Người dùng bị kẹt ở trạng thái tải, không xem được dữ liệu theo bộ lọc. |
+| DEF-ACC-003 | ACC | Bắt buộc nhập số dư ban đầu | TC-IT-ACC-158 | S3 Minor | P3 Medium | Open | Không thể tạo nguồn tiền khi bỏ trống số dư ban đầu theo quy tắc cho phép. |
+| DEF-REC-001 | REC | Dự báo sai số dư khi xác nhận/hủy kỳ đồng thời | TC-IT-REC-761–764 | S2 Major (đề xuất) | P1 | Open | Dự báo số dư sai có thể dẫn đến quyết định chi tiêu không phù hợp. |
+| DEF-BUD-001 | BUD | API chấp nhận spent_amount=null | TC-IT-BUD-053, TC-IT-BUD-054 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Giá trị chi tiêu null có thể làm dữ liệu ngân sách thiếu nhất quán. |
 
-| DEF-RPT-001 | RPT | Bỏ qua kiểm tra kỳ khi thiếu ngày kết thúc | TC-IT-RPT-001, TC-IT-RPT-002 | S3 Minor | P3 Medium | Open |
-| DEF-RPT-002 | RPT | Tràn số tổng thu | TC-IT-RPT-003 | S3 Minor | P3 Medium | Open |
-| DEF-RPT-003 | RPT | Giao dịch đúng hiện tại bị tính là tương lai | TC-IT-RPT-004 | S3 Minor | P3 Medium | Open |
-| DEF-RPT-004 | RPT | Tổng quan bỏ sót cảnh báo ngân sách | TC-IT-RPT-005 | S3 Minor | P3 Medium | Open |
+| DEF-RPT-001 | RPT | Bỏ qua kiểm tra kỳ khi thiếu ngày kết thúc | TC-IT-RPT-001, TC-IT-RPT-002 | S3 Minor | P3 Medium | Open | Kỳ không hợp lệ có thể làm sai phạm vi phân tích hoặc tăng tải truy vấn. |
+| DEF-RPT-002 | RPT | Tràn số tổng thu | TC-IT-RPT-003 | S3 Minor | P3 Medium | Open | Báo cáo tổng thu lớn có thể lỗi và không cung cấp số liệu. |
+| DEF-RPT-003 | RPT | Giao dịch đúng hiện tại bị tính là tương lai | TC-IT-RPT-004 | S3 Minor | P3 Medium | Open | Sai số lượng giao dịch dự kiến do tính giao dịch hiện tại vào tương lai. |
+| DEF-RPT-004 | RPT | Tổng quan bỏ sót cảnh báo ngân sách | TC-IT-RPT-005 | S3 Minor | P3 Medium | Open | Người dùng có thể bỏ lỡ cảnh báo và tiếp tục chi tiêu vượt ngưỡng. |
 
-| DEF-SAV-001 | SAV | Tính ngày tiết kiệm trước ngày bắt đầu mục tiêu | TC-IT-SAV-001 | S3 Minor (đề xuất) | P2 (đề xuất) | Open |
+| DEF-SAV-001 | SAV | Tính ngày tiết kiệm trước ngày bắt đầu mục tiêu | TC-IT-SAV-001 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Tính ngày ngoài thời gian mục tiêu có thể làm sai đánh giá tiến độ. |
 
 ## 3. Chi tiết lỗi và lịch sử phân tích
 
