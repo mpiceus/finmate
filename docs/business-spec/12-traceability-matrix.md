@@ -1068,3 +1068,8 @@ Nguồn [TC và kết quả](11c-frontend-acc-risk-cases.md), [CI #7](https://gi
 ### Baseline tái sử dụng và giới hạn
 26 test runner PASS trong accounts_test.dart; chưa cấp mã TC riêng, không cộng vào 40 TC chính thức. Nhóm contract: FR-ACC-02/03/04/05/06, DC-ACC-02/07/08; controller: FR-ACC-03/05/07, BR-ACC-09; responsive/list/detail: FR-ACC-03/04; form: FR-ACC-02/06, DC-ACC-02/08. Mapping nhóm, chưa xác nhận từng assertion theo condition.
 Không lặp kiểm tra kiểu JSON sai, auth, uniqueness DB, tính toán số dư và persistence ở FE (phân bổ backend); FR-ACC-09/10 NC-03 chưa triển khai; picker thực TXN/REC/SAV và số dư khả dụng chuyển ST/kiểm thử module liên quan, chưa xác nhận; NV4/10/11 chưa chốt oracle. Không tính các mục này PASS. Không công bố tỷ lệ bao phủ yêu cầu toàn module từ tỷ lệ PASS runner.
+
+
+## AUT — Truy vết frontend
+
+Xem [RTM frontend và ánh xạ từng TC](11b-frontend-test-cases.md#rtm-frontend). 48 TC thiết kế, 48 NOT RUN; giữ nguyên thống kê backend. Google và đổi mật khẩu còn giới hạn wiring/cấu hình.
