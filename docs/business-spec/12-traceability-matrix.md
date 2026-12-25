@@ -1210,3 +1210,54 @@ Nguồn: 11f-frontend-txn-risk-cases.md. 35 TC mới, 6 UT/29 IT, NOT RUN. Đi�
 | TC-IT-CAT-201 | FR-CAT-05; BR-CAT-06/07 | IP-FE-CAT-04 | Partial FE | PASS | — |
 | TC-IT-CAT-202 | FR-CAT-05; COND-CAT-040 | IP-FE-CAT-05 | Partial FE | PASS | — |
 | TC-IT-CAT-203 | FR-CAT-05; DC-CAT-09 | IP-FE-CAT-05 | Partial FE | PASS | — |
+
+
+## REC frontend — thiết kế
+
+[Chi tiết TC](11c-rec-frontend-test-cases.md). 43 TC, NOT RUN. Không cộng coverage backend. Partial FE chỉ là phạm vi thiết kế client; Characterization không phải coverage xác nhận.
+
+| TC | FR | BR | DC | COND | Coverage | Execution |
+|---|---|---|---|---|---|---|
+| TC-UT-REC-031 | FR-REC-11 | BR-REC-06 | — | COND-REC-048, COND-REC-075 | Partial FE (design) | NOT RUN |
+| TC-UT-REC-032 | FR-REC-10 | — | — | COND-REC-074 | Partial FE (design) | NOT RUN |
+| TC-UT-REC-033 | FR-REC-01, FR-REC-10 | BR-REC-01 | DC-REC-03, DC-REC-07 | COND-REC-011, COND-REC-034 | Partial FE (design) | NOT RUN |
+| TC-UT-REC-034 | FR-REC-01 | — | DC-REC-01 | COND-REC-004 | Partial FE (design) | NOT RUN |
+| TC-UT-REC-035 | FR-REC-01 | — | DC-REC-03 | COND-REC-016 | Partial FE (design) | NOT RUN |
+| TC-UT-REC-036 | FR-REC-01 | — | DC-REC-01 | COND-REC-005 | Characterization | NOT RUN |
+| TC-UT-REC-037 | FR-REC-01 | — | DC-REC-03 | COND-REC-013 | Characterization | NOT RUN |
+| TC-UT-REC-038 | FR-REC-01 | — | DC-REC-03 | COND-REC-012 | Characterization | NOT RUN |
+| TC-UT-REC-039 | FR-REC-01 | BR-REC-02 | DC-REC-08 | COND-REC-040 | Partial FE (design) | NOT RUN |
+| TC-UT-REC-040 | FR-REC-01 | BR-REC-04 | DC-REC-04 | COND-REC-021 | Partial FE (design) | NOT RUN |
+| TC-UT-REC-041 | FR-REC-01 | BR-REC-04 | DC-REC-05 | COND-REC-027 | Partial FE (design) | NOT RUN |
+| TC-UT-REC-042 | FR-REC-01 | BR-REC-04 | DC-REC-02, DC-REC-05 | COND-REC-025 | Partial FE (design) | NOT RUN |
+| TC-UT-REC-043 | FR-REC-06 | BR-REC-16 | DC-REC-12 | COND-REC-066 | Partial FE (design) | NOT RUN |
+| TC-UT-REC-044 | FR-REC-09 | — | — | COND-REC-073 | Partial FE (design) | NOT RUN |
+| TC-UT-REC-045 | FR-REC-09 | — | — | COND-REC-101 | Partial FE (design) | NOT RUN |
+| TC-UT-REC-046 | FR-REC-03 | BR-REC-08 | — | COND-REC-053 | Partial FE (design) | NOT RUN |
+| TC-UT-REC-047 | FR-REC-03 | BR-REC-08 | — | COND-REC-052 | Partial FE (design) | NOT RUN |
+| TC-UT-REC-048 | FR-REC-11 | — | — | COND-REC-075 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-766 | FR-REC-09 | — | — | COND-REC-073, COND-REC-087 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-767 | FR-REC-10 | — | — | COND-REC-074 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-768 | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-11 | COND-REC-051, COND-REC-054, COND-REC-055 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-769 | FR-REC-12, FR-REC-13 | BR-REC-15, BR-REC-18 | — | COND-REC-080, COND-REC-084 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-770 | FR-REC-01 | BR-REC-01, BR-REC-02, BR-REC-03, BR-REC-04 | DC-REC-01, DC-REC-02, DC-REC-03, DC-REC-04, DC-REC-05, DC-REC-06, DC-REC-07, DC-REC-08 | COND-REC-007, COND-REC-017, COND-REC-022, COND-REC-030, COND-REC-034, COND-REC-037 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-771 | FR-REC-01 | — | DC-REC-01 | COND-REC-005 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-772 | FR-REC-06 | BR-REC-11, BR-REC-16 | DC-REC-03, DC-REC-12 | COND-REC-063, COND-REC-066 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-773 | FR-REC-06 | BR-REC-02, BR-REC-11 | DC-REC-08 | COND-REC-037 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-774 | FR-REC-07 | BR-REC-12 | — | COND-REC-068 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-775 | FR-REC-08 | BR-REC-13 | — | COND-REC-070 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-776 | FR-REC-07, FR-REC-08 | BR-REC-13 | — | COND-REC-071, COND-REC-072 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-777 | FR-REC-04 | BR-REC-09 | — | COND-REC-058 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-778 | FR-REC-05 | BR-REC-10 | — | COND-REC-061 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-779 | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | COND-REC-060 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-780 | FR-REC-03 | BR-REC-07 | — | COND-REC-051 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-781 | FR-REC-01 | — | — | — | Characterization | NOT RUN |
+| TC-IT-REC-782 | FR-REC-03 | BR-REC-08 | — | COND-REC-052 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-783 | FR-REC-03 | BR-REC-08 | — | COND-REC-052 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-784 | FR-REC-03 | BR-REC-07 | — | COND-REC-051 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-785 | FR-REC-01, FR-REC-03 | — | — | — | Characterization | NOT RUN |
+| TC-IT-REC-786 | FR-REC-03 | BR-REC-07, BR-REC-08 | — | COND-REC-051 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-787 | FR-REC-13 | BR-REC-15 | — | COND-REC-084 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-788 | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | COND-REC-059, COND-REC-062 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-789 | FR-REC-10 | — | — | COND-REC-074 | Partial FE (design) | NOT RUN |
+| TC-IT-REC-790 | FR-REC-11 | — | — | COND-REC-118 | Partial FE (design) | NOT RUN |
