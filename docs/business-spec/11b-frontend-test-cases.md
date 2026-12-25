@@ -1,0 +1,108 @@
+# AUT — Thiết kế kiểm thử frontend
+
+[Chỉ mục](README.md) · [Quy tắc TC](11-test-cases.md) · [RTM backend](12-traceability-matrix.md) · [Điểm tích hợp backend](11a-integration-points.md)
+
+Nguồn: nhánh feature, frontend/lib và frontend/test. 48 TC (25 UT, 23 IT), 41 mới, 7 tái sử dụng; toàn bộ NOT RUN. Không thay đổi backend. UT cô lập dependency; Widget Test cô lập controller/provider. IT dùng thành phần frontend thật phối hợp với HTTP adapter giả lập và memory storage; không chứng minh backend, Secure Storage thiết bị hoặc Google thật. TC 097 là kiểm chứng khả năng tích hợp, không phải bằng chứng IT thành công. Không gọi production. Fixture mặc định độc lập: email a@example.com, tên An, password Abc12345, confirmation giống; thay trường nêu trong bảng. UT mock dependency, IT dùng adapter giả lập; cấu hình password bật khi cần. Kỹ thuật EP mặc định, BVA cho biên 7/8, ST cho chuyển trạng thái phiên, WB cho lỗi và đồng thời. P2 mặc định, P1 cho cách ly/phiên bảo mật (IT 091–096, UT 020). Loại FUN, thêm SEC cho ca phiên/cách ly. Các mã DC/NFR rút gọn sau dấu / cùng prefix. Điều kiện — là kiểm chứng kỹ thuật bổ trợ, không tự tạo BR.
+
+## UT và Widget Test
+
+| TC | Đối tượng | Tiền điều kiện/dữ liệu | Bước | Expected | Yêu cầu | Condition |
+|---|---|---|---|---|---|---|
+| TC-UT-AUT-013 | AuthRepository | email ' USER@Example.com ', password ' Pass123 ' | login | POST /auth/login; email user@example.com; password nguyên văn | FR-AUT-05, DC-AUT-04 | COND-AUT-031 |
+| TC-UT-AUT-014 | AuthRepository | name ' An ', email ' USER@Example.com ', password và confirmation Pass1234 | register | POST /auth/register; name An, email user@example.com, hai mật khẩu nguyên văn | FR-AUT-01, DC-AUT-01/04 | COND-AUT-001, COND-AUT-004 |
+| TC-UT-AUT-015 | AuthRepository | response data không có token | login | FormatException; không trả token | FR-AUT-05 | — |
+| TC-UT-AUT-016 | AuthRepository | response data.token = chuỗi rỗng | login | Không chấp nhận token rỗng là xác thực thành công | FR-AUT-05, BR-AUT-02 | — |
+| TC-UT-AUT-017 | AppSession | storage trả token-A | restore | token-A; authenticated true | NFR-SEC-11 | — |
+| TC-UT-AUT-018 | AppSession | storage trả null | restore | token null; authenticated false | NFR-SEC-01/11 | — |
+| TC-UT-AUT-019 | AppSession | storage.write ném lỗi; phiên ban đầu rỗng | establish token-A | Không tạo phiên thành công; lỗi được truyền ra | NFR-SEC-11 | — |
+| TC-UT-AUT-020 | AppSession | phiên A; storage.clear ném lỗi | clear; ghi nhận token và exception | Characterization: ghi nhận trạng thái RAM/storage và lỗi; chưa có chính sách fallback duyệt | NFR-SEC-11 | — |
+| TC-UT-AUT-021 | AuthController | repository ném ValidationApiException với email error | register | false; fieldErrors đúng; loading false | NFR-USA-02 | COND-AUT-002 |
+| TC-UT-AUT-022 | AuthController | repository ném lỗi bất ngờ | login | false; thông báo fallback; loading false | FR-AUT-05 | — |
+| TC-UT-AUT-023 | RegisterScreen | tên rỗng | submit | Lỗi tên; không gọi controller submit | FR-AUT-01, DC-AUT-01 | COND-AUT-009 |
+| TC-UT-AUT-024 | RegisterScreen | email abc | submit | Lỗi email; không submit | FR-AUT-01, DC-AUT-02 | COND-AUT-015 |
+| TC-UT-AUT-025 | RegisterScreen | password Abc1234; confirmation giống | submit | Lỗi mật khẩu; không submit | DC-AUT-05 | COND-AUT-020 |
+| TC-UT-AUT-026 | RegisterScreen | password Abc12345; confirmation giống | submit | Không lỗi độ dài; submit một lần | DC-AUT-05 | COND-AUT-017 |
+| TC-UT-AUT-027 | RegisterScreen | confirmation Abc12346 | submit | Lỗi confirmation; không submit | DC-AUT-06 | COND-AUT-023 |
+| TC-UT-AUT-028 | LoginScreen | email rỗng | submit | Lỗi email; không submit | FR-AUT-05 | — |
+| TC-UT-AUT-029 | LoginScreen | password rỗng | submit | Lỗi password; không submit | DC-AUT-07 | COND-AUT-034 |
+| TC-UT-AUT-030 | AuthScreen | controller state loading=true | tap submit liên tục | Không phát sinh submit mới | FR-AUT-05 | — |
+| TC-UT-AUT-031 | EditProfileScreen | tên toàn khoảng trắng | save | Lỗi tên; không mutation | FR-AUT-09, DC-AUT-01 | COND-AUT-037 |
+| TC-UT-AUT-032 | EditProfileScreen | email a@example.com | thử sửa email | Email không chỉnh sửa được | DC-AUT-10 | COND-AUT-038 |
+| TC-UT-AUT-033 | PasswordScreen | current_password rỗng; flag bật | submit | Lỗi current_password; không mutation | DC-AUT-08 | COND-AUT-042 |
+| TC-UT-AUT-034 | PasswordScreen | new password Abc1234; flag bật | submit | Lỗi độ dài; không mutation | DC-AUT-09 | COND-AUT-046 |
+| TC-UT-AUT-035 | PasswordScreen | confirmation khác password; flag bật | submit | Lỗi confirmation; không mutation | DC-AUT-06 | — |
+| TC-UT-AUT-036 | UserProfile | Nguyen Gia Linh | đọc initials | NL | FR-AUT-10 | — |
+| TC-UT-AUT-037 | ProfileScreen | provider giả lập FinMate Tester, tester@example.com | render | Hiển thị đúng tên và email | FR-AUT-10 | COND-AUT-036 |
+
+## IT
+
+| TC | IP frontend (số cuối) | Tiền điều kiện/dữ liệu | Bước | Expected | Yêu cầu | Condition |
+|---|---|---|---|---|---|---|
+| TC-IT-AUT-084 | 01–07 | đăng ký hợp lệ; HTTP success token-A | submit đăng ký | Payload đúng; lưu token; điều hướng home | FR-AUT-01 | COND-AUT-001 |
+| TC-IT-AUT-085 | 01–04 | HTTP 422 email trùng | submit đăng ký | Hiển thị lỗi email; không tạo phiên | FR-AUT-01, BR-AUT-01 | COND-AUT-002 |
+| TC-IT-AUT-086 | 01–07 | login hợp lệ; HTTP success token-A | submit login | Lưu token-A; home; loading kết thúc | FR-AUT-05 | COND-AUT-031 |
+| TC-IT-AUT-087 | 01–04 | HTTP 401 sai mật khẩu; chưa đăng nhập | submit login | Thông báo lỗi; không tạo phiên | BR-AUT-02 | COND-AUT-032 |
+| TC-IT-AUT-088 | 01–04 | HTTP 429 | submit login | Thông báo giới hạn; không tạo phiên | NFR-SEC-10 | — |
+| TC-IT-AUT-089 | 01–04 | Dio connection error | submit login | Thông báo kết nối; loading false; không tạo phiên | FR-AUT-05 | — |
+| TC-IT-AUT-090 | 06–07 | storage token-A | khởi động app | Khôi phục phiên; điều hướng home; chưa chứng minh token còn hiệu lực | NFR-SEC-11 | — |
+| TC-IT-AUT-091 | 07 | storage rỗng | đi route bảo vệ | Redirect welcome; không hiển thị dữ liệu bảo vệ | NFR-SEC-01 | — |
+| TC-IT-AUT-092 | 04,08 | session token-A | gọi GET /users/me | Authorization Bearer token-A | NFR-SEC-01 | — |
+| TC-IT-AUT-093 | 06–08 | session A; protected API trả 401 | gọi API | Xóa token RAM/storage; về public route | NFR-SEC-05/11 | COND-AUT-052 |
+| TC-IT-AUT-094 | 05–09 | A có cache; logout 204; B login success | logout A rồi login B; mở các màn hình | Không hiển thị dữ liệu A; token B; cache tải lại | FR-AUT-11, NFR-SEC-02/11 | COND-AUT-051, COND-AUT-053 |
+| TC-IT-AUT-095 | 05–09 | A có cache; protected API 401; B login success | gây 401 rồi login B; mở màn hình | Không hiển thị dữ liệu A; token B | NFR-SEC-02/11 | — |
+| TC-IT-AUT-096 | 05,08 | request A bị trì hoãn; thiết lập B trước khi A trả 401 | hoàn thành response A | Phiên B không bị xóa bởi response A; kiểm chứng cách ly phiên | NFR-SEC-02/11 | — |
+| TC-IT-AUT-097 | 01–04 | Google button; kiểm tra wiring; không dùng Google thật | tap Google; quan sát lời gọi | Xác định có đường tích hợp Google hay không; nếu thiếu wiring ghi NC-03 và Q-AUT-FE-01; không tuyên bố kiểm thử Google thật | FR-AUT-02/06 | COND-AUT-025, COND-AUT-026 |
+| TC-IT-AUT-098 | 10–14,17 | profile A; PATCH success tên mới; GET trả tên mới | edit/save rồi mở profile | Tên mới hiển thị; email giữ nguyên; GET được tải lại | FR-AUT-09/10 | COND-AUT-037, COND-AUT-038 |
+| TC-IT-AUT-099 | 11–13 | PATCH trả 422 full_name | save | Lỗi đúng trường; không báo thành công; dữ liệu cũ giữ nguyên | FR-AUT-09, NFR-USA-02 | — |
+| TC-IT-AUT-100 | 15–16 | flag bật; current OldPass1, new NewPass1; PATCH success | submit đổi mật khẩu | Payload đúng; báo thành công; token hiện tại giữ; revoke phiên khác chỉ xác minh backend | FR-AUT-12, NFR-SEC-12 | COND-AUT-041, COND-AUT-045, COND-AUT-049 |
+| TC-IT-AUT-101 | 15–16 | flag bật; PATCH trả 422 current_password | submit | Lỗi mật khẩu hiện tại; không báo thành công; phiên giữ nguyên | BR-AUT-05 | COND-AUT-043 |
+| TC-IT-AUT-102 | 13–14 | GET /users/me envelope hợp lệ | repository.getProfile | Tên và email đúng | FR-AUT-10 | COND-AUT-036 |
+| TC-IT-AUT-103 | 13–14 | HTTP 200 success true, data rỗng | repository.getProfile | FormatException | FR-AUT-10 | — |
+| TC-IT-AUT-104 | 12–13 | name '  New Name  ' | repository.updateProfile | PATCH /users/me; payload chỉ full_name New Name | FR-AUT-09, DC-AUT-01/10 | COND-AUT-037, COND-AUT-038 |
+| TC-IT-AUT-105 | 16 | current OldPassword123!, new NewPassword456!, confirmation giống | repository.changePassword | PATCH /users/me/password; đúng chính xác ba trường và giá trị | FR-AUT-12 | COND-AUT-041, COND-AUT-045 |
+| TC-IT-AUT-106 | 06–07 | storage token; restore | render FinMateApp | Shell có Home, Analytics, Transactions, Categories, Profile | NFR-SEC-11 | — |
+
+## Điểm tích hợp frontend
+
+| IP | Thành phần phối hợp | Dữ liệu gửi | Dữ liệu nhận |
+|---|---|---|---|
+| FE-AUT-IP01 | AuthScreen → AuthController | form fields, submit | loading, errors, bool |
+| FE-AUT-IP02 | AuthController → AuthRepository | credentials | token, exception |
+| FE-AUT-IP03 | AuthRepository → ApiClient | path, JSON | response envelope |
+| FE-AUT-IP04 | ApiClient → HTTP adapter/backend | method, headers, body | status, JSON |
+| FE-AUT-IP05 | AuthController → AppSession | token, clear | auth state |
+| FE-AUT-IP06 | AppSession → TokenStorage | read/write/delete token | token, completion/error |
+| FE-AUT-IP07 | AppSession → Router | auth state notification | redirect |
+| FE-AUT-IP08 | ApiClient ↔ AppSession | token, 401 | Bearer header, clear |
+| FE-AUT-IP09 | AuthController → providers | invalidate on logout | cache reset/reload |
+| FE-AUT-IP10 | ProfileScreen → currentUserProvider | load profile | AsyncValue<UserProfile> |
+| FE-AUT-IP11 | EditProfileScreen → mutation controller | full_name | loading, errors |
+| FE-AUT-IP12 | Profile controller → repository | get/update | profile/error |
+| FE-AUT-IP13 | ProfileRepository → ApiClient | GET/PATCH, JSON | envelope |
+| FE-AUT-IP14 | ProfileRepository → UserProfile | data.user | typed model/error |
+| FE-AUT-IP15 | PasswordScreen → PasswordMutationController | three password fields | loading/errors |
+| FE-AUT-IP16 | Password controller → repository → ApiClient | PATCH password JSON | profile/error |
+| FE-AUT-IP17 | ProfileMutationController → currentUserProvider | invalidate | reload profile |
+
+## RTM frontend
+
+Bảng TC trên là ánh xạ trực tiếp từng TC → yêu cầu/condition; bảng dưới tổng hợp theo FR. Bao phủ một phần ở cấp hệ thống vì mock HTTP và chưa thực thi.
+
+| FR | TC (UT/IT, prefix TC-UT-AUT-/TC-IT-AUT-) | Phạm vi còn thiếu |
+|---|---|---|
+| FR-AUT-01 | UT 014,023–027; IT 084–085 | Backend thật; các biến thể biên đã có backend |
+| FR-AUT-02/06 | IT 097 | Google thật và wiring; NC-03/04 cần xác minh |
+| FR-AUT-03/04/07/08 | — | NC-03 chưa triển khai |
+| FR-AUT-05 | UT 013,015–022,028–030; IT 086–093 | Backend thật; storage thiết bị |
+| FR-AUT-09 | UT 031–032; IT 098–099,104 | Backend thật |
+| FR-AUT-10 | UT 036–037; IT 098,102–103 | Backend thật |
+| FR-AUT-11 | IT 094 | Revoke token thật ở backend |
+| FR-AUT-12 | UT 033–035; IT 100–101,105 | Flag mặc định false; revoke phiên khác ở backend |
+
+## Tái sử dụng script
+
+home_profile_test.dart: UT 036 initials, UT 037 Profile shows real user; IT 102 strictly unwraps, IT 103 rejects malformed, IT 104/105 profile and password mutations (105 cần assertion equality toàn payload). foundation_test.dart: IT 106 authenticated shell has five destinations; IT 090 có thể dùng chung harness nhưng cần assertion redirect riêng. Không tính test layout/status bar/API URL là bao phủ nghiệp vụ AUT. Không đánh dấu PASS trước baseline.
+
+## Nghi vấn và giới hạn
+
+Q-AUT-FE-01: Google wiring/phạm vi bàn giao (097). Q-AUT-FE-02: cấu hình APK đổi mật khẩu (100; AppConfig mặc định false). Q-AUT-FE-03: chính sách khi storage.clear lỗi (020). Tất cả OPEN, chưa có actual. Rủi ro token rỗng 016; token hết hạn 090/093; cache 094/095; 401 muộn 096; submit liên tục 030 chỉ bao phủ UI, controller concurrency trực tiếp chưa bao phủ (NC-05); email sai 024. Không tạo defect trước khi xác nhận; đối chiếu DEF-AUT hiện có. Không lặp kiểm thử kiểu JSON number, giới hạn SMTP và race DB ở frontend (backend đã có TC); không suy diễn frontend PASS từ backend. Các biến thể ngoài tập đại diện NC-05; kiểm thử thiết bị/backend thật NC-04 nếu thiếu môi trường. Mọi ca NOT RUN vì đang thiết kế. Thu thập evidence theo 11-test-cases.md; chạy baseline trước, không sửa expected hoặc sản phẩm để ép PASS.
