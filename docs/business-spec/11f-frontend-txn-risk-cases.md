@@ -20,7 +20,7 @@ Mỗi dòng độc lập, ProviderScope override repository, fake ApiClient khi 
 ## Test cases và truy vết thiết kế
 | TC | FR/BR/NFR | Điều kiện (partial FE) | Dữ liệu và bước | Expected | Kỹ thuật | Priority | IP-FE-TXN | Status |
 |---|---|---|---|---|---|---|---|---|
-| TC-UT-TXN-001 | FR-TXN-10 | COND-TXN-068 | Draft: amount 100→200; changedPayload | Chỉ amount=200, không gửi type | WB | P1 | — | NOT RUN |
+| TC-UT-TXN-001 | FR-TXN-10 | COND-TXN-068 | Draft: amount 100→200; changedPayload | Chỉ amount='200', không gửi type | WB | P1 | — | NOT RUN |
 | TC-UT-TXN-002 | FR-TXN-05, FR-TXN-10 | COND-TXN-060 | Draft: note='Lunch'→rỗng; changedPayload | PATCH chứa note:null; không bỏ key note | WB | P2 | — | NOT RUN |
 | TC-UT-TXN-003 | FR-TXN-05, FR-TXN-10 | COND-TXN-064 | Draft: location='HN'→rỗng; changedPayload | PATCH chứa location:null; không bỏ key location | WB | P2 | — | NOT RUN |
 | TC-UT-TXN-004 | FR-TXN-10 | — | Draft không đổi; edit fixture id=10 | Không PATCH, trả giao dịch gốc | WB | P3 | — | NOT RUN |
@@ -41,14 +41,14 @@ Mỗi dòng độc lập, ProviderScope override repository, fake ApiClient khi 
 | TC-IT-TXN-261 | FR-TXN-02 | COND-TXN-023 | Lookup A ACTIVE, D INACTIVE; mở nguồn | D không chọn được, A chọn được | DT | P1 | 03 | NOT RUN |
 | TC-IT-TXN-262 | FR-TXN-10 | COND-TXN-068 | Edit id10 amount 100→200; Save | PATCH id10 amount 200, không type; response mới hiển thị | EP | P1 | 01,02 | NOT RUN |
 | TC-IT-TXN-263 | NFR-REL-08 | — | POST A pending; sửa amount; Save lần hai | Tối đa một request pending; oracle cần duyệt, không kết luận DB | ST | P1 | 01 | NOT RUN |
-| TC-IT-TXN-264 | NFR-REL-05 | — | POST network error; xem form | Giữ draft, cảnh báo chưa xác định kết quả, không báo thành công; khảo sát retry | ST | P1 | 01,02 | NOT RUN |
+| TC-IT-TXN-264 | NFR-REL-05, NFR-REL-10 | — | POST network error; xem form | Giữ draft, cảnh báo chưa xác định kết quả, không báo thành công; khảo sát retry | ST | P1 | 01,02 | NOT RUN |
 | TC-IT-TXN-265 | FR-TXN-17 | COND-TXN-077 | Detail expense id10; mở dialog; Keep Transaction | Không DELETE, trạng thái giữ nguyên | ST | P1 | 06 | NOT RUN |
 | TC-IT-TXN-266 | FR-TXN-17 | COND-TXN-077 | Detail expense id10; xác nhận; fake DELETE204 rồi GET CANCELLED | Một DELETE đúng ID; CANCELLED, không còn edit/cancel | ST | P1 | 06 | NOT RUN |
 | TC-IT-TXN-267 | FR-TXN-17 | COND-TXN-077 | Xác nhận hủy; fake 409 | Thông báo thất bại, giữ trạng thái cũ, không báo thành công | EP | P1 | 06,02 | NOT RUN |
 | TC-IT-TXN-268 | FR-TXN-10 | COND-TXN-075 | Detail giao dịch hoàn thành goal; thử Edit; fake API từ chối nếu gọi | Không sửa thành công; ghi nhận khả năng truy cập UI; không tự đặt yêu cầu ẩn nút | DT | P2 | 06,02 | NOT RUN |
-| TC-IT-TXN-269 | FR-TXN-15 | COND-TXN-056 | Detail fixture ngày tương lai, chưa hủy | Hiển thị ngày và cảnh báo chưa tác động số dư, không nhầm định kỳ | EP | P2 | 06 | NOT RUN |
-| TC-IT-TXN-270 | BR-ACC-12, BR-SAV-33 | — | POST thành công có warning A current200000 reserved600000 available-400000 | Dialog đúng A và ba số; Done rồi điều hướng; không POST lại | DT | P1 | 08 | NOT RUN |
-| TC-IT-TXN-271 | FR-TXN-04, NFR-REL-02 | COND-TXN-070 | Prime ACC A/B, edit nguồn A→B; fake trả số dư mới | Đọc lại cả nguồn cũ và mới đúng fixture; kiểm tra invalidation, không tự tính DB | WB | P1 | 07 | NOT RUN |
+| TC-IT-TXN-269 | FR-TXN-15 | COND-TXN-056 | Detail fixture ngày hiện tại + 30 ngày, chưa hủy | Hiển thị ngày và cảnh báo chưa tác động số dư, không nhầm định kỳ | EP | P2 | 06 | NOT RUN |
+| TC-IT-TXN-270 | BR-ACC-12, BR-SAV-33 | — | POST thành công có warning A current200000 reserved600000 available-400000 | Dialog đúng A và số tiền theo các trường thực tế được hiển thị; Done rồi điều hướng; không POST lại | DT | P1 | 08 | NOT RUN |
+| TC-IT-TXN-271 | FR-TXN-04, FR-TXN-10, NFR-REL-02 | COND-TXN-070 | Prime accountDetailProvider(1/2) và giữ listener; A=900 B=500; edit expense100 từ A→B; fake sau PATCH A=1000 B=400 | Đọc lại A=1000 B=400, repository GET cả hai sau PATCH; không gọi invalidate/load thủ công; không tự tính DB | WB | P1 | 07 | NOT RUN |
 | TC-IT-TXN-272 | FR-TXN-04, FR-TXN-17, NFR-REL-02 | COND-TXN-077 | Prime list/detail/ACC/BUD/RPT/Home; hủy chi thành công | Tín hiệu refresh và dữ liệu mới từ fake, không giữ giao dịch cũ có hiệu lực | WB | P1 | 07 | NOT RUN |
 | TC-IT-TXN-273 | FR-TXN-17, BR-REC-14 | COND-TXN-082 | Hủy giao dịch có occurrence id7; prime REC | Refresh occurrence/list/forecast/report, đọc PENDING từ fake | WB | P1 | 07 | NOT RUN |
 
@@ -66,3 +66,11 @@ Mỗi dòng độc lập, ProviderScope override repository, fake ApiClient khi 
 
 ## Giới hạn và nghi vấn
 UT002/003 đã xác minh API nullable qua UpdateTransactionRequest và TransactionService::update; null được truyền vào update, bỏ key giữ giá trị cũ. AI FR06–09 bàn giao AI. UT005/IT263 cùng nghi vấn pending, đối chiếu QA CAT/ACC và NFR trước kết luận. IT255 không tự yêu cầu client chặn nếu spec chỉ yêu cầu hệ thống từ chối. IT264 retry sau mất response cần oracle idempotency, không tự kết luận. IT268 không tự yêu cầu ẩn nút; kiểm tra contract và fixture goal. IT271/272/273 chỉ kiểm tra refresh phía FE, không chứng minh số dư/DB đúng. FR16 đến hạn, concurrency, ownership, rollback, timeline, tính toán tài chính: BE/ST; FR18–20 NC-03. Biến thể input dư thừa NC-05; lọc/sort rà baseline và bổ sung nếu thiếu core. RTM chính cập nhật sau audit, bảng này là ánh xạ thiết kế partial, không tính coverage hoàn chỉnh. Loại kiểm thử FUN trừ UT005/006, IT263/264/271/272/273 REL; IT267 FUN/REL. UT006 liên quan IP05 nhưng UT không phải IT. Chưa xác nhận toàn bộ script baseline hoặc mã sản phẩm chạy được.
+
+## Audit lần 3 — truy vết và khả thi fixture
+- UT001 amount là String theo TransactionDraft; UT002/003 COND060/064 chỉ liên quan nullable, không phải bao phủ đầy đủ điều kiện tạo. UT001/IT262 COND068 chỉ payload, không chứng minh hiệu lực tài chính. IT265/267 COND077 liên quan luồng hủy, không chứng minh hoàn số dư. IT269 COND056 chỉ cảnh báo UI. IT271/272/273 chỉ refresh và đọc fake; không đánh dấu full coverage.
+- IT271: accountDetailProvider là FutureProvider.family độc lập, _invalidate(result.transaction) chỉ invalidate nguồn mới và đích mới. Prime A/B, giữ listener, cập nhật fake sau PATCH, đọc lại không gọi load/invalidate; spy GET theo ID. Nghi vấn stale A, NFR-REL-02/FR-TXN-10. ACC list load không thay thế account detail. IT272 prime từng provider bằng fake repo; IT273 occurrence id7 và các repo REC; tách kết quả từng assertion trong evidence.
+- UT005/IT263: _mutate có guard isSubmitting, updateDraft dựng state mới làm mất guard; dùng Completer giữ POST đầu chưa xong, ghi request count; NFR-REL-08 không trực tiếp quy định một POST, giữ QA nếu FAIL, không kết luận trùng DB. IT264 kiểm tra giữ draft và cảnh báo theo REL05/10; retry characterization.
+- IT268/276: Transaction model không có savingGoalId, fromJson bỏ saving_goal_id. Dựng response JSON có saving_goal_id=7 qua ApiTransactionsRepository và fake interceptor trả 409 cho PATCH/DELETE; không thêm field giả vào model. Không suy ra bug ẩn nút; backend bảo vệ đã xác minh tĩnh.
+- FR-TXN-12: baseline detail back chỉ điều hướng; IT266/269 kiểm tra status/ngày, chưa bao phủ đầy đủ chi tiết. Mở rộng IT269 fixture id10, amount100, note Lunch, location HN, source A, category E; assert đúng ID, amount, note, location, source/category và ngày theo fixture. Không tăng ID. COND084 partial. FR-TXN-11 ownership chỉ BE/ST; FR13/14 IT274/275 + baseline, sort thực tế BE/ST. FR05 UT002/003 + baseline note PATCH, không chứng minh lưu DB. FR01–03 IT249–261; FR04 IT271/272; FR10 UT001–004 IT262/268/271; FR15 IT269; FR17 IT265–267/272/273/276. FR06–09 AI, FR16 BE/ST, FR18–20 NC03.
+- Các điều kiện số tiền max hợp lệ, thiếu, âm, nonnumeric và location length chưa có TC FE riêng: max/âm/kiểu dữ liệu chủ yếu BE; thiếu amount là core cần bổ sung nếu baseline không có; không tuyên bố coverage. RTM tập trung chưa cập nhật; bảng thiết kế và audit là partial, chưa thực thi.
