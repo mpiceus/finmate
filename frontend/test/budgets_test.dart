@@ -79,6 +79,61 @@ void main() {
       expect(s.spentWeight + s.goalWeight + s.remainingWeight, 10000);
     });
   });
+  group('BUD mutation integration', () {
+    for (final editWhilePending in [false, true]) {
+      test(editWhilePending ? 'TC-IT-BUD-148 edit while pending' : 'TC-IT-BUD-147 duplicate submit', () async {
+        final repo = _PendingMutationRepository();
+        final c = ProviderContainer(overrides: [budgetsRepositoryProvider.overrideWithValue(repo)]);
+        addTearDown(c.dispose);
+        final m = c.read(budgetMutationProvider.notifier);
+        final draft = BudgetDraft.fromBudget(_budget(1));
+        m.setDraft(draft);
+        final first = m.create();
+        if (editWhilePending) m.setDraft(draft.copyWith(name: 'Changed'));
+        final second = m.create();
+        final calls = repo.calls;
+        repo.pending.complete(_budget(1));
+        await Future.wait([first, second]);
+        expect(calls, 1);
+      });
+    }
+    test('TC-IT-BUD-149 create validation retains draft and field errors', () async {
+      final repo = _FakeRepository(error: const ValidationApiException('Invalid', {'name': ['Too long']}));
+      final c = ProviderContainer(overrides: [budgetsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(budgetMutationProvider.notifier);
+      final draft = BudgetDraft.fromBudget(_budget(1)).copyWith(name: List.filled(101, 'a').join());
+      m.setDraft(draft);
+      expect(await m.create(), isNull);
+      final state = c.read(budgetMutationProvider);
+      expect(state.draft.createPayload(), draft.createPayload());
+      expect(state.validationErrors, {'name': ['Too long']});
+      expect(state.isSubmitting, isFalse);
+    });
+    test('TC-IT-BUD-150 timeout preserves draft without automatic retry', () async {
+      final repo = _PendingMutationRepository();
+      final c = ProviderContainer(overrides: [budgetsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(budgetMutationProvider.notifier);
+      final draft = BudgetDraft.fromBudget(_budget(1));
+      m.setDraft(draft);
+      final result = m.create();
+      repo.pending.completeError(const NetworkApiException());
+      expect(await result, isNull);
+      final state = c.read(budgetMutationProvider);
+      expect(state.isOutcomeUnknown, isTrue);
+      expect(state.draft.createPayload(), draft.createPayload());
+      expect(state.isSubmitting, isFalse);
+      expect(repo.calls, 1);
+    });
+    test('TC-IT-BUD-174 rejects summary for wrong budget ID', () async {
+      final repo = ApiBudgetsRepository(_client((options) {
+        expect(options.path, '/budgets/7/summary');
+        return {'data': {'budget_id': 8, 'summary': _summary()}};
+      }));
+      await expectLater(repo.getSummary(7), throwsFormatException);
+    });
+  });
   group('Budget API contracts', () {
     test('strictly unwraps list, detail and summary envelopes', () async {
       final repository = ApiBudgetsRepository(
@@ -476,4 +531,14 @@ class _DeferredRepository extends _FakeRepository {
     int page = 1,
     int perPage = 15,
   }) => calls++ == 0 ? first.future : second.future;
+}
+
+class _PendingMutationRepository extends _FakeRepository {
+  final pending = Completer<Budget>();
+  int calls = 0;
+  @override
+  Future<Budget> createBudget(Map<String, dynamic> payload) {
+    calls++;
+    return pending.future;
+  }
 }
