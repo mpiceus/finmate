@@ -1,0 +1,280 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:finmate_app/core/network/api_client.dart';
+import 'package:finmate_app/core/network/api_exception.dart';
+import 'package:finmate_app/core/theme/finmate_theme.dart';
+import 'package:finmate_app/features/categories/data/categories_repository.dart';
+import 'package:finmate_app/features/categories/data/models/category.dart';
+import 'package:finmate_app/features/categories/data/models/category_page.dart';
+import 'package:finmate_app/features/categories/presentation/providers/categories_controller.dart';
+import 'package:finmate_app/features/categories/presentation/screens/categories_screen.dart';
+import 'package:finmate_app/features/categories/presentation/screens/category_detail_screen.dart';
+import 'package:finmate_app/features/categories/presentation/screens/category_form_screen.dart';
+import 'package:finmate_app/features/categories/presentation/widgets/category_widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('TC-UT-CAT-034 clear need type', () {
+    final original = Category(id: 1, name: 'Food', type: CategoryType.expense,
+      status: CategoryStatus.active, isAvailableForTransactions: true,
+      needType: CategoryNeedType.want);
+    expect(CategoryDraft.fromCategory(original).copyWith(clearNeedType: true)
+      .changedPayload(original), {'need_type': null});
+  });
+  test('TC-UT-CAT-035 clear parent', () {
+    final original = _category(3, parentId: 2);
+    expect(CategoryDraft.fromCategory(original).copyWith(clearParent: true)
+      .changedPayload(original), {'parent_category_id': null});
+  });
+  test('TC-UT-CAT-036 unchanged edit skips PATCH', () async {
+    final repo = _FakeRepository();
+    final c = _container(repo);
+    addTearDown(c.dispose);
+    final original = _category(5);
+    final m = c.read(categoryMutationProvider.notifier);
+    m.startEdit(original);
+    expect(await m.edit(original), same(original));
+    expect(repo.updated, isEmpty);
+  });
+  test('TC-UT-CAT-037 stale page after type change', () async {
+    final repo = _RiskRepository();
+    final c = _container(repo);
+    addTearDown(c.dispose);
+    final m = c.read(categoriesPagedProvider.notifier);
+    await m.load();
+    final old = m.loadMore();
+    await m.changeType(CategoryType.income);
+    repo.next.complete(_page([_category(2)], page: 2, lastPage: 2));
+    await old;
+    final state = c.read(categoriesPagedProvider);
+    expect(state.items.map((x) => x.id), [9]);
+    expect(state.isLoadingMore, isFalse);
+  });
+  test('TC-UT-CAT-038 page failure permits retry', () async {
+    final repo = _RiskRepository()..failPage = true;
+    final c = _container(repo);
+    addTearDown(c.dispose);
+    final m = c.read(categoriesPagedProvider.notifier);
+    await m.load();
+    await m.loadMore();
+    expect(c.read(categoriesPagedProvider).items.map((x) => x.id), [1]);
+    expect(c.read(categoriesPagedProvider).canLoadMore, isTrue);
+    repo.next.complete(_page([_category(2)], page: 2, lastPage: 2));
+    await m.loadMore();
+    expect(c.read(categoriesPagedProvider).items.map((x) => x.id), [1,2]);
+  });
+  test('TC-UT-CAT-039 draft edit preserves pending state', () async {
+    final repo = _RiskRepository();
+    final c = _container(repo);
+    addTearDown(c.dispose);
+    final m = c.read(categoryMutationProvider.notifier);
+    m.updateDraft(const CategoryDraft(name: 'A'));
+    final pending = m.create();
+    m.updateDraft(const CategoryDraft(name: 'B'));
+    final submitting = c.read(categoryMutationProvider).isSubmitting;
+    repo.pendingCreate.complete(_category(99));
+    await pending;
+    expect(submitting, isTrue);
+  });
+  test('TC-UT-CAT-040 navigate three levels and return root', () async {
+    final leaf = _category(3, parentId: 2);
+    final child = _category(2, parentId: 1, children: [leaf]);
+    final root = _category(1, children: [child]);
+    final c = _container(_FakeRepository(tree: [root]));
+    addTearDown(c.dispose);
+    final m = c.read(categoriesControllerProvider.notifier);
+    await m.load();
+    m.openChildren(root);
+    expect(c.read(categoriesControllerProvider).visibleCategories.map((x)=>x.id), [2]);
+    m.openChildren(child);
+    expect(c.read(categoriesControllerProvider).visibleCategories.map((x)=>x.id), [3]);
+    m.goToDepth(0);
+    expect(c.read(categoriesControllerProvider).visibleCategories.map((x)=>x.id), [1]);
+  });
+}
+class _RiskRepository extends _FakeRepository {
+  final next = Completer<CategoryPage>();
+  final pendingCreate = Completer<Category>();
+  bool failPage = false;
+  @override
+  Future<CategoryPage> getCategories({required CategoryType type,
+    required CategoriesStatusFilter status, required int page,
+    int perPage = 30, int? parentId, bool rootsOnly = false}) async {
+    if (type == CategoryType.income) return _page([_category(9, type: type)]);
+    if (page == 1) return _page([_category(1)], lastPage: 2);
+    if (failPage) { failPage = false; throw const NetworkApiException(); }
+    return next.future;
+  }
+  @override
+  Future<Category> createCategory(Map<String,dynamic> payload) {
+    created.add(payload);
+    return pendingCreate.future;
+  }
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  Widget home,
+  CategoriesRepository repository,
+) => tester.pumpWidget(
+  ProviderScope(
+    overrides: [categoriesRepositoryProvider.overrideWithValue(repository)],
+    child: MaterialApp(theme: FinMateTheme.light(), home: home),
+  ),
+);
+
+ProviderContainer _container(CategoriesRepository repository) =>
+    ProviderContainer(
+      overrides: [categoriesRepositoryProvider.overrideWithValue(repository)],
+    );
+
+Map<String, dynamic> _json(
+  int id, {
+  int? parentId,
+  List<Map<String, dynamic>>? children,
+}) {
+  final json = <String, dynamic>{
+    'category_id': id,
+    'category_name': 'Category $id',
+    'category_type': 'EXPENSE',
+    'icon': null,
+    'need_type': null,
+    'status': 'ACTIVE',
+    'parent_category_id': parentId,
+    'is_available_for_transactions': true,
+  };
+  if (children != null) json['children'] = children;
+  return json;
+}
+
+Category _category(
+  int id, {
+  CategoryType type = CategoryType.expense,
+  CategoryStatus status = CategoryStatus.active,
+  bool available = true,
+  int? parentId,
+  List<Category> children = const [],
+  String? icon,
+}) => Category(
+  id: id,
+  name: 'Category $id',
+  type: type,
+  status: status,
+  parentId: parentId,
+  isAvailableForTransactions: available,
+  children: children,
+  icon: icon,
+);
+
+CategoryPage _page(
+  List<Category> categories, {
+  int page = 1,
+  int lastPage = 1,
+}) => CategoryPage(
+  categories: categories,
+  pagination: CategoryPagination(
+    currentPage: page,
+    perPage: 30,
+    total: categories.length,
+    lastPage: lastPage,
+  ),
+);
+
+class _FakeClient extends ApiClient {
+  _FakeClient({required this.getResponse}) : super(Dio());
+  final Map<String, dynamic> getResponse;
+  String? deleted;
+  @override
+  Future<Map<String, dynamic>> get(
+    String path, {
+    Map<String, dynamic>? query,
+  }) async => getResponse;
+  @override
+  Future<void> delete(String path, {Object? data}) async => deleted = path;
+}
+
+class _FakeRepository implements CategoriesRepository {
+  _FakeRepository({
+    this.tree = const [],
+    this.pages = const {},
+    this.detail,
+    this.treeError,
+    this.detailError,
+    this.mutationError,
+  });
+  final List<Category> tree;
+  final Map<int, CategoryPage> pages;
+  final Category? detail;
+  final Object? treeError;
+  final Object? detailError;
+  final Object? mutationError;
+  final List<String> treeRequests = [];
+  final List<int> pageRequests = [];
+  final List<Map<String, dynamic>> created = [];
+  final List<Map<String, dynamic>> updated = [];
+  final List<int> deactivated = [];
+
+  @override
+  Future<List<Category>> getTree({
+    required CategoryType type,
+    CategoriesStatusFilter status = CategoriesStatusFilter.all,
+  }) async {
+    treeRequests.add('${type.wireValue}-${status.name}');
+    if (treeError != null) throw treeError!;
+    return tree;
+  }
+
+  @override
+  Future<CategoryPage> getCategories({
+    required CategoryType type,
+    required CategoriesStatusFilter status,
+    required int page,
+    int perPage = 30,
+    int? parentId,
+    bool rootsOnly = false,
+  }) async {
+    pageRequests.add(page);
+    return pages[page] ?? _page([]);
+  }
+
+  @override
+  Future<Category> getCategory(int id) async {
+    if (detailError != null) throw detailError!;
+    return detail ?? _category(id);
+  }
+
+  @override
+  Future<Category> createCategory(Map<String, dynamic> payload) async {
+    created.add(payload);
+    if (mutationError != null) throw mutationError!;
+    return _category(99);
+  }
+
+  @override
+  Future<Category> updateCategory(int id, Map<String, dynamic> payload) async {
+    updated.add(payload);
+    if (mutationError != null) throw mutationError!;
+    return _category(id);
+  }
+
+  @override
+  Future<void> deactivateCategory(int id) async {
+    deactivated.add(id);
+    if (mutationError != null) throw mutationError!;
+  }
+}
+
+class _DeferredRepository extends _FakeRepository {
+  _DeferredRepository(this.expense, this.income);
+  final Completer<List<Category>> expense;
+  final Completer<List<Category>> income;
+  @override
+  Future<List<Category>> getTree({
+    required CategoryType type,
+    CategoriesStatusFilter status = CategoriesStatusFilter.all,
+  }) => type == CategoryType.expense ? expense.future : income.future;
+}
