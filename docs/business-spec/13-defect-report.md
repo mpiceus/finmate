@@ -18,7 +18,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 
 | Tổng | Open | Closed | S2 | S3 |
 |---|---|---|---|---|
-| 19 | 19 | 0 | 5 | 14 |
+| 22 | 22 | 0 | 7 | 15 |
 
 ## 2. Defect Register
 
@@ -46,6 +46,9 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-RPT-004 | RPT | Tổng quan bỏ sót cảnh báo ngân sách | TC-IT-RPT-005 | S3 Minor | P3 Medium | Open | Người dùng có thể bỏ lỡ cảnh báo và tiếp tục chi tiêu vượt ngưỡng. |
 
 | DEF-SAV-001 | SAV | Tính ngày tiết kiệm trước ngày bắt đầu mục tiêu | TC-IT-SAV-001 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Tính ngày ngoài thời gian mục tiêu có thể làm sai đánh giá tiến độ. |
+
+| DEF-TXN-001 | TXN | Không xóa được ghi chú và địa điểm khi sửa giao dịch | TC-UT-TXN-002, TC-UT-TXN-003 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Thông tin cũ có thể tiếp tục tồn tại dù người dùng đã xóa. |
+| DEF-TXN-002 | TXN | Không làm mới số dư nguồn tiền cũ khi đổi nguồn giao dịch | TC-IT-TXN-271 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Hiển thị số dư cũ, có thể dẫn đến quyết định chi tiêu sai; chưa chứng minh DB sai. |
 
 ## 3. Chi tiết lỗi và lịch sử phân tích
 
@@ -330,3 +333,13 @@ CI #17: [CI #17](https://github.com/mpiceus/finmate/actions/runs/51701482979); D
 | Rủi ro | Hiểu sai trạng thái, thử xác nhận lại; chưa xác minh backend tạo giao dịch sai. |
 | Bằng chứng | [Run 51710953067](https://github.com/mpiceus/finmate/actions/runs/51710953067), [run 51711242770](https://github.com/mpiceus/finmate/actions/runs/51711242770); widget test dùng stub, chưa có ảnh minh chứng. |
 | Trạng thái | Open; không sửa sản phẩm; severity/priority đề xuất. |
+
+
+## TXN frontend — Chi tiết lỗi 25/12/2026
+
+| Mã | Căn cứ / tái hiện | Expected | Actual | Nguyên nhân | Rủi ro / giới hạn |
+|---|---|---|---|---|---|
+| DEF-TXN-001 | FR-TXN-05/10; COND-TXN-060/064; sửa giao dịch có Lunch/HN rồi xóa từng trường | PATCH note:null hoặc location:null | changedPayload trả {} | TransactionDraft.createPayload bỏ chuỗi rỗng, changedPayload chỉ duyệt key hiện có; BE update chỉ cập nhật key được gửi | Không xóa được thông tin cũ; UT và đối chiếu source BE, chưa xác minh DB thực tế |
+| DEF-TXN-002 | FR-TXN-04/10; NFR-REL-02; COND-TXN-070; đổi nguồn A sang B, prime accountDetail cả hai | A=1000, B=400 sau PATCH | A vẫn 900; assertion dừng trước B | _invalidate chỉ invalidate accountId/destinationAccountId của kết quả mới, bỏ nguồn cũ | Số dư hiển thị cũ; fake repository, không kết luận số dư DB sai |
+
+Bằng chứng cả hai: [CI #16](https://github.com/mpiceus/finmate/actions/runs/51715609864), commit 6baa7d1, testing/frontend-txn. Open, severity/priority đề xuất; không sửa sản phẩm. UT005/IT263 xem Q-TXN-FE-01, không cấp defect trùng. Ảnh minh chứng chưa tạo.
