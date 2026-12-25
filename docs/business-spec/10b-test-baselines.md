@@ -1,5 +1,8 @@
 # Quản lý baseline và lịch sử kiểm thử FinMate
 
+Tham chiếu [Giới thiệu hệ thống được kiểm thử](00a-system-overview.md) để đối chiếu nguồn gốc, phiên bản, thành phần và quy trình nghiệp vụ.
+
+
 Quyết định phạm vi ngày 25/12/2026. Áp dụng cho mọi phiên thiết kế và thực thi. [Test Plan](10-test-plan.md) · [Test Cases](11-test-cases.md) · [ST](11b-system-test-cases.md) · [Defect](13-defect-report.md).
 
 ## 1. Phiên bản kiểm thử
