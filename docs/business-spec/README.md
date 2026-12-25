@@ -1,9 +1,10 @@
 # FinMate — Đặc tả nghiệp vụ và kiểm thử
 
-Trạng thái: bộ đặc tả v0.06, rà soát ngày 22/12/2026; chưa xác nhận phê duyệt chính thức. Baseline: `fbc7c9410be9c78f96c80bd42381ffb5c97ef0e3` (feature).
+Trạng thái: bộ đặc tả v0.06, rà soát ngày 22/12/2026; chưa xác nhận phê duyệt chính thức. Mốc tham chiếu đặc tả: `fbc7c9410be9c78f96c80bd42381ffb5c97ef0e3` (feature); không phải SHA mặc định của lần chạy. Xem [baseline thực thi](10b-test-baselines.md).
 
 | Tài liệu | Mục đích |
 |---|---|
+| [Giới thiệu hệ thống được kiểm thử](00a-system-overview.md) | Nguồn gốc, phiên bản, kiến trúc, nghiệp vụ |
 | [Đặc tả yêu cầu nghiệp vụ](00-brs.md) | BRS |
 | [Danh sách nghiệp vụ](01-business-list.md) | B |
 | [Danh sách chức năng](02-function-list.md) | F |
@@ -15,6 +16,8 @@ Trạng thái: bộ đặc tả v0.06, rà soát ngày 22/12/2026; chưa xác nh
 | [API](08-api-specification.md) | API |
 | [Quyết định](09-decisions.md) | ADR |
 | [Kế hoạch kiểm thử](10-test-plan.md) | ENV |
+| [Quản lý baseline](10b-test-baselines.md) | Phạm vi và lịch sử thực thi theo phiên bản |
+| [Ca kiểm thử hệ thống](11b-system-test-cases.md) | ST |
 | [Ca kiểm thử](11-test-cases.md) | TC |
 | [Điểm tích hợp và dữ liệu trao đổi](11a-integration-points.md) | IP, ánh xạ TC-IT |
 | [Ma trận truy vết](12-traceability-matrix.md) | Liên kết |
