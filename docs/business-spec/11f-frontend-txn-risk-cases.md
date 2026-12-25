@@ -1,0 +1,56 @@
+# TXN — Thiết kế UT/IT Frontend
+
+Trạng thái: thiết kế, toàn bộ NOT RUN. Nhánh sản phẩm feature; thực thi sau duyệt trên testing/frontend-txn. Tuân thủ 11-test-cases.md và 11b-frontend-testing-rules.md. Không sửa sản phẩm. Mã UT001–006, IT249–273; đối chiếu tài liệu chính và 11b frontend không có mã TXN trùng. Core + Risk-based; extended chỉ refresh và phục hồi. Baseline transactions_test.dart tái sử dụng API contracts, model, BusinessDate, pagination/dedup, stale filter, 409/422/network draft, cancelled DELETE guard, responsive, transfer picker, account picker, category search, create navigation, detail back, immutable type. Chưa gán PASS hoặc đếm baseline vào TC mới; rà assertion khi thực thi. CAT-194 tái sử dụng kiểm tra availability cây, không nhân bản.
+
+## Fixture và cách thực thi
+Mỗi dòng độc lập, ProviderScope override repository, fake ApiClient khi kiểm tra HTTP, Completer khi pending, GoRouter thật khi kiểm tra điều hướng. A=1 B=2 C=3 ACTIVE, D=4 INACTIVE; I=11 INCOME, E=12 EXPENSE khả dụng; T=2026-12-20 ngày nghiệp vụ VN; id10 EXPENSE amount100 nguồn A danh mục E, note Lunch location HN. Form hợp lệ mặc định amount100000, A, E, T, đổi trường theo dòng; spy ghi method/id/payload/count, response fake thành công trừ khi nêu khác. Đối chiếu ngày serialize theo BusinessDate và contract; không kiểm tra DB qua fake. Với lỗi kiểm tra UI và không báo thành công. Không tự sửa expected khi FAIL; QA nếu oracle chưa rõ. P1/P2 lưu report/log, screenshot khi phù hợp.
+
+## Điểm tích hợp
+| IP-FE-TXN | Thành phần | Dữ liệu trao đổi / kiểm tra |
+|---|---|---|
+| 01 | Form → Draft → Mutation → Repository | type, amount, IDs, date, optional; validate, payload, pending |
+| 02 | Repository ↔ ApiClient ↔ Model/UI | HTTP method, path, JSON, 409/422/network; decode/error |
+| 03 | Account lookup → Form → Picker | account id/status, excludedId; nguồn hợp lệ |
+| 04 | Category lookup → Form → Picker | tree/type/availability, selected ID; reset khi đổi loại |
+| 05 | List controller ↔ Repository ↔ Screen | filter/page/items; baseline, retry |
+| 06 | Detail → Dialog → Mutation → Repository | id/status, confirm, DELETE, error, detail refresh |
+| 07 | Mutation → ACC/REC/BUD/RPT/Home/TXN providers | id, occurrence, type, refresh signals, dữ liệu đọc lại |
+| 08 | Mutation result → Warning dialog → Router | accountId/current/reserved/available, acknowledge |
+
+## Test cases và truy vết thiết kế
+| TC | FR/BR/NFR | Điều kiện (partial FE) | Dữ liệu và bước | Expected | Kỹ thuật | Priority | IP-FE-TXN | Status |
+|---|---|---|---|---|---|---|---|---|
+| TC-UT-TXN-001 | FR-TXN-10 | COND-TXN-068 | Draft: amount 100→200; changedPayload | Chỉ amount=200, không gửi type | WB | P1 | — | NOT RUN |
+| TC-UT-TXN-002 | FR-TXN-05, FR-TXN-10 | COND-TXN-060 | Draft: note='Lunch'→rỗng; changedPayload | Payload biểu diễn xóa note theo API contract; xác minh null/rỗng trước chạy | WB | P2 | — | NOT RUN |
+| TC-UT-TXN-003 | FR-TXN-05, FR-TXN-10 | COND-TXN-064 | Draft: location='HN'→rỗng; changedPayload | Payload biểu diễn xóa location theo API contract; xác minh null/rỗng trước chạy | WB | P2 | — | NOT RUN |
+| TC-UT-TXN-004 | FR-TXN-10 | — | Draft không đổi; edit fixture id=10 | Không PATCH, trả giao dịch gốc | WB | P3 | — | NOT RUN |
+| TC-UT-TXN-005 | NFR-REL-08 | — | POST pending Completer; updateDraft amount 100→200 | isSubmitting vẫn true; oracle an toàn cần duyệt | ST | P1 | — | NOT RUN |
+| TC-UT-TXN-006 | FR-TXN-11 | — | Page1 id10; page2 lỗi mạng rồi retry id11 | Giữ id10, bỏ loading, retry ra [10,11] | ST | P2 | — | NOT RUN |
+| TC-IT-TXN-249 | FR-TXN-01 | COND-TXN-001 | Form thu 100000, nguồn A, danh mục I, ngày T; Save | Một POST INCOME đúng ID, tiền, ngày; không destination | EP | P1 | 01 | NOT RUN |
+| TC-IT-TXN-250 | FR-TXN-02 | COND-TXN-003 | Form chi 100000, A, E, T; Save | Một POST EXPENSE đúng payload | EP | P1 | 01 | NOT RUN |
+| TC-IT-TXN-251 | FR-TXN-03 | COND-TXN-005, COND-TXN-044 | Form chuyển 100000 A→B, T; Save | Một POST TRANSFER đúng nguồn đích, không category_id | DT | P1 | 01 | NOT RUN |
+| TC-IT-TXN-252 | FR-TXN-02 | COND-TXN-007 | Form hợp lệ, amount 0.01; Save | Một POST amount='0.01' | BVA | P1 | 01 | NOT RUN |
+| TC-IT-TXN-253 | FR-TXN-02 | COND-TXN-011 | Form hợp lệ, amount 0; Save | Lỗi amount, không POST | BVA | P1 | 01 | NOT RUN |
+| TC-IT-TXN-254 | FR-TXN-02 | COND-TXN-013 | Form hợp lệ, amount 0.001; Save | Lỗi amount, không POST | BVA | P1 | 01 | NOT RUN |
+| TC-IT-TXN-255 | FR-TXN-02 | COND-TXN-014 | Form hợp lệ, amount 10000000000000; Save; fake API 422 nếu gửi | Không báo thành công; nếu gửi, hiển thị lỗi 422; ghi nhận thiếu validation local nếu chưa có yêu cầu chặn | BVA | P2 | 01,02 | NOT RUN |
+| TC-IT-TXN-256 | FR-TXN-02 | COND-TXN-017 | Form hợp lệ trừ nguồn; Save | Thông báo thiếu trường, không POST | EP | P1 | 01,03 | NOT RUN |
+| TC-IT-TXN-257 | FR-TXN-02 | COND-TXN-030 | Form hợp lệ trừ danh mục; Save | Thông báo thiếu trường, không POST | EP | P1 | 01,04 | NOT RUN |
+| TC-IT-TXN-258 | FR-TXN-03 | COND-TXN-038 | Form chuyển thiếu đích; Save | Thông báo thiếu trường, không POST | DT | P1 | 01,03 | NOT RUN |
+| TC-IT-TXN-259 | FR-TXN-01, FR-TXN-02 | COND-TXN-035 | Chọn E khi chi; đổi sang thu; mở picker | Xóa E, chỉ danh mục thu; không gửi E | ST | P1 | 01,04 | NOT RUN |
+| TC-IT-TXN-260 | FR-TXN-03 | COND-TXN-043 | Chọn A→B; đổi nguồn sang C; mở đích | Không có C trong lựa chọn đích, payload không trùng | DT | P1 | 03 | NOT RUN |
+| TC-IT-TXN-261 | FR-TXN-02 | COND-TXN-023 | Lookup A ACTIVE, D INACTIVE; mở nguồn | D không chọn được, A chọn được | DT | P1 | 03 | NOT RUN |
+| TC-IT-TXN-262 | FR-TXN-10 | COND-TXN-068 | Edit id10 amount 100→200; Save | PATCH id10 amount 200, không type; response mới hiển thị | EP | P1 | 01,02 | NOT RUN |
+| TC-IT-TXN-263 | NFR-REL-08 | — | POST A pending; sửa amount; Save lần hai | Tối đa một request pending; oracle cần duyệt, không kết luận DB | ST | P1 | 01 | NOT RUN |
+| TC-IT-TXN-264 | NFR-REL-05 | — | POST network error; xem form | Giữ draft, cảnh báo chưa xác định kết quả, không báo thành công; khảo sát retry | ST | P1 | 01,02 | NOT RUN |
+| TC-IT-TXN-265 | FR-TXN-17 | COND-TXN-077 | Detail expense id10; mở dialog; Keep Transaction | Không DELETE, trạng thái giữ nguyên | ST | P1 | 06 | NOT RUN |
+| TC-IT-TXN-266 | FR-TXN-17 | COND-TXN-077 | Detail expense id10; xác nhận; fake DELETE204 rồi GET CANCELLED | Một DELETE đúng ID; CANCELLED, không còn edit/cancel | ST | P1 | 06 | NOT RUN |
+| TC-IT-TXN-267 | FR-TXN-17 | COND-TXN-077 | Xác nhận hủy; fake 409 | Thông báo thất bại, giữ trạng thái cũ, không báo thành công | EP | P1 | 06,02 | NOT RUN |
+| TC-IT-TXN-268 | FR-TXN-10 | COND-TXN-075 | Detail giao dịch hoàn thành goal; thử Edit; fake API từ chối nếu gọi | Không sửa thành công; ghi nhận khả năng truy cập UI; không tự đặt yêu cầu ẩn nút | DT | P2 | 06,02 | NOT RUN |
+| TC-IT-TXN-269 | FR-TXN-15 | COND-TXN-056 | Detail fixture ngày tương lai, chưa hủy | Hiển thị ngày và cảnh báo chưa tác động số dư, không nhầm định kỳ | EP | P2 | 06 | NOT RUN |
+| TC-IT-TXN-270 | BR-ACC-12, BR-SAV-33 | — | POST thành công có warning A current200000 reserved600000 available-400000 | Dialog đúng A và ba số; Done rồi điều hướng; không POST lại | DT | P1 | 08 | NOT RUN |
+| TC-IT-TXN-271 | FR-TXN-04, NFR-REL-02 | COND-TXN-070 | Prime ACC A/B, edit nguồn A→B; fake trả số dư mới | Đọc lại cả nguồn cũ và mới đúng fixture; kiểm tra invalidation, không tự tính DB | WB | P1 | 07 | NOT RUN |
+| TC-IT-TXN-272 | FR-TXN-04, FR-TXN-17, NFR-REL-02 | COND-TXN-077 | Prime list/detail/ACC/BUD/RPT/Home; hủy chi thành công | Tín hiệu refresh và dữ liệu mới từ fake, không giữ giao dịch cũ có hiệu lực | WB | P1 | 07 | NOT RUN |
+| TC-IT-TXN-273 | FR-TXN-17, BR-REC-14 | COND-TXN-082 | Hủy giao dịch có occurrence id7; prime REC | Refresh occurrence/list/forecast/report, đọc PENDING từ fake | WB | P1 | 07 | NOT RUN |
+
+## Giới hạn và nghi vấn
+UT002/003 cần xác minh API nullable trước thực thi; ảnh URL clearing khảo sát cùng contract, AI FR06–09 bàn giao AI. UT005/IT263 cùng nghi vấn pending, đối chiếu QA CAT/ACC và NFR trước kết luận. IT255 không tự yêu cầu client chặn nếu spec chỉ yêu cầu hệ thống từ chối. IT264 retry sau mất response cần oracle idempotency, không tự kết luận. IT268 không tự yêu cầu ẩn nút; kiểm tra contract và fixture goal. IT271/272/273 chỉ kiểm tra refresh phía FE, không chứng minh số dư/DB đúng. FR16 đến hạn, concurrency, ownership, rollback, timeline, tính toán tài chính: BE/ST; FR18–20 NC-03. Biến thể input dư thừa NC-05; lọc/sort rà baseline và bổ sung nếu thiếu core. RTM chính cập nhật sau audit, bảng này là ánh xạ thiết kế partial, không tính coverage hoàn chỉnh. Loại kiểm thử FUN trừ UT005/006, IT263/264/271/272/273 REL; IT267 FUN/REL. UT006 liên quan IP05 nhưng UT không phải IT. Chưa xác nhận toàn bộ script baseline hoặc mã sản phẩm chạy được.
