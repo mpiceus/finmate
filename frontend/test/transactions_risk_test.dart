@@ -1,3 +1,5 @@
+import 'package:finmate_app/features/home/presentation/providers/home_controller.dart';
+import 'package:finmate_app/features/reports/presentation/providers/analytics_controller.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -410,6 +412,37 @@ void main() {
     expect(repo.posts.length,1);
   });
 
+  for(final linked in [false,true]) {
+    test('TC-IT-TXN-${linked?273:272} cancellation refreshes related state', () async {
+      final repo=_RefreshCancelRepository(linked);
+      final accounts=_BalanceRepository();
+      final c=ProviderContainer(overrides:[
+        transactionsRepositoryProvider.overrideWithValue(repo),
+        accountsRepositoryProvider.overrideWithValue(accounts),
+      ]);
+      addTearDown(c.dispose);
+      c.listen(transactionDetailProvider(10),(_,__){});
+      c.listen(accountDetailProvider(1),(_,__){});
+      final original=await c.read(transactionDetailProvider(10).future);
+      await c.read(accountDetailProvider(1).future);
+      await c.read(transactionsControllerProvider.notifier).load();
+      final home=c.read(homeRefreshSignalProvider);
+      final report=c.read(reportRefreshSignalProvider);
+      expect(original.isCancelled,isFalse);
+      if(linked) expect(original.recurringOccurrenceId,7);
+      expect(await c.read(transactionMutationProvider.notifier).cancel(original),isTrue);
+      await c.pump();
+      expect(repo.cancelledIds,[10]);
+      expect((await c.read(transactionDetailProvider(10).future)).isCancelled,isTrue);
+      expect(c.read(transactionsControllerProvider).items.single.isCancelled,isTrue);
+      expect(repo.detailReads,greaterThanOrEqualTo(2));
+      expect(repo.listReads,greaterThanOrEqualTo(2));
+      expect(accounts.reads.where((id)=>id==1).length,greaterThanOrEqualTo(2));
+      expect(c.read(homeRefreshSignalProvider),home+1);
+      expect(c.read(reportRefreshSignalProvider),isNot(same(report)));
+    });
+  }
+
 }
 class _PendingRepository extends _FakeRepository {
   final pending = Completer<TransactionMutationResult>();
@@ -717,4 +750,20 @@ class _WarningRepository extends _RecordingRepository {
       }),
     ]);
   }
+}
+
+class _RefreshCancelRepository extends _FakeRepository {
+  _RefreshCancelRepository(this.linked);
+  final bool linked;
+  bool cancelled=false;
+  int detailReads=0,listReads=0;
+  Transaction get value=>Transaction.fromJson(_json()
+    ..['transaction_id']=10..['status']=cancelled?'CANCELLED':'COMPLETED'
+    ..['recurring_occurrence_id']=linked?7:null);
+  @override
+  Future<Transaction> getTransaction(int id) async {detailReads++;return value;}
+  @override
+  Future<TransactionPage> getTransactions(TransactionFilter filter,int page) async {listReads++;return _page([value]);}
+  @override
+  Future<void> cancelTransaction(int id) async {cancelledIds.add(id);cancelled=true;}
 }
