@@ -110,7 +110,11 @@ void main() {
           expect((await c.read(currentUserProvider.future)).fullName, 'Account A');
         } else {
           expect(result?.fullName, 'New Name');
-          expect((await c.read(currentUserProvider.future)).fullName, 'New Name');
+          expect(result?.email, 'a@example.com');
+          final reloaded = await c.read(currentUserProvider.future);
+          expect(reloaded.fullName, 'New Name');
+          expect(reloaded.email, 'a@example.com');
+          expect(http.requests.where((r) => r.method == 'GET' && r.path == '/users/me'), hasLength(2));
         }
         expect(c.read(profileMutationProvider).submitting, isFalse);
       } else {
@@ -207,6 +211,9 @@ void main() {
       expect(adapter.requests, hasLength(1));
       expect(adapter.requests.single.path, register ? '/auth/register' : '/auth/login');
       expect(adapter.requests.single.method, 'POST');
+      expect(adapter.requests.single.data, register
+        ? {'full_name':'An','email':'a@example.com','password':'Pass1234','password_confirmation':'Pass1234'}
+        : {'email':'a@example.com','password':'Pass1234'});
       expect(state.isLoading, isFalse);
       expect(result, expectedMessage == null);
       expect(state.message, expectedMessage);
