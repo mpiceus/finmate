@@ -1834,3 +1834,8 @@ Xem [48 TC AUT frontend](11b-frontend-test-cases.md), UT 013–037, IT 084–106
 ## BUD frontend
 
 [93 TC BUD frontend](11g-frontend-bud-test-cases.md): UT016–034, IT113–186; 68 chọn thực thi, 25 không chọn NC-05. Tất cả NOT RUN; không cộng thống kê backend.
+
+
+## SAV frontend
+
+[29 nhóm TC SAV frontend](11h-frontend-sav-test-cases.md): UT001–006, IT133–155; 20 nhóm bổ sung, 9 baseline; NOT RUN, chưa tách dataset. Không cộng thống kê backend.
