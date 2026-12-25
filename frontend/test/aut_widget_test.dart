@@ -13,13 +13,13 @@ class SpyAuthController extends AuthController {
   @override
   Future<bool> login(String email, String password) async {
     calls++;
-    return true;
+    return false;
   }
   @override
   Future<bool> register({required String fullName, required String email,
     required String password, required String passwordConfirmation}) async {
     calls++;
-    return true;
+    return false;
   }
 }
 
