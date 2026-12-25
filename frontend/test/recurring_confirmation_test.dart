@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:finmate_app/features/transactions/data/models/transaction.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,8 @@ import 'package:finmate_app/features/recurring/presentation/screens/recurring_sc
 
 class ConfirmationStub implements RecurringRepository {
   int posts = 0;
+  @override
+  Future<RecurringSchedule> schedule(int id) async => RecurringSchedule(id: id, accountId: 1, categoryId: 2, name: 'Rent', type: RecurringType.expense, amount: '1000000.00', frequency: RecurringFrequency.monthly, startDate: DateTime(2027,1,1), status: RecurringScheduleStatus.completed, revision: 1);
   int reads = 0;
   RecurringOccurrenceStatus status = RecurringOccurrenceStatus.pending;
   @override
@@ -19,7 +22,8 @@ class ConfirmationStub implements RecurringRepository {
       date: DateTime(2026,11,29), status: status,
       displayState: status == RecurringOccurrenceStatus.pending ? 'DUE' : status.name.toUpperCase(),
       name: 'Rent', type: RecurringType.expense, amount: '1000000.00',
-      accountId: 1, categoryId: 2, scheduleRevision: 1);
+      accountId: 1, categoryId: 2, scheduleRevision: 1,
+      transaction: status == RecurringOccurrenceStatus.confirmed ? Transaction.fromJson({'transaction_id':77,'account_id':1,'category_id':2,'transaction_type':'EXPENSE','amount':'1000000.00','transaction_date':'2026-11-29T00:00:00.000000Z','note':null,'location':null,'image':null,'destination_account_id':null,'status':'COMPLETED'}) : null);
   }
   @override
   Future<RecurringConfirmationResult> confirm(int id, Map<String,dynamic> payload) async {
@@ -53,7 +57,40 @@ Future<void> loseResponse(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> mountDetail(WidgetTester t, ConfirmationStub repo, Widget screen) async {
+  await t.binding.setSurfaceSize(const Size(412,1400));
+  addTearDown(() => t.binding.setSurfaceSize(null));
+  await t.pumpWidget(ProviderScope(overrides: [
+    recurringRepositoryProvider.overrideWithValue(repo),
+    recurringLookupsProvider.overrideWith((ref) async => const RecurringLookups({}, [], [])),
+  ], child: MaterialApp(home: screen)));
+  await t.pumpAndSettle();
+}
 void main() {
+  testWidgets('TC-IT-REC-776 completed schedule hides pause and resume', (t) async {
+    await mountDetail(t, ConfirmationStub(), const RecurringScheduleDetailScreen(scheduleId: 3));
+    expect(find.text('COMPLETED'), findsOneWidget);
+    expect(find.text('Pause Schedule'), findsNothing);
+    expect(find.text('Resume Schedule'), findsNothing);
+  });
+  testWidgets('TC-IT-REC-779 suppressed occurrence is read only', (t) async {
+    final repo = ConfirmationStub()..status = RecurringOccurrenceStatus.suppressed;
+    await mountDetail(t, repo, const RecurringOccurrenceDetailScreen(occurrenceId: 9));
+    expect(find.text('This occurrence is suppressed and read-only.'), findsOneWidget);
+    expect(find.text('Confirm Occurrence'), findsNothing);
+    expect(find.text('Skip Occurrence'), findsNothing);
+    expect(find.text('Reopen Occurrence'), findsNothing);
+    expect(repo.posts, 0);
+  });
+  testWidgets('TC-IT-REC-788 confirmed occurrence shows linked transaction', (t) async {
+    final repo = ConfirmationStub()..status = RecurringOccurrenceStatus.confirmed;
+    await mountDetail(t, repo, const RecurringOccurrenceDetailScreen(occurrenceId: 9));
+    expect(find.text('CONFIRMED'), findsOneWidget);
+    expect(find.text('Skip Occurrence'), findsNothing);
+    expect(find.text('Reopen Occurrence'), findsNothing);
+    expect(find.text('View Linked Transaction'), findsOneWidget);
+  });
+
   testWidgets('TC-IT-REC-780 suppressed confirmation route guard observation', (tester) async {
     final repo = ConfirmationStub()..status = RecurringOccurrenceStatus.suppressed;
     await mount(tester, repo);
