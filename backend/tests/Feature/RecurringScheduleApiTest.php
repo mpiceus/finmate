@@ -27,6 +27,30 @@ class RecurringScheduleApiTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_q_rec_fe_03_repeated_create_payload_characterization(): void
+    {
+        $this->travelToLocal('2026-11-01');
+        config(['finmate.recurring_forecast_days' => 30]);
+        [$user, $token] = $this->userWithToken();
+        $account = $this->account($user, '10000000.00');
+        $category = $this->category($user, 'EXPENSE');
+        $payload = $this->schedulePayload($account, $category, [
+            'name' => 'Retry rent observation', 'amount' => '1000000.00',
+            'frequency' => 'MONTHLY', 'start_date' => '2026-11-15',
+        ]);
+        $first = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $payload)->assertCreated();
+        $a = $first->json('data.schedule.schedule_id');
+        $this->app['auth']->forgetGuards();
+        $second = $this->withToken($token)->postJson('/api/v1/recurring-schedules', $payload);
+        $b = $second->json('data.schedule.schedule_id');
+        $ids = RecurringSchedule::query()->where('account_id', $account->account_id)->where('name', $payload['name'])->pluck('schedule_id');
+        $periods = RecurringOccurrence::query()->whereIn('schedule_id', $ids)->whereDate('occurrence_date', '2026-11-15')->count();
+        fwrite(STDERR, sprintf("Q-REC-FE-03 status=%d first=%s second=%s schedules=%d periods=%d\n", $second->status(), $a, $b ?? 'none', $ids->count(), $periods));
+        $this->assertTrue($ids->contains($a));
+        $this->assertContains($ids->count(), [1, 2]);
+        $this->assertSame($ids->count(), $periods);
+    }
+
     public function test_create_list_show_update_and_ownership(): void
     {
         $this->travelToLocal('2026-11-01');
