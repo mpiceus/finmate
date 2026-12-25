@@ -5,6 +5,8 @@ import 'package:finmate_app/core/network/api_client.dart';
 import 'package:finmate_app/core/network/api_exception.dart';
 import 'package:finmate_app/core/theme/finmate_theme.dart';
 import 'package:finmate_app/features/accounts/data/models/account.dart';
+import 'package:finmate_app/features/accounts/data/accounts_repository.dart';
+import 'package:finmate_app/features/accounts/presentation/providers/accounts_controller.dart';
 import 'package:finmate_app/features/categories/data/models/category.dart';
 import 'package:finmate_app/features/transactions/data/models/transaction.dart';
 import 'package:finmate_app/features/transactions/data/models/transaction_filter.dart';
@@ -280,6 +282,47 @@ void main() {
     expect(repo.lastPage,1);
   });
 
+  test('TC-IT-TXN-271 editing source refreshes both account details', () async {
+    final accounts = _BalanceRepository();
+    final repo = _MoveRepository(accounts);
+    final c = ProviderContainer(overrides:[
+      accountsRepositoryProvider.overrideWithValue(accounts),
+      transactionsRepositoryProvider.overrideWithValue(repo),
+    ]);
+    addTearDown(c.dispose);
+    c.listen(accountDetailProvider(1), (_,__) {});
+    c.listen(accountDetailProvider(2), (_,__) {});
+    expect((await c.read(accountDetailProvider(1).future)).currentBalance,'900');
+    expect((await c.read(accountDetailProvider(2).future)).currentBalance,'500');
+    final m = c.read(transactionMutationProvider.notifier)..startEdit(original);
+    m.updateDraft(c.read(transactionMutationProvider).draft.copyWith(accountId:2));
+    expect(await m.edit(original),isNotNull);
+    await c.pump();
+    final a = await c.read(accountDetailProvider(1).future);
+    final b = await c.read(accountDetailProvider(2).future);
+    expect(repo.patch,{'account_id':2});
+    expect(b.currentBalance,'400');
+    expect(a.currentBalance,'1000');
+    expect(accounts.reads.where((id)=>id==1).length,greaterThanOrEqualTo(2));
+    expect(accounts.reads.where((id)=>id==2).length,greaterThanOrEqualTo(2));
+  });
+  testWidgets('TC-IT-TXN-269 future detail notice and fields', (tester) async {
+    final repo = _FutureDetailRepository();
+    await tester.pumpWidget(ProviderScope(overrides:[
+      transactionsRepositoryProvider.overrideWithValue(repo),
+      transactionLookupsProvider.overrideWith((_) async => _lookups()),
+    ],child:MaterialApp(theme:FinMateTheme.light(),home:const TransactionDetailScreen(transactionId:10))));
+    await tester.pumpAndSettle();
+    expect(find.text('Future-Dated · One-Time Transaction'),findsOneWidget);
+    expect(find.textContaining('balance',findRichText:true),findsWidgets);
+    expect(find.text('Lunch'),findsOneWidget);
+    expect(find.text('View Recurring Occurrence'),findsNothing);
+    await tester.ensureVisible(find.text('#10'));
+    expect(find.text('HN'),findsOneWidget);
+    expect(find.text('Cash'),findsOneWidget);
+    expect(find.text('Food'),findsOneWidget);
+  });
+
 }
 class _PendingRepository extends _FakeRepository {
   final pending = Completer<TransactionMutationResult>();
@@ -525,4 +568,38 @@ class _FilterRepository extends _FakeRepository {
     lastPage=page;
     return _page(filter.type==TransactionType.income?[]:[_transaction(10)]);
   }
+}
+
+class _BalanceRepository implements AccountsRepository {
+  bool moved=false;
+  final reads=<int>[];
+  @override
+  Future<Account> getAccount(int id) async {
+    reads.add(id);
+    return Account.fromJson({
+      'account_id':id,'account_name':'Account $id','account_type':'CASH',
+      'initial_balance':'1000','current_balance':id==1?(moved?'1000':'900'):(moved?'400':'500'),
+      'status':'ACTIVE',
+    });
+  }
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+class _MoveRepository extends _FakeRepository {
+  _MoveRepository(this.accounts);
+  final _BalanceRepository accounts;
+  Map<String,dynamic>? patch;
+  @override
+  Future<TransactionMutationResult> updateTransaction(int id,Map<String,dynamic> payload) async {
+    patch=Map.of(payload);
+    accounts.moved=true;
+    return TransactionMutationResult(transaction:Transaction.fromJson(_json()
+      ..['transaction_id']=id..['account_id']=2..['category_id']=12..['amount']='100'..['location']='HN'));
+  }
+}
+class _FutureDetailRepository extends _FakeRepository {
+  @override
+  Future<Transaction> getTransaction(int id) async => Transaction.fromJson(_json()
+    ..['transaction_id']=id..['amount']='100'..['location']='HN'
+    ..['transaction_date']=DateTime.now().toUtc().add(const Duration(days:30)).toIso8601String());
 }
