@@ -10,11 +10,53 @@ import 'package:finmate_app/features/budgets/data/models/budget_page.dart';
 import 'package:finmate_app/features/budgets/presentation/providers/budgets_controller.dart';
 import 'package:finmate_app/features/budgets/presentation/screens/financial_planning_screen.dart';
 import 'package:finmate_app/features/budgets/presentation/widgets/budget_widgets.dart';
+import 'package:finmate_app/features/budgets/presentation/screens/budget_form_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('BUD form validation', () {
+    for (final entry in <String, List<String>>{
+      '115': ['budget-name', '', 'Budget name is required.'],
+      '119': ['budget-name', '   ', 'Budget name is required.'],
+      '120': ['budget-limit', '0', 'Enter a positive amount with up to 2 decimals.'],
+      '121': ['budget-limit', '-1', 'Enter a positive amount with up to 2 decimals.'],
+      '122': ['budget-limit', '0.001', 'Enter a positive amount with up to 2 decimals.'],
+      '124': ['budget-limit', '', 'Enter a positive amount with up to 2 decimals.'],
+      '134': ['budget-threshold', '100.01', 'Enter a value from 0 to 100.'],
+    }.entries) {
+      testWidgets('TC-IT-BUD-${entry.key} invalid form blocks create', (tester) async {
+        final repo = _PendingMutationRepository();
+        await tester.binding.setSurfaceSize(const Size(600, 1000));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(ProviderScope(
+          overrides: [budgetsRepositoryProvider.overrideWithValue(repo)],
+          child: MaterialApp(theme: FinMateTheme.light(), home: const BudgetFormScreen()),
+        ));
+        await tester.pumpAndSettle();
+        for (final field in {'budget-name': 'December Plan', 'budget-limit': '5000000', 'budget-threshold': '80.01'}.entries) {
+          final finder = find.byKey(Key(field.key));
+          await tester.ensureVisible(finder);
+          await tester.enterText(finder, field.value);
+          await tester.pump();
+        }
+        await tester.tap(find.text('This Month'));
+        await tester.pump();
+        final invalid = find.byKey(Key(entry.value[0]));
+        await tester.ensureVisible(invalid);
+        await tester.enterText(invalid, entry.value[1]);
+        await tester.pump();
+        final submit = find.text('Create Budget').last;
+        await tester.ensureVisible(submit);
+        await tester.tap(submit);
+        await tester.pump();
+        expect(find.text(entry.value[2]), findsOneWidget);
+        expect(repo.calls, 0);
+      });
+    }
+  });
+
   group('BUD selected unit cases', () {
     test('TC-UT-BUD-016 valid model', () {
       final b = Budget.fromJson(_budgetJson());
