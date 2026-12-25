@@ -128,7 +128,7 @@ TC-IT-AUT-097 kiểm chứng wiring trước. Nếu có, dùng ID Token giả c�
 
 ## Kết quả thực thi AUT frontend — 25/12/2026
 
-48 TC: 35 PASS đầy đủ theo script đã đối chiếu, 8 PASS một phần expected, 3 FAIL, 1 OBSERVED, 1 NOT RUN. 47 TC có thực thi/ánh xạ baseline; không tính 8 ca một phần là PASS đầy đủ. Runner 49 PASS, 3 FAIL (52 lượt, gồm baseline ngoài phạm vi và characterization). [CI #15](https://github.com/mpiceus/finmate/actions/runs/51700903680); build f684473d075af77c5ee91b6e1218156c8fe752a1.
+48 TC: 36 PASS đầy đủ, 7 PASS phần UT/IT (expected UI/ST còn mở), 3 FAIL, 1 OBSERVED, 1 NOT RUN. 47 TC thực thi/ánh xạ baseline. Runner 49 PASS, 3 FAIL trên 52 lượt. [CI #17](https://github.com/mpiceus/finmate/actions/runs/51701482979); build 5ad054d68866ccfb72bb2cb27faaf58eb16f9208. Giữ nguyên thống kê backend.
 
 | TC | Yêu cầu | Condition | Kết quả | Defect/QA hoặc giới hạn |
 |---|---|---|---|---|
@@ -157,28 +157,32 @@ TC-IT-AUT-097 kiểm chứng wiring trước. Nếu có, dùng ID Token giả c�
 | TC-UT-AUT-035 | DC-AUT-06 | — | PASS | — |
 | TC-UT-AUT-036 | FR-AUT-10 | — | PASS | — |
 | TC-UT-AUT-037 | FR-AUT-10 | COND-AUT-036 | PASS | — |
-| TC-IT-AUT-084 | FR-AUT-01 | COND-AUT-001 | PASS (một phần expected) | Chưa assert payload đầy đủ và route |
+| TC-IT-AUT-084 | FR-AUT-01 | COND-AUT-001 | PASS (phần UT/IT) | Payload đầy đủ PASS; route Home chuyển ST |
 | TC-IT-AUT-085 | FR-AUT-01, BR-AUT-01 | COND-AUT-002 | PASS | — |
-| TC-IT-AUT-086 | FR-AUT-05 | COND-AUT-031 | PASS (một phần expected) | Chưa assert route |
+| TC-IT-AUT-086 | FR-AUT-05 | COND-AUT-031 | PASS (phần UT/IT) | Session PASS; route Home chuyển ST |
 | TC-IT-AUT-087 | BR-AUT-02 | COND-AUT-032 | PASS | — |
 | TC-IT-AUT-088 | NFR-SEC-10 | — | PASS | — |
 | TC-IT-AUT-089 | FR-AUT-05 | — | PASS | — |
 | TC-IT-AUT-090 | NFR-SEC-11 | — | PASS | — |
 | TC-IT-AUT-091 | NFR-SEC-01 | — | PASS | — |
 | TC-IT-AUT-092 | NFR-SEC-01 | — | PASS | — |
-| TC-IT-AUT-093 | NFR-SEC-05/11 | COND-AUT-052 | PASS (một phần expected) | Chưa assert redirect |
-| TC-IT-AUT-094 | FR-AUT-11, NFR-SEC-02/11 | COND-AUT-051, COND-AUT-053 | PASS (một phần expected) | Hồ sơ B và token B đúng; chưa mở mọi màn hình |
+| TC-IT-AUT-093 | NFR-SEC-05/11 | COND-AUT-052 | PASS (phần UT/IT) | Clear RAM/storage PASS; redirect chuyển ST |
+| TC-IT-AUT-094 | FR-AUT-11, NFR-SEC-02/11 | COND-AUT-051, COND-AUT-053 | PASS (phần UT/IT) | Profile B và bearer B PASS; các màn hình khác chuyển ST |
 | TC-IT-AUT-095 | NFR-SEC-02/11 | — | FAIL | DEF-AUT-007 |
 | TC-IT-AUT-096 | NFR-SEC-02/11 | — | FAIL | DEF-AUT-008 |
 | TC-IT-AUT-097 | FR-AUT-02/06 | COND-AUT-025, COND-AUT-026 | NOT RUN | NC-03; Q-AUT-FE-01 |
-| TC-IT-AUT-098 | FR-AUT-09/10 | COND-AUT-037, COND-AUT-038 | PASS (một phần expected) | Controller/provider; chưa assert UI và email giữ nguyên |
+| TC-IT-AUT-098 | FR-AUT-09/10 | COND-AUT-037, COND-AUT-038 | PASS (phần UT/IT) | Tên/email và 2 GET PASS; UI chuyển ST |
 | TC-IT-AUT-099 | FR-AUT-09, NFR-USA-02 | — | PASS | — |
-| TC-IT-AUT-100 | FR-AUT-12, NFR-SEC-12 | COND-AUT-041, COND-AUT-045, COND-AUT-049 | PASS (một phần expected) | Controller/payload; chưa assert UI flag và thông báo |
-| TC-IT-AUT-101 | BR-AUT-05 | COND-AUT-043 | PASS (một phần expected) | Controller; chưa assert UI flag |
+| TC-IT-AUT-100 | FR-AUT-12, NFR-SEC-12 | COND-AUT-041, COND-AUT-045, COND-AUT-049 | PASS (phần UT/IT) | Payload/token PASS; flag APK và thông báo UI chuyển ST; Q-AUT-FE-02 |
+| TC-IT-AUT-101 | BR-AUT-05 | COND-AUT-043 | PASS (phần UT/IT) | Controller fieldErrors PASS; hiển thị UI chuyển ST |
 | TC-IT-AUT-102 | FR-AUT-10 | COND-AUT-036 | PASS | — |
 | TC-IT-AUT-103 | FR-AUT-10 | — | PASS | — |
 | TC-IT-AUT-104 | FR-AUT-09, DC-AUT-01/10 | COND-AUT-037, COND-AUT-038 | PASS | — |
-| TC-IT-AUT-105 | FR-AUT-12 | COND-AUT-041, COND-AUT-045 | PASS (một phần expected) | Baseline chưa assert equality đúng fixture; IT100 có equality fixture khác |
+| TC-IT-AUT-105 | FR-AUT-12 | COND-AUT-041, COND-AUT-045 | PASS | Equality toàn payload đúng fixture PASS |
 | TC-IT-AUT-106 | NFR-SEC-11 | — | PASS | — |
 
 Không sửa sản phẩm. Google nút chỉ báo chưa cấu hình. Password widget chạy flag true; mutation IT không kiểm tra flag. 094 lần #14 lỗi harness, #15 PASS phần profile. Các ca một phần cần bổ sung assertion hoặc chuyển ST, không tuyên bố hoàn tất toàn bộ expected.
+
+### Chốt phạm vi AUT frontend — CI #17
+
+[CI #17](https://github.com/mpiceus/finmate/actions/runs/51701482979). 084/086/093: ST điều hướng sau đăng ký/login/401; 094: ST đổi tài khoản và kiểm tra các màn hình; 098: ST hiển thị hồ sơ sau lưu; 100/101: ST đổi mật khẩu, thông báo thành công/lỗi và cấu hình APK. Đây là các mục bàn giao ST theo TC nguồn, chưa cấp mã ST mới hoặc tuyên bố đã chạy ST. 105 PASS đầy đủ. Không thay đổi expected gốc; 7 ca chỉ PASS phần UT/IT. 097 NOT RUN NC-03; 020 OBSERVED. Không bổ sung script ngoài phạm vi đã chọn.
