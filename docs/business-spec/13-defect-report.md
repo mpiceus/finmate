@@ -37,7 +37,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-CAT-001 | CAT | Không có thao tác đổi icon khi sửa danh mục | TC-IT-CAT-188 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Không thể cập nhật icon theo FR-CAT-04. |
 | DEF-CAT-002 | CAT | Hiển thị No parent khi tải cây lỗi | TC-IT-CAT-199 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Người dùng hiểu nhầm danh mục con là danh mục gốc. |
 | DEF-REC-001 | REC | Dự báo sai số dư khi xác nhận/hủy kỳ đồng thời | TC-IT-REC-761–764 | S2 Major (đề xuất) | P1 | Open | Dự báo số dư sai có thể dẫn đến quyết định chi tiêu không phù hợp. |
-| DEF-REC-002 | REC | Hiển thị sai trạng thái kỳ sau khi khôi phục kết quả xác nhận | TC-IT-REC-784 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Người dùng hiểu kỳ SUPPRESSED vẫn PENDING và có thể thử xác nhận lại; chưa chứng minh giao dịch sai được tạo. |
+| DEF-REC-002 | REC | Hiển thị sai trạng thái kỳ sau khi khôi phục kết quả xác nhận | TC-IT-REC-784 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Người dùng tưởng kỳ đã bị vô hiệu hóa vẫn đang chờ xác nhận và có thể bấm xác nhận lại; chưa chứng minh phát sinh giao dịch sai. |
 | DEF-BUD-001 | BUD | API chấp nhận spent_amount=null | TC-IT-BUD-053, TC-IT-BUD-054 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Giá trị chi tiêu null có thể làm dữ liệu ngân sách thiếu nhất quán. |
 
 | DEF-RPT-001 | RPT | Bỏ qua kiểm tra kỳ khi thiếu ngày kết thúc | TC-IT-RPT-001, TC-IT-RPT-002 | S3 Minor | P3 Medium | Open | Kỳ không hợp lệ có thể làm sai phạm vi phân tích hoặc tăng tải truy vấn. |
@@ -323,9 +323,9 @@ CI #17: [CI #17](https://github.com/mpiceus/finmate/actions/runs/51701482979); D
 |---|---|
 | Yêu cầu | FR-REC-03, BR-REC-07, COND-REC-051; TC-IT-REC-784 |
 | Tiền điều kiện | Kỳ 9 PENDING; stub confirm trả NetworkApiException; lần GET tiếp theo trả SUPPRESSED. |
-| Tái hiện | Mở confirm, xác nhận, chọn Refresh Status. |
+| Tái hiện | Người dùng mở màn hình xác nhận một kỳ chi định kỳ, bấm xác nhận nhưng mất kết nối. Sau đó bấm Refresh Status; máy chủ trả về kỳ đã bị vô hiệu hóa (SUPPRESSED). |
 | Expected | Không thông báo SUPPRESSED là PENDING. |
-| Actual | Hiện Still pending. Review the details before retrying. Log REC784 posts=1 pendingMessage=1. |
+| Actual | Ứng dụng lại báo kỳ vẫn đang chờ xác nhận (Still pending. Review the details before retrying.), khiến người dùng hiểu sai tình trạng. Log REC784 posts=1 pendingMessage=1. |
 | Nguyên nhân | reconcile() trong recurring_screens.dart chỉ phân nhánh CONFIRMED và tất cả trạng thái khác; nhánh còn lại reset mutation và báo pending. |
 | Rủi ro | Hiểu sai trạng thái, thử xác nhận lại; chưa xác minh backend tạo giao dịch sai. |
 | Bằng chứng | [Run 51710953067](https://github.com/mpiceus/finmate/actions/runs/51710953067), [run 51711242770](https://github.com/mpiceus/finmate/actions/runs/51711242770); widget test dùng stub, chưa có ảnh minh chứng. |
