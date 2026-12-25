@@ -95,8 +95,90 @@ void main() {
     m.goToDepth(0);
     expect(c.read(categoriesControllerProvider).visibleCategories.map((x)=>x.id), [1]);
   });
+  testWidgets('TC-IT-CAT-182 empty name blocks POST', (tester) async {
+    final repo = _RiskRepository();
+    await _riskForm(tester, repo);
+    await _submitCreate(tester);
+    expect(find.text('Category name is required.'), findsOneWidget);
+    expect(repo.created, isEmpty);
+  });
+  for (final length in [100, 101]) {
+    testWidgets('TC-IT-CAT-${length == 100 ? 183 : 184} name boundary $length', (tester) async {
+      final repo = _RiskRepository();
+      await _riskForm(tester, repo);
+      await tester.enterText(find.byType(TextFormField), List.filled(length, 'A').join());
+      await _submitCreate(tester);
+      if (length == 100) {
+        expect(repo.created.single['category_name'], hasLength(100));
+      } else {
+        expect(repo.created.every((p) => (p['category_name'] as String).length <= 100), isTrue);
+      }
+    });
+  }
+  testWidgets('TC-IT-CAT-185 expense root payload', (tester) async {
+    final repo = _RiskRepository();
+    await _riskForm(tester, repo);
+    await tester.enterText(find.byType(TextFormField), 'Food');
+    await tester.tap(find.byType(DropdownButtonFormField<CategoryNeedType?>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('WANT').last);
+    await tester.pumpAndSettle();
+    await _submitCreate(tester);
+    expect(repo.created.single, {'category_name':'Food','category_type':'EXPENSE','need_type':'WANT'});
+  });
+  testWidgets('TC-IT-CAT-186 income root payload', (tester) async {
+    final repo = _RiskRepository();
+    await _riskForm(tester, repo, form: const CategoryFormScreen(initialType: CategoryType.income));
+    await tester.enterText(find.byType(TextFormField), 'Salary');
+    await _submitCreate(tester);
+    expect(repo.created.single, {'category_name':'Salary','category_type':'INCOME'});
+  });
+  testWidgets('TC-IT-CAT-187 type change clears selected parent', (tester) async {
+    final repo = _RiskRepository(tree: [_category(2)]);
+    await _riskForm(tester, repo);
+    final c = ProviderScope.containerOf(tester.element(find.byType(CategoryFormScreen)));
+    await tester.tap(find.text('No parent'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Category 2').last);
+    await tester.pumpAndSettle();
+    expect(c.read(categoryMutationProvider).draft.parentId, 2);
+    await tester.tap(find.text('EXPENSE').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('INCOME').last);
+    await tester.pumpAndSettle();
+    expect(c.read(categoryMutationProvider).draft.parentId, isNull);
+  });
+  testWidgets('TC-IT-CAT-188 edit exposes icon change interaction', (tester) async {
+    final repo = _RiskRepository();
+    await _riskForm(tester, repo, form: CategoryFormScreen(category: _category(5, icon: 'food')));
+    final iconTile = find.byType(CategoryIconTile);
+    expect(iconTile, findsOneWidget);
+    await tester.ensureVisible(iconTile);
+    await tester.tap(iconTile);
+    await tester.pumpAndSettle();
+    // Current UI has no icon picker; this is the expected user-facing capability.
+    expect(find.text('transport'), findsWidgets, reason: 'FR-CAT-04 requires an editable icon');
+  });
+  testWidgets('TC-IT-CAT-189 editing during pending POST cannot resubmit', (tester) async {
+    final repo = _RiskRepository();
+    await _riskForm(tester, repo);
+    await tester.enterText(find.byType(TextFormField), 'A');
+    await _submitCreate(tester);
+    expect(repo.created, hasLength(1));
+    await tester.enterText(find.byType(TextFormField), 'B');
+    await tester.pump();
+    final button = find.widgetWithText(FilledButton, 'Create category');
+    if (button.evaluate().isNotEmpty) {
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pump();
+    }
+    expect(repo.created, hasLength(1));
+  });
+
 }
 class _RiskRepository extends _FakeRepository {
+  _RiskRepository({super.tree});
   final next = Completer<CategoryPage>();
   final pendingCreate = Completer<Category>();
   bool failPage = false;
@@ -277,4 +359,20 @@ class _DeferredRepository extends _FakeRepository {
     required CategoryType type,
     CategoriesStatusFilter status = CategoriesStatusFilter.all,
   }) => type == CategoryType.expense ? expense.future : income.future;
+}
+
+Future<void> _riskForm(WidgetTester tester, CategoriesRepository repo,
+    {CategoryFormScreen form = const CategoryFormScreen()}) async {
+  tester.view.physicalSize = const Size(480, 1300);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await _pump(tester, form, repo);
+  await tester.pumpAndSettle();
+}
+Future<void> _submitCreate(WidgetTester tester) async {
+  final button = find.widgetWithText(FilledButton, 'Create category');
+  await tester.ensureVisible(button);
+  await tester.tap(button);
+  await tester.pump();
 }
