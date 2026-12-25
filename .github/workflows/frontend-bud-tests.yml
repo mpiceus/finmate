@@ -1,0 +1,31 @@
+name: BUD frontend tests
+on:
+  push:
+    branches: [testing/frontend-bud]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  budget-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      - name: Run budget baseline
+        run: |
+          set -o pipefail
+          flutter test test/budgets_test.dart --reporter expanded 2>&1 | tee bud-baseline.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bud-frontend-baseline
+          path: frontend/bud-baseline.log
