@@ -391,3 +391,8 @@ Xem [17 điểm tích hợp và dữ liệu trao đổi frontend](11b-frontend-t
 ## BUD frontend
 
 [12 điểm tích hợp và dữ liệu trao đổi BUD FE](11g-frontend-bud-test-cases.md#điểm-tích-hợp). Ánh xạ từng IT tại cột IP-FE-BUD trong bảng TC. HTTP stub và fake repository không chứng minh backend thật; 74 IT thiết kế, 54 chọn thực thi, tất cả NOT RUN.
+
+
+## SAV frontend
+
+[7 điểm tích hợp và dữ liệu trao đổi SAV FE](11h-frontend-sav-test-cases.md#điểm-tích-hợp-và-dữ-liệu-trao-đổi): IP-FE-SAV-01–07; screen/controller, repository, API/model, ACC, TXN/CAT, BUD, RPT/Home. 23 nhóm IT, 16 bổ sung, 7 baseline. HTTP stub không chứng minh backend thật.
