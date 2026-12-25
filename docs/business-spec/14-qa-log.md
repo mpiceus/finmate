@@ -8,6 +8,9 @@ Nguồn quản lý tập trung các nghi vấn phát sinh khi phân tích và th
 |---|---|---|---|---|---|
 | Q-REC-FORECAST-01 | TC-IT-REC-753,754 | BR-REC-15; FR-REC-12 | Kỳ PENDING quá hạn không được tính vào forecast. | Có tính khoản thu/chi quá hạn chưa xác nhận vào dự báo không? Nếu có, ghi nhận tại ngày nào? | OPEN — Chờ xác nhận nghiệp vụ |
 | Q-REC-FORECAST-02 | TC-IT-REC-755–757 | BR-REC-15; BR-ACC-10; FR-REC-12 | Forecast vẫn tính kỳ trên nguồn INACTIVE, cả kỳ đã materialize và kỳ ảo. | Có loại các khoản dự kiến trên nguồn INACTIVE khỏi forecast không? Khi lọc riêng nguồn INACTIVE, hệ thống nên trả kết quả nào? | OPEN — Chờ xác nhận nghiệp vụ |
+| Q-REC-FE-01 | TC-UT-REC-036–038 | DC-REC-01, DC-REC-03 | Tên 101 ký tự, số tiền âm và zero đều gọi repository một lần. | FE phải chặn tại form hay cho phép backend validation? | OPEN — Chờ xác nhận nghiệp vụ |
+| Q-REC-FE-02 | TC-IT-REC-780 | FR-REC-03, BR-REC-07 | Route confirm kỳ SUPPRESSED vẫn bật nút và gửi một request; stub trả lỗi mạng. | Có yêu cầu chặn ngay tại route FE? Backend/ST cần xác minh không tạo giao dịch. | OPEN — Chờ xác nhận |
+| Q-REC-FE-03 | TC-IT-REC-781 | FR-REC-01 | Sau lỗi mạng, form cảnh báo refresh nhưng vẫn gửi lần hai; spy ghi 2 request. | Chính sách retry create khi chưa biết kết quả là gì? Có cần khóa hoặc đối soát trước retry? | OPEN — Chờ xác nhận nghiệp vụ |
 | Q-BUD-01 | TC-IT-BUD-088, TC-IT-BUD-109 | BR-BUD-18 | Mất snapshot: 1500000.00 thành 96774.20; không đổi sau PATCH goal | Yêu cầu phục hồi chính xác lịch sử khi mất snapshot | OPEN — chưa có quy tắc phục hồi |
 | Q-BUD-02 | TC-IT-BUD-089, TC-IT-BUD-110 | BR-BUD-19, BR-BUD-20 | Rút kỳ 30 còn 15 ngày, snapshot giữ 3000000.00 | Ngày tham chiếu tính lại kỳ quá khứ; xác minh snapshot không còn tương ứng kỳ | OPEN — làm rõ một phần |
 | Q-BUD-03 | TC-IT-BUD-090, TC-IT-BUD-111 | BR-BUD-20 | Mở lại kỳ: 3000000.00 thành 4000000.00, chốt lại 4000000.00 | Xác nhận assertion theo BR mới | CLOSED — TC-111 PASS, run 51510772373 |
@@ -33,3 +36,6 @@ AUT frontend: [CI #15](https://github.com/mpiceus/finmate/actions/runs/517009036
 CI #17: [CI #17](https://github.com/mpiceus/finmate/actions/runs/51701482979); Q-AUT-FE-03 tái hiện RAM/storage còn token khi clear lỗi. Q-AUT-FE-01/02/03 vẫn OPEN.
 
 Q-CAT-FE-01: [CI #8](https://github.com/mpiceus/finmate/actions/runs/51701255390), UT039 expected true actual false; IT189 expected 1 actual 2. Cùng nguyên nhân FE, liên quan Q-ACC-FE-01 nhưng khác luồng; chưa chứng minh giao dịch DB trùng, không cấp defect.
+
+
+REC FE: bằng chứng Q-REC-FE-01–03 tại [run 51710953067](https://github.com/mpiceus/finmate/actions/runs/51710953067), lặp lại [run 51711242770](https://github.com/mpiceus/finmate/actions/runs/51711242770). Characterization không phải PASS nghiệp vụ. IT784 đã đăng ký DEF-REC-002, không tạo QA trùng.
