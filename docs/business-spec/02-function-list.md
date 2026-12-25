@@ -1,5 +1,8 @@
 # FinMate — DANH SÁCH CHỨC NĂNG (FUNCTION LIST) v0.06
 
+[Giới thiệu hệ thống](00a-system-overview.md) · [Baseline thực thi](10b-test-baselines.md). Trạng thái triển khai trong bảng không xác nhận tính năng có mặt trên mọi baseline hoặc kết quả PASS; Google FE và AI BE/FE hoãn thực thi sang BL-02.
+
+
 **Dự án:** FinMate – App quản lý chi tiêu cá nhân  
 **Phiên bản:** v0.06  
 **Ngày cập nhật:** 22/12/2026  
