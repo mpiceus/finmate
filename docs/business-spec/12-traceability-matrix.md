@@ -1273,3 +1273,104 @@ Giới hạn: UT031 chưa so toàn bộ snapshot; UT046 action đầu cố ý l�
 ### TXN FE — Đối soát thực thi 25/12/2026
 
 [CI #16](https://github.com/mpiceus/finmate/actions/runs/51715609864), commit 6baa7d1: baseline 20/20, bổ sung 30/35 runner PASS, 5 FAIL; 12 PASS partial FE, 18 PASS theo phạm vi script. Không đồng nghĩa full FR/BR/DC/COND. DEF-TXN-001 ↔ UT002/003; DEF-TXN-002 ↔ IT271; Q-TXN-FE-01 ↔ UT005/IT263. IT272/273 chưa xác minh dữ liệu report/forecast, IT269/270 chưa đủ trường/giá trị, IT249–252/262 hợp đồng HTTP, IT268/276 fake rejection, IT275 controller. Chi tiết [TXN FE](11f-frontend-txn-risk-cases.md). Không thay đổi kết quả backend.
+
+
+## BUD frontend — truy vết thiết kế
+
+[TC BUD FE](11g-frontend-bud-test-cases.md). 93 TC, 68 chọn, 25 NC-05. Tất cả NOT RUN. BR/DC/COND là căn cứ liên quan, partial FE; không thay đổi coverage backend hoặc ST.
+
+| TC | FR | BR liên quan | DC | COND | Bao phủ | Thực thi |
+|---|---|---|---|---|---|---|
+| TC-UT-BUD-016 | FR-BUD-08 | BR-BUD-02 | DC-BUD-03, DC-BUD-04 | COND-BUD-013, COND-BUD-017 | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-BUD-017 | FR-BUD-06, FR-BUD-08 | BR-BUD-06, BR-BUD-07 | — | COND-BUD-058 | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-BUD-018 | FR-BUD-13 | BR-BUD-12 | — | COND-BUD-094 | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-BUD-019 | FR-BUD-08 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-BUD-020 | FR-BUD-08 | — | DC-BUD-03 | COND-BUD-015 | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-BUD-021 | FR-BUD-11 | — | DC-BUD-07 | — | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-BUD-022 | FR-BUD-07 | — | — | — | Partial FE (design) | NOT RUN — NC-05 |
+| TC-UT-BUD-023 | FR-BUD-07 | — | — | — | Partial FE (design) | NOT RUN — NC-05 |
+| TC-UT-BUD-024 | FR-BUD-01 | BR-BUD-15, BR-BUD-09 | DC-BUD-05, DC-BUD-06 | COND-BUD-039, COND-BUD-067 | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-BUD-025 | FR-BUD-10 | — | DC-BUD-02 | — | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-BUD-026 | FR-BUD-10 | BR-BUD-03 | — | COND-BUD-030 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-UT-BUD-027 | FR-BUD-10 | — | DC-BUD-05 | — | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-BUD-028 | FR-BUD-01 | — | DC-BUD-03 | COND-BUD-013 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-UT-BUD-029 | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | COND-BUD-087 | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-BUD-030 | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | COND-BUD-074 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-UT-BUD-031 | FR-BUD-14 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | COND-BUD-085, COND-BUD-089 | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-BUD-032 | FR-BUD-12 | BR-BUD-01 | DC-BUD-02 | COND-BUD-007 | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-BUD-033 | FR-BUD-08 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-BUD-034 | FR-BUD-13 | BR-BUD-12 | — | COND-BUD-094 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-113 | FR-BUD-01 | — | DC-BUD-01 | COND-BUD-001 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-114 | FR-BUD-01 | — | DC-BUD-01 | COND-BUD-002 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-115 | FR-BUD-01 | — | DC-BUD-01 | COND-BUD-003, COND-BUD-004 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-116 | FR-BUD-01 | — | DC-BUD-01 | COND-BUD-005 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-117 | FR-BUD-01 | — | DC-BUD-01 | COND-BUD-004 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-118 | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | COND-BUD-006 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-119 | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | COND-BUD-007 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-120 | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | COND-BUD-008 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-121 | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | COND-BUD-009 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-122 | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | COND-BUD-010 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-123 | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | COND-BUD-011 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-124 | FR-BUD-01 | BR-BUD-01 | DC-BUD-02 | COND-BUD-012 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-125 | FR-BUD-01 | — | DC-BUD-02 | — | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-126 | FR-BUD-01 | — | DC-BUD-03 | COND-BUD-014 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-127 | FR-BUD-01 | BR-BUD-02 | DC-BUD-04 | COND-BUD-018 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-128 | FR-BUD-01 | BR-BUD-02 | DC-BUD-04 | COND-BUD-016 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-129 | FR-BUD-01 | BR-BUD-02 | DC-BUD-04 | COND-BUD-019 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-130 | FR-BUD-01 | — | DC-BUD-05 | COND-BUD-032 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-131 | FR-BUD-01 | — | DC-BUD-05 | COND-BUD-034 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-132 | FR-BUD-01 | — | DC-BUD-05 | COND-BUD-035 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-133 | FR-BUD-01 | — | DC-BUD-05 | COND-BUD-036 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-134 | FR-BUD-01 | — | DC-BUD-05 | COND-BUD-037 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-135 | FR-BUD-01 | — | DC-BUD-05 | COND-BUD-038 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-136 | FR-BUD-01 | — | DC-BUD-05 | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-137 | FR-BUD-01 | BR-BUD-15, BR-BUD-09 | DC-BUD-05, DC-BUD-06 | COND-BUD-039, COND-BUD-067 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-138 | FR-BUD-01 | BR-BUD-03 | — | COND-BUD-021 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-139 | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-02 | COND-BUD-113 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-140 | FR-BUD-10 | BR-BUD-19, BR-BUD-20 | DC-BUD-04 | COND-BUD-151, COND-BUD-152 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-141 | FR-BUD-10 | BR-BUD-03 | — | COND-BUD-021 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-142 | FR-BUD-10 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-143 | FR-BUD-11 | BR-BUD-01, BR-BUD-02, BR-BUD-03, BR-BUD-14 | DC-BUD-07 | COND-BUD-115, COND-BUD-150 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-144 | FR-BUD-11 | — | DC-BUD-07 | — | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-145 | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | COND-BUD-115 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-146 | FR-BUD-10 | BR-BUD-03 | DC-BUD-07 | COND-BUD-143 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-147 | FR-BUD-01 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-148 | FR-BUD-01 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-149 | FR-BUD-01 | — | DC-BUD-01 | COND-BUD-005 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-150 | FR-BUD-01 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-151 | FR-BUD-01 | — | DC-BUD-01 | COND-BUD-005 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-152 | FR-BUD-07 | — | — | COND-BUD-120 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-153 | FR-BUD-07 | — | DC-BUD-07 | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-154 | FR-BUD-07 | — | — | — | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-155 | FR-BUD-07 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-156 | FR-BUD-07 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-157 | FR-BUD-07 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-158 | FR-BUD-07 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-159 | FR-BUD-07 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-160 | FR-BUD-07 | — | — | — | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-161 | FR-BUD-08, FR-BUD-12, FR-BUD-13 | BR-BUD-06, BR-BUD-07, BR-BUD-08, BR-BUD-10, BR-BUD-11, BR-BUD-12 | — | COND-BUD-056, COND-BUD-068, COND-BUD-086, COND-BUD-087, COND-BUD-092, COND-BUD-110 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-162 | FR-BUD-09 | BR-BUD-08 | — | COND-BUD-068 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-163 | FR-BUD-09 | BR-BUD-08 | — | COND-BUD-069 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-164 | FR-BUD-09 | BR-BUD-08 | — | COND-BUD-071 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-165 | FR-BUD-08, FR-BUD-09 | BR-BUD-06, BR-BUD-07, BR-BUD-08 | — | COND-BUD-058, COND-BUD-072 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-166 | FR-BUD-12, FR-BUD-13, FR-BUD-14 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18, BR-BUD-12, BR-BUD-13 | — | COND-BUD-085, COND-BUD-089, COND-BUD-100, COND-BUD-102, COND-BUD-104, COND-BUD-106 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-167 | FR-BUD-13 | BR-BUD-12 | — | COND-BUD-094 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-168 | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | COND-BUD-079 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-169 | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | COND-BUD-081 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-170 | FR-BUD-08 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-171 | FR-BUD-08 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-172 | FR-BUD-08 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-173 | FR-BUD-08 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-174 | FR-BUD-08 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-175 | FR-BUD-08 | BR-BUD-01 | DC-BUD-02 | COND-BUD-007 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-176 | FR-BUD-08 | BR-BUD-01 | DC-BUD-02 | COND-BUD-010 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-177 | FR-BUD-06 | BR-BUD-09 | — | COND-BUD-060 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-178 | FR-BUD-06 | BR-BUD-09 | — | COND-BUD-061 | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-179 | FR-BUD-06 | BR-BUD-09 | — | COND-BUD-060 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-180 | FR-BUD-12 | BR-BUD-16 | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-181 | FR-BUD-12 | BR-BUD-16 | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-182 | FR-BUD-12 | BR-BUD-16 | — | — | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-183 | FR-BUD-12 | BR-BUD-16 | — | — | Partial FE (design) | NOT RUN — NC-05 |
+| TC-IT-BUD-184 | FR-BUD-07 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-185 | FR-BUD-13 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-BUD-186 | FR-BUD-07, FR-BUD-08, FR-BUD-10 | — | — | COND-BUD-110 | Partial FE (design) | NOT RUN — chọn |
