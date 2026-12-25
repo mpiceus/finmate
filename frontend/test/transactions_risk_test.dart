@@ -446,7 +446,7 @@ void main() {
       expect((await c.read(budgetSummaryProvider(1).future)).spentAmount,'100');
       if(linked){
         c.listen(recurringOccurrenceProvider(7),(_,__){});
-        expect((await c.read(recurringOccurrenceProvider(7).future)).status.wireValue,'CONFIRMED');
+        expect((await c.read(recurringOccurrenceProvider(7).future)).status.name.toUpperCase(),'CONFIRMED');
       }
       final home=c.read(homeRefreshSignalProvider);
       final report=c.read(reportRefreshSignalProvider);
@@ -463,7 +463,7 @@ void main() {
       expect(budgets.reads,greaterThanOrEqualTo(2));
       expect((await c.read(budgetSummaryProvider(1).future)).spentAmount,'0');
       if(linked){
-        expect((await c.read(recurringOccurrenceProvider(7).future)).status.wireValue,'PENDING');
+        expect((await c.read(recurringOccurrenceProvider(7).future)).status.name.toUpperCase(),'PENDING');
         expect(recurring.reads,greaterThanOrEqualTo(2));
       }
       expect(c.read(homeRefreshSignalProvider),home+1);
