@@ -6,6 +6,102 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Recurring contracts', () {
+    test('TC-IT-REC-770 create schedule HTTP contract (partial FE)', () async {
+      late RequestOptions request;
+      final repo = ApiRecurringRepository(_client((options) {
+        request = options;
+        return _envelope({'schedule': _schedule()});
+      }));
+      final payload = <String, dynamic>{
+        'name': 'Rent', 'transaction_type': 'EXPENSE',
+        'amount': '1000000.00', 'account_id': 1, 'category_id': 2,
+        'frequency': 'MONTHLY', 'start_date': '2026-11-30',
+      };
+      final result = await repo.createSchedule(payload);
+      expect(request.method, 'POST');
+      expect(request.path, '/recurring-schedules');
+      expect(request.data, payload);
+      expect((request.data as Map).containsKey('end_date'), isFalse);
+      expect(result.id, 3);
+      expect(result.endDate, isNull);
+    });
+
+    test('TC-IT-REC-772 update amount HTTP contract (partial FE)', () async {
+      late RequestOptions request;
+      final repo = ApiRecurringRepository(_client((options) {
+        request = options;
+        return _envelope({'schedule': _schedule()..['amount'] = '900000.00'});
+      }));
+      final result = await repo.updateSchedule(3, {'amount': '900000.00'});
+      expect(request.method, 'PATCH');
+      expect(request.path, '/recurring-schedules/3');
+      expect(request.data, {'amount': '900000.00'});
+      expect(result.amount, '900000.00');
+    });
+
+    test('TC-IT-REC-773 clear end date HTTP contract (partial FE)', () async {
+      late RequestOptions request;
+      final repo = ApiRecurringRepository(_client((options) {
+        request = options;
+        return _envelope({'schedule': _schedule()});
+      }));
+      final result = await repo.updateSchedule(3, {'end_date': null});
+      expect(request.method, 'PATCH');
+      expect(request.path, '/recurring-schedules/3');
+      expect(request.data, {'end_date': null});
+      expect(result.endDate, isNull);
+    });
+
+    test('TC-IT-REC-774 pause HTTP contract (partial FE)', () async {
+      late RequestOptions request;
+      final repo = ApiRecurringRepository(_client((options) {
+        request = options;
+        return _envelope({'schedule': _schedule()..['status'] = 'PAUSED'});
+      }));
+      final result = await repo.pause(3);
+      expect(request.method, 'POST');
+      expect(request.path, '/recurring-schedules/3/pause');
+      expect(result.status, RecurringScheduleStatus.paused);
+    });
+
+    test('TC-IT-REC-775 resume HTTP contract (partial FE)', () async {
+      late RequestOptions request;
+      final repo = ApiRecurringRepository(_client((options) {
+        request = options;
+        return _envelope({'schedule': _schedule()});
+      }));
+      final result = await repo.resume(3);
+      expect(request.method, 'POST');
+      expect(request.path, '/recurring-schedules/3/resume');
+      expect(result.status, RecurringScheduleStatus.active);
+    });
+
+    test('TC-IT-REC-777 skip HTTP contract (partial FE)', () async {
+      late RequestOptions request;
+      final repo = ApiRecurringRepository(_client((options) {
+        request = options;
+        return _envelope({'occurrence': _occurrence()
+          ..['status'] = 'SKIPPED'..['display_state'] = 'SKIPPED'});
+      }));
+      final result = await repo.skip(9);
+      expect(request.method, 'POST');
+      expect(request.path, '/recurring-occurrences/9/skip');
+      expect(result.status, RecurringOccurrenceStatus.skipped);
+      expect(result.transaction, isNull);
+    });
+
+    test('TC-IT-REC-778 reopen HTTP contract (partial FE)', () async {
+      late RequestOptions request;
+      final repo = ApiRecurringRepository(_client((options) {
+        request = options;
+        return _envelope({'occurrence': _occurrence()});
+      }));
+      final result = await repo.reopen(9);
+      expect(request.method, 'POST');
+      expect(request.path, '/recurring-occurrences/9/reopen');
+      expect(result.status, RecurringOccurrenceStatus.pending);
+    });
+
     test('strictly parses schedule list envelope and pagination', () async {
       final repository = ApiRecurringRepository(
         _client(
@@ -29,6 +125,9 @@ void main() {
 
     test('parses occurrence snapshot and linked transaction', () {
       final value = RecurringOccurrence.fromJson(_occurrence());
+      expect(value.id, 9);
+      expect(value.scheduleId, 3);
+      expect(value.status, RecurringOccurrenceStatus.pending);
       expect(value.displayState, 'DUE');
       expect(value.transaction, isNull);
       expect(value.amount, '1000000.00');
@@ -67,6 +166,9 @@ void main() {
           'note': 'Paid',
         });
         expect(result.transaction.id, 77);
+        expect(result.occurrence.status, RecurringOccurrenceStatus.confirmed);
+        expect(result.occurrence.transaction?.id, 77);
+        expect(request.method, 'POST');
         expect(request.path, '/recurring-occurrences/9/confirmation');
         expect(request.data, {'amount': '900000.00', 'note': 'Paid'});
       },
@@ -148,6 +250,9 @@ void main() {
         expect(value.events[1].materialized, isTrue);
         expect(value.events[2].isVirtual, isTrue);
         expect(value.warnings.single.deficitAmount, '1.00');
+        expect(value.warnings.single.accountId, 1);
+        expect(value.warnings.single.expectedDate, DateTime(2026, 12, 2));
+        expect(value.accounts.single.projectedBalance, '-1.00');
       },
     );
 
@@ -161,8 +266,8 @@ void main() {
             ..['next_occurrence'] = '2028-03-31',
         );
         expect(value.amount, '9999999999999.99');
-        expect(value.startDate.day, 29);
-        expect(value.nextOccurrence!.day, 31);
+        expect(value.startDate, DateTime(2028, 2, 29));
+        expect(value.nextOccurrence, DateTime(2028, 3, 31));
       },
     );
   });
