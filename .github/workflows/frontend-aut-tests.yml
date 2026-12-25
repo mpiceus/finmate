@@ -1,0 +1,29 @@
+name: Frontend AUT tests
+on:
+  push:
+    branches: [testing/frontend-aut]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  aut-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter --version
+      - run: flutter pub get
+      - name: AUT baseline
+        run: |
+          set -o pipefail
+          flutter test test/foundation_test.dart test/home_profile_test.dart --reporter expanded 2>&1 | tee aut-test.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aut-test-log
+          path: frontend/aut-test.log
