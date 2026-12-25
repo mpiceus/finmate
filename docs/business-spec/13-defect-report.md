@@ -28,6 +28,9 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-AUT-002 | AUT | Từ chối email hợp lệ có nhãn DNS 63 octet sau dấu chấm | TC-IT-AUT-061, TC-IT-AUT-072 | S3 Minor | P3 Medium | Open | Người có email hợp lệ ở biên không thể đăng ký. |
 | DEF-AUT-003 | AUT | Validation chấp nhận email vượt 254 octet | TC-IT-AUT-073 | S3 Minor | P3 Medium | Open | Có thể lưu email vượt chuẩn SMTP; chưa kiểm chứng gửi thư. |
 | DEF-AUT-004 | AUT | HTTP 500 khi đăng ký đồng thời cùng email | TC-IT-AUT-074 | S3 Minor | P3 Medium | Open | Đăng ký đồng thời nhận lỗi máy chủ thay vì thông báo email trùng; dữ liệu vẫn duy nhất. |
+| DEF-AUT-006 | AUT | Chấp nhận token rỗng | TC-UT-AUT-016 | S3 Minor (đề xuất) | P3 Medium (đề xuất) | Open | Có thể báo đăng nhập thành công nhưng phiên không hợp lệ. |
+| DEF-AUT-007 | AUT | Cache hồ sơ cũ sau 401 | TC-IT-AUT-095 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Nguy cơ lộ hồ sơ tài khoản trước trên cùng thiết bị. |
+| DEF-AUT-008 | AUT | 401 phiên cũ xóa phiên mới | TC-IT-AUT-096 | S2 Major (đề xuất) | P2 High (đề xuất) | Open | Người dùng có thể bị đăng xuất ngoài ý muốn, gián đoạn thao tác. |
 | DEF-ACC-001 | ACC | Tràn kiểu dữ liệu khi tổng hợp số dư | TC-IT-ACC-157 | S3 Minor | P3 Medium | Open | Tổng số dư lớn có thể không hiển thị, cản trở theo dõi tài sản. |
 | DEF-ACC-002 | ACC | Treo trạng thái tải khi đổi bộ lọc | TC-UT-ACC-013, TC-UT-ACC-014 | S2 Major | P2 High | Open | Người dùng bị kẹt ở trạng thái tải, không xem được dữ liệu theo bộ lọc. |
 | DEF-ACC-003 | ACC | Bắt buộc nhập số dư ban đầu | TC-IT-ACC-158 | S3 Minor | P3 Medium | Open | Không thể tạo nguồn tiền khi bỏ trống số dư ban đầu theo quy tắc cho phép. |
@@ -292,3 +295,15 @@ SAV-043 không phải defect: fixture 10:00 UTC nằm sau thời điểm giả l
 | Ảnh hưởng | Phải nhập 0 thủ công; không chứng minh lỗi backend |
 | Đề xuất | Cho phép bỏ trống khi tạo và chuẩn hóa payload; không nới validation giá trị sai |
 | Evidence | testing/frontend-acc 09532da; [CI](https://github.com/mpiceus/finmate/actions/runs/51589574058); widget test |
+
+## AUT frontend — xác nhận sai lệch 25/12/2026
+
+[CI #15](https://github.com/mpiceus/finmate/actions/runs/51700903680); tái hiện từ CI #14, build f684473. Không trùng defect backend hiện có. Severity/Priority chờ duyệt; chưa sửa sản phẩm.
+
+| Defect | Expected | Actual | Nguyên nhân | Phạm vi |
+|---|---|---|---|---|
+| DEF-AUT-006 | Từ chối token rỗng | Repository trả chuỗi rỗng | Chỉ kiểm tra kiểu String | UT; ảnh hưởng controller suy ra từ code, chưa test UI |
+| DEF-AUT-007 | B nhận hồ sơ B | B nhận user_id=1 của A | 401 clear session nhưng không invalidate currentUserProvider | IT frontend, HTTP Stub; chưa chứng minh APK thật |
+| DEF-AUT-008 | Token B còn nguyên | Token B thành null | Interceptor không đối chiếu token request cũ với phiên hiện tại | IT frontend, HTTP Stub |
+
+094 lỗi harness ở #14, #15 đạt assertion profile B và bearer B; không cấp defect. 020 OBSERVED, xem Q-AUT-FE-03.
