@@ -1,5 +1,8 @@
 # FinMate — ĐẶC TẢ YÊU CẦU NGHIỆP VỤ (BRS) v0.06
 
+Tham chiếu [Giới thiệu hệ thống được kiểm thử](00a-system-overview.md) để đối chiếu nguồn gốc, phiên bản, thành phần và quy trình nghiệp vụ.
+
+
 **Dự án:** FinMate – Ứng dụng quản lý chi tiêu và lập kế hoạch tài chính cá nhân  
 **Loại tài liệu:** Business Requirements Specification  
 **Phiên bản:** v0.06 — cập nhật nhất quán với BL và FL  
