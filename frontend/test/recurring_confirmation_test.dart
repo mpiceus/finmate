@@ -67,6 +67,23 @@ Future<void> mountDetail(WidgetTester t, ConfirmationStub repo, Widget screen) a
   await t.pumpAndSettle();
 }
 void main() {
+  testWidgets('TC-IT-REC-787 deficit warning visible', (t) async {
+    await t.binding.setSurfaceSize(const Size(412,1400));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpWidget(ProviderScope(overrides: [
+      recurringForecastProvider.overrideWith((ref) async => RecurringForecast(
+        timezone: 'Asia/Ho_Chi_Minh', from: DateTime(2027,1,1), through: DateTime(2027,1,30),
+        accounts: const [], events: const [], warnings: [
+          ForecastWarning(accountId: 1, expectedDate: DateTime(2027,1,2), projectedBalance: '-100000.00', deficitAmount: '100000.00'),
+        ])),
+      recurringLookupsProvider.overrideWith((ref) async => const RecurringLookups({}, [], [])),
+    ], child: const MaterialApp(home: RecurringForecastScreen())));
+    await t.pumpAndSettle();
+    expect(find.text('Deficit Warnings'), findsOneWidget);
+    expect(find.text('Account #1'), findsOneWidget);
+    expect(find.byIcon(Icons.warning_amber), findsOneWidget);
+  });
+
   testWidgets('TC-IT-REC-776 completed schedule hides pause and resume', (t) async {
     await mountDetail(t, ConfirmationStub(), const RecurringScheduleDetailScreen(scheduleId: 3));
     expect(find.text('COMPLETED'), findsOneWidget);
