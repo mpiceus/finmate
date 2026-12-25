@@ -20,7 +20,7 @@ jobs:
       - name: Run REC contracts and controller tests
         run: |
           set -o pipefail
-          flutter test test/recurring_test.dart test/recurring_controller_test.dart --reporter expanded 2>&1 | tee rec-test.log
+          flutter test test/recurring_test.dart test/recurring_controller_test.dart test/recurring_confirmation_test.dart --reporter expanded 2>&1 | tee rec-test.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
