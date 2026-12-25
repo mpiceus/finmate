@@ -212,6 +212,7 @@ void main() {
     expect(c.read(transactionMutationProvider).draft.amount,'100000');
     expect(c.read(transactionMutationProvider).isOutcomeUnknown,isTrue);
     expect(find.byType(TransactionFormScreen),findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('The result is not confirmed'), 150, scrollable: find.descendant(of: find.byKey(const Key('transaction-form-scroll')), matching: find.byType(Scrollable)).first);
     expect(find.textContaining('The result is not confirmed'),findsOneWidget);
   });
 
@@ -229,7 +230,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Cancel This Transaction?'),findsOneWidget);
       expect(repo.cancelledIds,isEmpty);
-      await tester.tap(id == 265 ? find.text('Keep Transaction') : find.widgetWithText(FilledButton,'Cancel Transaction'));
+      await tester.tap(id == 265 ? find.text('Keep Transaction') : find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(FilledButton,'Cancel Transaction')));
       await tester.pumpAndSettle();
       if(id == 265) {
         expect(repo.cancelledIds,isEmpty);
