@@ -307,3 +307,5 @@ SAV-043 không phải defect: fixture 10:00 UTC nằm sau thời điểm giả l
 | DEF-AUT-008 | Token B còn nguyên | Token B thành null | Interceptor không đối chiếu token request cũ với phiên hiện tại | IT frontend, HTTP Stub |
 
 094 lỗi harness ở #14, #15 đạt assertion profile B và bearer B; không cấp defect. 020 OBSERVED, xem Q-AUT-FE-03.
+
+CI #17: [CI #17](https://github.com/mpiceus/finmate/actions/runs/51701482979); DEF-AUT-006/007/008 tái hiện, không defect mới; Open, chưa sửa sản phẩm. 49 runner PASS, 3 FAIL.
