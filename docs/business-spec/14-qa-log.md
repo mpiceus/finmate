@@ -27,3 +27,5 @@ Tổng: 9 nghi vấn, 8 OPEN, 1 CLOSED. Chỉ thống kê mã chính thức đã
 Q-ACC-FE-01: [CI](https://github.com/mpiceus/finmate/actions/runs/51589574058), assertion expected 1 actual 2; chưa chứng minh hậu quả backend, chưa cấp DEF-ACC-004.
 
 AUT frontend: [CI #15](https://github.com/mpiceus/finmate/actions/runs/51700903680).
+
+CI #17: [CI #17](https://github.com/mpiceus/finmate/actions/runs/51701482979); Q-AUT-FE-03 tái hiện RAM/storage còn token khi clear lỗi. Q-AUT-FE-01/02/03 vẫn OPEN.
