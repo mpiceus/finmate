@@ -15,6 +15,70 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('BUD selected unit cases', () {
+    test('TC-UT-BUD-016 valid model', () {
+      final b = Budget.fromJson(_budgetJson());
+      expect(b.id, 1);
+      expect(b.name, 'November Plan');
+      expect(b.startDate, DateTime(2026, 11, 1));
+      expect(b.endDate, DateTime(2026, 11, 30));
+      expect(b.limitAmount, '1000.00');
+    });
+    test('TC-UT-BUD-017 negative summary exact values', () {
+      final s = BudgetSummary.fromJson(_summary(limit: '5000000.00',
+        spent: '6250000.00', allocation: '0.00', effectiveRemaining: '-1250000.00')
+        ..['remaining_amount'] = '-1250000.00'
+        ..['effective_budget'] = '5000000.00');
+      expect(s.limitAmount, '5000000.00');
+      expect(s.spentAmount, '6250000.00');
+      expect(s.remainingAmount, '-1250000.00');
+      expect(s.usagePercentage, '125.00');
+    });
+    test('TC-UT-BUD-019 missing ID', () {
+      expect(() => Budget.fromJson(_budgetJson()..remove('budget_id')), throwsFormatException);
+    });
+    test('TC-UT-BUD-020 impossible calendar date', () {
+      expect(() => Budget.fromJson(_budgetJson()..['start_date'] = '2026-02-30'), throwsFormatException);
+    });
+    test('TC-UT-BUD-021 unknown status', () {
+      expect(() => BudgetStatus.parse('DELETED'), throwsFormatException);
+    });
+    test('TC-UT-BUD-024 omitted threshold and protected fields', () {
+      final payload = BudgetDraft.fromBudget(_budget(1)).copyWith(alertThreshold: '').createPayload();
+      for (final key in ['alert_threshold', 'status', 'spent_amount']) {
+        expect(payload.containsKey(key), isFalse);
+      }
+    });
+    test('TC-UT-BUD-025 changed limit only', () {
+      final b = _budget(1);
+      expect(BudgetDraft.fromBudget(b).copyWith(limitAmount: '6000000').changedPayload(b),
+        {'limit_amount': '6000000'});
+    });
+    test('TC-UT-BUD-029 exact segment proportions', () {
+      final s = BudgetBarSegments.fromSummary(BudgetSummary.fromJson(_summary(
+        spent: '300.00', allocation: '200.00', effectiveRemaining: '500.00')
+        ..['remaining_amount'] = '700.00'..['effective_budget'] = '800.00'
+        ..['usage_percentage'] = '30.00'..['warning_status'] = 'NORMAL'));
+      expect([s.spentWeight, s.goalWeight, s.remainingWeight], [3000, 2000, 5000]);
+    });
+    test('TC-UT-BUD-031 overallocated segments', () {
+      final s = BudgetBarSegments.fromSummary(BudgetSummary.fromJson(_summary(
+        spent: '800.00', allocation: '400.00', effectiveRemaining: '-200.00')
+        ..['remaining_amount'] = '200.00'..['effective_budget'] = '600.00'
+        ..['usage_percentage'] = '80.00'..['warning_status'] = 'WARNING'));
+      expect(s.spentWeight + s.goalWeight + s.remainingWeight, 10000);
+      expect(s.isOverAllocated, isTrue);
+    });
+    test('TC-UT-BUD-032 maximum limit with one cent spent', () {
+      final s = BudgetBarSegments.fromSummary(BudgetSummary.fromJson(_summary(
+        limit: '9999999999999.99', spent: '0.01', allocation: '0.00',
+        effectiveRemaining: '9999999999999.98')
+        ..['remaining_amount'] = '9999999999999.98'
+        ..['effective_budget'] = '9999999999999.99'
+        ..['usage_percentage'] = '0.00'..['warning_status'] = 'NORMAL'));
+      expect(s.spentWeight + s.goalWeight + s.remainingWeight, 10000);
+    });
+  });
   group('Budget API contracts', () {
     test('strictly unwraps list, detail and summary envelopes', () async {
       final repository = ApiBudgetsRepository(
