@@ -57,20 +57,20 @@ Form mặc định name December, limit 5000000.00, start 2026-12-01, end 2026-1
 | TC-IT-BUD-136 | Form | threshold = NaN | Nhập; submit; spy HTTP | Nếu gửi, stub 422; lỗi trường | FR-BUD-01 | DC-BUD-05 | — | WB | 03,09 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-137 | Create | Draft chuẩn, threshold trống | Submit | POST đúng; response 80%; list mới; Home signal tăng | FR-BUD-01 | DC-BUD-05, DC-BUD-06 | COND-BUD-039, COND-BUD-067 | EP | 03,07,12 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-138 | Create | 409 | Submit | Thông báo chồng kỳ; giữ draft | FR-BUD-01 | — | COND-BUD-021 | DT | 03,09 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
-| TC-IT-BUD-139 | Edit | id7, limit 6000000 | Save | PATCH đúng ID và trường đổi; list và summary refresh; Home signal | FR-BUD-10 | DC-BUD-02 | COND-BUD-030 | ST | 04,07,12 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
-| TC-IT-BUD-140 | Edit | Kỳ đã hết, đổi end hợp lệ | Save | Cho phép sửa; cảnh báo lịch sử; summary kỳ mới | FR-BUD-10 | DC-BUD-04 | — | ST | 04,07 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-139 | Edit | id7, limit 6000000 | Save | PATCH đúng ID và trường đổi; list và summary refresh; Home signal | FR-BUD-10 | DC-BUD-02 | COND-BUD-113 | ST | 04,07,12 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-140 | Edit | Kỳ đã hết, đổi end hợp lệ | Save | Cho phép sửa kỳ; hiển thị summary mới từ stub; không kết luận công thức snapshot | FR-BUD-10 | DC-BUD-04 | COND-BUD-151, COND-BUD-152 | ST | 04,07 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-141 | Edit | 409 | Save | Không báo thành công; giữ draft | FR-BUD-10 | — | COND-BUD-021 | DT | 04,09 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: cùng xử lý conflict IT138; giữ edit thành công IT139 |
-| TC-IT-BUD-142 | Edit | Không đổi | Save | Không PATCH; kết quả không đổi | FR-BUD-10 | — | COND-BUD-030 | WB | 04 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
-| TC-IT-BUD-143 | Deactivate | ACTIVE id7 | Confirm | DELETE đúng ID; list refresh; INACTIVE tra cứu được; Home signal | FR-BUD-11 | DC-BUD-07 | — | ST | 06,07,12 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-142 | Edit | Không đổi | Save | Không PATCH; kết quả không đổi | FR-BUD-10 | — | — | WB | 04 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-143 | Deactivate | ACTIVE id7 | Confirm | DELETE đúng ID; list refresh; INACTIVE tra cứu được; Home signal | FR-BUD-11 | DC-BUD-07 | COND-BUD-115, COND-BUD-150 | ST | 06,07,12 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-144 | Deactivate | ACTIVE id7 | Cancel dialog | Không request | FR-BUD-11 | DC-BUD-07 | — | ST | 06 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: hủy dialog rủi ro thấp; ưu tiên xác nhận IT143 |
-| TC-IT-BUD-145 | Reactivate | INACTIVE id7 | Confirm | PATCH status ACTIVE; list refresh | FR-BUD-10 | DC-BUD-07 | COND-BUD-029 | ST | 06,07 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
-| TC-IT-BUD-146 | Reactivate | 409 | Confirm | Không báo thành công; giữ trạng thái | FR-BUD-10 | DC-BUD-07 | COND-BUD-021 | DT | 06,09 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: conflict đại diện IT138; baseline reactivate nếu có |
-| TC-IT-BUD-147 | Mutation | Completer pending | Nhấn submit hai lần | Một request | FR-BUD-01 | — | COND-BUD-031 | WB | 03 | New | P1 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
-| TC-IT-BUD-148 | Mutation | Completer pending | Submit; sửa name; submit lại | Không tạo request thứ hai trong khi pending | FR-BUD-01 | — | COND-BUD-031 | WB | 03 | New | P1 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-145 | Reactivate | INACTIVE id7 | Confirm | PATCH status ACTIVE; list refresh | FR-BUD-10 | DC-BUD-07 | COND-BUD-115 | ST | 06,07 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-146 | Reactivate | 409 | Confirm | Không báo thành công; giữ trạng thái | FR-BUD-10 | DC-BUD-07 | COND-BUD-143 | DT | 06,09 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: conflict đại diện IT138; baseline reactivate nếu có |
+| TC-IT-BUD-147 | Mutation | Completer pending | Nhấn submit hai lần | Một request | FR-BUD-01 | — | — | WB | 03 | New | P1 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-148 | Mutation | Completer pending | Submit; sửa name; submit lại | Không tạo request thứ hai trong khi pending | FR-BUD-01 | — | — | WB | 03 | New | P1 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-149 | Mutation | 422 name | Submit | Lỗi đúng trường; giữ draft | FR-BUD-01 | DC-BUD-01 | COND-BUD-005 | EP | 09 | Reuse+ | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-150 | Mutation | Timeout | Submit | Outcome unknown; không tự retry; giữ draft | FR-BUD-01 | — | — | ST | 09 | Reuse+ | P1 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-151 | Mutation | 422 rồi sửa hợp lệ | Submit lại | Payload mới; không giữ lỗi cũ sau thành công | FR-BUD-01 | DC-BUD-01 | COND-BUD-005 | ST | 09 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
-| TC-IT-BUD-152 | List | ACTIVE mặc định | Mount | GET đúng filter; đúng ID | FR-BUD-07 | — | — | EP | 02 | Reuse+ | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-152 | List | ACTIVE mặc định | Mount | GET đúng filter; đúng ID | FR-BUD-07 | — | COND-BUD-120 | EP | 02 | Reuse+ | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-153 | List | INACTIVE | Chọn chip | GET đúng filter; đúng ID | FR-BUD-07 | DC-BUD-07 | — | EP | 02 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-154 | List | All | Chọn chip | Không gửi status | FR-BUD-07 | — | — | EP | 02 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: lọc All mở rộng; giữ ACTIVE/INACTIVE |
 | TC-IT-BUD-155 | List | Rỗng | Mount | Empty state | FR-BUD-07 | — | — | EP | 02 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
@@ -79,16 +79,16 @@ Form mặc định name December, limit 5000000.00, start 2026-12-01, end 2026-1
 | TC-IT-BUD-158 | List | Request cũ pending | Đổi filter; resolve mới rồi cũ | Không ghi đè dữ liệu mới | FR-BUD-07 | — | — | WB | 02 | Reuse | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-159 | List | Trang 2 lỗi | Scroll; retry/refresh | Giữ trang 1; ghi khả năng phục hồi và thông báo (QA) | FR-BUD-07 | — | — | ST | 02,09 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-160 | List | Response mới | Pull refresh | Thay dữ liệu cũ | FR-BUD-07 | — | — | ST | 02 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: refresh đại diện IT170 và IT156 |
-| TC-IT-BUD-161 | Detail | Fixture chuẩn | Mở id7 | Đúng ID, tên, kỳ, trạng thái và toàn bộ metric, On track | FR-BUD-08, FR-BUD-12, FR-BUD-13 | — | COND-BUD-056, COND-BUD-086, COND-BUD-087, COND-BUD-092 | EP | 05,08 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-161 | Detail | Fixture chuẩn | Mở id7 | Đúng ID, tên, kỳ, trạng thái và toàn bộ metric, On track | FR-BUD-08, FR-BUD-12, FR-BUD-13 | — | COND-BUD-056, COND-BUD-068, COND-BUD-086, COND-BUD-087, COND-BUD-092, COND-BUD-110 | EP | 05,08 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-162 | Detail | usage 40%, NORMAL | Render | On track | FR-BUD-09 | — | COND-BUD-068 | DT | 08 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: kiểm tra NORMAL trong IT161 (bổ sung assertion) |
 | TC-IT-BUD-163 | Detail | usage 80%, WARNING | Render | Warning | FR-BUD-09 | — | COND-BUD-069 | DT | 08 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-164 | Detail | usage 100%, EXCEEDED | Render | Exceeded | FR-BUD-09 | — | COND-BUD-071 | DT | 08 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: EXCEEDED đại diện IT165; BE kiểm tra đúng 100% |
 | TC-IT-BUD-165 | Detail | usage 125%, remaining âm | Render | Exceeded; giữ số âm | FR-BUD-08, FR-BUD-09 | — | COND-BUD-058, COND-BUD-072 | BVA | 08 | Reuse+ | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
-| TC-IT-BUD-166 | Detail | allocation 6000000, spent 0, limit 5000000 | Render | Effective -1000000; daily -100000; warning message/suggestion | FR-BUD-12, FR-BUD-13, FR-BUD-14 | — | COND-BUD-085, COND-BUD-089, COND-BUD-100 | EP | 08 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-166 | Detail | allocation 6000000, spent 0, limit 5000000 | Render | Effective -1000000; daily -100000; warning message/suggestion | FR-BUD-12, FR-BUD-13, FR-BUD-14 | — | COND-BUD-085, COND-BUD-089, COND-BUD-100, COND-BUD-102, COND-BUD-104, COND-BUD-106 | EP | 08 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-167 | Detail | daily null, kỳ hết | Render | Not available | FR-BUD-13 | — | COND-BUD-094 | EP | 05 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-168 | Detail | Hai goal allocation | Render | Hiển thị cả hai mục tiêu | FR-BUD-12 | — | COND-BUD-079 | EP | 05 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: nhiều goal mở rộng; giữ IT166/169 |
-| TC-IT-BUD-169 | Detail | Snapshot lịch sử | Render | Hiển thị snapshot response | FR-BUD-12 | — | COND-BUD-081, COND-BUD-082 | EP | 05 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
-| TC-IT-BUD-170 | Detail | Summary mới | Refresh Summary | Metric mới thay cũ | FR-BUD-08 | — | COND-BUD-060 | ST | 05 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-169 | Detail | Snapshot lịch sử | Render | Hiển thị snapshot response | FR-BUD-12 | — | COND-BUD-081 | EP | 05 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-170 | Detail | Summary mới | Refresh Summary | Metric mới thay cũ | FR-BUD-08 | — | — | ST | 05 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-171 | Detail | Summary lỗi, embedded cũ | Refresh | Characterization: ghi stale data và cảnh báo; QA | FR-BUD-08 | — | — | ST | 05,09 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-172 | Detail | Summary lỗi, không embedded | Mount; retry | Summary Unavailable; retry gọi lại | FR-BUD-08 | — | — | ST | 05,09 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-173 | Detail | GET detail lỗi | Mount | Budget Not Available | FR-BUD-08 | — | — | EP | 05,09 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
@@ -98,13 +98,13 @@ Form mặc định name December, limit 5000000.00, start 2026-12-01, end 2026-1
 | TC-IT-BUD-177 | TXN | Expense mới | Mutation thật; stub summary mới | List/detail/summary refresh; nhận giá trị stub | FR-BUD-06 | — | COND-BUD-060 | WB | 10 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-178 | TXN | Sửa amount expense | Mutation thật; stub summary mới | Không giữ metric cũ | FR-BUD-06 | — | COND-BUD-061 | WB | 10 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: refresh expense đại diện IT177; BE kiểm tra sửa |
 | TC-IT-BUD-179 | TXN | Detail id7 đang watch nhưng list không chứa id7 | Mutation expense | Kiểm chứng cache id7; không giữ số liệu cũ sau đọc lại | FR-BUD-06 | — | COND-BUD-060 | WB | 10 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
-| TC-IT-BUD-180 | SAV | Tạo goal | Mutation thật; stub summary mới | BUD refresh; nhận allocation mới | FR-BUD-12 | — | COND-BUD-078 | WB | 11 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
-| TC-IT-BUD-181 | SAV | Sửa goal | Mutation thật; stub summary mới | BUD refresh; nhận allocation mới | FR-BUD-12 | — | COND-BUD-078 | WB | 11 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
-| TC-IT-BUD-182 | SAV | Hủy goal | Mutation thật; stub summary mới | BUD refresh | FR-BUD-12 | — | COND-BUD-078 | WB | 11 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: refresh SAV đại diện IT180/181; BE kiểm tra hủy |
-| TC-IT-BUD-183 | SAV | Hoàn thành goal | Mutation thật; stub summary mới | BUD refresh | FR-BUD-12 | — | COND-BUD-077 | WB | 11 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: refresh SAV đại diện IT180/181; BE kiểm tra hoàn thành |
+| TC-IT-BUD-180 | SAV | Tạo goal | Mutation thật; stub summary mới | BUD refresh; nhận allocation mới | FR-BUD-12 | — | — | WB | 11 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-181 | SAV | Sửa goal | Mutation thật; stub summary mới | BUD refresh; nhận allocation mới | FR-BUD-12 | — | — | WB | 11 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-182 | SAV | Hủy goal | Mutation thật; stub summary mới | BUD refresh | FR-BUD-12 | — | — | WB | 11 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: refresh SAV đại diện IT180/181; BE kiểm tra hủy |
+| TC-IT-BUD-183 | SAV | Hoàn thành goal | Mutation thật; stub summary mới | BUD refresh | FR-BUD-12 | — | — | WB | 11 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: refresh SAV đại diện IT180/181; BE kiểm tra hoàn thành |
 | TC-IT-BUD-184 | HOME | 101 ACTIVE, kỳ hiện tại ở trang 2 | Load Home | Chọn đúng kỳ; characterization giới hạn trang | FR-BUD-07 | — | — | WB | 12 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-185 | HOME | Ngày thiết bị khác VN | Load Home | Characterization lựa chọn kỳ tại giao ngày | FR-BUD-13 | — | — | WB | 12 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
-| TC-IT-BUD-186 | Router | Planning → list → detail id7 → edit | Tap theo luồng | Đúng route và ID | FR-BUD-07, FR-BUD-08, FR-BUD-10 | — | — | ST | 01,04 | Reuse+ | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-186 | Router | Planning → list → detail id7 → edit | Tap theo luồng | Đúng route và ID | FR-BUD-07, FR-BUD-08, FR-BUD-10 | — | COND-BUD-110 | ST | 01,04 | Reuse+ | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 
 ## Điểm tích hợp
 | IP-FE-BUD | Thành phần phối hợp | Dữ liệu trao đổi |
@@ -149,3 +149,6 @@ Nguồn: [budgets_test.dart](https://github.com/mpiceus/finmate/blob/feature/fro
 | TC-IT-BUD-165 | Shared bar âm; thêm Exceeded |
 | TC-IT-BUD-175 | Responsive; thêm tiền tối đa |
 | TC-IT-BUD-186 | Planning entry; thêm GoRouter |
+
+## Đối soát RTM
+Đã sửa ánh xạ COND theo dataset; double submit FE không chứng minh lock DB, SAV refresh không chứng minh công thức, snapshot hiển thị không chứng minh bất biến. Xem RTM phần BUD frontend. Giữ 68 chọn và 25 NC-05.
