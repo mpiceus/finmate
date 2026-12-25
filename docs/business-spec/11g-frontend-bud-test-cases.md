@@ -127,3 +127,25 @@ FR-BUD-01: BR01/02/03/15; FR06: BR04/05/06/07/09; FR08: BR06/07; FR09: BR08/15; 
 
 ## Lựa chọn thực thi đợt đầu
 Giữ nguyên 93 ID và thiết kế. Chọn 68 TC; không chọn 25 TC (NOT RUN, NC-05, không phải BLOCKED). Các ca Core vẫn có thiết kế; ca biên chưa chạy FE không được coi là FE đã bao phủ bởi BE. Nếu baseline có assertion tương đương cho ca không chọn, được ghi kết quả thực tế sau đối chiếu, không cần script mới. Không loại ca nghi vấn nguồn. Ưu tiên chạy baseline trước, P1/risk tiếp theo, rồi Core còn lại. Đây là lựa chọn đợt đầu, không phải xóa TC.
+
+## Đối soát baseline
+Nguồn: [budgets_test.dart](https://github.com/mpiceus/finmate/blob/feature/frontend/test/budgets_test.dart). 15 test khai báo; 2 TC reuse trực tiếp, 14 cần bổ sung, 52 TC chọn còn lại cần assertion mới. Không ghi PASS trước khi chạy. Fixture summary baseline có remaining/effective cố định dù limit thay đổi; chỉ dùng cho parse/visualization, không làm oracle nghiệp vụ.
+
+| TC | Assertion baseline và phần thiếu |
+|---|---|
+| TC-UT-BUD-016 | Parse ID/name; thêm ngày/limit |
+| TC-UT-BUD-017 | Negative money/125%; thêm spent/limit |
+| TC-UT-BUD-018 | Nullable capacity: reuse trực tiếp |
+| TC-UT-BUD-024 | Changed payload test; thêm threshold/spent |
+| TC-UT-BUD-025 | Changed payload test; thêm dataset limit |
+| TC-UT-BUD-029 | Normal allocation; thêm dataset |
+| TC-UT-BUD-031 | Over-allocation; thêm dataset |
+| TC-UT-BUD-032 | Large decimal; thêm dataset |
+| TC-IT-BUD-149 | 422 giữ draft; thêm field errors/UI |
+| TC-IT-BUD-150 | Timeout giữ draft; thêm unknown/count |
+| TC-IT-BUD-152 | API unwrap list; thêm query/UI |
+| TC-IT-BUD-157 | Dedup; thêm page/scroll |
+| TC-IT-BUD-158 | Stale response: reuse trực tiếp |
+| TC-IT-BUD-165 | Shared bar âm; thêm Exceeded |
+| TC-IT-BUD-175 | Responsive; thêm tiền tối đa |
+| TC-IT-BUD-186 | Planning entry; thêm GoRouter |
