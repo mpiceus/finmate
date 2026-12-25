@@ -1,0 +1,34 @@
+# Quản lý baseline và lịch sử kiểm thử FinMate
+
+Quyết định phạm vi ngày 25/12/2026. Áp dụng cho mọi phiên thiết kế và thực thi. [Test Plan](10-test-plan.md) · [Test Cases](11-test-cases.md) · [ST](11b-system-test-cases.md) · [Defect](13-defect-report.md).
+
+## 1. Phiên bản kiểm thử
+
+| Mã | Phiên bản | Mã nguồn cơ sở | Trạng thái |
+|---|---|---|---|
+| BL-01 | V1 | feature; mốc tham chiếu fbc98e78f0f35935d60596e8051456f697c251f5 | Đang thực thi UT/IT |
+| BL-02 | V2 | BL-01 tích hợp thay đổi frontend (mốc tham chiếu ed61ce1e45bb9494c0bd0807051466da09745c86), giữ backend AI | Chưa tích hợp; SHA chưa xác định |
+
+Mốc tham chiếu không thay thế SHA thực tế từng lần chạy. Xác minh source SHA, test commit SHA và phiên bản đặc tả từ evidence; nếu thiếu ghi chưa xác minh, không suy diễn. V1/V2 là nhãn kiểm thử, không phải bản phát hành production. Không merge vào feature/frontend/main hoặc triển khai production. Dự kiến tích hợp trên testing/system sau khi kiểm tra CI/CD, xung đột và cấu hình test; testing/backend và testing/frontend tiếp tục V1.
+
+## 2. Phạm vi thực thi
+
+| Bộ kiểm thử | BL-01 | BL-02 |
+|---|---|---|
+| Google Auth BE | Thực thi chính | Hồi quy theo ảnh hưởng |
+| Google Auth FE | Hoãn sang BL-02 | Kiểm thử chức năng |
+| AI BE (kể cả AIQ và tích hợp dịch vụ scan) | Hoãn sang BL-02 | Kiểm thử chức năng |
+| AI FE | Hoãn sang BL-02 | Kiểm thử chức năng |
+| UT/IT BE và FE còn lại | Thực thi chính | Hồi quy theo ảnh hưởng |
+| ST | Chưa chọn thực thi chính thức | Thực thi chính |
+| SEC/PER và NFR khác | Theo kế hoạch và phạm vi áp dụng | Theo ảnh hưởng và kế hoạch |
+
+Hoãn thực thi không loại bỏ yêu cầu, điều kiện, TC hoặc coverage thiết kế. TC chưa chạy thuộc phạm vi hoãn ghi NOT RUN, lý do Deferred to BL-02; không ghi FAIL/BLOCKED chỉ vì hoãn. Nếu đã chạy, bảo toàn kết quả và evidence lịch sử, không đổi thành NOT RUN. Google BE vẫn thuộc BL-01. Không gọi dịch vụ AI thật trên BL-01; BL-02 chọn ca đại diện, kiểm soát chi phí, dùng fixture và tiêu chí AIQ đã duyệt.
+
+## 3. Lịch sử thực thi và truy vết
+
+Mỗi lần chạy lưu: Run ID, TC ID gốc, baseline, source SHA, test SHA, revision đặc tả/TC, môi trường, thời gian, mục đích (ban đầu/chức năng mới/hồi quy/retest), kết quả, evidence, defect/QA ID nếu có. Thiếu dữ liệu lịch sử ghi chưa xác minh. Không ghi đè lần chạy cũ; không tạo ID TC mới chỉ vì đổi baseline. RTM giữ liên kết yêu cầu–condition–TC và tham chiếu kết quả theo baseline. Defect giữ phiên bản phát hiện, lịch sử tái hiện/retest, phiên bản sửa nếu có; không tạo trùng defect. Không suy ra PASS V2 từ V1. Báo cáo số TC thiết kế, chọn, thực thi, PASS/FAIL/BLOCKED/NOT RUN theo baseline; không cộng trùng TC hồi quy vào tổng TC duy nhất.
+
+## 4. Cổng chuyển BL-02
+
+Chốt kết quả V1; kiểm tra workflow và cô lập môi trường; tích hợp trên nhánh test; xác nhận SHA, build, API test, DB test và smoke; phân tích diff theo FR/BR/DC/condition/TC; chọn hồi quy Core + Risk-based + Extended, ghi lý do không chọn. Kiểm thử chức năng mới phân biệt với hồi quy chức năng cũ; retest defect phân biệt với hồi quy. ST chỉ thực thi sau khi baseline và môi trường được xác nhận. Không sửa expected/đặc tả để phù hợp code. Chưa có kết quả BL-02.
