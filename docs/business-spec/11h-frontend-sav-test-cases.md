@@ -46,3 +46,20 @@ Nhánh feature chỉ đọc; thực thi testing/frontend-sav. Core + Risk-based 
 - IT147 kiểm chứng mất khóa pending; chưa kết luận defect. Đối chiếu bug hiện có trước khi tạo mới.
 
 RTM cục bộ là các cột FR/BR/DC/COND; ánh xạ chỉ phần FE. Cần đối soát baseline theo từng dataset, chỉ mục và RTM chung trước khi chốt thiết kế.
+
+## Baseline — ánh xạ ứng viên tái sử dụng
+Mỗi dòng là nhóm assertion baseline, không phải bằng chứng PASS; khi thực thi tách dataset độc lập nếu cần. Không viết lại script. Controller mutation error baseline chỉ hỗ trợ IT148 một phần.
+
+| TC | Script/nhóm | Assertion cần đối chiếu | FR-SAV | COND-SAV (một phần FE) | Trạng thái |
+|---|---|---|---|---|---|
+| TC-UT-SAV-005 | nullable dates exact decimals lifecycle | deadline null; target 1000.00; progress 25%; CANCELLED; ACTIVE throws | 07,05 | 084,080 | NOT RUN — Reuse |
+| TC-UT-SAV-006 | draft payloads | changed name only; contribution and release payload; prohibited fields | 01,02,03,08 | 082,068 | NOT RUN — Reuse |
+| TC-IT-SAV-149 | API contracts read | list ID1; detail name New Home; summary saved 250.00; forecast/reservations/history assertions | 04,05,06,07,10,11 | 074,075,084 | NOT RUN — Reuse |
+| TC-IT-SAV-150 | API mutation unwrap | contribution ID2; release isRelease; completion response assertion | 02,03,14 | 063,120 | NOT RUN — Reuse |
+| TC-IT-SAV-151 | malformed envelope | HTTP200 invalid envelope rejected | 07 | — | NOT RUN — Reuse |
+| TC-IT-SAV-152 | pagination | deduplicated goal IDs | 06 | — | NOT RUN — Reuse |
+| TC-IT-SAV-153 | filter race | latest response ID2 | 06 | — | NOT RUN — Reuse |
+| TC-IT-SAV-154 | ACC join widget | BIDV identity; masked number; 1000/200/800 values; no exception | 02 | 025 | NOT RUN — Reuse |
+| TC-IT-SAV-155 | responsive card widget | entry key; 25.00% saved; no exception | 05,06 | 080 | NOT RUN — Reuse |
+
+Tổng tạm: 29 nhóm TC (6 UT, 23 IT), 20 nhóm bổ sung và 9 nhóm baseline; chưa tách dataset. IT149–151 IP03; IT152–153 IP02; IT154 IP04; IT155 IP01. Không coi nhóm assertion là kết quả từng dataset.
