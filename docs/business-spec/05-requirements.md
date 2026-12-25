@@ -1,5 +1,8 @@
 # FinMate — Yêu cầu hệ thống v0.06
 
+[Giới thiệu hệ thống](00a-system-overview.md) · [Baseline thực thi](10b-test-baselines.md). Trạng thái triển khai trong bảng không xác nhận tính năng có mặt trên mọi baseline hoặc kết quả PASS; Google FE và AI BE/FE hoãn thực thi sang BL-02.
+
+
 [Chỉ mục](README.md) · [Chức năng](02-function-list.md) · [Quy tắc nghiệp vụ](03-business-rules.md) · [Ràng buộc dữ liệu](04-data-constraints.md)
 
 ## 1. Quy ước
