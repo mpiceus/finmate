@@ -1824,3 +1824,8 @@ Trạng thái chi tiết: [11-rpt-test-cases.md](11-rpt-test-cases.md#lựa-ch�
 ## Frontend — AUT
 
 Xem [48 TC AUT frontend](11b-frontend-test-cases.md), UT 013–037, IT 084–106. NOT RUN; không cộng vào thống kê backend.
+
+
+## REC frontend
+
+[43 TC REC frontend](11c-rec-frontend-test-cases.md): UT031–048, IT766–790; 8 TC từ 7 script baseline, 35 mới. NOT RUN; không cộng thống kê backend.
