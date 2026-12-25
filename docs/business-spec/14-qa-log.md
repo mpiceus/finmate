@@ -42,3 +42,9 @@ Q-CAT-FE-01: [CI #8](https://github.com/mpiceus/finmate/actions/runs/51701255390
 REC FE: bằng chứng Q-REC-FE-01–03 tại [run 51710953067](https://github.com/mpiceus/finmate/actions/runs/51710953067), lặp lại [run 51711242770](https://github.com/mpiceus/finmate/actions/runs/51711242770). Characterization không phải PASS nghiệp vụ. IT784 đã đăng ký DEF-REC-002, không tạo QA trùng.
 
 Q-REC-FE-04: [run 51714925775](https://github.com/mpiceus/finmate/actions/runs/51714925775), REC785 unknown=true confirmEnabled=false posts=0; mô phỏng state, chưa thực hiện điều hướng đầy đủ.
+
+
+### Đối chiếu source BE cho Q-REC-FE-01 và Q-REC-FE-03
+
+- Q-REC-FE-01: `backend/app/Http/Requests/RecurringSchedule/StoreRecurringScheduleRequest.php` có max:100 cho name và gt:0 cho amount. FE gửi request không tự chứng minh dữ liệu sai được lưu. Cần kiểm tra thông báo lỗi thực tế nếu muốn đóng nghi vấn.
+- Q-REC-FE-03: `backend/app/Http/Controllers/Api/V1/RecurringScheduleController.php::store` gọi `RecurringScheduleService::create`; service khóa user, validate references rồi tạo bản ghi mới, không thấy đối soát request lặp trong phương thức này. Migration `2026_10_23_000500_create_recurring_occurrences.php` chỉ chống trùng kỳ theo schedule_id và occurrence_date; không ngăn hai lịch khác ID sinh kỳ riêng. Ví dụ lịch tiền thuê nhà được lưu nhưng mất phản hồi, bấm tạo lại có thể tạo lịch thứ hai. Cần test hai POST hợp lệ trên DB test, kiểm tra hai schedule_id và kỳ tương ứng; không dùng production. Phân biệt hai lịch giống nhau do chủ ý với retry cùng một thao tác. Chưa có kết quả DB, chưa xác nhận bug mới. Giữ OPEN.
