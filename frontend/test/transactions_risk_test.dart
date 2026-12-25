@@ -100,6 +100,60 @@ void main() {
     });
   }
 
+  for (final entry in [(253,'0'),(254,'0.001'),(277,'')]) {
+    testWidgets('TC-IT-TXN-${entry.$1} invalid amount blocks POST', (tester) async {
+      final repo = _RecordingRepository();
+      await _mountForm(tester, repo);
+      final c = ProviderScope.containerOf(tester.element(find.byType(TransactionFormScreen)));
+      c.read(transactionMutationProvider.notifier).updateDraft(TransactionDraft(
+        amount: entry.$2, accountId: 1, categoryId: 3, date: DateTime(2026,12,20)));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('transaction-amount')), entry.$2);
+      await tester.pumpAndSettle();
+      await _saveForm(tester, 'Save Expense');
+      expect(repo.posts, isEmpty);
+      await tester.scrollUntilVisible(find.byKey(const Key('transaction-amount')), -200,
+        scrollable: find.descendant(of: find.byKey(const Key('transaction-form-scroll')), matching: find.byType(Scrollable)).first);
+      expect(find.text('Enter a positive amount with up to 2 decimal places.'), findsOneWidget);
+      expect(c.read(transactionMutationProvider).draft.accountId, 1);
+      expect(c.read(transactionMutationProvider).draft.categoryId, 3);
+    });
+  }
+  for (final id in [256,257,258]) {
+    testWidgets('TC-IT-TXN-$id required reference blocks POST', (tester) async {
+      final repo = _RecordingRepository();
+      await _mountForm(tester, repo);
+      final c = ProviderScope.containerOf(tester.element(find.byType(TransactionFormScreen)));
+      c.read(transactionMutationProvider.notifier).updateDraft(TransactionDraft(
+        type: id == 258 ? TransactionType.transfer : TransactionType.expense,
+        amount:'100000', accountId:id == 256 ? null : 1,
+        categoryId:id == 256 ? 3 : null, date:DateTime(2026,12,20)));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('transaction-amount')), '100000');
+      await tester.pumpAndSettle();
+      await _saveForm(tester, id == 258 ? 'Save Transfer' : 'Save Expense');
+      expect(repo.posts,isEmpty);
+      expect(find.text('Complete all required fields.'),findsOneWidget);
+    });
+  }
+  testWidgets('TC-IT-TXN-255 amount above maximum does not report success', (tester) async {
+    final repo = _RecordingRepository(mutationError: const ValidationApiException('Invalid', {'amount':['Too large']}));
+    await _mountForm(tester,repo);
+    final c = ProviderScope.containerOf(tester.element(find.byType(TransactionFormScreen)));
+    c.read(transactionMutationProvider.notifier).updateDraft(TransactionDraft(
+      amount:'10000000000000',accountId:1,categoryId:3,date:DateTime(2026,12,20)));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('transaction-amount')), '10000000000000');
+    await tester.pumpAndSettle();
+    await _saveForm(tester,'Save Expense');
+    expect(find.byType(TransactionFormScreen),findsOneWidget);
+    expect(c.read(transactionMutationProvider).draft.amount,'10000000000000');
+    if(repo.posts.isNotEmpty) {
+      expect(repo.posts.single['amount'],'10000000000000');
+      expect(c.read(transactionMutationProvider).validationErrors['amount'],isNotEmpty);
+    }
+  });
+
 }
 class _PendingRepository extends _FakeRepository {
   final pending = Completer<TransactionMutationResult>();
@@ -288,3 +342,27 @@ TransactionLookups _lookups() => TransactionLookups(
     }),
   },
 );
+
+class _RecordingRepository extends _FakeRepository {
+  _RecordingRepository({super.mutationError});
+  final posts = <Map<String,dynamic>>[];
+  @override
+  Future<TransactionMutationResult> createTransaction(Map<String,dynamic> payload) {
+    posts.add(Map.of(payload));
+    return super.createTransaction(payload);
+  }
+}
+Future<void> _mountForm(WidgetTester tester, _RecordingRepository repo) async {
+  await tester.pumpWidget(ProviderScope(overrides:[
+    transactionsRepositoryProvider.overrideWithValue(repo),
+    transactionLookupsProvider.overrideWith((_) async => _lookups()),
+  ],child:MaterialApp(theme:FinMateTheme.light(),home:const TransactionFormScreen())));
+  await tester.pumpAndSettle();
+}
+Future<void> _saveForm(WidgetTester tester,String label) async {
+  await tester.drag(find.byKey(const Key('transaction-form-scroll')),const Offset(0,-700));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds:300));
+}
