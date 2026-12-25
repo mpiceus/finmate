@@ -66,3 +66,6 @@ Tổng tạm: 29 nhóm TC (6 UT, 23 IT), 20 nhóm bổ sung và 9 nhóm baseline
 
 ## Đồng bộ QA
 [14-qa-log.md](14-qa-log.md): Q-SAV-FE-01 → UT002; Q-SAV-FE-02 → IT144–145; Q-SAV-FE-03 → IT148; Q-SAV-FE-04 → IT146–147. Tất cả OPEN, NOT RUN; chưa xác nhận defect.
+
+## Kiểm tra đồng bộ 25/12/2026
+29/29 mã nhóm TC xuất hiện trong RTM SAV FE; không trùng nội bộ hoặc bảng SAV backend; 4 QA OPEN; chỉ mục và IP đã liên kết. Chưa audit đầy đủ từng assertion/COND, chưa tách dataset baseline, chưa chạy. Trước thực thi cần chốt SHA nguồn FE thực tế, đối chiếu feature/frontend và nhánh test chung, kiểm tra baseline CI; không merge vào production. Các oracle QA chưa chốt chỉ characterization, không cấp defect tự động.
