@@ -1,3 +1,7 @@
+import 'package:finmate_app/features/budgets/presentation/providers/budgets_controller.dart';
+import 'package:finmate_app/features/recurring/presentation/providers/recurring_controller.dart';
+import 'package:finmate_app/features/recurring/data/recurring_repository.dart';
+import 'package:finmate_app/features/recurring/data/models/recurring_models.dart';
 import 'package:finmate_app/features/budgets/data/budgets_repository.dart';
 import 'package:finmate_app/features/budgets/data/models/budget.dart';
 import 'package:finmate_app/features/budgets/data/models/budget_page.dart';
@@ -423,11 +427,13 @@ void main() {
     test('TC-IT-TXN-${linked?273:272} cancellation refreshes related state', () async {
       final repo=_RefreshCancelRepository(linked);
       final accounts=_BalanceRepository();
-      final budgets=_RefreshBudgetRepository();
+      final budgets=_RefreshBudgetRepository(repo);
+      final recurring=_RefreshRecurringRepository(repo);
       final c=ProviderContainer(overrides:[
         transactionsRepositoryProvider.overrideWithValue(repo),
         accountsRepositoryProvider.overrideWithValue(accounts),
         budgetsRepositoryProvider.overrideWithValue(budgets),
+        recurringRepositoryProvider.overrideWithValue(recurring),
       ]);
       addTearDown(c.dispose);
       c.listen(transactionDetailProvider(10),(_,__){});
@@ -435,6 +441,13 @@ void main() {
       final original=await c.read(transactionDetailProvider(10).future);
       await c.read(accountDetailProvider(1).future);
       await c.read(transactionsControllerProvider.notifier).load();
+      await c.read(budgetsControllerProvider.notifier).load();
+      c.listen(budgetSummaryProvider(1),(_,__){});
+      expect((await c.read(budgetSummaryProvider(1).future)).spentAmount,'100');
+      if(linked){
+        c.listen(recurringOccurrenceProvider(7),(_,__){});
+        expect((await c.read(recurringOccurrenceProvider(7).future)).status.wireValue,'CONFIRMED');
+      }
       final home=c.read(homeRefreshSignalProvider);
       final report=c.read(reportRefreshSignalProvider);
       expect(original.isCancelled,isFalse);
@@ -447,7 +460,12 @@ void main() {
       expect(repo.detailReads,greaterThanOrEqualTo(2));
       expect(repo.listReads,greaterThanOrEqualTo(2));
       expect(accounts.reads.where((id)=>id==1).length,greaterThanOrEqualTo(2));
-      expect(budgets.reads,greaterThanOrEqualTo(1));
+      expect(budgets.reads,greaterThanOrEqualTo(2));
+      expect((await c.read(budgetSummaryProvider(1).future)).spentAmount,'0');
+      if(linked){
+        expect((await c.read(recurringOccurrenceProvider(7).future)).status.wireValue,'PENDING');
+        expect(recurring.reads,greaterThanOrEqualTo(2));
+      }
       expect(c.read(homeRefreshSignalProvider),home+1);
       expect(c.read(reportRefreshSignalProvider),isNot(same(report)));
     });
@@ -785,12 +803,33 @@ class _RefreshCancelRepository extends _FakeRepository {
 }
 
 class _RefreshBudgetRepository implements BudgetsRepository {
+ _RefreshBudgetRepository(this.repo);
+ final _RefreshCancelRepository repo;
  int reads=0;
+ @override
+ Future<BudgetSummary> getSummary(int id) async => BudgetSummary(limitAmount:'1000',spentAmount:repo.cancelled?'0':'100',remainingAmount:repo.cancelled?'1000':'900',usagePercentage:repo.cancelled?'0':'10',warningStatus:BudgetWarningStatus.normal,totalGoalAllocation:'0',effectiveBudget:'1000',remainingEffectiveBudget:repo.cancelled?'1000':'900',remainingBudgetDays:10,dailySpendingCapacity:null,goalAllocations:[],goalAllocationHistoricalSnapshot:null,planningWarnings:[]);
  @override
  Future<BudgetPage> getBudgets({BudgetStatus? status,int page=1,int perPage=15}) async {
  reads++;
- return BudgetPage(items:[],pagination:BudgetPagination(currentPage:page,perPage:perPage,total:0,lastPage:1));
+ return BudgetPage(items:[Budget(id:1,name:'December',limitAmount:'1000',startDate:DateTime(2026,12,1),endDate:DateTime(2026,12,31),alertThreshold:'80',status:BudgetStatus.active,summary:await getSummary(1))],pagination:BudgetPagination(currentPage:page,perPage:perPage,total:1,lastPage:1));
  }
+ @override
+ dynamic noSuchMethod(Invocation invocation)=>super.noSuchMethod(invocation);
+}
+
+class _RefreshRecurringRepository implements RecurringRepository {
+ _RefreshRecurringRepository(this.repo);
+ final _RefreshCancelRepository repo;
+ int reads=0;
+ @override
+ Future<RecurringOccurrence> occurrence(int id) async {
+ reads++;
+ return RecurringOccurrence.fromJson({'occurrence_id':id,'schedule_id':1,'occurrence_date':'2026-12-20','status':repo.cancelled?'PENDING':'CONFIRMED','display_state':repo.cancelled?'PENDING':'CONFIRMED','name':'Rent','transaction_type':'EXPENSE','amount':'100','account_id':1,'category_id':3,'schedule_revision':1});
+ }
+ @override
+ Future<RecurringPage<RecurringOccurrence>> occurrences({int page=1,String? state,int? scheduleId}) async => RecurringPage([await occurrence(7)],RecurringPagination(page,15,1,1));
+ @override
+ Future<RecurringPage<RecurringSchedule>> schedules({int page=1,String? status}) async => RecurringPage([],RecurringPagination(page,15,0,1));
  @override
  dynamic noSuchMethod(Invocation invocation)=>super.noSuchMethod(invocation);
 }
