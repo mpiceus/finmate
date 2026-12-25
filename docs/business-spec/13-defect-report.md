@@ -18,7 +18,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 
 | Tổng | Open | Closed | S2 | S3 |
 |---|---|---|---|---|
-| 14 | 14 | 0 | 3 | 11 |
+| 19 | 19 | 0 | 5 | 14 |
 
 ## 2. Defect Register
 
@@ -34,6 +34,8 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-ACC-001 | ACC | Tràn kiểu dữ liệu khi tổng hợp số dư | TC-IT-ACC-157 | S3 Minor | P3 Medium | Open | Tổng số dư lớn có thể không hiển thị, cản trở theo dõi tài sản. |
 | DEF-ACC-002 | ACC | Treo trạng thái tải khi đổi bộ lọc | TC-UT-ACC-013, TC-UT-ACC-014 | S2 Major | P2 High | Open | Người dùng bị kẹt ở trạng thái tải, không xem được dữ liệu theo bộ lọc. |
 | DEF-ACC-003 | ACC | Bắt buộc nhập số dư ban đầu | TC-IT-ACC-158 | S3 Minor | P3 Medium | Open | Không thể tạo nguồn tiền khi bỏ trống số dư ban đầu theo quy tắc cho phép. |
+| DEF-CAT-001 | CAT | Không có thao tác đổi icon khi sửa danh mục | TC-IT-CAT-188 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Không thể cập nhật icon theo FR-CAT-04. |
+| DEF-CAT-002 | CAT | Hiển thị No parent khi tải cây lỗi | TC-IT-CAT-199 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Người dùng hiểu nhầm danh mục con là danh mục gốc. |
 | DEF-REC-001 | REC | Dự báo sai số dư khi xác nhận/hủy kỳ đồng thời | TC-IT-REC-761–764 | S2 Major (đề xuất) | P1 | Open | Dự báo số dư sai có thể dẫn đến quyết định chi tiêu không phù hợp. |
 | DEF-BUD-001 | BUD | API chấp nhận spent_amount=null | TC-IT-BUD-053, TC-IT-BUD-054 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Giá trị chi tiêu null có thể làm dữ liệu ngân sách thiếu nhất quán. |
 
@@ -309,3 +311,6 @@ SAV-043 không phải defect: fixture 10:00 UTC nằm sau thời điểm giả l
 094 lỗi harness ở #14, #15 đạt assertion profile B và bearer B; không cấp defect. 020 OBSERVED, xem Q-AUT-FE-03.
 
 CI #17: [CI #17](https://github.com/mpiceus/finmate/actions/runs/51701482979); DEF-AUT-006/007/008 tái hiện, không defect mới; Open, chưa sửa sản phẩm. 49 runner PASS, 3 FAIL.
+
+## CAT frontend — CI #8
+[Run](https://github.com/mpiceus/finmate/actions/runs/51701255390), [artifact](https://github.com/mpiceus/finmate/actions/runs/51701255390/artifacts/17815071772). Không trùng defect register hiện có. DEF-CAT-001: mở edit icon food, expected có control đổi icon theo FR-CAT-04; actual không tìm thấy transport, đối chiếu source icon tĩnh không có control sửa; chưa gửi PATCH. DEF-CAT-002: detail parentId=2, fake tree lỗi mạng; expected không khẳng định No parent, actual No parent; lookup không phân biệt lỗi tải và không có cha. Widget test, fake boundary; chưa xác nhận APK/DB. S3/P2 đề xuất; Open. IT198 PASS sau sửa assertion, không defect. UT039/IT189 xem QA. Tổng register tính 19 mã chính thức, không tính DEF-AUT-005 đề xuất chưa duyệt.
