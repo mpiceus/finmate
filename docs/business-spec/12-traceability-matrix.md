@@ -1019,3 +1019,52 @@ Trạng thái chi tiết: [11-rpt-test-cases.md](11-rpt-test-cases.md#lựa-ch�
 ### RPT — Audit mã hai chiều hoàn tất
 
 114 điều kiện nguồn và 114 dòng RTM, 67 TC duy nhất; 107 cặp TC–COND hai chiều, thiếu 0, thừa 0 sau bổ sung 8 ánh xạ UT. Kết quả TC: 31 PASS theo assertion, 5 FAIL, 31 NOT RUN (27 không chọn, 4 chưa đủ expected). Xem commit [1544eeb](https://github.com/mpiceus/finmate/commit/1544eeb8a4e3246ff8e3f90ea3f03f47bae9cb44). Không nâng coverage thiết kế hoặc tuyên bố audit JUnit toàn bộ.
+
+## ACC — Truy vết frontend bổ sung
+Nguồn [TC và kết quả](11c-frontend-acc-risk-cases.md), [CI #7](https://github.com/mpiceus/finmate/actions/runs/51589574058). Mọi mapping là phần frontend, không thay thế backend. Dấu — ở condition nghĩa là chưa có condition riêng phù hợp; truy vết trực tiếp yêu cầu, không gán mã sai. Các condition liên quan không đồng nghĩa đã kiểm tra toàn bộ expected backend.
+| TC | Yêu cầu | Condition | Bao phủ | Kết quả | Defect/QA |
+|---|---|---|---|---|---|
+| TC-UT-ACC-013 | FR-ACC-03 | COND-ACC-078/079 (liên quan) | Một phần (FE) | FAIL | DEF-ACC-002 |
+| TC-UT-ACC-014 | FR-ACC-05 | — | Một phần (FE) | FAIL | DEF-ACC-002 |
+| TC-UT-ACC-015 | FR-ACC-06 | — | Một phần (FE) | PASS | — |
+| TC-UT-ACC-016 | DC-ACC-04/07 | COND-ACC-037/080–083 (liên quan) | Một phần (FE) | PASS | — |
+| TC-UT-ACC-017 | FR-ACC-03 | COND-ACC-078 (liên quan) | Một phần (FE) | PASS | — |
+| TC-IT-ACC-158 | FR-ACC-02; DC-ACC-06 | — | Một phần (FE) | FAIL | DEF-ACC-003 |
+| TC-IT-ACC-159 | DC-ACC-01 | COND-ACC-007 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-160 | DC-ACC-03 | COND-ACC-018 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-161 | DC-ACC-04 | COND-ACC-023 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-162 | DC-ACC-06 | COND-ACC-030 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-163 | DC-ACC-06 | COND-ACC-031 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-164 | DC-ACC-06 | COND-ACC-032 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-165 | DC-ACC-06 | COND-ACC-033 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-166 | DC-ACC-06 | COND-ACC-034 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-167 | DC-ACC-06 | COND-ACC-035 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-168 | DC-ACC-06 | COND-ACC-036 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-169 | FR-ACC-02 | COND-ACC-029 (liên quan) | Một phần (FE) | PASS | — |
+| TC-IT-ACC-170 | DC-ACC-01 | COND-ACC-008 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-171 | DC-ACC-03 | COND-ACC-019 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-172 | DC-ACC-04 | COND-ACC-024 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-173 | FR-ACC-03; DC-COM-04 | COND-ACC-078 (liên quan) | Một phần (FE) | PASS | — |
+| TC-IT-ACC-174 | FR-ACC-03 | COND-ACC-064 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-175 | FR-ACC-03; DC-COM-05 | COND-ACC-072 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-176 | FR-ACC-05; BR-ACC-06 | COND-ACC-046 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-177 | FR-ACC-04 | — | Một phần (FE) | PASS | — |
+| TC-IT-ACC-178 | FR-ACC-02 | COND-ACC-010 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-179 | FR-ACC-06 | COND-ACC-049 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-180 | FR-ACC-08 | COND-ACC-058 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-181 | FR-ACC-07 | COND-ACC-053 (liên quan) | Một phần (FE) | PASS | — |
+| TC-IT-ACC-182 | FR-ACC-07 | — | Một phần (FE) | PASS | — |
+| TC-IT-ACC-183 | FR-ACC-07 | COND-ACC-053 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-184 | FR-ACC-08 | COND-ACC-058 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-185 | BR-ACC-09 | COND-ACC-054 | Một phần (FE) | PASS | — |
+| TC-IT-ACC-186 | FR-ACC-07 | — | Một phần (FE) | FAIL | Q-ACC-FE-01 |
+| TC-IT-ACC-187 | FR-ACC-07 | — | Một phần (FE) | PASS | — |
+| TC-IT-ACC-188 | FR-ACC-03 | — | Một phần (FE) | PASS | — |
+| TC-IT-ACC-189 | FR-ACC-03 | — | Một phần (FE) | PASS | — |
+| TC-IT-ACC-190 | FR-ACC-03 | — | Một phần (FE) | PASS | — |
+| TC-IT-ACC-191 | FR-ACC-03 | COND-ACC-078/079 (liên quan) | Một phần (FE) | PASS | — |
+| TC-IT-ACC-192 | FR-ACC-03; BR-ACC-10/11 | COND-ACC-072 | Một phần (FE) | PASS | — |
+
+### Baseline tái sử dụng và giới hạn
+26 test runner PASS trong accounts_test.dart; chưa cấp mã TC riêng, không cộng vào 40 TC chính thức. Nhóm contract: FR-ACC-02/03/04/05/06, DC-ACC-02/07/08; controller: FR-ACC-03/05/07, BR-ACC-09; responsive/list/detail: FR-ACC-03/04; form: FR-ACC-02/06, DC-ACC-02/08. Mapping nhóm, chưa xác nhận từng assertion theo condition.
+Không lặp kiểm tra kiểu JSON sai, auth, uniqueness DB, tính toán số dư và persistence ở FE (phân bổ backend); FR-ACC-09/10 NC-03 chưa triển khai; picker thực TXN/REC/SAV và số dư khả dụng chuyển ST/kiểm thử module liên quan, chưa xác nhận; NV4/10/11 chưa chốt oracle. Không tính các mục này PASS. Không công bố tỷ lệ bao phủ yêu cầu toàn module từ tỷ lệ PASS runner.
