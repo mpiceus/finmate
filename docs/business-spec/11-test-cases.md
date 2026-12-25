@@ -2,6 +2,10 @@
 
 [Chỉ mục](README.md) · [Kế hoạch](10-test-plan.md)
 
+## Phiên bản áp dụng và thực thi
+
+Tuân thủ [quản lý baseline](10b-test-baselines.md): Google FE và AI BE/FE chưa chạy trên BL-01 ghi NOT RUN — Deferred to BL-02; Google BE vẫn thực thi BL-01. Giữ nguyên TC, expected, RTM và kết quả đã có. Mỗi lần chạy ghi baseline, SHA, môi trường, kết quả và evidence riêng; không suy ra PASS BL-02 từ BL-01.
+
 ## Phương pháp thiết kế và lựa chọn ca kiểm thử
 
 Áp dụng kiểm thử dựa trên yêu cầu kết hợp kiểm thử dựa trên rủi ro. Không đặt hạn mức số lượng TC cho từng module hoặc toàn hệ thống. Số lượng xuất phát từ yêu cầu, điều kiện kiểm thử và kỹ thuật thiết kế.
