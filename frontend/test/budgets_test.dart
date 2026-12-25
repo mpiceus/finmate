@@ -18,7 +18,111 @@ import 'package:go_router/go_router.dart';
 
 import 'package:finmate_app/features/home/presentation/providers/home_controller.dart';
 
+import 'package:finmate_app/features/budgets/presentation/screens/budget_detail_screen.dart';
+
 void main() {
+
+  group('BUD detail integration', () {
+    for (final id in ['161','163','165','166','167','169','170','171','172','173','175']) {
+      testWidgets('TC-IT-BUD-$id detail response and rendering', (tester) async {
+        final normal = _summary(limit: '5000000.00', spent: '2000000.00',
+          allocation: '1500000.00', effectiveRemaining: '1500000.00', usage: '40.00')
+          ..['remaining_amount'] = '3000000.00'
+          ..['effective_budget'] = '3500000.00'
+          ..['remaining_budget_days'] = 10
+          ..['daily_spending_capacity'] = '150000.00'
+          ..['warning_status'] = 'NORMAL';
+        final data = Map<String, dynamic>.from(normal);
+        if (id == '163') {
+          data.addAll({'spent_amount':'4000000.00','remaining_amount':'1000000.00',
+            'usage_percentage':'80.00','warning_status':'WARNING',
+            'remaining_effective_budget':'-500000.00','daily_spending_capacity':'-50000.00'});
+        }
+        if (id == '165') {
+          data.addAll({'spent_amount':'6250000.00','remaining_amount':'-1250000.00',
+            'usage_percentage':'125.00','warning_status':'EXCEEDED',
+            'remaining_effective_budget':'-2750000.00','daily_spending_capacity':'-275000.00'});
+        }
+        if (id == '166') {
+          data.addAll({'spent_amount':'0.00','remaining_amount':'5000000.00',
+            'usage_percentage':'0.00','total_goal_allocation':'6000000.00',
+            'effective_budget':'-1000000.00','remaining_effective_budget':'-1000000.00',
+            'daily_spending_capacity':'-100000.00','planning_warnings':[
+              {'code':'OVER_ALLOCATED','message':'Allocation exceeds limit','suggestion':'Reduce allocation'}
+            ]});
+        }
+        if (id == '167') data.addAll({'daily_spending_capacity':null,'remaining_budget_days':0});
+        if (id == '169') data['goal_allocation_historical_snapshot'] = {'allocation':'1500000.00'};
+        if (id == '175') data.addAll({'limit_amount':'9999999999999.99','spent_amount':'0.00',
+          'remaining_amount':'9999999999999.99','total_goal_allocation':'0.00',
+          'effective_budget':'9999999999999.99','remaining_effective_budget':'9999999999999.99',
+          'usage_percentage':'0.00'});
+        final repo = _DetailTestRepository(data, id);
+        await tester.binding.setSurfaceSize(id == '175' ? const Size(360,800) : const Size(800,1800));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(ProviderScope(
+          overrides: [budgetsRepositoryProvider.overrideWithValue(repo)],
+          child: MaterialApp(theme: FinMateTheme.light(), home: const BudgetDetailScreen(budgetId: 7)),
+        ));
+        await tester.pumpAndSettle();
+        expect(repo.detailIds, [7]);
+        if (id == '173') {
+          expect(find.text('Budget Not Available'), findsOneWidget);
+          return;
+        }
+        expect(repo.summaryIds, [7]);
+        expect(find.text('November Plan'), findsOneWidget);
+        if (id == '172') {
+          expect(find.text('Summary Unavailable'), findsOneWidget);
+          await tester.tap(find.text('Retry'));
+          await tester.pumpAndSettle();
+          expect(repo.summaryIds, [7,7]);
+          return;
+        }
+        if (id == '161') {
+          expect(find.text('ACTIVE'), findsOneWidget);
+          expect(find.text('01/11/2026 – 30/11/2026'), findsOneWidget);
+          expect(find.text('On track'), findsOneWidget);
+          for (final label in ['Budget Limit','Actual Spending','Remaining','Usage','Goal Allocation',
+            'Effective Budget','Effective Remaining','Remaining Days','Daily Spending Capacity']) {
+            expect(find.text(label), findsWidgets);
+          }
+          expect(find.text('40.00%'), findsOneWidget);
+        }
+        if (id == '163') expect(find.text('Warning'), findsOneWidget);
+        if (id == '165') {
+          expect(find.text('Exceeded'), findsOneWidget);
+          expect(find.text('125.00%'), findsOneWidget);
+          expect(find.textContaining('-1,250,000'), findsWidgets);
+        }
+        if (id == '166') {
+          expect(find.text('Allocation exceeds limit'), findsOneWidget);
+          expect(find.text('Reduce allocation'), findsOneWidget);
+          expect(find.textContaining('-100,000'), findsWidgets);
+        }
+        if (id == '167') expect(find.text('Not available'), findsOneWidget);
+        if (id == '169') {
+          expect(find.text('Historical Goal Allocation'), findsOneWidget);
+          expect(find.textContaining('allocation: 1500000.00'), findsOneWidget);
+        }
+        if (id == '170' || id == '171') {
+          expect(find.text('40.00%'), findsOneWidget);
+          repo.failSummary = id == '171';
+          data['usage_percentage'] = '50.00';
+          await tester.ensureVisible(find.text('Refresh Summary'));
+          await tester.tap(find.text('Refresh Summary'));
+          await tester.pumpAndSettle();
+          expect(repo.summaryIds, [7,7]);
+          expect(find.text(id == '171' ? '40.00%' : '50.00%'), findsOneWidget);
+          if (id == '171') {
+            print('OBSERVED IT171: stale embedded summary; unavailable panel: ${find.text("Summary Unavailable").evaluate().isNotEmpty}');
+          }
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
 
   group('BUD CRUD and list integration', () {
     for (final id in ['137','139','142','143','145']) {
@@ -750,5 +854,27 @@ class _RecordingFormRepository extends _FakeRepository {
     payloads.add(Map<String, dynamic>.from(payload));
     if (!valid) throw ValidationApiException('Invalid', {field: ['Rejected by server']});
     return _budget(7);
+  }
+}
+
+class _DetailTestRepository extends _FakeRepository {
+  _DetailTestRepository(this.data, this.caseId);
+  final Map<String,dynamic> data;
+  final String caseId;
+  final detailIds = <int>[];
+  final summaryIds = <int>[];
+  bool failSummary = false;
+  @override
+  Future<Budget> getBudget(int id) async {
+    detailIds.add(id);
+    if (caseId == '173') throw StateError('detail unavailable');
+    return Budget.fromJson(_budgetJson(id:id)..['summary'] =
+      caseId == '172' ? null : Map<String,dynamic>.from(data));
+  }
+  @override
+  Future<BudgetSummary> getSummary(int id) async {
+    summaryIds.add(id);
+    if (failSummary || caseId == '172') throw StateError('summary unavailable');
+    return BudgetSummary.fromJson(data);
   }
 }
