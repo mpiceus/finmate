@@ -1,5 +1,8 @@
 # Tổng quan các lỗi AUT
 
+Quản lý phiên bản phát hiện và retest theo [baseline BL-01/BL-02](10b-test-baselines.md). Giữ lịch sử và evidence gốc; ghi SHA/baseline thực tế từng lần tái hiện, không tạo defect trùng khi hồi quy. Nếu chưa xác minh SHA, ghi rõ chưa xác minh.
+
+
 Các mô tả dưới đây giải thích biểu hiện, kết quả mong đợi, kết quả thực tế và ảnh hưởng bằng ngôn ngữ dễ hiểu. Chi tiết kỹ thuật, lịch sử thực thi và bằng chứng được giữ ở các mục tiếp theo.
 
 | Mã lỗi | Mô tả dễ hiểu | Mong đợi | Thực tế | Nguyên nhân và ảnh hưởng |
