@@ -46,14 +46,11 @@ void main() {
       expect(requests[0].path, '/users/me');
       expect(requests[0].data, {'full_name': 'New Name'});
       expect(requests[1].path, '/users/me/password');
-      expect(
-        (requests[1].data as Map).keys,
-        containsAll(<String>[
-          'current_password',
-          'password',
-          'password_confirmation',
-        ]),
-      );
+      expect(requests[1].data, {
+        'current_password': 'OldPassword123!',
+        'password': 'NewPassword456!',
+        'password_confirmation': 'NewPassword456!',
+      });
     });
   });
 
