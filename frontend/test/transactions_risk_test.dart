@@ -215,6 +215,70 @@ void main() {
     expect(find.textContaining('The result is not confirmed'),findsOneWidget);
   });
 
+  for (final id in [265,266,267,276]) {
+    testWidgets('TC-IT-TXN-$id cancel confirmation and outcome', (tester) async {
+      final repo = _CancelRepository(reject: id == 267 || id == 276, goal: id == 276);
+      await tester.pumpWidget(ProviderScope(overrides:[
+        transactionsRepositoryProvider.overrideWithValue(repo),
+        transactionLookupsProvider.overrideWith((_) async => _lookups()),
+      ],child:MaterialApp(theme:FinMateTheme.light(),home:const TransactionDetailScreen(transactionId:10))));
+      await tester.pumpAndSettle();
+      final cancel = find.text('Cancel Transaction');
+      await tester.ensureVisible(cancel);
+      await tester.tap(cancel);
+      await tester.pumpAndSettle();
+      expect(find.text('Cancel This Transaction?'),findsOneWidget);
+      expect(repo.cancelledIds,isEmpty);
+      await tester.tap(id == 265 ? find.text('Keep Transaction') : find.widgetWithText(FilledButton,'Cancel Transaction'));
+      await tester.pumpAndSettle();
+      if(id == 265) {
+        expect(repo.cancelledIds,isEmpty);
+        expect(find.text('EXPENSE · COMPLETED'),findsOneWidget);
+      } else {
+        expect(repo.cancelledIds,[10]);
+        if(id == 266) {
+          expect(find.text('EXPENSE · CANCELLED'),findsOneWidget);
+          expect(find.text('Edit Transaction'),findsNothing);
+          expect(find.text('Cancel Transaction'),findsNothing);
+        } else {
+          expect(find.text('Couldn’t Cancel Transaction'),findsOneWidget);
+          expect(find.text('EXPENSE · COMPLETED'),findsOneWidget);
+          expect(find.text('Transaction cancelled.'),findsNothing);
+        }
+      }
+    });
+  }
+  test('TC-IT-TXN-274 combined filter HTTP query and response order', () async {
+    RequestOptions? request;
+    final repo = ApiTransactionsRepository(_client((options) {
+      request = options;
+      return {'success':true,'data':{
+        'transactions':[_json()..['transaction_id']=10..['amount']='100',_json()..['transaction_id']=11..['amount']='200'],
+        'pagination':{'current_page':1,'per_page':15,'total':2,'last_page':1}
+      }};
+    }));
+    final result = await repo.getTransactions(TransactionFilter(
+      type:TransactionType.expense,status:TransactionStatus.completed,accountId:1,categoryId:12,
+      dateFrom:DateTime(2026,12,20),dateTo:DateTime(2026,12,20),sort:'amount',direction:'asc'),1);
+    expect(request!.method,'GET');
+    expect(request!.path,endsWith('/transactions'));
+    expect(request!.queryParameters,{'type':'EXPENSE','status':'COMPLETED','account_id':1,'category_id':12,
+      'date_from':'2026-12-19T17:00:00.000Z','date_to':'2026-12-20T16:59:59.999999Z',
+      'sort':'amount','direction':'asc','page':1,'per_page':15});
+    expect(result.items.map((e)=>e.id),[10,11]);
+  });
+  test('TC-IT-TXN-275 empty filtered list clears previous items', () async {
+    final repo = _FilterRepository();
+    final c = ProviderContainer(overrides:[transactionsRepositoryProvider.overrideWithValue(repo)]);
+    addTearDown(c.dispose);
+    final m = c.read(transactionsControllerProvider.notifier);
+    await m.load();
+    expect(c.read(transactionsControllerProvider).items.single.id,10);
+    await m.changeFilter(const TransactionFilter(type:TransactionType.income));
+    expect(c.read(transactionsControllerProvider).items,isEmpty);
+    expect(repo.lastPage,1);
+  });
+
 }
 class _PendingRepository extends _FakeRepository {
   final pending = Completer<TransactionMutationResult>();
@@ -434,5 +498,30 @@ class _CountingPendingRepository extends _PendingRepository {
   Future<TransactionMutationResult> createTransaction(Map<String,dynamic> payload) {
     calls++;
     return super.createTransaction(payload);
+  }
+}
+
+class _CancelRepository extends _FakeRepository {
+  _CancelRepository({required this.reject,required this.goal});
+  final bool reject,goal;
+  bool cancelled = false;
+  @override
+  Future<Transaction> getTransaction(int id) async => Transaction.fromJson(_json()
+    ..['transaction_id']=id
+    ..['saving_goal_id']=goal?7:null
+    ..['status']=cancelled?'CANCELLED':'COMPLETED');
+  @override
+  Future<void> cancelTransaction(int id) async {
+    cancelledIds.add(id);
+    if(reject) throw const ConflictApiException('Cancellation rejected');
+    cancelled=true;
+  }
+}
+class _FilterRepository extends _FakeRepository {
+  int? lastPage;
+  @override
+  Future<TransactionPage> getTransactions(TransactionFilter filter,int page) async {
+    lastPage=page;
+    return _page(filter.type==TransactionType.income?[]:[_transaction(10)]);
   }
 }
