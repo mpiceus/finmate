@@ -1,5 +1,8 @@
 # Kế hoạch kiểm thử FinMate
 
+Tham chiếu [Giới thiệu hệ thống được kiểm thử](00a-system-overview.md) để đối chiếu nguồn gốc, phiên bản, thành phần và quy trình nghiệp vụ.
+
+
 [Chỉ mục](README.md) · [Ca kiểm thử](11-test-cases.md)
 
 ## Quản lý phiên bản thực thi
