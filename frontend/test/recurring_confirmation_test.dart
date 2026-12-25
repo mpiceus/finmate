@@ -67,6 +67,27 @@ Future<void> mountDetail(WidgetTester t, ConfirmationStub repo, Widget screen) a
   await t.pumpAndSettle();
 }
 void main() {
+  testWidgets('TC-IT-REC-785 shared unknown mutation state characterization', (t) async {
+    final repo = ConfirmationStub();
+    final container = ProviderContainer(overrides: [
+      recurringRepositoryProvider.overrideWithValue(repo),
+      recurringLookupsProvider.overrideWith((ref) async => const RecurringLookups({}, [], [])),
+    ]);
+    addTearDown(container.dispose);
+    await container.read(recurringMutationProvider.notifier).run<RecurringSchedule>(
+      () async => throw const NetworkApiException(), financial: false);
+    expect(container.read(recurringMutationProvider).unknown, isTrue);
+    await t.binding.setSurfaceSize(const Size(412,1400));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpWidget(UncontrolledProviderScope(container: container,
+      child: const MaterialApp(home: RecurringConfirmationScreen(occurrenceId: 9))));
+    await t.pumpAndSettle();
+    final enabled = t.widget<FilledButton>(find.byKey(const Key('confirm-occurrence'))).onPressed != null;
+    final unknown = container.read(recurringMutationProvider).unknown;
+    debugPrint('REC785 unknown=$unknown confirmEnabled=$enabled posts=${repo.posts}');
+    expect(repo.posts, 0);
+  });
+
   testWidgets('TC-IT-REC-787 deficit warning visible', (t) async {
     await t.binding.setSurfaceSize(const Size(412,1400));
     addTearDown(() => t.binding.setSurfaceSize(null));
