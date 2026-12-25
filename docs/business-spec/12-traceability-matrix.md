@@ -1173,3 +1173,40 @@ Nguồn: 11f-frontend-txn-risk-cases.md. 35 TC mới, 6 UT/29 IT, NOT RUN. Đi�
 ### Chốt phạm vi AUT frontend — CI #17
 
 [CI #17](https://github.com/mpiceus/finmate/actions/runs/51701482979). 084/086/093: ST điều hướng sau đăng ký/login/401; 094: ST đổi tài khoản và kiểm tra các màn hình; 098: ST hiển thị hồ sơ sau lưu; 100/101: ST đổi mật khẩu, thông báo thành công/lỗi và cấu hình APK. Đây là các mục bàn giao ST theo TC nguồn, chưa cấp mã ST mới hoặc tuyên bố đã chạy ST. 105 PASS đầy đủ. Không thay đổi expected gốc; 7 ca chỉ PASS phần UT/IT. 097 NOT RUN NC-03; 020 OBSERVED. Không bổ sung script ngoài phạm vi đã chọn.
+
+
+## CAT — Frontend UT/IT kết quả
+
+[CI #8](https://github.com/mpiceus/finmate/actions/runs/51701255390), 29 TC bổ sung; 25 PASS, 4 FAIL; baseline 26 PASS. Partial FE, không thay thế backend/ST.
+
+| TC | Căn cứ/điều kiện | IP | Coverage | Result | Link |
+|---|---|---|---|---|---|
+| TC-UT-CAT-034 | FR-CAT-04; DC-CAT-04; COND-CAT-022 | — | Partial FE | PASS | — |
+| TC-UT-CAT-035 | FR-CAT-04; DC-CAT-05; COND-CAT-025 (liên quan) | — | Partial FE | PASS | — |
+| TC-UT-CAT-036 | FR-CAT-04 | — | Partial FE | PASS | — |
+| TC-UT-CAT-037 | FR-CAT-06 | — | Partial FE | PASS | — |
+| TC-UT-CAT-038 | FR-CAT-06 | — | Partial FE | PASS | — |
+| TC-UT-CAT-039 | FR-CAT-02; NV-CAT-03 | — | Partial FE | FAIL | Q-CAT-FE-01 |
+| TC-UT-CAT-040 | FR-CAT-06; COND-CAT-042 | — | Partial FE | PASS | — |
+| TC-IT-CAT-182 | FR-CAT-02; DC-CAT-01; COND-CAT-007 | IP-FE-CAT-01 | Partial FE | PASS | — |
+| TC-IT-CAT-183 | FR-CAT-02; DC-CAT-01; COND-CAT-005 | IP-FE-CAT-01 | Partial FE | PASS | — |
+| TC-IT-CAT-184 | FR-CAT-02; DC-CAT-01; COND-CAT-008 | IP-FE-CAT-01 | Partial FE | PASS | — |
+| TC-IT-CAT-185 | FR-CAT-02; COND-CAT-011/021/025 | IP-FE-CAT-01 | Partial FE | PASS | — |
+| TC-IT-CAT-186 | FR-CAT-02; COND-CAT-010/035 | IP-FE-CAT-01 | Partial FE | PASS | — |
+| TC-IT-CAT-187 | FR-CAT-03; COND-CAT-034 | IP-FE-CAT-06 | Partial FE | PASS | — |
+| TC-IT-CAT-188 | FR-CAT-04; COND-CAT-037; NV-CAT-01 | IP-FE-CAT-01 | Partial FE | FAIL | DEF-CAT-001 |
+| TC-IT-CAT-189 | FR-CAT-02; NV-CAT-03 | IP-FE-CAT-01 | Partial FE | FAIL | Q-CAT-FE-01 |
+| TC-IT-CAT-190 | FR-CAT-03; COND-CAT-032 | IP-FE-CAT-06 | Partial FE | PASS | — |
+| TC-IT-CAT-191 | FR-CAT-04; COND-CAT-030/031/034 | IP-FE-CAT-06 | Partial FE | PASS | — |
+| TC-IT-CAT-192 | FR-CAT-06; COND-CAT-042 | IP-FE-CAT-07 | Partial FE | PASS | — |
+| TC-IT-CAT-193 | FR-CAT-06 | IP-FE-CAT-07 | Partial FE | PASS | — |
+| TC-IT-CAT-194 | FR-CAT-05; BR-CAT-06; COND-CAT-040 | IP-FE-CAT-07 | Partial FE | PASS | — |
+| TC-IT-CAT-195 | FR-CAT-06 | IP-FE-CAT-02 | Partial FE | PASS | — |
+| TC-IT-CAT-196 | FR-CAT-06 | IP-FE-CAT-02 | Partial FE | PASS | — |
+| TC-IT-CAT-197 | FR-CAT-05; COND-CAT-039 (liên quan) | IP-FE-CAT-05 | Partial FE | PASS | — |
+| TC-IT-CAT-198 | FR-CAT-04 | IP-FE-CAT-05 | Partial FE | PASS | — |
+| TC-IT-CAT-199 | FR-CAT-07; COND-CAT-043; NV-CAT-04 | IP-FE-CAT-04 | Partial FE | FAIL | DEF-CAT-002 |
+| TC-IT-CAT-200 | FR-CAT-05 | IP-FE-CAT-04 | Partial FE | PASS | — |
+| TC-IT-CAT-201 | FR-CAT-05; BR-CAT-06/07 | IP-FE-CAT-04 | Partial FE | PASS | — |
+| TC-IT-CAT-202 | FR-CAT-05; COND-CAT-040 | IP-FE-CAT-05 | Partial FE | PASS | — |
+| TC-IT-CAT-203 | FR-CAT-05; DC-CAT-09 | IP-FE-CAT-05 | Partial FE | PASS | — |
