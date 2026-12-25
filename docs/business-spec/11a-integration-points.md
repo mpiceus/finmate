@@ -386,3 +386,8 @@ Xem [17 điểm tích hợp và dữ liệu trao đổi frontend](11b-frontend-t
 ## REC frontend
 
 [14 điểm tích hợp và dữ liệu trao đổi](11c-rec-frontend-test-cases.md#điểm-tích-hợp-và-dữ-liệu-trao-đổi). IP14 chuyển ST, chưa có TC riêng; HTTP stub không chứng minh backend thật.
+
+
+## BUD frontend
+
+[12 điểm tích hợp và dữ liệu trao đổi BUD FE](11g-frontend-bud-test-cases.md#điểm-tích-hợp). Ánh xạ từng IT tại cột IP-FE-BUD trong bảng TC. HTTP stub và fake repository không chứng minh backend thật; 74 IT thiết kế, 54 chọn thực thi, tất cả NOT RUN.
