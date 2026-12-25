@@ -15,6 +15,10 @@ Nguồn quản lý tập trung các nghi vấn phát sinh khi phân tích và th
 | Q-BUD-01 | TC-IT-BUD-088, TC-IT-BUD-109 | BR-BUD-18 | Mất snapshot: 1500000.00 thành 96774.20; không đổi sau PATCH goal | Yêu cầu phục hồi chính xác lịch sử khi mất snapshot | OPEN — chưa có quy tắc phục hồi |
 | Q-BUD-02 | TC-IT-BUD-089, TC-IT-BUD-110 | BR-BUD-19, BR-BUD-20 | Rút kỳ 30 còn 15 ngày, snapshot giữ 3000000.00 | Ngày tham chiếu tính lại kỳ quá khứ; xác minh snapshot không còn tương ứng kỳ | OPEN — làm rõ một phần |
 | Q-BUD-03 | TC-IT-BUD-090, TC-IT-BUD-111 | BR-BUD-20 | Mở lại kỳ: 3000000.00 thành 4000000.00, chốt lại 4000000.00 | Xác nhận assertion theo BR mới | CLOSED — TC-111 PASS, run 51510772373 |
+| Q-SAV-FE-01 | TC-UT-SAV-002 | DC-SAV-03; goalDate | Nghi vấn từ đọc code: DateTime.parse có thể chuẩn hóa ngày 2026-02-30; chưa chạy. | Response sai ngày phải bị từ chối hay xử lý theo hợp đồng nào? | OPEN — NOT RUN |
+| Q-SAV-FE-02 | TC-IT-SAV-144, TC-IT-SAV-145 | FR-SAV-09; BR-SAV-24; refresh providers | Đọc code thấy cancel không phát reportRefreshSignal như một số mutation khác; chưa chứng minh màn hình cũ. | RPT/Home/BUD/ACC cần refresh ở đâu sau hủy hoặc đóng góp? | OPEN — NOT RUN |
+| Q-SAV-FE-03 | TC-IT-SAV-148 | FR-SAV-02; outcome unknown | Nghi vấn timeout sau khi server đã ghi nhận; chưa chạy. | Có cần đối soát trước khi cho retry thủ công để tránh góp trùng? | OPEN — NOT RUN |
+| Q-SAV-FE-04 | TC-IT-SAV-146, TC-IT-SAV-147 | FR-SAV-02; isSubmitting; liên quan Q-TXN-FE-01, Q-CAT-FE-01 | Nghi vấn setter draft làm mất khóa pending; chưa chạy. | Có bắt buộc giữ khóa khi sửa draft trong lúc pending? Kiểm chứng UI và số request. | OPEN — NOT RUN |
 
 | Q-ACC-FE-01 | TC-IT-ACC-186 | FR-ACC-07; NV9 | Hai lần gọi repository PATCH INACTIVE khi request đầu pending | Có bắt buộc khóa thao tác trạng thái đến khi request hoàn tất không? | OPEN — chờ chốt tiêu chí |
 
