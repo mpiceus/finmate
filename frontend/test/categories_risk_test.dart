@@ -278,21 +278,30 @@ void main() {
     await c.read(categoryTreeProvider(CategoryType.expense).future);
     await c.read(categorySelectorProvider(CategoryType.expense).future);
     await c.read(categoriesPagedProvider.notifier).load();
+    await c.read(categoriesControllerProvider.notifier).load();
     expect(c.read(categoriesPagedProvider).items.single.name, 'Category 5');
-    final oldPaged = c.read(categoriesPagedProvider.notifier);
+    expect(c.read(categoriesControllerProvider).visibleCategories.single.name, 'Category 5');
+    final pagesBefore = repo.pageRequests.length;
+    final treesBefore = repo.treeRequests.length;
+    final detailsBefore = repo.detailRequests;
     final m = c.read(categoryMutationProvider.notifier);
     m.startEdit(_category(5));
     m.updateDraft(const CategoryDraft(name:'Renamed'));
-    await m.edit(_category(5));
+    expect(await m.edit(_category(5)), isNotNull);
+    expect(repo.updated.single, {'category_name':'Renamed'});
+    await c.pump();
+    expect(c.read(categoriesControllerProvider).visibleCategories.single.name, 'Renamed');
+    expect(repo.treeRequests.length, greaterThan(treesBefore));
+    final refreshedTrees = repo.treeRequests.length;
     expect((await c.read(categoryDetailProvider(5).future)).name,'Renamed');
+    expect(repo.detailRequests, greaterThan(detailsBefore));
     expect((await c.read(categoryTreeProvider(CategoryType.expense).future)).single.name,'Renamed');
     expect((await c.read(categorySelectorProvider(CategoryType.expense).future)).single.name,'Renamed');
-    expect(c.read(categoriesPagedProvider.notifier), isNot(same(oldPaged)));
+    expect(repo.treeRequests.length, greaterThanOrEqualTo(refreshedTrees + 2));
+    expect(c.read(categoriesPagedProvider).items, isEmpty);
     await c.read(categoriesPagedProvider.notifier).load();
+    expect(repo.pageRequests.length, pagesBefore + 1);
     expect(c.read(categoriesPagedProvider).items.single.name, 'Renamed');
-    await c.read(categoriesControllerProvider.notifier).load();
-    expect(c.read(categoriesControllerProvider).visibleCategories.single.name, 'Renamed');
-    expect(repo.treeRequests.length,greaterThanOrEqualTo(3));
   });
   testWidgets('TC-IT-CAT-199 failed tree does not mislabel parent', (tester) async {
     await _riskDetail(tester,_FakeRepository(detail:_category(5,parentId:2),treeError:const NetworkApiException()));
@@ -550,19 +559,20 @@ class _QueryClient extends ApiClient {
   Future<void> delete(String path,{Object? data}) async {deleted=path;}
 }
 class _StatusRepository extends _FakeRepository {
+  int detailRequests=0;
   bool active=true;
   String name='Category 5';
   Category get current=>Category(id:5,name:name,type:CategoryType.expense,
     status:active?CategoryStatus.active:CategoryStatus.inactive,isAvailableForTransactions:active);
   @override
-  Future<Category> getCategory(int id) async=>current;
+  Future<Category> getCategory(int id) async {detailRequests++; return current;}
   @override
   Future<List<Category>> getTree({required CategoryType type,CategoriesStatusFilter status=CategoriesStatusFilter.all}) async {
     treeRequests.add('${type.wireValue}-${status.name}');
     return [current];
   }
   @override
-  Future<CategoryPage> getCategories({required CategoryType type,required CategoriesStatusFilter status,required int page,int perPage=30,int? parentId,bool rootsOnly=false}) async=>_page([current]);
+  Future<CategoryPage> getCategories({required CategoryType type,required CategoriesStatusFilter status,required int page,int perPage=30,int? parentId,bool rootsOnly=false}) async {pageRequests.add(page); return _page([current]);}
   @override
   Future<Category> updateCategory(int id,Map<String,dynamic> payload) async {
     updated.add(payload);
