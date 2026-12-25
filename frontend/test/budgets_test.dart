@@ -16,7 +16,107 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:finmate_app/features/home/presentation/providers/home_controller.dart';
+
 void main() {
+
+  group('BUD CRUD and list integration', () {
+    for (final id in ['137','139','142','143','145']) {
+      test('TC-IT-BUD-$id mutation request and refresh', () async {
+        final requests = <RequestOptions>[];
+        var inactive = id == '145';
+        final repo = ApiBudgetsRepository(_client((o) {
+          requests.add(o);
+          if (o.method == 'DELETE') {
+            inactive = true;
+            return {'data': {}};
+          }
+          if (o.method == 'PATCH' && id == '145') inactive = false;
+          final b = _budgetJson(id: 7)..['status'] = inactive ? 'INACTIVE' : 'ACTIVE';
+          if (id == '139' && o.method == 'PATCH') b['limit_amount'] = '6000000';
+          if (o.path == '/budgets' && o.method == 'GET') {
+            return {'data': {'budgets': [b], 'pagination': _pagination()}};
+          }
+          return {'data': {'budget': b}};
+        }));
+        final c = ProviderContainer(overrides: [budgetsRepositoryProvider.overrideWithValue(repo)]);
+        addTearDown(c.dispose);
+        final m = c.read(budgetMutationProvider.notifier);
+        final original = _budget(7, inactive ? BudgetStatus.inactive : BudgetStatus.active);
+        final draft = BudgetDraft.fromBudget(original);
+        final signal = c.read(homeRefreshSignalProvider);
+        if (id == '137') {
+          m.setDraft(draft.copyWith(alertThreshold: ''));
+          final result = await m.create();
+          expect(result?.alertThreshold, '80.00');
+          expect(requests.first.method, 'POST');
+          expect(requests.first.path, '/budgets');
+          expect(requests.first.data, draft.copyWith(alertThreshold: '').createPayload());
+        } else if (id == '139') {
+          m.setDraft(draft.copyWith(limitAmount: '6000000'));
+          expect((await m.update(original))?.limitAmount, '6000000');
+          expect(requests.first.method, 'PATCH');
+          expect(requests.first.path, '/budgets/7');
+          expect(requests.first.data, {'limit_amount': '6000000'});
+        } else if (id == '142') {
+          m.setDraft(draft);
+          expect(await m.update(original), same(original));
+          expect(requests, isEmpty);
+          return;
+        } else if (id == '143') {
+          expect(await m.deactivate(original), isTrue);
+          expect(requests.first.method, 'DELETE');
+          expect(requests.first.path, '/budgets/7');
+          expect((await repo.getBudget(7)).status, BudgetStatus.inactive);
+        } else {
+          expect((await m.reactivate(original))?.status, BudgetStatus.active);
+          expect(requests.first.method, 'PATCH');
+          expect(requests.first.path, '/budgets/7');
+          expect(requests.first.data, {'status': 'ACTIVE'});
+        }
+        await Future<void>.delayed(Duration.zero);
+        expect(requests.any((o) => o.method == 'GET' && o.path == '/budgets'), isTrue);
+        expect(c.read(homeRefreshSignalProvider), signal + 1);
+      });
+    }
+    for (final inactive in [false, true]) {
+      test(inactive ? 'TC-IT-BUD-153 inactive filter' : 'TC-IT-BUD-152 active default', () async {
+        final repo = ApiBudgetsRepository(_client((o) {
+          expect(o.method, 'GET');
+          expect(o.path, '/budgets');
+          expect(o.queryParameters['page'], 1);
+          expect(o.queryParameters['status'], inactive ? 'INACTIVE' : 'ACTIVE');
+          return {'data': {'budgets': [_budgetJson(id: 7)..['status'] = inactive ? 'INACTIVE' : 'ACTIVE'], 'pagination': _pagination()}};
+        }));
+        final c = ProviderContainer(overrides: [budgetsRepositoryProvider.overrideWithValue(repo)]);
+        addTearDown(c.dispose);
+        final controller = c.read(budgetsControllerProvider.notifier);
+        if (inactive) {
+          await controller.changeFilter(BudgetStatus.inactive);
+        } else {
+          await controller.load();
+        }
+        expect(c.read(budgetsControllerProvider).items.single.id, 7);
+        expect(c.read(budgetsControllerProvider).items.single.status, inactive ? BudgetStatus.inactive : BudgetStatus.active);
+      });
+    }
+    test('TC-IT-BUD-157 pagination requests next page and deduplicates', () async {
+      final pages = <int>[];
+      final repo = ApiBudgetsRepository(_client((o) {
+        final page = o.queryParameters['page'] as int;
+        pages.add(page);
+        return {'data': {'budgets': [_budgetJson(), if (page == 2) _budgetJson(id: 2)], 'pagination': _pagination()..['current_page'] = page..['last_page'] = 2}};
+      }));
+      final c = ProviderContainer(overrides: [budgetsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final controller = c.read(budgetsControllerProvider.notifier);
+      await controller.load();
+      await controller.loadMore();
+      expect(pages, [1, 2]);
+      expect(c.read(budgetsControllerProvider).items.map((b) => b.id), [1, 2]);
+    });
+  });
+
   group('BUD form server validation and exact payload', () {
     for (final entry in <String, List<String>>{
       '116': ['budget-name', List.filled(101, 'a').join(), 'name'],
