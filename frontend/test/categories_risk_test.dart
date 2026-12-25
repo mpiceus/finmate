@@ -238,6 +238,83 @@ void main() {
     expect(selected,isNull);
   });
 
+  for (final active in [true,false]) {
+    test('TC-IT-CAT-${active ? 195 : 196} tree query', () async {
+      final client = _QueryClient();
+      await ApiCategoriesRepository(client).getTree(
+        type: active ? CategoryType.income : CategoryType.expense,
+        status: active ? CategoriesStatusFilter.active : CategoriesStatusFilter.all);
+      expect(client.path, '/categories');
+      expect(client.query, {'type':active?'INCOME':'EXPENSE',
+        if(active) 'status':'ACTIVE', 'tree':true,'sort':'category_name','direction':'asc'});
+    });
+  }
+  testWidgets('TC-IT-CAT-197 confirmed deactivate sends DELETE', (tester) async {
+    final client = _QueryClient();
+    await _riskDetail(tester, ApiCategoriesRepository(client));
+    await _confirm(tester);
+    expect(client.deleted,'/categories/5');
+  });
+  test('TC-IT-CAT-198 mutation refreshes cached providers', () async {
+    final repo = _StatusRepository();
+    final c = _container(repo);
+    addTearDown(c.dispose);
+    await c.read(categoryDetailProvider(5).future);
+    await c.read(categoryTreeProvider(CategoryType.expense).future);
+    await c.read(categorySelectorProvider(CategoryType.expense).future);
+    await c.read(categoriesPagedProvider.notifier).load();
+    final m = c.read(categoryMutationProvider.notifier);
+    m.startEdit(_category(5));
+    m.updateDraft(const CategoryDraft(name:'Renamed'));
+    await m.edit(_category(5));
+    expect((await c.read(categoryDetailProvider(5).future)).name,'Renamed');
+    expect((await c.read(categoryTreeProvider(CategoryType.expense).future)).single.name,'Renamed');
+    expect((await c.read(categorySelectorProvider(CategoryType.expense).future)).single.name,'Renamed');
+    expect(c.read(categoriesPagedProvider).items,isEmpty);
+    expect(repo.treeRequests.length,greaterThanOrEqualTo(3));
+  });
+  testWidgets('TC-IT-CAT-199 failed tree does not mislabel parent', (tester) async {
+    await _riskDetail(tester,_FakeRepository(detail:_category(5,parentId:2),treeError:const NetworkApiException()));
+    expect(find.text('No parent'),findsNothing);
+  });
+  testWidgets('TC-IT-CAT-200 cancel deactivate', (tester) async {
+    final repo = _StatusRepository();
+    await _riskDetail(tester,repo);
+    await _openDeactivate(tester);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(repo.deactivated,isEmpty);
+  });
+  testWidgets('TC-IT-CAT-201 parent deactivation warning', (tester) async {
+    final root = _category(5,children:[_category(6,parentId:5)]);
+    final repo = _FakeRepository(detail:root,tree:[root]);
+    await _riskDetail(tester,repo);
+    await _openDeactivate(tester);
+    expect(find.textContaining('children keep their status'),findsOneWidget);
+    expect(repo.deactivated,isEmpty);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+  });
+  testWidgets('TC-IT-CAT-202 deactivate updates detail', (tester) async {
+    final repo = _StatusRepository();
+    await _riskDetail(tester,repo);
+    await _confirm(tester);
+    expect(repo.deactivated,[5]);
+    expect(find.text('INACTIVE'),findsOneWidget);
+    expect(find.text('Unavailable'),findsOneWidget);
+  });
+  testWidgets('TC-IT-CAT-203 reactivate updates detail', (tester) async {
+    final repo = _StatusRepository()..active=false;
+    await _riskDetail(tester,repo);
+    final button = find.widgetWithText(OutlinedButton,'Reactivate');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(repo.updated.single,{'status':'ACTIVE'});
+    expect(find.text('ACTIVE'),findsOneWidget);
+    expect(find.text('Available'),findsOneWidget);
+  });
+
 }
 class _RiskRepository extends _FakeRepository {
   _RiskRepository({super.tree});
@@ -437,4 +514,60 @@ Future<void> _submitCreate(WidgetTester tester) async {
   await tester.ensureVisible(button);
   await tester.tap(button);
   await tester.pump();
+}
+
+class _QueryClient extends ApiClient {
+  _QueryClient():super(Dio());
+  String? path,deleted;
+  Map<String,dynamic>? query;
+  @override
+  Future<Map<String,dynamic>> get(String path,{Map<String,dynamic>? query}) async {
+    this.path=path; this.query=query;
+    return {'data':path=='/categories/5'?{'category':_json(5)}:{'categories':[_json(5)]}};
+  }
+  @override
+  Future<void> delete(String path,{Object? data}) async {deleted=path;}
+}
+class _StatusRepository extends _FakeRepository {
+  bool active=true;
+  String name='Category 5';
+  Category get current=>Category(id:5,name:name,type:CategoryType.expense,
+    status:active?CategoryStatus.active:CategoryStatus.inactive,isAvailableForTransactions:active);
+  @override
+  Future<Category> getCategory(int id) async=>current;
+  @override
+  Future<List<Category>> getTree({required CategoryType type,CategoriesStatusFilter status=CategoriesStatusFilter.all}) async {
+    treeRequests.add('${type.wireValue}-${status.name}');
+    return [current];
+  }
+  @override
+  Future<CategoryPage> getCategories({required CategoryType type,required CategoriesStatusFilter status,required int page,int perPage=30,int? parentId,bool rootsOnly=false}) async=>_page([current]);
+  @override
+  Future<Category> updateCategory(int id,Map<String,dynamic> payload) async {
+    updated.add(payload);
+    if(payload.containsKey('status')) active=payload['status']=='ACTIVE';
+    if(payload.containsKey('category_name')) name=payload['category_name'] as String;
+    return current;
+  }
+  @override
+  Future<void> deactivateCategory(int id) async {deactivated.add(id);active=false;}
+}
+Future<void> _riskDetail(WidgetTester tester,CategoriesRepository repo) async {
+  tester.view.physicalSize=const Size(480,1300);
+  tester.view.devicePixelRatio=1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await _pump(tester,const CategoryDetailScreen(categoryId:5),repo);
+  await tester.pumpAndSettle();
+}
+Future<void> _openDeactivate(WidgetTester tester) async {
+  final button=find.widgetWithText(OutlinedButton,'Deactivate');
+  await tester.ensureVisible(button);
+  await tester.tap(button);
+  await tester.pumpAndSettle();
+}
+Future<void> _confirm(WidgetTester tester) async {
+  await _openDeactivate(tester);
+  await tester.tap(find.widgetWithText(FilledButton,'Deactivate'));
+  await tester.pumpAndSettle();
 }
