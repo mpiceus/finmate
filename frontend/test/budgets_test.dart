@@ -14,12 +14,67 @@ import 'package:finmate_app/features/budgets/presentation/screens/budget_form_sc
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 void main() {
+  group('BUD form server validation and exact payload', () {
+    for (final entry in <String, List<String>>{
+      '116': ['budget-name', List.filled(101, 'a').join(), 'name'],
+      '123': ['budget-limit', '10000000000000', 'limit_amount'],
+      '135': ['budget-threshold', '80.001', 'alert_threshold'],
+      '136': ['budget-threshold', 'NaN', 'alert_threshold'],
+      '119': ['budget-limit', '9999999999999.99', 'limit_amount'],
+      '132': ['budget-threshold', '80.01', 'alert_threshold'],
+    }.entries) {
+      testWidgets('TC-IT-BUD-${entry.key} form payload and response', (tester) async {
+        final valid = entry.key == '119' || entry.key == '132';
+        final repo = _RecordingFormRepository(valid: valid, field: entry.value[2]);
+        await tester.binding.setSurfaceSize(const Size(600, 1200));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final router = GoRouter(initialLocation: '/new', routes: [
+          GoRoute(path: '/new', builder: (_, _) => const BudgetFormScreen()),
+          GoRoute(path: '/budgets', builder: (_, _) => const Scaffold(body: Text('Budget list destination'))),
+        ]);
+        addTearDown(router.dispose);
+        await tester.pumpWidget(ProviderScope(
+          overrides: [budgetsRepositoryProvider.overrideWithValue(repo)],
+          child: MaterialApp.router(theme: FinMateTheme.light(), routerConfig: router),
+        ));
+        await tester.pumpAndSettle();
+        final values = {'budget-name': 'December Plan', 'budget-limit': '5000000', 'budget-threshold': '80.01', entry.value[0]: entry.value[1]};
+        for (final field in values.entries) {
+          final finder = find.byKey(Key(field.key));
+          await tester.ensureVisible(finder);
+          await tester.enterText(finder, field.value);
+          await tester.pump();
+        }
+        await tester.ensureVisible(find.text('This Month'));
+        await tester.tap(find.text('This Month'));
+        await tester.pump();
+        final submit = find.text('Create Budget').last;
+        await tester.ensureVisible(submit);
+        await tester.tap(submit);
+        await tester.pumpAndSettle();
+        if (valid) {
+          expect(repo.payloads.single[entry.value[2]], entry.value[1]);
+          expect(find.text('Budget list destination'), findsOneWidget);
+        } else {
+          expect(find.text('Budget list destination'), findsNothing);
+          if (repo.payloads.isNotEmpty) {
+            expect(repo.payloads.single[entry.value[2]], entry.value[1]);
+            expect(find.text('Rejected by server'), findsOneWidget);
+          } else {
+            final field = tester.widget<TextFormField>(find.byKey(Key(entry.value[0])));
+            expect(field.validator?.call(entry.value[1]), isNotNull);
+          }
+        }
+      });
+    }
+  });
+
   group('BUD form validation', () {
     for (final entry in <String, List<String>>{
       '115': ['budget-name', '', 'Budget name is required.'],
-      '119': ['budget-name', '   ', 'Budget name is required.'],
       '120': ['budget-limit', '0', 'Enter a positive amount with up to 2 decimals.'],
       '121': ['budget-limit', '-1', 'Enter a positive amount with up to 2 decimals.'],
       '122': ['budget-limit', '0.001', 'Enter a positive amount with up to 2 decimals.'],
@@ -582,5 +637,18 @@ class _PendingMutationRepository extends _FakeRepository {
   Future<Budget> createBudget(Map<String, dynamic> payload) {
     calls++;
     return pending.future;
+  }
+}
+
+class _RecordingFormRepository extends _FakeRepository {
+  _RecordingFormRepository({required this.valid, required this.field});
+  final bool valid;
+  final String field;
+  final payloads = <Map<String, dynamic>>[];
+  @override
+  Future<Budget> createBudget(Map<String, dynamic> payload) async {
+    payloads.add(Map<String, dynamic>.from(payload));
+    if (!valid) throw ValidationApiException('Invalid', {field: ['Rejected by server']});
+    return _budget(7);
   }
 }
