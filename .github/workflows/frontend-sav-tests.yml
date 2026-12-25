@@ -1,0 +1,31 @@
+name: SAV V1 frontend tests
+on:
+  push:
+    branches: [testing/frontend-sav-v1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sav-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      - name: Run SAV baseline
+        run: |
+          set -o pipefail
+          flutter test test/saving_goals_test.dart --reporter expanded 2>&1 | tee sav-baseline.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sav-frontend-baseline
+          path: frontend/sav-baseline.log
