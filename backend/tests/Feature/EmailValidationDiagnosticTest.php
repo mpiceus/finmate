@@ -73,7 +73,7 @@ class EmailValidationDiagnosticTest extends TestCase
             $email = str_repeat('a', $length).'@example.com';
             $v = new EmailValidator;
             $rfc = $v->isValid($email, new RFCValidation);
-            $strict = $v->isValid($email, new \\Egulias\\EmailValidator\\Validation\\NoRFCWarningsValidation);
+            $strict = $v->isValid($email, new \Egulias\EmailValidator\Validation\NoRFCWarningsValidation);
             $v->isValid($email, new RFCValidation);
             fwrite(STDERR, 'LOCAL-DIAG '.json_encode([
                 'local'=>$length, 'total'=>strlen($email), 'rfc'=>$rfc, 'strict'=>$strict,
@@ -82,7 +82,7 @@ class EmailValidationDiagnosticTest extends TestCase
                 'error'=>$v->getError()?->description(),
             ]).PHP_EOL);
         }
-        foreach ([\\Egulias\\EmailValidator\\Parser\\LocalPart::class, RFCValidation::class, \\Egulias\\EmailValidator\\Validation\\NoRFCWarningsValidation::class] as $class) {
+        foreach ([\Egulias\EmailValidator\Parser\LocalPart::class, RFCValidation::class, \Egulias\EmailValidator\Validation\NoRFCWarningsValidation::class] as $class) {
             $lines = file((new \\ReflectionClass($class))->getFileName());
             foreach ($lines as $i=>$line) {
                 fwrite(STDERR, 'LOCAL-SOURCE '.$class.' '.($i+1).': '.trim($line).PHP_EOL);
