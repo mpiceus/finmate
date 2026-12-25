@@ -363,6 +363,26 @@ Quy trình: PHPUnit tạo hai worker PHP bằng Symfony Process, mỗi worker kh
 
 Lần đầu các assertion dữ liệu không báo lỗi nhưng cleanup vi phạm khóa ngoại do xóa user trước account. Nhóm giữ phương pháp concurrency, sửa thứ tự dọn token, account, category rồi user, giới hạn theo fixture và kiểm tra môi trường testing. Run 51260242722 xác nhận không còn ERROR/FAIL ở phương thức này; HTTP status 500 và 201, các assertion dữ liệu đạt. Cần điều tra 500 riêng; không tự bổ sung expected HTTP status vào TC. Barrier giúp khởi chạy gần đồng thời nhưng chưa chứng minh thao tác ghi DB chồng lấn; một lần chạy đạt không chứng minh không có race condition. Khác với chạy nhiều nhóm test song song để tiết kiệm thời gian, concurrency ở đây chủ động tạo cạnh tranh trên cùng tài nguyên để đánh giá tính đúng đắn.
 
+**Ghi nhận môi trường ST thực tế ngày 25/12/2026 (nguồn: log PowerShell và PostgreSQL của người kiểm thử)**
+
+| Thành phần | Cấu hình thực tế |
+|---|---|
+| Hệ điều hành | Windows, PowerShell |
+| Nhánh local | testing/system |
+| Commit nền | fbc98e78f0f35935d60596e8051456f697c251f5 |
+| Flutter / Dart / DevTools | 3.50.4 stable / 3.14.4 / 2.61.0 |
+| Thiết bị | Pixel 7 AVD, emulator-5554, API 37 |
+| Backend / API | Laravel local; http://10.0.2.2:8000/api/v1 |
+| DB | PostgreSQL local, finmate_test, 13 bảng |
+| Dữ liệu | Hai user giả lập finmate.st.a@example.com và finmate.st.b@example.com, xác minh bằng SELECT email FROM users |
+| Tự động hóa | integration_test và flutter_driver từ Flutter SDK, đã cài dependency |
+| Ghi hình | ADB screenrecord v1.4; hỗ trợ --time-limit 0 |
+| Minh chứng local | D:/finmate-evidence/system |
+
+Đã mở ứng dụng trên emulator, đăng ký hai tài khoản và xác minh dữ liệu trong DB local. Đây là xác minh môi trường ban đầu, không phải kết quả PASS của TC-ST chính thức. Chưa xác nhận video phát được, chưa chạy script ST. API 37 nằm ngoài phạm vi tương thích API 24–36 dự kiến; ghi nhận là môi trường bổ sung, không thay thế phạm vi đã lập kế hoạch.
+
+Working tree chưa sạch: backend/tests/TestCase.php, frontend/android/settings.gradle.kts, frontend/pubspec.lock, frontend/pubspec.yaml có thay đổi local phục vụ thiết lập. Commit nền không đại diện đầy đủ bản chạy thực tế; cần lưu diff/commit script và cấu hình trước đợt chạy chính thức. Không đưa secret, thư mục build hoặc video vào Git. Dùng chung finmate_test cho UT/IT/ST theo thứ tự, không chạy đồng thời; dừng backend trước UT/IT có thao tác DB và xác minh fixture trước ST. Không dùng DB production. Nhánh testing/system hiện được xác nhận ở local, chưa xác nhận push.
+
 ### 2.4. Phân công và tiến độ
 
 **a. Phân công**
