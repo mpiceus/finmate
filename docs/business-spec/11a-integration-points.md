@@ -376,3 +376,8 @@ IP-01 là biên API chung, không có nghĩa mọi TC đều assert lỗi xác t
 | F-RPT-18 | IP-RPT-08 | Backend |
 
 F-RPT-07 chưa triển khai. F-RPT-13/14 tham chiếu luồng nghiệp vụ, không xác nhận call frontend cụ thể khi chưa đọc code frontend. Giữ các khoảng trống UI/ST theo RTM RPT; không mở rộng TC trong phiên này. Không thay đổi tài liệu thiết kế TC hoặc kết quả thực thi RPT đang chạy.
+
+
+## AUT frontend
+
+Xem [17 điểm tích hợp và dữ liệu trao đổi frontend](11b-frontend-test-cases.md#điểm-tích-hợp-frontend). IT frontend dùng HTTP giả lập, không chứng minh backend thật.
