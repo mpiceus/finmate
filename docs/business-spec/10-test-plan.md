@@ -2,6 +2,10 @@
 
 [Chỉ mục](README.md) · [Ca kiểm thử](11-test-cases.md)
 
+## Quản lý phiên bản thực thi
+
+Áp dụng [baseline BL-01/BL-02](10b-test-baselines.md). BL-01 thực thi UT/IT hiện có, gồm Google BE; hoãn Google FE và AI cả BE/FE sang BL-02. BL-02 thực thi chức năng mới, hồi quy theo ảnh hưởng và ST sau khi xác nhận tích hợp. Phạm vi thiết kế bên dưới không bị thu hẹp; không ghi đè kết quả lịch sử.
+
 ## 1. Phạm vi và rủi ro kiểm thử
 
 ### 1.1. Phạm vi kiểm thử
