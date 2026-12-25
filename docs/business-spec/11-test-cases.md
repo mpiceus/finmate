@@ -1819,3 +1819,8 @@ Run [#11](https://github.com/mpiceus/finmate/actions/runs/51519212615), build 02
 | TC-IT-RPT-005 | DEF-RPT-004 |
 
 Trạng thái chi tiết: [11-rpt-test-cases.md](11-rpt-test-cases.md#lựa-chọn-thực-thi-utit-core--risk-based--extended). Giữ nguyên coverage thiết kế 13 đầy đủ, 83 một phần, 18 chưa bao phủ; chưa tính coverage thực thi.
+
+
+## Frontend — AUT
+
+Xem [48 TC AUT frontend](11b-frontend-test-cases.md), UT 013–037, IT 084–106. NOT RUN; không cộng vào thống kê backend.
