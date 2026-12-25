@@ -1374,3 +1374,40 @@ Giới hạn: UT031 chưa so toàn bộ snapshot; UT046 action đầu cố ý l�
 | TC-IT-BUD-184 | FR-BUD-07 | — | — | — | Partial FE (design) | NOT RUN — chọn |
 | TC-IT-BUD-185 | FR-BUD-13 | — | — | — | Partial FE (design) | NOT RUN — chọn |
 | TC-IT-BUD-186 | FR-BUD-07, FR-BUD-08, FR-BUD-10 | — | — | COND-BUD-110 | Partial FE (design) | NOT RUN — chọn |
+
+
+## SAV frontend — truy vết thiết kế
+
+[Chi tiết](11h-frontend-sav-test-cases.md). Chỉ bao phủ một phần FE; không cộng coverage backend. Các nhóm baseline chưa tách dataset; COND chỉ là ánh xạ phần FE, không khẳng định toàn bộ điều kiện.
+
+| TC | FR | BR | DC | COND | Coverage | Trạng thái |
+|---|---|---|---|---|---|---|
+| TC-UT-SAV-001 | FR-SAV-01, FR-SAV-07 | BR-SAV-01 | DC-SAV-02 | COND-SAV-007 | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-SAV-002 | FR-SAV-07 | — | DC-SAV-03 | — | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-SAV-003 | FR-SAV-08 | BR-SAV-02 | DC-SAV-04, DC-SAV-05 | COND-SAV-016, COND-SAV-021 | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-SAV-004 | FR-SAV-08 | BR-SAV-16 | — | COND-SAV-090 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-133 | FR-SAV-01 | BR-SAV-01, BR-SAV-02 | DC-SAV-01, DC-SAV-02, DC-SAV-03, DC-SAV-04, DC-SAV-12 | COND-SAV-013, COND-SAV-018, COND-SAV-082 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-134 | FR-SAV-01 | — | DC-SAV-01 | COND-SAV-005 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-135 | FR-SAV-08 | BR-SAV-16, BR-SAV-17 | DC-SAV-02 | COND-SAV-086, COND-SAV-087 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-136 | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09 | DC-SAV-06, DC-SAV-07 | COND-SAV-037, COND-SAV-043 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-137 | FR-SAV-02 | BR-SAV-07 | DC-SAV-07 | COND-SAV-038 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-138 | FR-SAV-03, FR-SAV-04 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-10, DC-SAV-11 | COND-SAV-063, COND-SAV-071, COND-SAV-075 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-139 | FR-SAV-03 | BR-SAV-11 | DC-SAV-10 | COND-SAV-065 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-140 | FR-SAV-02, FR-SAV-14 | BR-SAV-25 | — | COND-SAV-044 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-141 | FR-SAV-05, FR-SAV-08 | BR-SAV-15, BR-SAV-16 | — | COND-SAV-081, COND-SAV-090 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-142 | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-26 | DC-SAV-13, DC-SAV-14, DC-SAV-15, DC-SAV-16 | COND-SAV-124, COND-SAV-126 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-143 | FR-SAV-14 | BR-SAV-22 | DC-SAV-13, DC-SAV-16 | COND-SAV-127 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-144 | FR-SAV-09 | BR-SAV-24 | — | COND-SAV-092 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-145 | FR-SAV-02 | BR-SAV-07, BR-SAV-09 | — | COND-SAV-043 | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-146 | FR-SAV-02 | — | — | COND-SAV-045 (partial FE) | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-147 | FR-SAV-02 | — | — | COND-SAV-045 (partial FE) | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-148 | FR-SAV-02 | — | — | — | Partial FE (design) | NOT RUN — chọn |
+| TC-UT-SAV-005 | FR-SAV-07, FR-SAV-05 | — | — | COND-SAV-084, COND-SAV-080 | Partial FE (baseline candidate) | NOT RUN — Reuse |
+| TC-UT-SAV-006 | FR-SAV-01, FR-SAV-02, FR-SAV-03, FR-SAV-08 | — | — | COND-SAV-082, COND-SAV-068 | Partial FE (baseline candidate) | NOT RUN — Reuse |
+| TC-IT-SAV-149 | FR-SAV-04, FR-SAV-05, FR-SAV-06, FR-SAV-07, FR-SAV-10, FR-SAV-11 | — | — | COND-SAV-074, COND-SAV-075, COND-SAV-084 | Partial FE (baseline candidate) | NOT RUN — Reuse |
+| TC-IT-SAV-150 | FR-SAV-02, FR-SAV-03, FR-SAV-14 | — | — | COND-SAV-063, COND-SAV-120 | Partial FE (baseline candidate) | NOT RUN — Reuse |
+| TC-IT-SAV-151 | FR-SAV-07 | — | — | — | Partial FE (baseline candidate) | NOT RUN — Reuse |
+| TC-IT-SAV-152 | FR-SAV-06 | — | — | — | Partial FE (baseline candidate) | NOT RUN — Reuse |
+| TC-IT-SAV-153 | FR-SAV-06 | — | — | — | Partial FE (baseline candidate) | NOT RUN — Reuse |
+| TC-IT-SAV-154 | FR-SAV-02 | — | — | COND-SAV-025 | Partial FE (baseline candidate) | NOT RUN — Reuse |
+| TC-IT-SAV-155 | FR-SAV-05, FR-SAV-06 | — | — | COND-SAV-080 | Partial FE (baseline candidate) | NOT RUN — Reuse |
