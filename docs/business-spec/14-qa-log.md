@@ -14,10 +14,16 @@ Nguồn quản lý tập trung các nghi vấn phát sinh khi phân tích và th
 
 | Q-ACC-FE-01 | TC-IT-ACC-186 | FR-ACC-07; NV9 | Hai lần gọi repository PATCH INACTIVE khi request đầu pending | Có bắt buộc khóa thao tác trạng thái đến khi request hoàn tất không? | OPEN — chờ chốt tiêu chí |
 
+| Q-AUT-FE-01 | TC-IT-AUT-097 | FR-AUT-02/06 | Nút Google chỉ thông báo chưa cấu hình | Google frontend có thuộc phạm vi bàn giao không? | OPEN — NC-03 |
+| Q-AUT-FE-02 | TC-IT-AUT-100 | FR-AUT-12 | Flag mặc định false; widget test bật flag | APK bàn giao có bật flag không? | OPEN |
+| Q-AUT-FE-03 | TC-UT-AUT-020 | NFR-SEC-11 | Storage.clear lỗi; RAM và storage vẫn giữ token | Chính sách fallback khi xóa token lỗi? | OPEN — OBSERVED |
+
 ## Quyết định và bằng chứng
 
 Q-BUD-03: cho phép mở lại kỳ, tính theo kế hoạch hiện tại và chốt snapshot mới theo BR-BUD-20. TC-111 PASS theo log tổng hợp [run 51510772373](https://github.com/mpiceus/finmate/actions/runs/51510772373). Q-BUD-01/02 vẫn mở; bằng chứng khảo sát [run 51508409374](https://github.com/mpiceus/finmate/actions/runs/51508409374). REC: xem bằng chứng trong Test Cases và RTM.
 
-Tổng: 6 nghi vấn, 5 OPEN, 1 CLOSED. Chỉ thống kê mã chính thức đã ghi nhận.
+Tổng: 9 nghi vấn, 8 OPEN, 1 CLOSED. Chỉ thống kê mã chính thức đã ghi nhận.
 
 Q-ACC-FE-01: [CI](https://github.com/mpiceus/finmate/actions/runs/51589574058), assertion expected 1 actual 2; chưa chứng minh hậu quả backend, chưa cấp DEF-ACC-004.
+
+AUT frontend: [CI #15](https://github.com/mpiceus/finmate/actions/runs/51700903680).
