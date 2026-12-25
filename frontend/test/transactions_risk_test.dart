@@ -1,3 +1,5 @@
+import 'package:finmate_app/features/accounts/data/models/account_page.dart';
+import 'package:finmate_app/features/accounts/data/models/account_summary.dart';
 import 'package:finmate_app/features/home/presentation/providers/home_controller.dart';
 import 'package:finmate_app/features/reports/presentation/providers/analytics_controller.dart';
 import 'dart:async';
@@ -706,6 +708,12 @@ class _BalanceRepository implements AccountsRepository {
       'status':'ACTIVE',
     });
   }
+  @override
+  Future<AccountPage> getAccounts({required AccountsFilter filter,required int page,int perPage=15}) async {
+    return AccountPage(accounts:[],pagination:AccountPagination(currentPage:page,perPage:perPage,total:0,lastPage:1));
+  }
+  @override
+  Future<AccountSummary> getSummary() async => const AccountSummary(totalBalance:'1400',activeTotalBalance:'1400',allTotalBalance:'1400',cashBalance:'1400',bankBalance:'0',accountsCount:2,allAccountsCount:2);
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
