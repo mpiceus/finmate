@@ -46,7 +46,10 @@ class SessionHttp implements HttpClientAdapter {
       final email = (o.data as Map)['email'];
       return response(200, {'data': {'token': email == 'a@example.com' ? 'A' : 'B'}});
     }
-    if (o.path == '/auth/logout') return response(200, {});
+    if (o.path == '/auth/logout') return ResponseBody.fromString('', 204);
+    if (o.path == '/users/me' && o.headers['Authorization'] == null) {
+      return response(401, {'message': 'Unauthenticated'});
+    }
     if (o.path == '/users/me' && o.headers['Authorization'] != null) {
       final a = o.headers['Authorization'] == 'Bearer A';
       return response(200, {'success': true, 'message': 'OK', 'data': {'user': {
@@ -147,7 +150,7 @@ void main() {
         return;
       }
       final subscription = c.listen(currentUserProvider, (_, __) {});
-      addTearDown(subscription.close);
+      addTearDown(() { if (id != '094') subscription.close(); });
       expect((await c.read(currentUserProvider.future)).id, 1);
       if (id == '096') {
         http.delay = true;
@@ -163,6 +166,7 @@ void main() {
         return;
       }
       if (id == '094') {
+        subscription.close();
         await auth.logout();
       } else {
         await expectLater(api.get('/expired'), throwsA(isA<UnauthorizedApiException>()));
@@ -171,6 +175,7 @@ void main() {
       expect(storage.token, isNull);
       expect(await auth.login('b@example.com', 'Pass1234'), isTrue);
       expect((await c.read(currentUserProvider.future)).id, 2);
+      expect(http.requests.last.headers['Authorization'], 'Bearer B');
       expect(session.token, 'B');
     });
   }
