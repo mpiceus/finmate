@@ -10,7 +10,7 @@ Form mặc định name December, limit 5000000.00, start 2026-12-01, end 2026-1
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | TC-UT-BUD-016 | Model | JSON hợp lệ | Parse; đối chiếu ID, tên, kỳ, tiền | Khớp fixture | FR-BUD-08 | DC-BUD-03, DC-BUD-04 | COND-BUD-013, COND-BUD-017 | EP | P2 | Reuse+ | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-UT-BUD-017 | Summary | spent 6250000, limit 5000000, remaining -1250000, usage 125% | Parse | Giữ nguyên dấu và chuỗi tiền | FR-BUD-06, FR-BUD-08 | — | COND-BUD-058 | BVA | P2 | Reuse+ | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
-| TC-UT-BUD-018 | Summary | daily null | Parse | Giữ null | FR-BUD-13 | — | COND-BUD-094 | EP | P2 | Reuse | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-UT-BUD-018 | Summary | daily null | Parse | Giữ null | FR-BUD-13 | — | COND-BUD-094 | EP | P2 | Reuse | PASS | CHỌN — baseline hoặc script ưu tiên |
 | TC-UT-BUD-019 | Model | Thiếu id | Parse | FormatException | FR-BUD-08 | — | — | EP | P2 | New | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-UT-BUD-020 | Model | 2026-02-30 | Parse | Không chấp nhận ngày không tồn tại; kiểm chứng hợp đồng response | FR-BUD-08 | DC-BUD-03 | COND-BUD-015 | BVA | P2 | New | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-UT-BUD-021 | Status | DELETED | Parse enum | FormatException | FR-BUD-11 | DC-BUD-07 | — | EP | P2 | New | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
@@ -76,7 +76,7 @@ Form mặc định name December, limit 5000000.00, start 2026-12-01, end 2026-1
 | TC-IT-BUD-155 | List | Rỗng | Mount | Empty state | FR-BUD-07 | — | — | EP | 02 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-156 | List | Lỗi rồi success | Retry | Error panel rồi dữ liệu mới | FR-BUD-07 | — | — | ST | 02,09 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-157 | List | Trang 2 có ID trùng | Scroll | Không trùng ID; đúng page | FR-BUD-07 | — | — | WB | 02 | Reuse+ | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
-| TC-IT-BUD-158 | List | Request cũ pending | Đổi filter; resolve mới rồi cũ | Không ghi đè dữ liệu mới | FR-BUD-07 | — | — | WB | 02 | Reuse | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
+| TC-IT-BUD-158 | List | Request cũ pending | Đổi filter; resolve mới rồi cũ | Không ghi đè dữ liệu mới | FR-BUD-07 | — | — | WB | 02 | Reuse | P2 | PASS | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-159 | List | Trang 2 lỗi | Scroll; retry/refresh | Giữ trang 1; ghi khả năng phục hồi và thông báo (QA) | FR-BUD-07 | — | — | ST | 02,09 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
 | TC-IT-BUD-160 | List | Response mới | Pull refresh | Thay dữ liệu cũ | FR-BUD-07 | — | — | ST | 02 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: refresh đại diện IT170 và IT156 |
 | TC-IT-BUD-161 | Detail | Fixture chuẩn | Mở id7 | Đúng ID, tên, kỳ, trạng thái và toàn bộ metric, On track | FR-BUD-08, FR-BUD-12, FR-BUD-13 | — | COND-BUD-056, COND-BUD-068, COND-BUD-086, COND-BUD-087, COND-BUD-092, COND-BUD-110 | EP | 05,08 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên |
@@ -152,3 +152,6 @@ Nguồn: [budgets_test.dart](https://github.com/mpiceus/finmate/blob/feature/fro
 
 ## Đối soát RTM
 Đã sửa ánh xạ COND theo dataset; double submit FE không chứng minh lock DB, SAV refresh không chứng minh công thức, snapshot hiển thị không chứng minh bất biến. Xem RTM phần BUD frontend. Giữ 68 chọn và 25 NC-05.
+
+## Baseline 2026-12-25
+Run [51720039579](https://github.com/mpiceus/finmate/actions/runs/51720039579), commit 75e68cd, Flutter 3.50.4 / Dart 3.14.4: 15/15 baseline PASS. Log artifact 17822991352. Hai TC tái sử dụng trực tiếp UT018 (daily null), IT158 (stale response) PASS; 14 partial chưa chốt. CI pub get đổi 3 dependency trong runner, không sửa lockfile repository. Không suy diễn 15 TC chính thức PASS.
