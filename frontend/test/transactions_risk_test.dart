@@ -323,6 +323,44 @@ void main() {
     expect(find.text('Food'),findsOneWidget);
   });
 
+  testWidgets('TC-IT-TXN-260 transfer destination excludes changed source', (tester) async {
+    final repo = _RecordingRepository();
+    await _mountForm(tester,repo);
+    final c = ProviderScope.containerOf(tester.element(find.byType(TransactionFormScreen)));
+    c.read(transactionMutationProvider.notifier).updateDraft(TransactionDraft(
+      type:TransactionType.transfer,accountId:1,destinationAccountId:2,
+      amount:'100000',date:DateTime(2026,12,20)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('account-selector-source-account')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Account C').last);
+    await tester.pumpAndSettle();
+    final draft=c.read(transactionMutationProvider).draft;
+    expect(draft.accountId,3);
+    expect(draft.destinationAccountId,2);
+    final destination=find.byKey(const Key('account-selector-destination-account'));
+    await tester.ensureVisible(destination);
+    await tester.tap(destination);
+    await tester.pumpAndSettle();
+    final menu=find.byType(DropdownMenuItem<int>);
+    expect(tester.widgetList<DropdownMenuItem<int>>(find.descendant(of: find.byKey(const Key('account-selector-destination-account')), matching: menu)).map((e)=>e.value),isNot(contains(3)));
+    expect(find.text('Account C').hitTestable(),findsNothing);
+    expect(find.text('Cash'),findsWidgets);
+    expect(repo.posts,isEmpty);
+  });
+  testWidgets('TC-IT-TXN-261 inactive account unavailable', (tester) async {
+    final repo=_RecordingRepository();
+    await _mountForm(tester,repo);
+    await tester.tap(find.byKey(const Key('account-selector-source-account')));
+    await tester.pumpAndSettle();
+    expect(find.text('Account D'),findsNothing);
+    expect(find.text('Cash'),findsWidgets);
+    await tester.tap(find.text('Cash').last);
+    await tester.pumpAndSettle();
+    final c=ProviderScope.containerOf(tester.element(find.byType(TransactionFormScreen)));
+    expect(c.read(transactionMutationProvider).draft.accountId,1);
+  });
+
 }
 class _PendingRepository extends _FakeRepository {
   final pending = Completer<TransactionMutationResult>();
@@ -461,6 +499,10 @@ TransactionLookups _lookups() => TransactionLookups(
       'current_balance': '100.00',
       'status': 'ACTIVE',
       'created_at': null,
+    }),
+    for(final id in [3,4]) id: Account.fromJson({
+      'account_id':id,'account_name':id==3?'Account C':'Account D','account_type':'CASH',
+      'initial_balance':'100','current_balance':'100','status':id==3?'ACTIVE':'INACTIVE',
     }),
   },
   categories: {
