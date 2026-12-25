@@ -1126,3 +1126,46 @@ Xem [RTM frontend và ánh xạ từng TC](11b-frontend-test-cases.md#rtm-fronte
 | TC-IT-AUT-104 | FR-AUT-09, DC-AUT-01/10 | COND-AUT-037, COND-AUT-038 | PASS | — |
 | TC-IT-AUT-105 | FR-AUT-12 | COND-AUT-041, COND-AUT-045 | PASS (một phần expected) | Baseline chưa assert equality đúng fixture; IT100 có equality fixture khác |
 | TC-IT-AUT-106 | NFR-SEC-11 | — | PASS | — |
+
+
+## TXN — Frontend UT/IT (design)
+
+Nguồn: 11f-frontend-txn-risk-cases.md. 35 TC mới, 6 UT/29 IT, NOT RUN. Điều kiện chỉ partial FE hoặc liên quan; không tính full coverage, không thay thế BE/ST. Baseline transactions_test.dart tái sử dụng theo nhóm, chưa chạy. AI FR06–09 bàn giao AI; FR16 BE/ST; FR18–20 NC-03. Các biến thể FE dư thừa NC-05.
+
+| TC | FR/BR/NFR | Điều kiện liên quan | IP-FE-TXN | Coverage | Result |
+|---|---|---|---|---|---|
+| TC-UT-TXN-001 | FR-TXN-10 | COND-TXN-068 | — | Partial FE | NOT RUN |
+| TC-UT-TXN-002 | FR-TXN-05, FR-TXN-10 | COND-TXN-060 | — | Partial FE | NOT RUN |
+| TC-UT-TXN-003 | FR-TXN-05, FR-TXN-10 | COND-TXN-064 | — | Partial FE | NOT RUN |
+| TC-UT-TXN-004 | FR-TXN-10 | — | — | Partial FE | NOT RUN |
+| TC-UT-TXN-005 | NFR-REL-08 | — | — | Partial FE | NOT RUN |
+| TC-UT-TXN-006 | FR-TXN-11 | — | — | Partial FE | NOT RUN |
+| TC-IT-TXN-249 | FR-TXN-01 | COND-TXN-001 | 01 | Partial FE | NOT RUN |
+| TC-IT-TXN-250 | FR-TXN-02 | COND-TXN-003 | 01 | Partial FE | NOT RUN |
+| TC-IT-TXN-251 | FR-TXN-03 | COND-TXN-005, COND-TXN-044 | 01 | Partial FE | NOT RUN |
+| TC-IT-TXN-252 | FR-TXN-02 | COND-TXN-007 | 01 | Partial FE | NOT RUN |
+| TC-IT-TXN-253 | FR-TXN-02 | COND-TXN-011 | 01 | Partial FE | NOT RUN |
+| TC-IT-TXN-254 | FR-TXN-02 | COND-TXN-013 | 01 | Partial FE | NOT RUN |
+| TC-IT-TXN-255 | FR-TXN-02 | COND-TXN-014 | 01,02 | Partial FE | NOT RUN |
+| TC-IT-TXN-256 | FR-TXN-02 | COND-TXN-017 | 01,03 | Partial FE | NOT RUN |
+| TC-IT-TXN-257 | FR-TXN-02 | COND-TXN-030 | 01,04 | Partial FE | NOT RUN |
+| TC-IT-TXN-258 | FR-TXN-03 | COND-TXN-038 | 01,03 | Partial FE | NOT RUN |
+| TC-IT-TXN-259 | FR-TXN-01, FR-TXN-02 | COND-TXN-035 | 01,04 | Partial FE | NOT RUN |
+| TC-IT-TXN-260 | FR-TXN-03 | COND-TXN-043 | 03 | Partial FE | NOT RUN |
+| TC-IT-TXN-261 | FR-TXN-02 | COND-TXN-023 | 03 | Partial FE | NOT RUN |
+| TC-IT-TXN-262 | FR-TXN-10 | COND-TXN-068 | 01,02 | Partial FE | NOT RUN |
+| TC-IT-TXN-263 | NFR-REL-08 | — | 01 | Partial FE | NOT RUN |
+| TC-IT-TXN-264 | NFR-REL-05, NFR-REL-10 | — | 01,02 | Partial FE | NOT RUN |
+| TC-IT-TXN-265 | FR-TXN-17 | COND-TXN-077 | 06 | Partial FE | NOT RUN |
+| TC-IT-TXN-266 | FR-TXN-17 | COND-TXN-077 | 06 | Partial FE | NOT RUN |
+| TC-IT-TXN-267 | FR-TXN-17 | COND-TXN-077 | 06,02 | Partial FE | NOT RUN |
+| TC-IT-TXN-268 | FR-TXN-10 | COND-TXN-075 | 06,02 | Partial FE | NOT RUN |
+| TC-IT-TXN-269 | FR-TXN-12, FR-TXN-15 | COND-TXN-056, COND-TXN-084 | 06 | Partial FE | NOT RUN |
+| TC-IT-TXN-270 | BR-ACC-12, BR-SAV-33 | — | 08 | Partial FE | NOT RUN |
+| TC-IT-TXN-271 | FR-TXN-04, FR-TXN-10, NFR-REL-02 | COND-TXN-070 | 07 | Partial FE | NOT RUN |
+| TC-IT-TXN-272 | FR-TXN-04, FR-TXN-17, NFR-REL-02 | COND-TXN-077 | 07 | Partial FE | NOT RUN |
+| TC-IT-TXN-273 | FR-TXN-17, BR-REC-14 | COND-TXN-082 | 07 | Partial FE | NOT RUN |
+| TC-IT-TXN-274 | FR-TXN-13, FR-TXN-14 | COND-TXN-098, COND-TXN-101, COND-TXN-104 | 02,05 | Partial FE | NOT RUN |
+| TC-IT-TXN-275 | FR-TXN-13 | COND-TXN-099 | 05 | Partial FE | NOT RUN |
+| TC-IT-TXN-276 | FR-TXN-17 | COND-TXN-081 | 06,02 | Partial FE | NOT RUN |
+| TC-IT-TXN-277 | FR-TXN-02 | COND-TXN-010 | 01 | Partial FE | NOT RUN |
