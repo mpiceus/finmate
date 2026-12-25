@@ -18,6 +18,82 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('SAV V1 selected UT', () {
+    test('TC-UT-SAV-001 maximum decimal', () {
+      final goal = SavingGoal.fromJson({..._goalJson(), 'target_amount': '9999999999999.99'});
+      expect(goal.targetAmount, '9999999999999.99');
+      expect(SavingGoalDraft.fromGoal(goal).createPayload()['target_amount'], '9999999999999.99');
+    });
+    test('TC-UT-SAV-002 OBSERVED invalid date', () {
+      try {
+        final goal = SavingGoal.fromJson({..._goalJson(), 'deadline': '2026-02-30'});
+        print('Q-SAV-FE-01 parsed deadline: ${goal.deadline}');
+      } on FormatException {
+        print('Q-SAV-FE-01 rejected invalid date');
+      }
+    });
+    test('TC-UT-SAV-003 clear optional fields', () {
+      final goal = SavingGoal.fromJson({..._goalJson(), 'description': 'Laptop'});
+      final draft = SavingGoalDraft.fromGoal(goal).copyWith(clearDeadline: true, description: '');
+      expect(draft.changedPayload(goal), {'deadline': null, 'description': null});
+    });
+    test('TC-UT-SAV-004 completed goal cannot mutate', () {
+      expect(_goal(1, status: 'COMPLETED').canMutate, isFalse);
+    });
+  });
+  group('SAV V1 selected controller safety', () {
+    test('TC-IT-SAV-137 contribution rejection', () async {
+      final repo = _ContributionProbe(error: const ValidationApiException('Insufficient available balance', {'amount': ['Insufficient available balance']}));
+      final c = ProviderContainer(overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(goalMutationProvider.notifier);
+      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '7000000.01'));
+      expect(await m.contribute(1), isNull);
+      expect(repo.payloads.single, {'account_id': 4, 'amount': '7000000.01'});
+      expect(c.read(goalMutationProvider).validationErrors['amount'], isNotEmpty);
+      expect(c.read(goalMutationProvider).contributionDraft.amount, '7000000.01');
+    });
+    test('TC-IT-SAV-146 repeated submit', () async {
+      final repo = _ContributionProbe();
+      final c = ProviderContainer(overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(goalMutationProvider.notifier);
+      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '1000000.00'));
+      final first = m.contribute(1);
+      expect(c.read(goalMutationProvider).isSubmitting, isTrue);
+      expect(await m.contribute(1), isNull);
+      expect(repo.payloads, hasLength(1));
+      repo.pending.completeError(const NetworkApiException());
+      await first;
+    });
+    test('TC-IT-SAV-147 OBSERVED editing while pending', () async {
+      final repo = _ContributionProbe();
+      final c = ProviderContainer(overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(goalMutationProvider.notifier);
+      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '1000000.00'));
+      final first = m.contribute(1);
+      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '2000000.00'));
+      final locked = c.read(goalMutationProvider).isSubmitting;
+      final second = m.contribute(1);
+      print('Q-SAV-FE-04 locked=$locked requests=${repo.payloads.length}');
+      repo.pending.completeError(const NetworkApiException());
+      await Future.wait([first, second]);
+    });
+    test('TC-IT-SAV-148 OBSERVED timeout retry', () async {
+      final repo = _ContributionProbe(error: const NetworkApiException());
+      final c = ProviderContainer(overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(goalMutationProvider.notifier);
+      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '1000000.00'));
+      expect(await m.contribute(1), isNull);
+      expect(c.read(goalMutationProvider).isOutcomeUnknown, isTrue);
+      expect(repo.payloads, hasLength(1));
+      expect(c.read(goalMutationProvider).contributionDraft.amount, '1000000.00');
+      await m.contribute(1);
+      print('Q-SAV-FE-03 requests after retry: ${repo.payloads.length}');
+    });
+  });
   group('Saving Goals API contracts', () {
     test(
       'strictly unwraps list detail projection reservations and history',
@@ -449,4 +525,16 @@ class _DeferredRepo extends _FakeRepo {
     int page = 1,
     int perPage = 15,
   }) => calls++ == 0 ? first.future : second.future;
+}
+
+class _ContributionProbe extends _FakeRepo {
+  _ContributionProbe({super.error});
+  final payloads = <Map<String, dynamic>>[];
+  final pending = Completer<GoalMutationResult>();
+  @override
+  Future<GoalMutationResult> contribute(int id, Map<String, dynamic> payload) async {
+    payloads.add(Map.of(payload));
+    if (error != null) throw error!;
+    return pending.future;
+  }
 }
