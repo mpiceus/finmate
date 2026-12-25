@@ -63,3 +63,6 @@ Mỗi dòng là nhóm assertion baseline, không phải bằng chứng PASS; khi
 | TC-IT-SAV-155 | responsive card widget | entry key; 25.00% saved; no exception | 05,06 | 080 | NOT RUN — Reuse |
 
 Tổng tạm: 29 nhóm TC (6 UT, 23 IT), 20 nhóm bổ sung và 9 nhóm baseline; chưa tách dataset. IT149–151 IP03; IT152–153 IP02; IT154 IP04; IT155 IP01. Không coi nhóm assertion là kết quả từng dataset.
+
+## Đồng bộ QA
+[14-qa-log.md](14-qa-log.md): Q-SAV-FE-01 → UT002; Q-SAV-FE-02 → IT144–145; Q-SAV-FE-03 → IT148; Q-SAV-FE-04 → IT146–147. Tất cả OPEN, NOT RUN; chưa xác nhận defect.
