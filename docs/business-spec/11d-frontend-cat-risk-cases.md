@@ -1,0 +1,49 @@
+# CAT Frontend — thiết kế UT/IT bổ sung
+
+Phạm vi Core + Risk-based + Extended; feature là nguồn sản phẩm, testing/frontend-cat dự kiến. Fixture độc lập, fake repository/HTTP, không gọi backend. UT cô lập draft/controller; IT phối hợp thành phần thật tại FE. Mã tiếp nối UT033 và IT181 theo 11-test-cases.md. Không thay đổi đặc tả.
+
+| TC | Căn cứ | Tiền điều kiện, dữ liệu và bước | Expected | Kỹ thuật / ưu tiên | Điểm tích hợp | Trạng thái |
+|---|---|---|---|---|---|---|
+| TC-UT-CAT-034 | FR-CAT-04; DC-CAT-04; COND-CAT-022 | Draft gốc WANT; clearNeedType; changedPayload | need_type:null | WB P2 | — | NOT RUN |
+| TC-UT-CAT-035 | FR-CAT-04; DC-CAT-05; COND-CAT-025 (liên quan) | Gốc parentId=2; clearParent; changedPayload | parent_category_id:null | WB P2 | — | NOT RUN |
+| TC-UT-CAT-036 | FR-CAT-04 | Draft giống gốc id=5; edit | Không PATCH; trả gốc | WB P3 | — | NOT RUN |
+| TC-UT-CAT-037 | FR-CAT-06 | EXPENSE trang 1/2; trang 2 pending; đổi INCOME; hoàn tất response cũ | Chỉ INCOME; không loadingMore | ST P2 | — | NOT RUN |
+| TC-UT-CAT-038 | FR-CAT-06 | Trang 2 lỗi mạng một lần; retry | Giữ trang 1; retry thành công | ST P2 | — | NOT RUN |
+| TC-UT-CAT-039 | FR-CAT-02; NV-CAT-03 | POST pending; updateDraft tên B | isSubmitting vẫn true; oracle độ tin cậy cần chốt nếu FAIL | WB P2 | — | NOT RUN |
+| TC-UT-CAT-040 | FR-CAT-06; COND-CAT-042 | Cây 1→2→3; openChildren 1,2; goToDepth(0) | visible lần lượt 2,3,1 | ST P2 | — | NOT RUN |
+| TC-IT-CAT-182 | FR-CAT-02; DC-CAT-01; COND-CAT-007 | Form tên rỗng; submit | Lỗi required; 0 POST | EP P2 | IP-FE-CAT-01 | NOT RUN |
+| TC-IT-CAT-183 | FR-CAT-02; DC-CAT-01; COND-CAT-005 | Tên 100 ký tự A; submit | POST tên đủ 100 | BVA P2 | IP-FE-CAT-01 | NOT RUN |
+| TC-IT-CAT-184 | FR-CAT-02; DC-CAT-01; COND-CAT-008 | Nhập 101 ký tự A; submit | Không gửi tên >100; cho phép giới hạn input | BVA P2 | IP-FE-CAT-01 | NOT RUN |
+| TC-IT-CAT-185 | FR-CAT-02; COND-CAT-011/021/025 | Tên Food; EXPENSE; WANT; không cha; submit | POST đúng tên/type/need_type, không parent | DT P2 | IP-FE-CAT-01 | NOT RUN |
+| TC-IT-CAT-186 | FR-CAT-02; COND-CAT-010/035 | Tên Salary; INCOME; submit | POST đúng type; không need_type | DT P2 | IP-FE-CAT-01 | NOT RUN |
+| TC-IT-CAT-187 | FR-CAT-03; COND-CAT-034 | EXPENSE chọn cha 2; đổi INCOME | parentId null; không giữ cha cũ | ST P2 | IP-FE-CAT-06 | NOT RUN |
+| TC-IT-CAT-188 | FR-CAT-04; COND-CAT-037; NV-CAT-01 | Edit icon food; tìm thao tác đổi sang transport; lưu | Có thao tác đổi icon và PATCH giá trị mới; key hợp lệ theo fixture | EP P2 | IP-FE-CAT-01 | NOT RUN |
+| TC-IT-CAT-189 | FR-CAT-02; NV-CAT-03 | POST pending; sửa tên; thử submit lần 2 | Chỉ 1 POST; oracle chống lặp cần chốt nếu FAIL | ST P2 | IP-FE-CAT-01 | NOT RUN |
+| TC-IT-CAT-190 | FR-CAT-03; COND-CAT-032 | Cha id2 thuộc id1; tạo con tên C | POST parent_category_id=2, cùng type | EP P2 | IP-FE-CAT-06 | NOT RUN |
+| TC-IT-CAT-191 | FR-CAT-04; COND-CAT-030/031/034 | Edit id1; hậu duệ 2,3; gốc khác 4; mở chọn cha | Không có 1,2,3; có 4 | DT P2 | IP-FE-CAT-06 | NOT RUN |
+| TC-IT-CAT-192 | FR-CAT-06; COND-CAT-042 | Picker cây A→B→C; mở A,B; chọn C | Callback id3; breadcrumb A > B > C khi rebuild | ST P2 | IP-FE-CAT-07 | NOT RUN |
+| TC-IT-CAT-193 | FR-CAT-06 | Picker cây A→B→Coffee, nhánh X; tìm coffee | Có nhánh A/B/Coffee; không X | EP P3 | IP-FE-CAT-07 | NOT RUN |
+| TC-IT-CAT-194 | FR-CAT-05; BR-CAT-06; COND-CAT-040 | Picker nhận cây có node unavailable; thử chọn | Không chọn node unavailable; characterization cho tới khi xác minh consumer | DT P1 | IP-FE-CAT-07 | NOT RUN |
+| TC-IT-CAT-195 | FR-CAT-06 | getTree INCOME ACTIVE; HTTP giả lập | GET /categories type=INCOME,status=ACTIVE,tree=true | WB P2 | IP-FE-CAT-02 | NOT RUN |
+| TC-IT-CAT-196 | FR-CAT-06 | getTree EXPENSE ALL; HTTP giả lập | GET /categories type=EXPENSE,tree=true; không status | WB P2 | IP-FE-CAT-02 | NOT RUN |
+| TC-IT-CAT-197 | FR-CAT-05; COND-CAT-039 (liên quan) | Detail id5 ACTIVE; confirm deactivate; HTTP 204 | DELETE /categories/5; không lỗi parse | ST P2 | IP-FE-CAT-05 | NOT RUN |
+| TC-IT-CAT-198 | FR-CAT-04 | Edit id5; provider detail/tree/selector/paged đã có cache; thành công | Invalidate cache liên quan; refresh list; dữ liệu mới khi đọc lại | WB P2 | IP-FE-CAT-05 | NOT RUN |
+| TC-IT-CAT-199 | FR-CAT-07; COND-CAT-043; NV-CAT-04 | Detail id3 parentId2; tree lỗi mạng | Không khẳng định No parent; báo chưa tải được cha | EP P2 | IP-FE-CAT-04 | NOT RUN |
+| TC-IT-CAT-200 | FR-CAT-05 | Detail ACTIVE; mở confirm; Cancel | 0 DELETE | ST P2 | IP-FE-CAT-04 | NOT RUN |
+| TC-IT-CAT-201 | FR-CAT-05; BR-CAT-06/07 | Detail cha có con; mở confirm | Cảnh báo con có thể không khả dụng; không đổi dữ liệu trước confirm | DT P2 | IP-FE-CAT-04 | NOT RUN |
+| TC-IT-CAT-202 | FR-CAT-05; COND-CAT-040 | Confirm DELETE; fake detail sau mutation INACTIVE/unavailable | UI hiện INACTIVE và Unavailable | ST P2 | IP-FE-CAT-05 | NOT RUN |
+| TC-IT-CAT-203 | FR-CAT-05; DC-CAT-09 | Detail INACTIVE; Reactivate; fake response ACTIVE | PATCH status ACTIVE; UI theo response | ST P2 | IP-FE-CAT-05 | NOT RUN |
+
+## Điểm tích hợp
+| ID | Thành phần | Dữ liệu |
+|---|---|---|
+| IP-FE-CAT-01 | Form → Draft → Mutation → Repository | name/type/icon/need_type/parent_id, payload, lỗi |
+| IP-FE-CAT-02 | Repository → ApiClient → Model | method/path/query/JSON/error |
+| IP-FE-CAT-03 | Controller → Repository → Screen | tree/filter/path/load state |
+| IP-FE-CAT-04 | Detail + Tree provider → DetailScreen | id/parent/children/status/availability |
+| IP-FE-CAT-05 | Mutation → Repository → provider invalidation | payload/result/cache refresh |
+| IP-FE-CAT-06 | TreeProvider → Form → parent selector | same-type tree/excluded IDs/parent ID |
+| IP-FE-CAT-07 | Tree/selector → hierarchical picker → consumer | category ID/type/availability/breadcrumb |
+
+## Tái sử dụng và giới hạn
+categories_test.dart: model/envelope, draft, descendants, stale tree, pagination dedup, selector filtering, typed errors, mutation payloads, responsive, detail availability, type lock, income switch, nested create, icon fallback. Không chạy lại bằng script trùng; baseline chạy cùng bộ mới. IT197 mở rộng DELETE baseline bằng luồng xác nhận UI; IT191 mở rộng loại trừ hậu duệ nhiều cấp. Không xác nhận DB/ownership/history, seed mặc định, auth, validation JSON sai kiểu tại FE; backend/AUT/ST phụ trách. NV-CAT-05/06 chưa chốt oracle, không kết luận lỗi. IT194 chỉ characterization cho đến khi truy vết consumer thực; không kết luận bug sản phẩm từ fixture không hợp lệ. Các điều kiện liên quan chỉ bao phủ phần FE. Chưa thực thi; chưa có kết quả hoặc defect mới.
