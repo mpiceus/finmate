@@ -1,4 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:finmate_app/core/network/api_exception.dart';
+import 'package:finmate_app/features/auth/presentation/auth_controller.dart';
 import 'package:finmate_app/core/auth/app_session.dart';
 import 'package:finmate_app/core/auth/token_storage.dart';
 import 'package:finmate_app/core/network/api_client.dart';
@@ -22,14 +25,41 @@ class MemoryStorage implements TokenStorage {
   }
 }
 
+class StubApiClient implements ApiClient {
+  StubApiClient(this.body, this.inspect);
+  final Map<String, dynamic> body;
+  final void Function(RequestOptions)? inspect;
+  @override
+  Future<Map<String, dynamic>> post(String path, {Object? data}) async {
+    inspect?.call(RequestOptions(path: path, method: 'POST', data: data));
+    return body;
+  }
+  @override
+  Future<Map<String, dynamic>> get(String path, {Map<String, dynamic>? query}) =>
+      throw UnsupportedError('get');
+  @override
+  Future<Map<String, dynamic>> patch(String path, {Object? data}) =>
+      throw UnsupportedError('patch');
+  @override
+  Future<void> delete(String path, {Object? data}) =>
+      throw UnsupportedError('delete');
+}
 AuthRepository repository(Map<String, dynamic> body,
-    {void Function(RequestOptions)? inspect}) {
-  final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
-  dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-    inspect?.call(options);
-    handler.resolve(Response(requestOptions: options, statusCode: 200, data: body));
-  }));
-  return AuthRepository(ApiClient(dio));
+    {void Function(RequestOptions)? inspect}) =>
+    AuthRepository(StubApiClient(body, inspect));
+
+class StubAuthRepository implements AuthRepository {
+  StubAuthRepository(this.error);
+  final Object error;
+  @override
+  Future<String> login({required String email, required String password}) async =>
+      throw error;
+  @override
+  Future<String> register({required String fullName, required String email,
+    required String password, required String passwordConfirmation}) async =>
+      throw error;
+  @override
+  Future<void> logout() => throw UnsupportedError('logout');
 }
 
 void main() {
@@ -91,5 +121,39 @@ void main() {
     storage.failClear = true;
     await expectLater(session.clear(), throwsStateError);
     print('OBSERVED TC-UT-AUT-020 ramAuthenticated=${session.isAuthenticated} storagePresent=${storage.token != null}');
+  });
+
+  test('TC-UT-AUT-021 controller maps validation errors', () async {
+    final storage = MemoryStorage();
+    final container = ProviderContainer(overrides: [
+      tokenStorageProvider.overrideWithValue(storage),
+      authRepositoryProvider.overrideWithValue(StubAuthRepository(
+        const ValidationApiException('Email already exists', {'email': ['Duplicate email']}))),
+    ]);
+    addTearDown(container.dispose);
+    final result = await container.read(authControllerProvider.notifier).register(
+      fullName: 'An', email: 'a@example.com', password: 'Abc12345',
+      passwordConfirmation: 'Abc12345');
+    final state = container.read(authControllerProvider);
+    expect(result, isFalse);
+    expect(state.fieldErrors, {'email': ['Duplicate email']});
+    expect(state.message, 'Email already exists');
+    expect(state.isLoading, isFalse);
+    expect(storage.token, isNull);
+  });
+  test('TC-UT-AUT-022 controller maps unexpected error', () async {
+    final storage = MemoryStorage();
+    final container = ProviderContainer(overrides: [
+      tokenStorageProvider.overrideWithValue(storage),
+      authRepositoryProvider.overrideWithValue(StubAuthRepository(StateError('unexpected'))),
+    ]);
+    addTearDown(container.dispose);
+    final result = await container.read(authControllerProvider.notifier)
+        .login('a@example.com', 'Abc12345');
+    final state = container.read(authControllerProvider);
+    expect(result, isFalse);
+    expect(state.message, 'Không thể hoàn tất đăng nhập. Vui lòng thử lại.');
+    expect(state.isLoading, isFalse);
+    expect(storage.token, isNull);
   });
 }
