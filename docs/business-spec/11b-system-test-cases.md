@@ -1,0 +1,607 @@
+# System Test — FinMate
+
+Trạng thái: bản thiết kế để duyệt; tất cả NOT RUN. Không thay thế UT/IT. Phạm vi Android Flutter + Laravel + PostgreSQL, scheduler và AI khi có cấu hình. SEC/PER riêng. Core + Risk-based + Extended. Fixture độc lập, reset dữ liệu; không chạy production. Bank 10 triệu, CASH 2 triệu, ngân sách 5 triệu ngưỡng 80%, mục tiêu 3 triệu mặc định; thay đổi theo ca. Hai user A/B, danh mục thu lương, chi ăn uống. Mỗi ca: chuẩn bị fixture, mở app thật, thực hiện thao tác nêu, kiểm tra UI và đọc lại API/DB được phép, lưu evidence. Ca từ chối kiểm tra không đổi dữ liệu. Dữ liệu độc lập trong ca tổng hợp cần tách ID trước bàn giao nếu không thể chạy như một kịch bản liên tục. Không sửa expected để PASS.
+
+## Quy trình
+BP01 khởi tạo; BP02 hồ sơ phiên; BP03 thu; BP04 chi ngân sách; BP05 chuyển; BP06 sửa hủy; BP07 ngừng nguồn danh mục; BP08 tương lai; BP09 xác nhận định kỳ; BP10 vòng đời lịch; BP11 ngân sách; BP12 tích lũy; BP13 hoàn thành hủy mục tiêu; BP14 báo cáo; BP15 AI.
+
+## Danh mục
+
+### AUT
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
+|---|---|---|---|---|---|
+| TC-ST-AUT-001 | register email mới | một user, CASH và danh mục mặc định | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-AUT-002 | register email trùng | từ chối không tạo thêm | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-AUT-003 | login đúng | phiên hợp lệ và hồ sơ đúng | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-AUT-004 | login sai mật khẩu | không phiên | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-AUT-005 | login email không tồn tại | không phiên | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-AUT-006 | sửa tên và thử đổi email | tên mới, email giữ nguyên | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-AUT-007 | đổi mật khẩu | mật khẩu mới dùng được, cũ không | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-AUT-008 | logout rồi login | phiên cũ thu hồi, không nhân bản dữ liệu | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-AUT-009 | đổi mật khẩu sai mật khẩu hiện tại | từ chối | Chờ đối chiếu | Hybrid/Auto | Ưu tiên |
+| TC-ST-AUT-010 | confirm mật khẩu không khớp | từ chối | P3 | Hybrid/Auto | Ưu tiên |
+| TC-ST-AUT-011 | Google đăng ký | đúng một user | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-AUT-012 | Google login | đúng user | P2 | Manual/Hybrid | Ưu tiên |
+
+### ACC
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
+|---|---|---|---|---|---|
+| TC-ST-ACC-001 | tạo REGULAR số dư 10 triệu | số dư và khả dụng 10 triệu | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-ACC-002 | sửa tên và số dư đầu trước giao dịch | lưu đúng, loại không đổi | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-ACC-003 | sửa số dư đầu sau giao dịch | không cho phép | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-ACC-004 | ngừng CASH | không cho phép | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-ACC-005 | ngừng nguồn thường | giữ lịch sử, không dùng cho TXN REC SAV mới | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-ACC-006 | kích hoạt lại | dùng được | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-ACC-007 | tạo SAVINGS số dư 5 triệu | số dư và khả dụng đúng | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-ACC-008 | trùng ngân hàng và số tài khoản | từ chối | Chờ đối chiếu | Hybrid/Auto | Ưu tiên |
+| TC-ST-ACC-009 | đổi bộ lọc liên tục khi tải | không treo, dữ liệu đúng bộ lọc cuối | Chờ đối chiếu | Hybrid/Auto | Ưu tiên |
+| TC-ST-ACC-010 | tạo REGULAR bỏ trống số dư đầu | tạo được với số dư 0 | Chờ đối chiếu | Hybrid/Auto | Ưu tiên |
+
+### CAT
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
+|---|---|---|---|---|---|
+| TC-ST-CAT-001 | tạo cây ba cấp | đúng cha, loại và cây | P3 | Hybrid/Auto | Ưu tiên |
+| TC-ST-CAT-002 | chuyển gốc có con dưới gốc khác | giữ cây con | P3 | Hybrid/Auto | Ưu tiên |
+| TC-ST-CAT-003 | thử tạo chu trình | không cho chọn cha sai | P3 | Hybrid/Auto | Ưu tiên |
+| TC-ST-CAT-004 | sửa tên icon spending nature | lưu đúng | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-CAT-005 | thử đổi loại | không cho phép | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-CAT-006 | ngừng danh mục | giữ lịch sử, không dùng mới | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-CAT-007 | chọn danh mục sai loại | không cho phép | P2 | Hybrid/Auto | Ưu tiên |
+
+### TXN
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
+|---|---|---|---|---|---|
+| TC-ST-TXN-001 | thu 8 triệu | bank 18 triệu, một giao dịch | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-002 | chi 500k | bank 9.5 triệu, BUD RPT tăng 500k | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-003 | chuyển 2 triệu | bank 8 triệu CASH 4 triệu, tổng 12 triệu, không danh mục | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-004 | chuyển hết 10 triệu | nguồn đi 0 | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-005 | chuyển 10000000.01 | từ chối, hai nguồn không đổi | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-006 | chi 11 triệu | từ chối | Chờ đối chiếu | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-007 | chuyển cùng nguồn | từ chối | Chờ đối chiếu | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-008 | chi 0 | từ chối | Chờ đối chiếu | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-009 | sửa chi 500k thành 800k | bank 9.2 triệu, BUD RPT 800k | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-010 | sửa chi 500k thành 200k | bank 9.8 triệu, BUD RPT 200k | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-011 | đổi nguồn chi 500k sang CASH | bank 10 triệu CASH 1.5 triệu | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-012 | thử đổi loại | không cho phép | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-013 | sửa giao dịch đã hủy | không cho phép | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-014 | hủy thu 8 triệu | bank về 10 triệu | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-015 | hủy chi 500k | bank 10 triệu BUD RPT về 0 | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-016 | hủy chuyển 2 triệu | bank 10 triệu CASH 2 triệu | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-017 | hủy thu 5 triệu khi đầu kỳ 2 triệu và chi 6 triệu | từ chối, số dư 1 triệu | P3 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-018 | từ chối xác nhận hủy | không đổi | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-019 | hủy lần hai | không đổi | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-020 | thu ngày quá khứ | có hiệu lực | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-021 | thu tương lai | số dư hiện tại không đổi | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-022 | chi tương lai | số dư hiện tại không đổi | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-023 | đến thời điểm chi tương lai | giảm đúng một lần | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-024 | đổi chi thực tế ra tương lai ngoài kỳ BUD | hoàn hiệu lực | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-025 | đổi chi tương lai vào hiện tại trong kỳ BUD | áp dụng hiệu lực | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-026 | hủy chi tương lai | số dư hiện tại không đổi | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-027 | chi 5 triệu khi bank 10 triệu dành riêng 6 triệu | bank 5 triệu, dành riêng 6 triệu, khả dụng âm 1 triệu | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-028 | hai user xem danh sách | chỉ dữ liệu bản thân | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-029 | xem chi tiết | đúng dữ liệu | P3 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-030 | lọc cùng ngày | đúng tập | P3 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-031 | lọc nhiều ngày và loại | đúng tập | P3 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt |
+| TC-ST-TXN-032 | ngày cuối trước ngày đầu | từ chối | P3 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt |
+| TC-ST-TXN-033 | lọc không kết quả | rỗng | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-TXN-034 | phân tích ảnh | đề xuất chưa tạo TXN | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-TXN-035 | sửa số tiền đề xuất và xác nhận | lưu số tiền sửa | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-TXN-036 | sửa ngày và danh mục đề xuất và xác nhận | lưu đúng | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-TXN-037 | hủy đề xuất | không tạo TXN | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-TXN-038 | xác nhận đề xuất | một TXN và cập nhật số dư báo cáo | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-TXN-039 | AI timeout | báo lỗi không tạo TXN | P2 | Manual/Hybrid | Ưu tiên |
+
+### REC
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
+|---|---|---|---|---|---|
+| TC-ST-REC-001 | tạo lịch thu 8 triệu | lịch đúng | Chờ đối chiếu | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-002 | tạo lịch chi 500k | lịch đúng | Chờ đối chiếu | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-003 | đến hạn | PENDING không TXN | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-004 | xác nhận thu | một TXN, bank tăng 8 triệu | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-005 | xác nhận chi | một TXN, bank giảm 500k | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-006 | điều chỉnh số tiền khi xác nhận | TXN đúng số sửa | Chờ đối chiếu | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-007 | xác nhận thiếu số dư | PENDING không TXN | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-008 | xác nhận lại | không trùng | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-009 | hủy TXN liên kết | PENDING, hoàn số dư và BUD | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-010 | xác nhận lại sau hủy | một TXN hiệu lực | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-011 | skip pending | không TXN | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-012 | skip confirmed | không cho phép | P2 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt |
+| TC-ST-REC-013 | skip suppressed | không cho phép | P2 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt |
+| TC-ST-REC-014 | reopen skipped | PENDING | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-015 | sửa số tiền chu kỳ nguồn | giữ snapshot đến hạn quá hạn và lịch sử | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-016 | đổi loại | không cho phép | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-017 | pause | giữ kỳ đến hạn quá hạn, suppress tương lai | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-018 | resume | không tạo bù | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-019 | hai user xem lịch chi tiết và kỳ | đúng chủ và lịch | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-020 | xem forecast | thu chi riêng, không đổi số dư | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-021 | xác nhận kỳ rồi forecast | không trùng | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-022 | forecast thiếu tiền | cảnh báo | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-023 | forecast đủ tiền | không cảnh báo | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REC-024 | forecast đồng thời confirm cancel | nhất quán trạng thái đã commit | P2 | Hybrid/Auto | Ưu tiên |
+
+### BUD
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
+|---|---|---|---|---|---|
+| TC-ST-BUD-001 | tạo ngân sách 5 triệu | còn 5 triệu, 0% | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-BUD-002 | tạo trùng kỳ | từ chối | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-BUD-003 | tạo kỳ liền kề | thành công | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-BUD-004 | chi 3 triệu | 60% còn 2 triệu không cảnh báo | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-BUD-005 | chi 4 triệu | 80% cảnh báo | P3 | Hybrid/Auto | Ưu tiên |
+| TC-ST-BUD-006 | chi 4.5 triệu | 90% cảnh báo | P3 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt |
+| TC-ST-BUD-007 | chi 5 triệu | 100% cảnh báo vượt | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-BUD-008 | chi 6 triệu | 120% còn âm 1 triệu | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-BUD-009 | sửa tên hạn mức | giữ chi thực tế | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-BUD-010 | sửa kỳ | tính lại chi đúng kỳ | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-BUD-011 | ngừng ngân sách | INACTIVE giữ lịch sử và số dư | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-BUD-012 | phân bổ 2 triệu chi 1 triệu | khả dụng 3 triệu còn 2 triệu | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-BUD-013 | phân bổ 6 triệu | khả dụng âm 1 triệu | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-BUD-014 | phân bổ 2 triệu chi 3 triệu | còn 0 không cảnh báo mất cân đối chỉ vì 0 | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-BUD-015 | phân bổ 2 triệu chi 4 triệu | còn âm 1 triệu cảnh báo | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-BUD-016 | hai user tra cứu | đúng chủ | P1 | Hybrid/Auto | Ưu tiên |
+
+### SAV
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
+|---|---|---|---|---|---|
+| TC-ST-SAV-001 | tạo mục tiêu 3 triệu | ACTIVE tích lũy 0 | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-002 | tạo không khả thi | thành công và cảnh báo | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-003 | tăng mục tiêu | cập nhật thiếu và phân bổ | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-004 | giảm mục tiêu bằng tích lũy | thiếu 0 | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-005 | giảm dưới tích lũy | từ chối | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-006 | bắt đầu tương lai | số ngày từ ngày bắt đầu đến hạn inclusive | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-007 | đóng góp 1 triệu | tích lũy 1 triệu, bank không đổi khả dụng giảm, tỷ lệ 33.33% | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-008 | đóng góp bằng khả dụng | khả dụng 0 | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-009 | vượt khả dụng 0.01 | từ chối | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-010 | đóng góp đúng phần thiếu | 100% vẫn ACTIVE | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-011 | vượt mục tiêu 0.01 | từ chối | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-012 | giải phóng một phần | tăng khả dụng không thu nhập, giữ gốc và liên kết | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-013 | giải phóng nhiều lần đến hết | tổng đúng gốc | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-014 | giải phóng vượt phần còn lại | từ chối | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-015 | hai mục tiêu cùng nguồn | tổng dành riêng đúng | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-016 | hoàn thành chưa đủ | từ chối | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-017 | hoàn thành chi đúng 3 triệu | COMPLETED, bank 7 triệu, dành riêng 0, tiến độ 100%, tích lũy 0 | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-018 | hoàn thành chi 2.5 triệu | bank 7.5 triệu, dành riêng 0, BUD RPT chi 2.5 triệu | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-019 | hoàn thành nhiều khoản nhiều nguồn | đúng từng nguồn | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-020 | chi vượt dành riêng một nguồn | rollback toàn bộ | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-021 | xác nhận hoàn thành lại | không trùng | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-022 | hoàn thành chi tương lai | COMPLETED và giải phóng ngay, chi hiệu lực đúng ngày | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-023 | hủy mục tiêu nhiều nguồn | giải phóng hết, không thu nhập | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-024 | hủy lại | không trùng | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-025 | mục tiêu COMPLETED | không đóng góp sửa hủy | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-026 | mục tiêu CANCELLED | không đóng góp sửa | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-027 | sửa hủy TXN hoàn thành | không cho phép | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-028 | quá hạn chưa đủ | OVERDUE cảnh báo | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-029 | khả dụng ngân sách âm | AT_RISK nếu không NOT_FEASIBLE | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-030 | phân bổ bằng hạn mức còn 0 | không cảnh báo chỉ vì 0 | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-031 | sửa thành không khả thi | vẫn thành công nếu hợp lệ | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-032 | hạn hôm nay | một ngày | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-033 | xem đề xuất | đúng trạng thái, WANT trước ESSENTIAL | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-SAV-034 | hai user xem danh sách chi tiết lịch sử | đúng chủ | P1 | Hybrid/Auto | Ưu tiên |
+
+### RPT
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
+|---|---|---|---|---|---|
+| TC-ST-RPT-001 | tổng tài sản ACTIVE | đúng tổng số dư dành riêng khả dụng | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-002 | đổi kỳ | snapshot hiện tại không đổi | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-003 | thu 8 triệu chi 2 triệu chuyển 2 triệu, thêm thu chi ngoài kỳ, chi hủy và tương lai | tổng thu 8 triệu chi 2 triệu net 6 triệu | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-004 | thu nhỏ hơn chi | net âm đúng | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-005 | thu bằng chi | net 0 | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-006 | chọn ngày tuần tháng | nhóm theo ngày | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-007 | chọn năm | nhóm theo tháng | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-008 | ngày không giao dịch | điểm 0 | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-009 | kỳ rỗng | chuỗi 0 tỷ trọng 0 | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-010 | cha và con có chi | không trùng, trực tiếp và tổng hợp đúng, tỷ trọng cắt 2 chữ số | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-011 | báo cáo theo nguồn | thu chi chuyển vào ra đúng | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-012 | nguồn ngừng | lịch sử vẫn tính | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-013 | danh mục ngừng | lịch sử vẫn tính | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-014 | ngân sách giao kỳ và ngoài kỳ, ACTIVE INACTIVE | chọn đúng và tính theo kỳ riêng | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-015 | tiến độ mục tiêu | khớp chi tiết, hoàn thành 100% tích lũy 0 | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-016 | giao dịch gần đây 0,1, hơn 5 và dữ liệu phân trang | tối đa 5 hợp lệ | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-017 | kỳ sắp tới đến hạn quá hạn hơn 3 và fallback | tối đa 3 phù hợp | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-018 | thực tế và forecast REC | không trộn trùng | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-019 | biểu đồ tích lũy | đúng đầu kỳ, tăng giảm và ngày trống | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-020 | đóng góp tương lai | tích lũy hiện tại tăng, biểu đồ đúng ngày | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-021 | cảnh báo ngân sách mục tiêu REC dành riêng | đủ nhóm | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-022 | không cảnh báo | từng nhóm 0 | P3 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-023 | đổi kỳ liên tục | response cũ không ghi đè | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-024 | không nguồn phù hợp | tổng 0 | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-RPT-025 | TXN đúng now | không đồng thời thực tế và tương lai | Chờ đối chiếu | Hybrid/Auto | Ưu tiên |
+
+### REL
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
+|---|---|---|---|---|---|
+| TC-ST-REL-001 | mất mạng trước commit | không báo thành công giả | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REL-002 | mất response sau commit | thông báo chưa xác định và hướng dẫn kiểm tra | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REL-003 | kết nối lại đối chiếu rồi thử lại | không mất trùng | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REL-004 | nhấn lưu liên tục | một request | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REL-005 | mất mạng khi nhập và lưu | giữ form | P3 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REL-006 | timeout | giữ form | P3 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REL-007 | HTTP 500 | giữ form và báo lỗi | P3 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REL-008 | backend phục hồi | đọc đúng trạng thái | P1 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REL-009 | đối chiếu tiền DB API UI | nhất quán | P2 | Hybrid/Auto | Ưu tiên |
+| TC-ST-REL-010 | nhấn đăng ký liên tục | không tạo trùng user CASH danh mục | P1 | Hybrid/Auto | Ưu tiên |
+
+### USA
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
+|---|---|---|---|---|---|
+| TC-ST-USA-001 | từ chối xác nhận hủy mục tiêu | không đổi | P1 | Manual/Hybrid | Ưu tiên |
+| TC-ST-USA-002 | từ chối xác nhận giải phóng | không đổi | P1 | Manual/Hybrid | Ưu tiên |
+| TC-ST-USA-003 | lỗi tải | không giả rỗng | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-USA-004 | retry tải | đúng dữ liệu | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-USA-005 | back từ chi tiết TXN | đúng màn hình | P3 | Manual/Hybrid | Ưu tiên |
+| TC-ST-USA-006 | điều hướng 5 tab | đúng màn hình | P3 | Manual/Hybrid | Ưu tiên |
+| TC-ST-USA-007 | tiền giá trị biên | không sai chữ số | P3 | Manual/Hybrid | Ưu tiên |
+
+### COM
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
+|---|---|---|---|---|---|
+| TC-ST-COM-001 | API24 cài chạy smoke | không crash | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-COM-002 | API30 cài chạy smoke | không crash | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-COM-003 | API33 cài chạy smoke | không crash | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-COM-004 | API36 cài chạy smoke | không crash | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-COM-005 | API23 cài APK | bị từ chối | P2 | Manual/Hybrid | Ứng viên hoãn; chưa duyệt |
+| TC-ST-COM-006 | ARM64 cài chạy | thành công | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-COM-007 | x86_64 cài chạy | thành công | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-COM-008 | 360x800 xác thực | không tràn | P2 | Manual/Hybrid | Ứng viên hoãn; chưa duyệt |
+| TC-ST-COM-009 | 393x852 xác thực | không tràn | P2 | Manual/Hybrid | Ưu tiên |
+| TC-ST-COM-010 | 412x917 xác thực | không tràn | P2 | Manual/Hybrid | Ứng viên hoãn; chưa duyệt |
+
+## RTM — điều kiện ST
+Ánh xạ dự kiến, chưa xác nhận bao phủ thực thi. Các dòng có TC chỉ là ứng viên truy vết; cần assertion cụ thể. Không coi điều kiện bị chặn UI là chứng minh API từ chối. FR/BR/DC/NFR lấy nguyên từ bảng điều kiện hiện hành.
+
+| Condition | FR | BR | DC | NFR | Risk | P | TC dự kiến | Trạng thái thiết kế |
+|---|---|---|---|---|---|---|---|---|
+| COND-AUT-001 | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | — | RSK-AUT-01 | P2 | TC-ST-AUT-001 | Dự kiến; cần xác nhận assertion |
+| COND-AUT-002 | FR-AUT-01 | BR-AUT-01 | DC-AUT-03, DC-AUT-04 | — | RSK-AUT-01 | P2 | TC-ST-AUT-002 | Dự kiến; cần xác nhận assertion |
+| COND-AUT-025 | FR-AUT-02, FR-AUT-06 | BR-AUT-01, BR-AUT-02 | DC-AUT-11 | NFR-SEC-09 | RSK-AUT-03 | P2 | TC-ST-AUT-011 | Dự kiến; cần xác nhận assertion |
+| COND-AUT-026 | FR-AUT-02, FR-AUT-06 | BR-AUT-01, BR-AUT-02 | DC-AUT-11 | NFR-SEC-09 | RSK-AUT-03 | P2 | TC-ST-AUT-012 | Dự kiến; cần xác nhận assertion |
+| COND-AUT-031 | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-01 | P2 | TC-ST-AUT-003 | Dự kiến; cần xác nhận assertion |
+| COND-AUT-032 | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-01 | P2 | TC-ST-AUT-004 | Dự kiến; cần xác nhận assertion |
+| COND-AUT-033 | FR-AUT-05 | BR-AUT-02 | DC-AUT-07 | — | RSK-AUT-01 | P2 | TC-ST-AUT-005 | Dự kiến; cần xác nhận assertion |
+| COND-AUT-036 | FR-AUT-09, FR-AUT-10 | BR-AUT-03, BR-AUT-04 | DC-AUT-10 | NFR-SEC-02 | RSK-SEC-01 | P1 | TC-ST-AUT-003 | Dự kiến; cần xác nhận assertion |
+| COND-AUT-037 | FR-AUT-09, FR-AUT-10 | BR-AUT-03, BR-AUT-04 | DC-AUT-10 | NFR-SEC-02 | RSK-SEC-03 | P2 | TC-ST-AUT-006 | Dự kiến; cần xác nhận assertion |
+| COND-AUT-038 | FR-AUT-09, FR-AUT-10 | BR-AUT-03, BR-AUT-04 | DC-AUT-10 | NFR-SEC-02 | RSK-SEC-01 | P1 | TC-ST-AUT-006 | Dự kiến; cần xác nhận assertion |
+| COND-AUT-049 | FR-AUT-12 | BR-AUT-05 | DC-AUT-09 | — | RSK-AUT-01 | P2 | TC-ST-AUT-007 | Dự kiến; cần xác nhận assertion |
+| COND-AUT-050 | FR-AUT-12 | BR-AUT-05 | DC-AUT-09 | — | RSK-AUT-01 | P2 | TC-ST-AUT-007 | Dự kiến; cần xác nhận assertion |
+| COND-AUT-051 | FR-AUT-11 | BR-AUT-06 | — | NFR-SEC-05 | RSK-AUT-02, RSK-SEC-05 | P1 | TC-ST-AUT-008 | Dự kiến; cần xác nhận assertion |
+| COND-AUT-053 | FR-AUT-11 | BR-AUT-06 | — | NFR-SEC-05 | RSK-AUT-02 | P2 | TC-ST-AUT-008 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-001 | FR-ACC-01 | BR-ACC-01, BR-ACC-02 | — | — | RSK-ACC-04 | P2 | TC-ST-AUT-001 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-002 | FR-ACC-01 | BR-ACC-01, BR-ACC-02 | — | — | RSK-ACC-04 | P2 | TC-ST-AUT-008 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-039 | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-01 | P1 | TC-ST-ACC-001, TC-ST-ACC-007 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-040 | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-01 | P1 | TC-ST-TXN-001 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-041 | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-01 | P1 | TC-ST-TXN-002 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-042 | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-01 | P1 | TC-ST-TXN-003 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-043 | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-01 | P1 | TC-ST-TXN-003 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-044 | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-01 | P1 | TC-ST-TXN-021 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-045 | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | RSK-ACC-01 | P1 | TC-ST-TXN-015 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-046 | FR-ACC-05 | BR-ACC-06 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-001 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-047 | FR-ACC-05 | BR-ACC-06 | — | — | RSK-ACC-02 | P1 | TC-ST-TXN-003 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-049 | FR-ACC-06 | BR-ACC-07, BR-ACC-08 | DC-ACC-08 | — | RSK-ACC-03 | P2 | TC-ST-ACC-002 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-050 | FR-ACC-06 | BR-ACC-07, BR-ACC-08 | DC-ACC-08 | — | RSK-ACC-01 | P1 | TC-ST-ACC-002 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-051 | FR-ACC-06 | BR-ACC-07, BR-ACC-08 | DC-ACC-08 | — | RSK-ACC-01 | P1 | TC-ST-ACC-003 | Một phần; cần đối chiếu API |
+| COND-ACC-053 | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | TC-ST-ACC-005 | Một phần; cần đối chiếu API |
+| COND-ACC-054 | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | TC-ST-ACC-004 | Một phần; cần đối chiếu API |
+| COND-ACC-055 | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | TC-ST-ACC-005 | Một phần; cần đối chiếu API |
+| COND-ACC-056 | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | TC-ST-ACC-005 | Một phần; cần đối chiếu API |
+| COND-ACC-057 | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | TC-ST-ACC-005 | Một phần; cần đối chiếu API |
+| COND-ACC-058 | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | TC-ST-ACC-006 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-059 | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | TC-ST-ACC-001, TC-ST-ACC-007 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-060 | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | TC-ST-SAV-007 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-061 | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | TC-ST-SAV-012 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-062 | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | TC-ST-SAV-015 | Dự kiến; cần xác nhận assertion |
+| COND-CAT-001 | FR-CAT-01 | BR-CAT-01 | — | — | RSK-CAT-01 | P2 | TC-ST-AUT-001 | Dự kiến; cần xác nhận assertion |
+| COND-CAT-002 | FR-CAT-01 | BR-CAT-01 | — | — | RSK-CAT-01 | P2 | TC-ST-AUT-008 | Dự kiến; cần xác nhận assertion |
+| COND-CAT-025 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | TC-ST-CAT-001 | Dự kiến; cần xác nhận assertion |
+| COND-CAT-026 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | TC-ST-CAT-001 | Dự kiến; cần xác nhận assertion |
+| COND-CAT-031 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | TC-ST-CAT-003 | Một phần; cần đối chiếu API |
+| COND-CAT-032 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | TC-ST-CAT-001 | Dự kiến; cần xác nhận assertion |
+| COND-CAT-033 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | TC-ST-CAT-002 | Dự kiến; cần xác nhận assertion |
+| COND-CAT-034 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | BR-CAT-03, BR-CAT-04, BR-CAT-09 | DC-CAT-05, DC-CAT-06 | — | RSK-CAT-02 | P3 | TC-ST-CAT-003 | Một phần; cần đối chiếu API |
+| COND-CAT-037 | FR-CAT-04 | BR-CAT-08 | DC-CAT-08 | — | RSK-SEC-03 | P2 | TC-ST-CAT-004 | Dự kiến; cần xác nhận assertion |
+| COND-CAT-038 | FR-CAT-04 | BR-CAT-08 | DC-CAT-08 | — | RSK-CAT-01 | P2 | TC-ST-CAT-005 | Một phần; cần đối chiếu API |
+| COND-CAT-039 | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | NFR-REL-04 | RSK-CAT-03 | P2 | TC-ST-CAT-006 | Một phần; cần đối chiếu API |
+| COND-CAT-040 | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | NFR-REL-04 | RSK-CAT-01 | P2 | TC-ST-CAT-006 | Một phần; cần đối chiếu API |
+| COND-CAT-041 | FR-CAT-05 | BR-CAT-06, BR-CAT-07 | DC-CAT-09 | NFR-REL-04 | RSK-CAT-01 | P2 | TC-ST-CAT-007 | Một phần; cần đối chiếu API |
+| COND-CAT-042 | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-CAT-02 | P3 | TC-ST-CAT-001 | Dự kiến; cần xác nhận assertion |
+| COND-CAT-043 | FR-CAT-06, FR-CAT-07 | BR-CAT-03, BR-CAT-09 | — | — | RSK-CAT-02 | P3 | TC-ST-CAT-001 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-001 | FR-TXN-01 | BR-TXN-01, BR-TXN-06 | DC-TXN-02 | — | RSK-TXN-01 | P1 | TC-ST-TXN-001 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-002 | FR-TXN-01 | BR-TXN-01, BR-TXN-06 | DC-TXN-02 | — | RSK-TXN-01 | P1 | TC-ST-TXN-001 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-003 | FR-TXN-02 | BR-TXN-01, BR-TXN-07 | DC-TXN-02 | — | RSK-TXN-01 | P1 | TC-ST-TXN-002 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-004 | FR-TXN-02 | BR-TXN-01, BR-TXN-07 | DC-TXN-02 | — | RSK-TXN-01 | P1 | TC-ST-TXN-002 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-005 | FR-TXN-03 | BR-TXN-01, BR-TXN-08, BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12 | DC-TXN-02 | — | RSK-TXN-02 | P1 | TC-ST-TXN-003 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-006 | FR-TXN-03 | BR-TXN-01, BR-TXN-08, BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12 | DC-TXN-02 | — | RSK-TXN-02 | P1 | TC-ST-TXN-003 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-044 | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | TC-ST-TXN-003 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-045 | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-03 | P1 | TC-ST-TXN-004 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-046 | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-03 | P1 | TC-ST-TXN-005 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-047 | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | TC-ST-TXN-003 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-048 | FR-TXN-03 | BR-TXN-09, BR-TXN-10, BR-TXN-11, BR-TXN-12, BR-TXN-24 | — | NFR-REL-01 | RSK-TXN-02 | P1 | TC-ST-TXN-005 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-054 | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-05 | P1 | TC-ST-TXN-020 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-055 | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-05 | P1 | TC-ST-TXN-002 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-056 | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-05 | P1 | TC-ST-TXN-021, TC-ST-TXN-022 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-057 | FR-TXN-04, FR-TXN-15, FR-TXN-16 | BR-TXN-13, BR-TXN-14, BR-TXN-24 | — | — | RSK-TXN-05 | P1 | TC-ST-TXN-023 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-068 | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-TXN-009 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-069 | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-TXN-010 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-070 | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-TXN-011 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-071 | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-TXN-024 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-072 | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-TXN-025 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-073 | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-TXN-012 | Một phần; cần đối chiếu API |
+| COND-TXN-074 | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-TXN-013 | Một phần; cần đối chiếu API |
+| COND-TXN-075 | FR-TXN-10 | BR-TXN-15, BR-TXN-23 | DC-TXN-19 | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-SAV-027 | Một phần; cần đối chiếu API |
+| COND-TXN-076 | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-TXN-014 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-077 | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-TXN-015 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-078 | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-TXN-016 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-079 | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-TXN-026 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-080 | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-TXN-019 | Một phần; cần đối chiếu API |
+| COND-TXN-081 | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-SAV-027 | Một phần; cần đối chiếu API |
+| COND-TXN-082 | FR-TXN-17 | BR-TXN-16, BR-TXN-17, BR-TXN-20 | — | NFR-REL-02 | RSK-TXN-04 | P1 | TC-ST-REC-009 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-083 | FR-TXN-11, FR-TXN-12 | BR-TXN-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | TC-ST-TXN-028 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-084 | FR-TXN-11, FR-TXN-12 | BR-TXN-03 | — | NFR-SEC-02 | RSK-TXN-06 | P3 | TC-ST-TXN-029 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-095 | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | TC-ST-TXN-030 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-096 | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | TC-ST-TXN-031 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-097 | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | TC-ST-TXN-032 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-098 | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | TC-ST-TXN-031 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-099 | FR-TXN-13 | — | DC-TXN-16 | — | RSK-TXN-06 | P3 | TC-ST-TXN-033 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-124 | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | TC-ST-TXN-034 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-125 | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | TC-ST-TXN-035 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-126 | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | TC-ST-TXN-036 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-127 | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | TC-ST-TXN-036 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-128 | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | TC-ST-TXN-037 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-129 | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | TC-ST-TXN-038 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-187 | FR-TXN-09 | BR-TXN-18 | — | NFR-REL-11 | RSK-PER-03, RSK-TXN-09 | P2 | TC-ST-TXN-039 | Dự kiến; cần xác nhận assertion |
+| COND-REC-048 | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-03 | P2 | TC-ST-REC-003 | Dự kiến; cần xác nhận assertion |
+| COND-REC-051 | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | TC-ST-REC-004, TC-ST-REC-005 | Dự kiến; cần xác nhận assertion |
+| COND-REC-052 | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | TC-ST-REC-008 | Một phần; cần đối chiếu API |
+| COND-REC-058 | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | TC-ST-REC-011 | Dự kiến; cần xác nhận assertion |
+| COND-REC-059 | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | TC-ST-REC-012 | Một phần; cần đối chiếu API |
+| COND-REC-060 | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | TC-ST-REC-013 | Một phần; cần đối chiếu API |
+| COND-REC-061 | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | TC-ST-REC-014 | Dự kiến; cần xác nhận assertion |
+| COND-REC-063 | FR-REC-06 | BR-REC-11, BR-REC-16 | DC-REC-12 | — | RSK-REC-04 | P2 | TC-ST-REC-015 | Dự kiến; cần xác nhận assertion |
+| COND-REC-064 | FR-REC-06 | BR-REC-11, BR-REC-16 | DC-REC-12 | — | RSK-REC-04 | P2 | TC-ST-REC-015 | Dự kiến; cần xác nhận assertion |
+| COND-REC-065 | FR-REC-06 | BR-REC-11, BR-REC-16 | DC-REC-12 | — | RSK-REC-04 | P2 | TC-ST-REC-015 | Dự kiến; cần xác nhận assertion |
+| COND-REC-066 | FR-REC-06 | BR-REC-11, BR-REC-16 | DC-REC-12 | — | RSK-REC-04 | P2 | TC-ST-REC-016 | Một phần; cần đối chiếu API |
+| COND-REC-067 | FR-REC-06 | BR-REC-11, BR-REC-16 | DC-REC-12 | — | RSK-REC-04 | P2 | TC-ST-REC-015 | Dự kiến; cần xác nhận assertion |
+| COND-REC-068 | FR-REC-07, FR-REC-08 | BR-REC-12, BR-REC-13 | — | — | RSK-REC-03 | P2 | TC-ST-REC-017 | Dự kiến; cần xác nhận assertion |
+| COND-REC-070 | FR-REC-07, FR-REC-08 | BR-REC-12, BR-REC-13 | — | — | RSK-REC-03 | P2 | TC-ST-REC-018 | Dự kiến; cần xác nhận assertion |
+| COND-REC-073 | FR-REC-09, FR-REC-10, FR-REC-11 | BR-REC-04 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | TC-ST-REC-019 | Dự kiến; cần xác nhận assertion |
+| COND-REC-074 | FR-REC-09, FR-REC-10, FR-REC-11 | BR-REC-04 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | TC-ST-REC-019 | Dự kiến; cần xác nhận assertion |
+| COND-REC-075 | FR-REC-09, FR-REC-10, FR-REC-11 | BR-REC-04 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | TC-ST-REC-019 | Dự kiến; cần xác nhận assertion |
+| COND-REC-078 | FR-REC-03 | BR-REC-14 | — | — | RSK-REC-03 | P2 | TC-ST-REC-009 | Dự kiến; cần xác nhận assertion |
+| COND-REC-079 | FR-REC-03 | BR-REC-14 | — | — | RSK-REC-02 | P1 | TC-ST-REC-010 | Dự kiến; cần xác nhận assertion |
+| COND-REC-080 | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | TC-ST-REC-020 | Dự kiến; cần xác nhận assertion |
+| COND-REC-081 | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | TC-ST-REC-020 | Dự kiến; cần xác nhận assertion |
+| COND-REC-082 | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | TC-ST-REC-021, TC-ST-REC-024 | Dự kiến; cần xác nhận assertion |
+| COND-REC-083 | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | TC-ST-REC-020 | Dự kiến; cần xác nhận assertion |
+| COND-REC-084 | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | TC-ST-REC-022 | Dự kiến; cần xác nhận assertion |
+| COND-REC-085 | FR-REC-12, FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | TC-ST-REC-023 | Dự kiến; cần xác nhận assertion |
+| COND-REC-131 | FR-REC-07 | BR-REC-12 | — | — | RSK-REC-01, RSK-REC-03 | P2 | TC-ST-REC-017 | Dự kiến; cần xác nhận assertion |
+| COND-REC-132 | FR-REC-07 | BR-REC-12 | — | — | RSK-REC-01, RSK-REC-03 | P2 | TC-ST-REC-017 | Dự kiến; cần xác nhận assertion |
+| COND-REC-133 | FR-REC-08 | BR-REC-13 | — | — | RSK-REC-01, RSK-REC-03 | P2 | TC-ST-REC-018 | Dự kiến; cần xác nhận assertion |
+| COND-REC-134 | FR-REC-06 | BR-REC-11 | — | — | RSK-REC-04 | P2 | TC-ST-REC-015 | Dự kiến; cần xác nhận assertion |
+| COND-REC-136 | FR-REC-03 | BR-REC-07, BR-TXN-25 | — | — | RSK-TXN-03, RSK-REC-03 | P1 | TC-ST-REC-007 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-021 | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | TC-ST-BUD-002 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-027 | FR-BUD-01, FR-BUD-10 | BR-BUD-03 | — | — | RSK-BUD-05 | P2 | TC-ST-BUD-003 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-055 | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | TC-ST-BUD-001 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-056 | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | TC-ST-BUD-004 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-057 | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | TC-ST-BUD-007 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-058 | FR-BUD-06 | BR-BUD-06, BR-BUD-07 | — | NFR-REL-06 | RSK-BUD-01 | P2 | TC-ST-BUD-008 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-060 | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | TC-ST-TXN-002 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-061 | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | TC-ST-TXN-009 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-062 | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | TC-ST-TXN-010 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-063 | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | TC-ST-TXN-024 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-064 | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | TC-ST-TXN-025 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-065 | FR-BUD-06 | BR-BUD-09 | DC-BUD-06 | NFR-REL-02 | RSK-BUD-01 | P2 | TC-ST-TXN-015 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-068 | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | TC-ST-BUD-004 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-069 | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | TC-ST-BUD-005 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-070 | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | TC-ST-BUD-006 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-071 | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | TC-ST-BUD-007 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-072 | FR-BUD-09 | BR-BUD-08 | — | — | RSK-BUD-04 | P3 | TC-ST-BUD-008 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-085 | FR-BUD-12 | BR-BUD-10, BR-BUD-11, BR-BUD-16, BR-BUD-17, BR-BUD-18 | — | — | RSK-BUD-02 | P2 | TC-ST-BUD-013 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-086 | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | TC-ST-BUD-012 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-087 | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | TC-ST-BUD-012 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-088 | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | TC-ST-BUD-014 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-089 | FR-BUD-12 | BR-BUD-10, BR-BUD-11 | — | — | RSK-BUD-02 | P2 | TC-ST-BUD-015 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-101 | FR-BUD-13 | BR-BUD-12 | — | NFR-REL-06 | RSK-BUD-03 | P2 | TC-ST-TXN-009 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-104 | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | TC-ST-BUD-015 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-105 | FR-BUD-14 | BR-BUD-13 | — | — | RSK-BUD-04 | P3 | TC-ST-BUD-014 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-109 | FR-BUD-07, FR-BUD-08 | — | — | NFR-SEC-02 | RSK-SEC-01 | P1 | TC-ST-BUD-016 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-110 | FR-BUD-07, FR-BUD-08 | — | — | NFR-SEC-02 | RSK-BUD-01 | P2 | TC-ST-BUD-016 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-112 | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-SEC-03 | P2 | TC-ST-BUD-009 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-113 | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-01 | P2 | TC-ST-BUD-009 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-114 | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P2 | TC-ST-BUD-010 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-115 | FR-BUD-10 | BR-BUD-01, BR-BUD-02, BR-BUD-03 | DC-BUD-07 | — | RSK-BUD-05 | P2 | TC-ST-BUD-011 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-117 | FR-BUD-11 | BR-BUD-14 | — | NFR-REL-04 | RSK-REL-01 | P1 | TC-ST-BUD-011 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-118 | FR-BUD-11 | BR-BUD-14 | — | NFR-REL-04 | RSK-ACC-01 | P1 | TC-ST-BUD-011 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-144 | FR-BUD-12 | BR-BUD-16 | — | — | RSK-BUD-02 | P2 | TC-ST-SAV-007 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-145 | FR-BUD-12 | BR-BUD-16 | — | — | RSK-BUD-02 | P2 | TC-ST-SAV-012 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-146 | FR-BUD-12 | BR-BUD-16 | — | — | RSK-BUD-02 | P2 | TC-ST-SAV-003 | Dự kiến; cần xác nhận assertion |
+| COND-BUD-150 | FR-BUD-08, FR-BUD-11 | BR-BUD-14 | — | — | RSK-BUD-01, RSK-REL-01 | P1 | TC-ST-BUD-011 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-037 | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | TC-ST-SAV-008 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-038 | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | TC-ST-SAV-009 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-039 | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | TC-ST-SAV-010 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-040 | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | TC-ST-SAV-011 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-041 | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | TC-ST-SAV-025 | Một phần; cần đối chiếu API |
+| COND-SAV-042 | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | TC-ST-SAV-026 | Một phần; cần đối chiếu API |
+| COND-SAV-043 | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | TC-ST-SAV-007 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-044 | FR-SAV-02 | BR-SAV-05, BR-SAV-07, BR-SAV-08, BR-SAV-09, BR-SAV-25 | — | NFR-REL-02 | RSK-SAV-01 | P1 | TC-ST-SAV-010 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-063 | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | TC-ST-SAV-012 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-064 | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | TC-ST-SAV-013 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-065 | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | TC-ST-SAV-014 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-066 | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | TC-ST-SAV-013 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-067 | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | TC-ST-SAV-014 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-071 | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | TC-ST-SAV-012 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-072 | FR-SAV-03 | BR-SAV-10, BR-SAV-11, BR-SAV-12, BR-SAV-31 | DC-SAV-11 | NFR-REL-02 | RSK-SAV-02 | P1 | TC-ST-SAV-012 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-074 | FR-SAV-04 | BR-SAV-31 | — | — | RSK-SAV-02 | P1 | TC-ST-SAV-012 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-075 | FR-SAV-04 | BR-SAV-31 | — | — | RSK-SAV-02 | P1 | TC-ST-SAV-012 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-076 | FR-SAV-04 | BR-SAV-31 | — | — | RSK-SEC-01 | P1 | TC-ST-SAV-034 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-077 | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | TC-ST-SAV-001 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-078 | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | TC-ST-SAV-007 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-079 | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | TC-ST-SAV-007 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-080 | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03 | P2 | TC-ST-SAV-007 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-081 | FR-SAV-05 | BR-SAV-13, BR-SAV-14, BR-SAV-15 | DC-SAV-12 | NFR-REL-06 | RSK-SAV-03, RSK-SAV-05 | P1 | TC-ST-SAV-017 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-083 | FR-SAV-06, FR-SAV-07 | BR-SAV-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | TC-ST-SAV-034 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-084 | FR-SAV-06, FR-SAV-07 | BR-SAV-03 | — | NFR-SEC-02 | RSK-SAV-03 | P2 | TC-ST-SAV-034 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-086 | FR-SAV-08 | BR-SAV-16, BR-SAV-17 | — | — | RSK-SAV-03 | P2 | TC-ST-SAV-003 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-087 | FR-SAV-08 | BR-SAV-16, BR-SAV-17 | — | — | RSK-SAV-03 | P2 | TC-ST-SAV-003 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-088 | FR-SAV-08 | BR-SAV-16, BR-SAV-17 | — | — | RSK-SAV-03 | P2 | TC-ST-SAV-004 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-089 | FR-SAV-08 | BR-SAV-16, BR-SAV-17 | — | — | RSK-SAV-01 | P1 | TC-ST-SAV-005 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-090 | FR-SAV-08 | BR-SAV-16, BR-SAV-17 | — | — | RSK-SAV-05 | P1 | TC-ST-SAV-025 | Một phần; cần đối chiếu API |
+| COND-SAV-091 | FR-SAV-08 | BR-SAV-16, BR-SAV-17 | — | — | RSK-SAV-06 | P1 | TC-ST-SAV-026 | Một phần; cần đối chiếu API |
+| COND-SAV-092 | FR-SAV-09 | BR-SAV-24, BR-SAV-28 | — | NFR-REL-02 | RSK-SAV-06 | P1 | TC-ST-SAV-023 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-093 | FR-SAV-09 | BR-SAV-24, BR-SAV-28 | — | NFR-REL-02 | RSK-SAV-06 | P1 | TC-ST-SAV-023 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-094 | FR-SAV-09 | BR-SAV-24, BR-SAV-28 | — | NFR-REL-02 | RSK-SAV-06, RSK-REL-01 | P1 | TC-ST-SAV-024 | Một phần; cần đối chiếu API |
+| COND-SAV-095 | FR-SAV-09 | BR-SAV-24, BR-SAV-28 | — | NFR-REL-02 | RSK-SAV-06 | P1 | TC-ST-SAV-025 | Một phần; cần đối chiếu API |
+| COND-SAV-096 | FR-SAV-09 | BR-SAV-24, BR-SAV-28 | — | NFR-REL-02 | RSK-SAV-06 | P1 | TC-ST-SAV-023 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-097 | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | TC-ST-SAV-006 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-098 | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | TC-ST-SAV-032 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-103 | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | TC-ST-SAV-010 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-104 | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | TC-ST-SAV-028 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-105 | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | TC-ST-SAV-002 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-106 | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | TC-ST-SAV-029 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-107 | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | TC-ST-SAV-030 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-113 | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | TC-ST-SAV-028 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-114 | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | TC-ST-SAV-002 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-115 | FR-SAV-11, FR-SAV-12 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-04 | P1 | TC-ST-SAV-029 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-116 | FR-SAV-13 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-07 | P2 | TC-ST-SAV-033 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-117 | FR-SAV-13 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-07 | P2 | TC-ST-SAV-033 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-118 | FR-SAV-13 | BR-SAV-19, BR-SAV-20 | — | — | RSK-SAV-07 | P2 | TC-ST-SAV-033 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-119 | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | TC-ST-SAV-016 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-120 | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | TC-ST-SAV-017 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-123 | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | TC-ST-SAV-017 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-124 | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | TC-ST-SAV-019 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-125 | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | TC-ST-SAV-017 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-126 | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | TC-ST-SAV-018 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-127 | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | TC-ST-SAV-020 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-128 | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | TC-ST-SAV-019 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-129 | FR-SAV-14 | BR-SAV-21, BR-SAV-22, BR-SAV-23, BR-SAV-25, BR-SAV-26, BR-SAV-27, BR-SAV-29 | DC-SAV-13 | NFR-REL-07 | RSK-SAV-05 | P1 | TC-ST-SAV-021 | Một phần; cần đối chiếu API |
+| COND-SAV-183 | FR-SAV-02, FR-ACC-04 | BR-SAV-33 | — | — | RSK-SAV-01 | P1 | TC-ST-TXN-027 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-184 | FR-ACC-04, FR-SAV-02 | BR-SAV-33 | — | — | RSK-ACC-01, RSK-SAV-01 | P1 | TC-ST-TXN-027 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-185 | FR-SAV-01 | BR-SAV-34 | — | — | RSK-SAV-04 | P1 | TC-ST-SAV-002 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-186 | FR-SAV-08 | BR-SAV-34 | — | — | RSK-SAV-04 | P1 | TC-ST-SAV-031 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-193 | FR-SAV-14 | BR-SAV-23, BR-TXN-14, BR-TXN-25 | — | NFR-REL-07 | RSK-SAV-05 | P1 | TC-ST-SAV-022 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-194 | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | TC-ST-SAV-006 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-001 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-001 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-002 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-001 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-003 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-001 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-004 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-002 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-005 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-024 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-006 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-007 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-008 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-009 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-010 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-011 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-012 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-013 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-012 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-014 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-013 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-016 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-017 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-004 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-018 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-005 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-019 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-01, RSK-RPT-03 | P2 | TC-ST-RPT-006 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-020 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-01, RSK-RPT-03 | P2 | TC-ST-RPT-006 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-021 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-01, RSK-RPT-03 | P2 | TC-ST-RPT-006 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-022 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-01, RSK-RPT-03 | P2 | TC-ST-RPT-007 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-023 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-01, RSK-RPT-03 | P2 | TC-ST-RPT-008 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-024 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-01, RSK-RPT-03 | P2 | TC-ST-RPT-009 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-025 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-010 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-026 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-010 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-027 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-010 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-028 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-010 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-029 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-010 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-030 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-010 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-031 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-009 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-059 | FR-RPT-09 | BR-RPT-10, BR-RPT-24 | — | — | RSK-RPT-03 | P2 | TC-ST-RPT-014 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-060 | FR-RPT-09 | BR-RPT-10, BR-RPT-24 | — | — | RSK-RPT-03 | P2 | TC-ST-RPT-014 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-061 | FR-RPT-09 | BR-RPT-10, BR-RPT-24 | — | — | RSK-BUD-01 | P2 | TC-ST-RPT-014 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-062 | FR-RPT-09 | BR-RPT-10, BR-RPT-24 | — | — | RSK-BUD-01 | P2 | TC-ST-RPT-014 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-063 | FR-RPT-10, FR-RPT-11 | BR-RPT-11 | — | — | RSK-SAV-03 | P2 | TC-ST-RPT-015 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-064 | FR-RPT-10, FR-RPT-11 | BR-RPT-11 | — | — | RSK-SAV-03 | P2 | TC-ST-RPT-015 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-065 | FR-RPT-10, FR-RPT-11 | BR-RPT-11 | — | — | RSK-SAV-04 | P1 | TC-ST-RPT-015 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-066 | FR-RPT-13 | BR-RPT-18 | — | — | RSK-RPT-04 | P3 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-067 | FR-RPT-13 | BR-RPT-18 | — | — | RSK-RPT-04 | P3 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-068 | FR-RPT-13 | BR-RPT-18 | — | — | RSK-RPT-04 | P3 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-069 | FR-RPT-13 | BR-RPT-18 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-070 | FR-RPT-13 | BR-RPT-18 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-071 | FR-RPT-14 | BR-RPT-19 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-017 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-072 | FR-RPT-14 | BR-RPT-19 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-017 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-073 | FR-RPT-14 | BR-RPT-19 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-017 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-074 | FR-RPT-14 | BR-RPT-19 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-017 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-075 | FR-RPT-14 | BR-RPT-19 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-017 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-076 | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-011 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-077 | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-011 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-078 | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-011 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-079 | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-011 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-080 | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-011 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-081 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-018 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-082 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-018 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-083 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-018 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-084 | FR-RPT-17 | BR-RPT-22 | — | — | RSK-SAV-03 | P2 | TC-ST-RPT-019 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-085 | FR-RPT-17 | BR-RPT-22 | — | — | RSK-SAV-03 | P2 | TC-ST-RPT-019 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-086 | FR-RPT-17 | BR-RPT-22 | — | — | RSK-SAV-03 | P2 | TC-ST-RPT-019 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-087 | FR-RPT-17 | BR-RPT-22 | — | — | RSK-SAV-03 | P2 | TC-ST-RPT-019 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-088 | FR-RPT-18 | BR-RPT-23 | — | — | RSK-BUD-04 | P3 | TC-ST-RPT-021 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-089 | FR-RPT-18 | BR-RPT-23 | — | — | RSK-SAV-04 | P1 | TC-ST-RPT-021 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-090 | FR-RPT-18 | BR-RPT-23 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-021 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-091 | FR-RPT-18 | BR-RPT-23 | — | — | RSK-SAV-01 | P1 | TC-ST-RPT-021 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-092 | FR-RPT-18 | BR-RPT-23 | — | — | RSK-RPT-04 | P3 | TC-ST-RPT-022 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-100 | FR-RPT-15 | BR-RPT-20 | — | — | RSK-ACC-01 | P1 | TC-ST-RPT-012 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-101 | FR-RPT-15 | BR-RPT-20 | — | — | RSK-ACC-01 | P1 | TC-ST-RPT-002 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-102 | FR-RPT-09 | BR-RPT-24 | — | — | RSK-RPT-03 | P2 | TC-ST-RPT-014 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-103 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-002 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-104 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-002 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-105 | FR-RPT-17 | BR-RPT-22 | — | — | RSK-SAV-03, RSK-RPT-03 | P2 | TC-ST-RPT-020 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-106 | FR-RPT-08 | BR-RPT-02 | — | — | RSK-RPT-03 | P2 | TC-ST-RPT-023 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-108 | FR-RPT-13 | BR-RPT-18 | — | — | RSK-TXN-06 | P3 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-109 | FR-RPT-14 | BR-RPT-19 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-017 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-110 | FR-RPT-18 | BR-RPT-23 | — | — | RSK-BUD-04 | P3 | TC-ST-RPT-021 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-114 | FR-RPT-10, FR-RPT-17 | BR-RPT-11, BR-RPT-22 | — | — | RSK-SAV-03, RSK-SAV-05 | P1 | TC-ST-RPT-015 | Dự kiến; cần xác nhận assertion |
+| COND-REL-001 | — | — | — | NFR-REL-05 | RSK-REL-02 | P1 | TC-ST-REL-001 | Dự kiến; cần xác nhận assertion |
+| COND-REL-002 | — | — | — | NFR-REL-05 | RSK-REL-02 | P1 | TC-ST-REL-002 | Dự kiến; cần xác nhận assertion |
+| COND-REL-003 | — | — | — | NFR-REL-05 | RSK-REL-02 | P1 | TC-ST-REL-003 | Dự kiến; cần xác nhận assertion |
+| COND-REL-004 | — | — | — | NFR-REL-05 | RSK-REL-02 | P1 | TC-ST-REL-003 | Dự kiến; cần xác nhận assertion |
+| COND-REL-012 | — | — | — | NFR-REL-08 | RSK-REL-04, RSK-USA-06 | P1 | TC-ST-REL-004, TC-ST-REL-010 | Một phần; cần đối chiếu API |
+| COND-REL-013 | — | — | — | NFR-REL-10 | RSK-REL-06 | P3 | TC-ST-REL-005 | Dự kiến; cần xác nhận assertion |
+| COND-REL-014 | — | — | — | NFR-REL-10 | RSK-REL-06 | P3 | TC-ST-REL-006 | Dự kiến; cần xác nhận assertion |
+| COND-REL-015 | — | — | — | NFR-REL-10 | RSK-REL-06 | P3 | TC-ST-REL-007 | Dự kiến; cần xác nhận assertion |
+| COND-REL-016 | — | — | — | NFR-REL-05 | RSK-REL-02 | P1 | TC-ST-REL-008 | Dự kiến; cần xác nhận assertion |
+| COND-REL-020 | — | — | — | NFR-REL-06 | RSK-REL-03 | P2 | TC-ST-REL-009 | Dự kiến; cần xác nhận assertion |
+| COND-USA-001 | — | — | — | NFR-USA-01, NFR-USA-02 | RSK-USA-01 | P3 | TC-ST-REL-004 | Dự kiến; cần xác nhận assertion |
+| COND-USA-002 | — | — | — | NFR-USA-01, NFR-USA-02 | RSK-USA-01 | P3 | TC-ST-TXN-002 | Dự kiến; cần xác nhận assertion |
+| COND-USA-003 | — | — | — | NFR-USA-01, NFR-USA-02 | RSK-USA-01 | P3 | TC-ST-REL-007 | Dự kiến; cần xác nhận assertion |
+| COND-USA-004 | — | — | — | NFR-USA-01, NFR-USA-02 | RSK-USA-01 | P3 | TC-ST-AUT-010 | Dự kiến; cần xác nhận assertion |
+| COND-USA-005 | — | — | — | NFR-USA-01, NFR-USA-02 | RSK-USA-01 | P3 | TC-ST-TXN-017 | Dự kiến; cần xác nhận assertion |
+| COND-USA-006 | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | TC-ST-TXN-029 | Dự kiến; cần xác nhận assertion |
+| COND-USA-007 | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
+| COND-USA-008 | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | TC-ST-REC-009 | Dự kiến; cần xác nhận assertion |
+| COND-USA-009 | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | TC-ST-REL-009 | Dự kiến; cần xác nhận assertion |
+| COND-USA-010 | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | TC-ST-TXN-015 | Dự kiến; cần xác nhận assertion |
+| COND-USA-011 | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | TC-ST-TXN-018 | Dự kiến; cần xác nhận assertion |
+| COND-USA-012 | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | TC-ST-USA-001 | Dự kiến; cần xác nhận assertion |
+| COND-USA-013 | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | TC-ST-USA-001 | Dự kiến; cần xác nhận assertion |
+| COND-USA-014 | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | TC-ST-USA-002 | Dự kiến; cần xác nhận assertion |
+| COND-USA-015 | — | — | — | NFR-USA-05 | RSK-USA-03 | P1 | TC-ST-USA-002 | Dự kiến; cần xác nhận assertion |
+| COND-USA-016 | — | — | — | NFR-USA-06 | RSK-USA-04 | P2 | TC-ST-TXN-033 | Dự kiến; cần xác nhận assertion |
+| COND-USA-017 | — | — | — | NFR-USA-06 | RSK-USA-04 | P2 | TC-ST-USA-003 | Dự kiến; cần xác nhận assertion |
+| COND-USA-018 | — | — | — | NFR-USA-06 | RSK-USA-04 | P2 | TC-ST-USA-004 | Dự kiến; cần xác nhận assertion |
+| COND-USA-019 | — | — | — | NFR-USA-07 | RSK-USA-05 | P3 | TC-ST-TXN-002 | Dự kiến; cần xác nhận assertion |
+| COND-USA-020 | — | — | — | NFR-USA-07 | RSK-USA-05 | P3 | TC-ST-USA-005 | Dự kiến; cần xác nhận assertion |
+| COND-USA-021 | — | — | — | NFR-USA-07 | RSK-USA-05 | P3 | TC-ST-USA-006 | Dự kiến; cần xác nhận assertion |
+| COND-USA-022 | — | — | — | NFR-USA-08 | RSK-USA-06 | P1 | TC-ST-REL-002 | Dự kiến; cần xác nhận assertion |
+| COND-USA-023 | — | — | — | NFR-USA-08 | RSK-USA-06 | P1 | TC-ST-REL-002 | Dự kiến; cần xác nhận assertion |
+| COND-USA-024 | — | — | — | NFR-USA-03 | RSK-USA-02 | P3 | TC-ST-USA-007 | Dự kiến; cần xác nhận assertion |
+| COND-COM-001 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | TC-ST-COM-001 | Dự kiến; cần xác nhận assertion |
+| COND-COM-002 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | TC-ST-COM-002 | Dự kiến; cần xác nhận assertion |
+| COND-COM-003 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | TC-ST-COM-003 | Dự kiến; cần xác nhận assertion |
+| COND-COM-004 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | TC-ST-COM-004 | Dự kiến; cần xác nhận assertion |
+| COND-COM-005 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | TC-ST-COM-005 | Dự kiến; cần xác nhận assertion |
+| COND-COM-006 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | TC-ST-COM-001, TC-ST-COM-002, TC-ST-COM-003, TC-ST-COM-004 | Dự kiến; cần xác nhận assertion |
+| COND-COM-014 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | TC-ST-COM-006 | Dự kiến; cần xác nhận assertion |
+| COND-COM-015 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | TC-ST-COM-007 | Dự kiến; cần xác nhận assertion |
+| COND-COM-016 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | TC-ST-COM-008 | Dự kiến; cần xác nhận assertion |
+| COND-COM-017 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | TC-ST-COM-009 | Dự kiến; cần xác nhận assertion |
+| COND-COM-018 | — | — | — | NFR-COM-01 | RSK-COM-01 | P2 | TC-ST-COM-010 | Dự kiến; cần xác nhận assertion |
+
+## Điểm mở trước bàn giao
+- BUD-101: fixture 5 triệu, 10 ngày còn lại, không phân bổ; sau chi 500k mức 450k/ngày, sửa thành 800k mức 420k/ngày; kiểm tra ngày inclusive.
+- Google, AI entrypoint, decimal UI, clock, fault injection, emulator và DB riêng chưa xác minh. Không ghi BLOCKED trước khi thực thi.
+- Defect: ACC-009 DEF-ACC-002; ACC-010 DEF-ACC-003; REC-024 DEF-REC-001; SAV-006 DEF-SAV-001; RPT-025 DEF-RPT-003; RPT-021 DEF-RPT-004; REL-010 liên quan DEF-AUT-004 nhưng không thay thế concurrency backend. Không tạo defect trùng.
+- Ứng viên hoãn TXN-031/032 REC-012/013 BUD-006 (NC-05 chỉ khi đủ căn cứ); COM-005 (NC-04), COM-008/010 (NC-02). Chưa duyệt hoãn. AI dataset chốt sau.
+- Evidence theo 11-test-cases.md; tất cả NOT RUN; chưa có PASS/FAIL. Cần duyệt chi tiết fixture, kỹ thuật, assertion và tách dataset trước thực thi.
