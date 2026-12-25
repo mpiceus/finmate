@@ -1,0 +1,28 @@
+name: REC frontend tests
+on:
+  push:
+    branches: [testing/frontend-rec]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rec:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - name: Run REC baseline
+        run: |
+          set -o pipefail
+          flutter test test/recurring_test.dart --reporter expanded 2>&1 | tee rec-test.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rec-baseline-log
+          path: frontend/rec-test.log
