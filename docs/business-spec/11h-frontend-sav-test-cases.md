@@ -69,3 +69,6 @@ Tổng tạm: 29 nhóm TC (6 UT, 23 IT), 20 nhóm bổ sung và 9 nhóm baseline
 
 ## Kiểm tra đồng bộ 25/12/2026
 29/29 mã nhóm TC xuất hiện trong RTM SAV FE; không trùng nội bộ hoặc bảng SAV backend; 4 QA OPEN; chỉ mục và IP đã liên kết. Chưa audit đầy đủ từng assertion/COND, chưa tách dataset baseline, chưa chạy. Trước thực thi cần chốt SHA nguồn FE thực tế, đối chiếu feature/frontend và nhánh test chung, kiểm tra baseline CI; không merge vào production. Các oracle QA chưa chốt chỉ characterization, không cấp defect tự động.
+
+## Chốt phiên bản thực thi V1
+Theo yêu cầu thống nhất toàn bộ FE, dùng `testing/frontend-sav-v1` từ `feature` commit `fbc98e78f0f35935d60596e8051456f697c251f5`. Đối chiếu blob/tree SAV, AUT, pubspec.yaml, pubspec.lock và baseline SAV giống các nhánh test BUD/TXN/REC. Workflow commit `0957bddcb03cee212da3cae5c79be96955e7ae17`. Nhánh `testing/frontend-sav` từ frontend không dùng làm bằng chứng V1; giữ nguyên để tránh reset lịch sử. Google Auth và AI bổ sung thuộc phạm vi hồi quy V2. Chưa ghi nhận kết quả thực thi.
