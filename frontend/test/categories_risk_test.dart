@@ -13,6 +13,7 @@ import 'package:finmate_app/features/categories/presentation/screens/category_de
 import 'package:finmate_app/features/categories/presentation/screens/category_form_screen.dart';
 import 'package:finmate_app/features/categories/presentation/widgets/category_widgets.dart';
 import 'package:finmate_app/features/categories/presentation/widgets/hierarchical_category_selector.dart';
+import 'package:finmate_app/features/transactions/presentation/widgets/transaction_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -112,7 +113,7 @@ void main() {
       if (length == 100) {
         expect(repo.created.single['category_name'], hasLength(100));
       } else {
-        expect(repo.created.every((p) => (p['category_name'] as String).length <= 100), isTrue);
+        expect(repo.created.single['category_name'], List.filled(100, 'A').join());
       }
     });
   }
@@ -225,17 +226,31 @@ void main() {
     }
     expect(find.byKey(const Key('category-node-4')),findsNothing);
   });
-  testWidgets('TC-IT-CAT-194 unavailable node cannot be selected (characterization)', (tester) async {
+  testWidgets('TC-IT-CAT-194 transaction dropdown excludes unavailable nodes', (tester) async {
     int? selected;
-    await _pump(tester, Scaffold(body: HierarchicalCategorySelector(categories:[_category(1,available:false)],value:null,onChanged:(id)=>selected=id)),_FakeRepository());
+    final tree = [
+      _category(1, status: CategoryStatus.inactive, available: false),
+      _category(2, available: false),
+      _category(3, children: [
+        _category(4, parentId: 3, available: false),
+        _category(5, parentId: 3),
+      ]),
+    ];
+    await _pump(tester, Scaffold(body: TransactionCategoryDropdown(
+      label: 'Expense Category', categories: tree, value: null,
+      onChanged: (id) => selected = id)), _FakeRepository());
     await tester.tap(find.byKey(const Key('transaction-category-selector')));
     await tester.pumpAndSettle();
-    final node = find.byKey(const Key('category-node-1'));
-    if(node.evaluate().isNotEmpty) {
-      await tester.tap(node);
-      await tester.pumpAndSettle();
+    for (final id in [1, 2]) {
+      expect(find.byKey(Key('category-node-$id')), findsNothing);
     }
-    expect(selected,isNull);
+    await tester.tap(find.byKey(const Key('category-expand-3')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('category-node-4')), findsNothing);
+    expect(selected, isNull);
+    await tester.tap(find.byKey(const Key('category-node-5')));
+    await tester.pumpAndSettle();
+    expect(selected, 5);
   });
 
   for (final active in [true,false]) {
@@ -263,6 +278,8 @@ void main() {
     await c.read(categoryTreeProvider(CategoryType.expense).future);
     await c.read(categorySelectorProvider(CategoryType.expense).future);
     await c.read(categoriesPagedProvider.notifier).load();
+    expect(c.read(categoriesPagedProvider).items.single.name, 'Category 5');
+    final oldPaged = c.read(categoriesPagedProvider.notifier);
     final m = c.read(categoryMutationProvider.notifier);
     m.startEdit(_category(5));
     m.updateDraft(const CategoryDraft(name:'Renamed'));
@@ -270,7 +287,11 @@ void main() {
     expect((await c.read(categoryDetailProvider(5).future)).name,'Renamed');
     expect((await c.read(categoryTreeProvider(CategoryType.expense).future)).single.name,'Renamed');
     expect((await c.read(categorySelectorProvider(CategoryType.expense).future)).single.name,'Renamed');
-    expect(c.read(categoriesPagedProvider).items,isEmpty);
+    expect(c.read(categoriesPagedProvider.notifier), isNot(same(oldPaged)));
+    await c.read(categoriesPagedProvider.notifier).load();
+    expect(c.read(categoriesPagedProvider).items.single.name, 'Renamed');
+    await c.read(categoriesControllerProvider.notifier).load();
+    expect(c.read(categoriesControllerProvider).visibleCategories.single.name, 'Renamed');
     expect(repo.treeRequests.length,greaterThanOrEqualTo(3));
   });
   testWidgets('TC-IT-CAT-199 failed tree does not mislabel parent', (tester) async {
