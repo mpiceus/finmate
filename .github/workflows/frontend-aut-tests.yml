@@ -22,6 +22,11 @@ jobs:
         run: |
           set -o pipefail
           flutter test test/foundation_test.dart test/home_profile_test.dart test/aut_logic_test.dart test/aut_widget_test.dart --reporter expanded 2>&1 | tee aut-test.log
+      - name: AUT profile validation with password enabled
+        if: always()
+        run: |
+          set -o pipefail
+          flutter test test/aut_profile_widget_test.dart --dart-define=ENABLE_PASSWORD_CHANGE=true --reporter expanded 2>&1 | tee -a aut-test.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
