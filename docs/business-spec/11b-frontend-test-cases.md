@@ -106,3 +106,22 @@ home_profile_test.dart: UT 036 initials, UT 037 Profile shows real user; IT 102 
 ## Nghi vấn và giới hạn
 
 Q-AUT-FE-01: Google wiring/phạm vi bàn giao (097). Q-AUT-FE-02: cấu hình APK đổi mật khẩu (100; AppConfig mặc định false). Q-AUT-FE-03: chính sách khi storage.clear lỗi (020). Tất cả OPEN, chưa có actual. Rủi ro token rỗng 016; token hết hạn 090/093; cache 094/095; 401 muộn 096; submit liên tục 030 chỉ bao phủ UI, controller concurrency trực tiếp chưa bao phủ (NC-05); email sai 024. Không tạo defect trước khi xác nhận; đối chiếu DEF-AUT hiện có. Không lặp kiểm thử kiểu JSON number, giới hạn SMTP và race DB ở frontend (backend đã có TC); không suy diễn frontend PASS từ backend. Các biến thể ngoài tập đại diện NC-05; kiểm thử thiết bị/backend thật NC-04 nếu thiếu môi trường. Mọi ca NOT RUN vì đang thiết kế. Thu thập evidence theo 11-test-cases.md; chạy baseline trước, không sửa expected hoặc sản phẩm để ép PASS.
+
+## Test Double — phương pháp và giới hạn
+
+Mock kiểm chứng tương tác (số lần gọi, đối số); Stub cung cấp response/exception định trước; Fake là triển khai nhẹ có trạng thái hoạt động (MemoryStorage); Spy ghi lại tương tác để assertion. Không thay thế chính SUT. HTTP interceptor trả response là Stub; assertion request là kiểm chứng tương tác, không mặc nhiên là mock framework.
+
+| TC (prefix TC-) | Test Double | Mục đích / thành phần thật |
+|---|---|---|
+| UT-AUT-013–016 | HTTP Stub + kiểm tra request 013–014 | AuthRepository và ApiClient thật trong script hiện tại; về mức thực tế là IT frontend hẹp, giữ mã thiết kế và ghi nhận phân loại thực thi; nếu cô lập ApiClient mới là UT thuần |
+| UT-AUT-017–020 | Fake TokenStorage; cấu hình ném lỗi 019–020 | AppSession thật; kiểm tra trạng thái phiên và ngoại lệ |
+| UT-AUT-021–022 | Stub repository exception | Controller thật; lỗi validation và lỗi bất ngờ |
+| UT-AUT-023–035,037 | Stub/Mock controller hoặc provider | Widget thật; kiểm tra validation, trạng thái và số lần submit |
+| UT-AUT-036 | Không cần | UserProfile thật |
+| IT-AUT-084–089,092–096,098–105 | HTTP Stub; Fake storage khi cần; Spy request | Các thành phần frontend thật; response, lỗi, header, cache và payload; không chứng minh backend thật |
+| IT-AUT-090–091,106 | Fake storage, Stub HTTP khi cần | Session/router/shell thật |
+| IT-AUT-097 | Mock dịch vụ Google, Stub ID Token nếu wiring tồn tại | Kiểm tra tương tác UI/controller/repository/API thật; nếu chưa có wiring, ghi NC-03, không tạo luồng giả để PASS |
+
+### Google — điều kiện thực thi
+
+TC-IT-AUT-097 kiểm chứng wiring trước. Nếu có, dùng ID Token giả cố định, xác minh dịch vụ được gọi và token được chuyển đúng API theo contract. Nếu không có, ghi NOT RUN/NC-03 và Q-AUT-FE-01; không giả lập chính chức năng chưa triển khai. Các biến thể token hết hạn, sai chữ ký, audience đã thiết kế backend (COND-AUT-027–029); không lặp frontend nếu không có logic riêng. Google thật và token thật dành cho ST hoặc tích hợp môi trường thật, không dùng tài khoản production. Không tạo thêm TC Google trước khi xác minh wiring.
