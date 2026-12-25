@@ -381,3 +381,8 @@ F-RPT-07 chưa triển khai. F-RPT-13/14 tham chiếu luồng nghiệp vụ, kh�
 ## AUT frontend
 
 Xem [17 điểm tích hợp và dữ liệu trao đổi frontend](11b-frontend-test-cases.md#điểm-tích-hợp-frontend). IT frontend dùng HTTP giả lập, không chứng minh backend thật.
+
+
+## REC frontend
+
+[14 điểm tích hợp và dữ liệu trao đổi](11c-rec-frontend-test-cases.md#điểm-tích-hợp-và-dữ-liệu-trao-đổi). IP14 chuyển ST, chưa có TC riêng; HTTP stub không chứng minh backend thật.
