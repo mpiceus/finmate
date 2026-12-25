@@ -67,6 +67,39 @@ void main() {
     await m.loadMore();
     expect(c.read(transactionsControllerProvider).items.map((e)=>e.id), [10,11]);
   });
+  for (final entry in [
+    (249, TransactionType.income, '100000', 11, null),
+    (250, TransactionType.expense, '100000', 12, null),
+    (251, TransactionType.transfer, '100000', null, 2),
+    (252, TransactionType.expense, '0.01', 12, null),
+  ]) {
+    test('TC-IT-TXN-${entry.$1} draft to HTTP contract', () async {
+      RequestOptions? request;
+      final draft = TransactionDraft(type: entry.$2, amount: entry.$3,
+        accountId: 1, categoryId: entry.$4, destinationAccountId: entry.$5,
+        date: DateTime(2026,12,20));
+      final repo = ApiTransactionsRepository(_client((options) {
+        request = options;
+        return {'success':true,'data':{'transaction':_json()
+          ..['transaction_type']=entry.$2.wireValue
+          ..['amount']=entry.$3
+          ..['category_id']=entry.$4
+          ..['destination_account_id']=entry.$5}};
+      }));
+      final result = await repo.createTransaction(draft.createPayload());
+      expect(request!.method,'POST');
+      expect(request!.path,endsWith('/transactions'));
+      expect(request!.data, {
+        'transaction_type':entry.$2.wireValue,'amount':entry.$3,
+        'account_id':1,'transaction_date':BusinessDate.serialize(DateTime(2026,12,20)),
+        if(entry.$4!=null) 'category_id':entry.$4,
+        if(entry.$5!=null) 'destination_account_id':entry.$5,
+      });
+      expect(result.transaction.amount,entry.$3);
+      expect(result.transaction.type,entry.$2);
+    });
+  }
+
 }
 class _PendingRepository extends _FakeRepository {
   final pending = Completer<TransactionMutationResult>();
