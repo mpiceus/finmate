@@ -62,7 +62,67 @@ class SessionHttp implements HttpClientAdapter {
   @override
   void close({bool force = false}) {}
 }
+class ProfileHttp implements HttpClientAdapter {
+  ProfileHttp(this.fail);
+  final bool fail;
+  String name = 'Account A';
+  final requests = <RequestOptions>[];
+  @override
+  Future<ResponseBody> fetch(RequestOptions o, Stream<Uint8List>? stream, Future<void>? cancel) async {
+    requests.add(o);
+    if (o.method == 'PATCH' && fail) {
+      final field = o.path.endsWith('/password') ? 'current_password' : 'full_name';
+      return ResponseBody.fromString(jsonEncode({'message':'Invalid input','errors':{field:['Invalid value']}}), 422,
+        headers: {Headers.contentTypeHeader:[Headers.jsonContentType]});
+    }
+    if (o.method == 'PATCH' && o.path == '/users/me') name = (o.data as Map)['full_name'] as String;
+    return ResponseBody.fromString(jsonEncode({'success':true,'message':'OK','data':{'user':{
+      'user_id':1,'full_name':name,'email':'a@example.com'}}}),200,
+      headers: {Headers.contentTypeHeader:[Headers.jsonContentType]});
+  }
+  @override
+  void close({bool force = false}) {}
+}
 void main() {
+  for (final id in ['098','099','100','101']) {
+    test('TC-IT-AUT-$id profile mutation integration', () async {
+      final fail = id == '099' || id == '101';
+      final storage = MemoryStorage();
+      final c = ProviderContainer(overrides:[tokenStorageProvider.overrideWithValue(storage)]);
+      addTearDown(c.dispose);
+      final http = ProfileHttp(fail);
+      final dio = c.read(dioProvider)..httpClientAdapter = http;
+      addTearDown(() => dio.close(force:true));
+      await c.read(appSessionProvider).establish('A');
+      if (id == '098' || id == '099') {
+        expect((await c.read(currentUserProvider.future)).fullName, 'Account A');
+        final result = await c.read(profileMutationProvider.notifier).update(' New Name ');
+        final patch = http.requests.firstWhere((r) => r.method == 'PATCH');
+        expect(patch.path, '/users/me');
+        expect(patch.data, {'full_name':'New Name'});
+        expect(patch.headers['Authorization'], 'Bearer A');
+        if (fail) {
+          expect(result, isNull);
+          expect(c.read(profileMutationProvider).fieldErrors, {'full_name':['Invalid value']});
+          expect((await c.read(currentUserProvider.future)).fullName, 'Account A');
+        } else {
+          expect(result?.fullName, 'New Name');
+          expect((await c.read(currentUserProvider.future)).fullName, 'New Name');
+        }
+        expect(c.read(profileMutationProvider).submitting, isFalse);
+      } else {
+        final result = await c.read(passwordMutationProvider.notifier).change(
+          currentPassword:'OldPass1',password:'NewPass1',confirmation:'NewPass1');
+        expect(result, !fail);
+        expect(http.requests.single.path, '/users/me/password');
+        expect(http.requests.single.data, {'current_password':'OldPass1','password':'NewPass1','password_confirmation':'NewPass1'});
+        expect(http.requests.single.headers['Authorization'], 'Bearer A');
+        expect(c.read(passwordMutationProvider).submitting, isFalse);
+        if (fail) expect(c.read(passwordMutationProvider).fieldErrors, {'current_password':['Invalid value']});
+      }
+      expect(storage.token, 'A');
+    });
+  }
   for (final id in ['092','093','094','095','096']) {
     test('TC-IT-AUT-$id session isolation', () async {
       final storage = MemoryStorage();
