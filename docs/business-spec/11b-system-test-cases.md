@@ -2,6 +2,10 @@
 
 Trạng thái: đã rà soát bàn giao theo đợt; tất cả NOT RUN. Chưa xác nhận môi trường chạy ST. Không thay thế UT/IT. Phạm vi Android Flutter + Laravel + PostgreSQL, scheduler và AI khi có cấu hình. SEC/PER riêng. Core + Risk-based + Extended. Fixture độc lập, reset dữ liệu; không chạy production. Bank 10 triệu, CASH 2 triệu, ngân sách 5 triệu ngưỡng 80%, mục tiêu 3 triệu mặc định; thay đổi theo ca. Hai user A/B, danh mục thu lương, chi ăn uống. Mỗi ca: chuẩn bị fixture, mở app thật, thực hiện thao tác nêu, kiểm tra UI và đọc lại API/DB được phép, lưu evidence. Ca từ chối kiểm tra không đổi dữ liệu. Dữ liệu độc lập trong ca tổng hợp cần tách ID trước bàn giao nếu không thể chạy như một kịch bản liên tục. Không sửa expected để PASS.
 
+## Baseline thực thi ST
+
+Theo [quản lý baseline](10b-test-baselines.md), ST chính thức dự kiến trên BL-02 sau khi tích hợp và xác nhận môi trường. Nhãn ứng viên chạy baseline trong bảng dưới chỉ là lựa chọn ca, không phải kết quả BL-01. Google và AI vẫn thuộc phạm vi thiết kế; chưa chạy không đồng nghĩa FAIL.
+
 ## Quy trình
 BP01 khởi tạo; BP02 hồ sơ phiên; BP03 thu; BP04 chi ngân sách; BP05 chuyển; BP06 sửa hủy; BP07 ngừng nguồn danh mục; BP08 tương lai; BP09 xác nhận định kỳ; BP10 vòng đời lịch; BP11 ngân sách; BP12 tích lũy; BP13 hoàn thành hủy mục tiêu; BP14 báo cáo; BP15 AI.
 
