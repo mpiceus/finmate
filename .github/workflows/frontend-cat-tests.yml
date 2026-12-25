@@ -18,10 +18,10 @@ jobs:
           channel: stable
       - run: flutter --version
       - run: flutter pub get
-      - name: ACC baseline and risk cases
+      - name: CAT baseline and risk cases
         run: |
           set -o pipefail
-          flutter test test/categories_test.dart --reporter expanded 2>&1 | tee cat-test.log
+          flutter test test/categories_test.dart test/categories_risk_test.dart --reporter expanded 2>&1 | tee cat-test.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
