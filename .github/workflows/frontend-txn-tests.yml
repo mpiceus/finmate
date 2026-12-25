@@ -18,10 +18,10 @@ jobs:
           channel: stable
       - run: flutter --version
       - run: flutter pub get
-      - name: TXN baseline
+      - name: TXN baseline and risk cases
         run: |
           set -o pipefail
-          flutter test test/transactions_test.dart --reporter expanded 2>&1 | tee txn-test.log
+          flutter test test/transactions_test.dart test/transactions_risk_test.dart --reporter expanded 2>&1 | tee txn-test.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
