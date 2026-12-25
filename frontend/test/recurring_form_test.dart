@@ -57,7 +57,29 @@ Future<void> submit(WidgetTester t) async {
   await t.tap(button);
   await t.pumpAndSettle();
 }
+Future<void> pickDate(WidgetTester t, int index, String date) async {
+  final button = find.byIcon(Icons.calendar_month).at(index);
+  await t.ensureVisible(button);
+  await t.tap(button);
+  await t.pumpAndSettle();
+  await t.tap(find.byIcon(Icons.edit_outlined));
+  await t.pumpAndSettle();
+  await t.enterText(find.byType(TextField).last, date);
+  await t.tap(find.text('OK'));
+  await t.pumpAndSettle();
+}
 void main() {
+  testWidgets('TC-UT-REC-039 end before start blocks create', (t) async {
+    final spy = FormSpy();
+    await mount(t, spy);
+    await fill(t);
+    await pickDate(t, 0, '01/10/2027');
+    await pickDate(t, 1, '01/09/2027');
+    await submit(t);
+    expect(spy.requests, isEmpty);
+    expect(find.text('Review the required fields and date range.'), findsOneWidget);
+  });
+
   for (final id in [34,35,40,41]) {
     testWidgets('TC-UT-REC-0$id required form field', (t) async {
       final spy = FormSpy();
