@@ -154,6 +154,67 @@ void main() {
     }
   });
 
+  testWidgets('TC-IT-TXN-259 switching type clears category', (tester) async {
+    final repo = _RecordingRepository();
+    await _mountForm(tester,repo);
+    final c = ProviderScope.containerOf(tester.element(find.byType(TransactionFormScreen)));
+    c.read(transactionMutationProvider.notifier).updateDraft(TransactionDraft(
+      accountId:1,categoryId:3,amount:'100000',date:DateTime(2026,12,20)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Income'));
+    await tester.pumpAndSettle();
+    expect(c.read(transactionMutationProvider).draft.categoryId,isNull);
+    await tester.tap(find.byKey(const Key('transaction-category-selector')));
+    await tester.pumpAndSettle();
+    expect(find.text('Salary'),findsOneWidget);
+    expect(find.text('Food'),findsNothing);
+  });
+  test('TC-IT-TXN-262 edit amount PATCH contract', () async {
+    RequestOptions? request;
+    final repo = ApiTransactionsRepository(_client((options) {
+      request = options;
+      return {'success':true,'data':{'transaction':_json()
+        ..['transaction_id']=10..['amount']='200'}};
+    }));
+    final result = await repo.updateTransaction(original.id,
+      TransactionDraft.fromTransaction(original).copyWith(amount:'200').changedPayload(original));
+    expect(request!.method,'PATCH');
+    expect(request!.path,endsWith('/transactions/10'));
+    expect(request!.data,{'amount':'200'});
+    expect(result.transaction.id,10);
+    expect(result.transaction.amount,'200');
+  });
+  test('TC-IT-TXN-263 duplicate pending submission controller repository', () async {
+    final repo = _CountingPendingRepository();
+    final c = ProviderContainer(overrides:[transactionsRepositoryProvider.overrideWithValue(repo)]);
+    addTearDown(c.dispose);
+    final m = c.read(transactionMutationProvider.notifier);
+    m.updateDraft(TransactionDraft(amount:'100000',accountId:1,categoryId:12,date:DateTime(2026,12,20)));
+    final first = m.create();
+    m.updateDraft(c.read(transactionMutationProvider).draft.copyWith(amount:'200000'));
+    final second = m.create();
+    final count = repo.calls;
+    repo.pending.completeError(const NetworkApiException());
+    await Future.wait([first,second]);
+    expect(count,1);
+  });
+  testWidgets('TC-IT-TXN-264 network ambiguity retains form', (tester) async {
+    final repo = _RecordingRepository(mutationError:const NetworkApiException());
+    await _mountForm(tester,repo);
+    final c = ProviderScope.containerOf(tester.element(find.byType(TransactionFormScreen)));
+    c.read(transactionMutationProvider.notifier).updateDraft(TransactionDraft(
+      accountId:1,categoryId:3,amount:'100000',date:DateTime(2026,12,20)));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('transaction-amount')),'100000');
+    await tester.pumpAndSettle();
+    await _saveForm(tester,'Save Expense');
+    expect(repo.posts.length,1);
+    expect(c.read(transactionMutationProvider).draft.amount,'100000');
+    expect(c.read(transactionMutationProvider).isOutcomeUnknown,isTrue);
+    expect(find.byType(TransactionFormScreen),findsOneWidget);
+    expect(find.textContaining('The result is not confirmed'),findsOneWidget);
+  });
+
 }
 class _PendingRepository extends _FakeRepository {
   final pending = Completer<TransactionMutationResult>();
@@ -365,4 +426,13 @@ Future<void> _saveForm(WidgetTester tester,String label) async {
   await tester.tap(find.text(label));
   await tester.pump();
   await tester.pump(const Duration(milliseconds:300));
+}
+
+class _CountingPendingRepository extends _PendingRepository {
+  int calls = 0;
+  @override
+  Future<TransactionMutationResult> createTransaction(Map<String,dynamic> payload) {
+    calls++;
+    return super.createTransaction(payload);
+  }
 }
