@@ -24,11 +24,13 @@ Nguồn quản lý tập trung các nghi vấn phát sinh khi phân tích và th
 
 | Q-CAT-FE-01 | TC-UT-CAT-039, TC-IT-CAT-189 | FR-CAT-02; NV-CAT-03 | updateDraft mất isSubmitting; hai POST giả lập khi request đầu pending | Có bắt buộc khóa submit khi sửa draft trong lúc pending không? | OPEN — chờ chốt oracle |
 
+| Q-TXN-FE-01 | TC-UT-TXN-005, TC-IT-TXN-263 | NFR-REL-08 | Sửa draft trong khi POST pending làm isSubmitting=false; spy nhận 2 POST | Có bắt buộc khóa submit trong lúc pending và cơ chế chống tạo trùng phía BE không? | OPEN — chờ chốt oracle và xác minh DB |
+
 ## Quyết định và bằng chứng
 
 Q-BUD-03: cho phép mở lại kỳ, tính theo kế hoạch hiện tại và chốt snapshot mới theo BR-BUD-20. TC-111 PASS theo log tổng hợp [run 51510772373](https://github.com/mpiceus/finmate/actions/runs/51510772373). Q-BUD-01/02 vẫn mở; bằng chứng khảo sát [run 51508409374](https://github.com/mpiceus/finmate/actions/runs/51508409374). REC: xem bằng chứng trong Test Cases và RTM.
 
-Tổng: 10 nghi vấn, 9 OPEN, 1 CLOSED. Chỉ thống kê mã chính thức đã ghi nhận.
+Tổng: 15 nghi vấn, 14 OPEN, 1 CLOSED. Chỉ thống kê mã chính thức đã ghi nhận.
 
 Q-ACC-FE-01: [CI](https://github.com/mpiceus/finmate/actions/runs/51589574058), assertion expected 1 actual 2; chưa chứng minh hậu quả backend, chưa cấp DEF-ACC-004.
 
@@ -48,3 +50,6 @@ Q-REC-FE-04: [run 51714925775](https://github.com/mpiceus/finmate/actions/runs/5
 
 - Q-REC-FE-01: `backend/app/Http/Requests/RecurringSchedule/StoreRecurringScheduleRequest.php` có max:100 cho name và gt:0 cho amount. FE gửi request không tự chứng minh dữ liệu sai được lưu. Cần kiểm tra thông báo lỗi thực tế nếu muốn đóng nghi vấn.
 - Q-REC-FE-03: `backend/app/Http/Controllers/Api/V1/RecurringScheduleController.php::store` gọi `RecurringScheduleService::create`; service khóa user, validate references rồi tạo bản ghi mới, không thấy đối soát request lặp trong phương thức này. Migration `2026_10_23_000500_create_recurring_occurrences.php` chỉ chống trùng kỳ theo schedule_id và occurrence_date; không ngăn hai lịch khác ID sinh kỳ riêng. Ví dụ lịch tiền thuê nhà được lưu nhưng mất phản hồi, bấm tạo lại có thể tạo lịch thứ hai. Cần test hai POST hợp lệ trên DB test, kiểm tra hai schedule_id và kỳ tương ứng; không dùng production. Phân biệt hai lịch giống nhau do chủ ý với retry cùng một thao tác. Chưa có kết quả DB, chưa xác nhận bug mới. Giữ OPEN.
+
+
+Q-TXN-FE-01: [CI #16](https://github.com/mpiceus/finmate/actions/runs/51715609864); UT005 expected true actual false; IT263 expected 1 actual 2. updateDraft tái tạo state và bỏ isSubmitting. Liên quan Q-CAT-FE-01 và Q-ACC-FE-01 nhưng luồng giao dịch riêng; nguy cơ tạo giao dịch trùng, ảnh hưởng số dư. Chưa chứng minh DB trùng; không cấp defect. Cần xác minh hai POST hợp lệ trên môi trường test và thống nhất tiêu chí chống lặp.
