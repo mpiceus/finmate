@@ -21,7 +21,7 @@ jobs:
       - name: AUT baseline
         run: |
           set -o pipefail
-          flutter test test/foundation_test.dart test/home_profile_test.dart --reporter expanded 2>&1 | tee aut-test.log
+          flutter test test/foundation_test.dart test/home_profile_test.dart test/aut_logic_test.dart --reporter expanded 2>&1 | tee aut-test.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
