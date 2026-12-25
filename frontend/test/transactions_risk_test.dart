@@ -1,3 +1,6 @@
+import 'package:finmate_app/features/budgets/data/budgets_repository.dart';
+import 'package:finmate_app/features/budgets/data/models/budget.dart';
+import 'package:finmate_app/features/budgets/data/models/budget_page.dart';
 import 'package:finmate_app/features/accounts/data/models/account_page.dart';
 import 'package:finmate_app/features/accounts/data/models/account_summary.dart';
 import 'package:finmate_app/features/home/presentation/providers/home_controller.dart';
@@ -218,7 +221,9 @@ void main() {
     expect(c.read(transactionMutationProvider).draft.amount,'100000');
     expect(c.read(transactionMutationProvider).isOutcomeUnknown,isTrue);
     expect(find.byType(TransactionFormScreen),findsOneWidget);
-    await tester.scrollUntilVisible(find.textContaining('The result is not confirmed'), 150, scrollable: find.descendant(of: find.byKey(const Key('transaction-form-scroll')), matching: find.byType(Scrollable)).first);
+    await tester.drag(find.byKey(const Key('transaction-form-scroll')), const Offset(0, 1200));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('transaction-form-error')),findsOneWidget);
     expect(find.textContaining('The result is not confirmed'),findsOneWidget);
   });
 
@@ -418,9 +423,11 @@ void main() {
     test('TC-IT-TXN-${linked?273:272} cancellation refreshes related state', () async {
       final repo=_RefreshCancelRepository(linked);
       final accounts=_BalanceRepository();
+      final budgets=_RefreshBudgetRepository();
       final c=ProviderContainer(overrides:[
         transactionsRepositoryProvider.overrideWithValue(repo),
         accountsRepositoryProvider.overrideWithValue(accounts),
+        budgetsRepositoryProvider.overrideWithValue(budgets),
       ]);
       addTearDown(c.dispose);
       c.listen(transactionDetailProvider(10),(_,__){});
@@ -440,6 +447,7 @@ void main() {
       expect(repo.detailReads,greaterThanOrEqualTo(2));
       expect(repo.listReads,greaterThanOrEqualTo(2));
       expect(accounts.reads.where((id)=>id==1).length,greaterThanOrEqualTo(2));
+      expect(budgets.reads,greaterThanOrEqualTo(1));
       expect(c.read(homeRefreshSignalProvider),home+1);
       expect(c.read(reportRefreshSignalProvider),isNot(same(report)));
     });
@@ -774,4 +782,15 @@ class _RefreshCancelRepository extends _FakeRepository {
   Future<TransactionPage> getTransactions(TransactionFilter filter,int page) async {listReads++;return _page([value]);}
   @override
   Future<void> cancelTransaction(int id) async {cancelledIds.add(id);cancelled=true;}
+}
+
+class _RefreshBudgetRepository implements BudgetsRepository {
+ int reads=0;
+ @override
+ Future<BudgetPage> getBudgets({BudgetStatus? status,int page=1,int perPage=15}) async {
+ reads++;
+ return BudgetPage(items:[],pagination:BudgetPagination(currentPage:page,perPage:perPage,total:0,lastPage:1));
+ }
+ @override
+ dynamic noSuchMethod(Invocation invocation)=>super.noSuchMethod(invocation);
 }
