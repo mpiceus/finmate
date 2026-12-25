@@ -1,3 +1,8 @@
+import 'package:finmate_app/features/transactions/presentation/providers/transactions_controller.dart';
+import 'package:finmate_app/features/accounts/presentation/providers/accounts_controller.dart';
+import 'package:finmate_app/features/budgets/presentation/providers/budgets_controller.dart';
+import 'package:finmate_app/features/home/presentation/providers/home_controller.dart';
+import 'package:finmate_app/features/reports/presentation/providers/analytics_controller.dart';
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,7 +28,70 @@ RecurringSchedule schedule(int id) => RecurringSchedule(
 RecurringPage<RecurringSchedule> page(List<int> ids, int n) =>
   RecurringPage(ids.map(schedule).toList(), RecurringPagination(n, 15, 16, 2));
 
+class TxRefreshSpy extends TransactionsController {
+  int calls = 0;
+  @override
+  Future<void> load() async { calls++; }
+}
+class AccRefreshSpy extends AccountsController {
+  int calls = 0;
+  @override
+  Future<void> refreshAfterMutation() async { calls++; }
+}
+class BudRefreshSpy extends BudgetsController {
+  int calls = 0;
+  @override
+  Future<void> load() async { calls++; }
+}
+class ReportRefreshSpy extends ReportRefreshNotifier {
+  int calls = 0;
+  @override
+  void transaction({required bool expense}) {
+    calls++;
+    super.transaction(expense: expense);
+  }
+}
+class RefreshRepo extends StubRepo {
+  int schedulesRead = 0, occurrencesRead = 0;
+  @override
+  Future<RecurringPage<RecurringSchedule>> schedules({int page = 1, String? status}) async {
+    schedulesRead++;
+    return RecurringPage([scheduleFixture()], RecurringPagination(1,15,1,1));
+  }
+  RecurringSchedule scheduleFixture() => RecurringSchedule(id: 3, accountId: 1, categoryId: 2, name: 'Rent', type: RecurringType.expense, amount: '1000000.00', frequency: RecurringFrequency.monthly, startDate: DateTime(2027,1,1), status: RecurringScheduleStatus.active, revision: 1);
+  @override
+  Future<RecurringPage<RecurringOccurrence>> occurrences({int page = 1, String? state, int? scheduleId}) async {
+    occurrencesRead++;
+    return RecurringPage([], RecurringPagination(1,15,0,1));
+  }
+}
 void main() {
+  test('TC-IT-REC-786 successful financial mutation refresh dispatch (partial FE)', () async {
+    final repo = RefreshRepo();
+    final tx = TxRefreshSpy(), acc = AccRefreshSpy(), bud = BudRefreshSpy(), rpt = ReportRefreshSpy();
+    final c = ProviderContainer(overrides: [
+      recurringRepositoryProvider.overrideWithValue(repo),
+      transactionsControllerProvider.overrideWith(() => tx),
+      accountsControllerProvider.overrideWith(() => acc),
+      budgetsControllerProvider.overrideWith(() => bud),
+      reportRefreshSignalProvider.overrideWith(() => rpt),
+    ]);
+    addTearDown(c.dispose);
+    final homeBefore = c.read(homeRefreshSignalProvider);
+    final result = await c.read(recurringMutationProvider.notifier).run<int>(() async => 77,
+      financial: true, scheduleId: 3, occurrenceId: 9);
+    await c.pump();
+    expect(result, 77);
+    expect(c.read(recurringMutationProvider).error, isNull);
+    expect(c.read(homeRefreshSignalProvider), homeBefore + 1);
+    expect(repo.schedulesRead, 1);
+    expect(repo.occurrencesRead, 1);
+    expect(tx.calls, 1);
+    expect(acc.calls, 1);
+    expect(bud.calls, 1);
+    expect(rpt.calls, 1);
+  });
+
   late StubRepo repo;
   late ProviderContainer container;
   setUp(() {
