@@ -1829,3 +1829,8 @@ Xem [48 TC AUT frontend](11b-frontend-test-cases.md), UT 013–037, IT 084–106
 ## REC frontend
 
 [43 TC REC frontend](11c-rec-frontend-test-cases.md): UT031–048, IT766–790; 8 TC từ 7 script baseline, 35 mới. NOT RUN; không cộng thống kê backend.
+
+
+## BUD frontend
+
+[93 TC BUD frontend](11g-frontend-bud-test-cases.md): UT016–034, IT113–186; 68 chọn thực thi, 25 không chọn NC-05. Tất cả NOT RUN; không cộng thống kê backend.
