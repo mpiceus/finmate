@@ -30,6 +30,41 @@ import 'package:finmate_app/features/saving_goals/data/models/saving_goal.dart';
 import 'package:finmate_app/features/saving_goals/presentation/providers/saving_goals_controller.dart';
 
 void main() {
+  group('BUD timezone characterization',(){
+    test('TC-UT-BUD-034 device versus Vietnam calendar day',(){
+      final now=DateTime.now();
+      final vn=now.toUtc().add(const Duration(hours:7));
+      final localDate=serializeBudgetDate(now);
+      final vnDate=serializeBudgetDate(vn);
+      final end=localDate.compareTo(vnDate)<0?localDate:vnDate;
+      final budget=Budget.fromJson(_budgetJson(id:7)..['start_date']=end..['end_date']=end);
+      final expected=vnDate.compareTo(end)>0;
+      print('OBSERVED UT034: local=$localDate VN=$vnDate ended=${budget.hasEnded} VN expected=$expected');
+      if(localDate==vnDate){
+        markTestSkipped('No calendar-day difference at execution; rerun at UTC 17:00–23:59 with TZ=UTC');
+        return;
+      }
+      expect(budget.hasEnded,expected);
+    });
+    test('TC-IT-BUD-185 Home chooses Vietnam current period',() async {
+      final now=DateTime.now();
+      final local=serializeBudgetDate(now);
+      final vn=serializeBudgetDate(now.toUtc().add(const Duration(hours:7)));
+      if(local==vn){
+        markTestSkipped('No calendar-day difference at execution; rerun at UTC 17:00–23:59 with TZ=UTC');
+        return;
+      }
+      final repo=_FakeRepository(pages:{1:_page([
+        Budget.fromJson(_budgetJson(id:7)..['start_date']=local..['end_date']=local),
+        Budget.fromJson(_budgetJson(id:8)..['start_date']=vn..['end_date']=vn)
+      ],1,1)});
+      final c=ProviderContainer(overrides:[budgetsRepositoryProvider.overrideWithValue(repo),apiClientProvider.overrideWithValue(_client((o)=>{'data':{}}))]);
+      addTearDown(c.dispose);
+      await c.read(homeControllerProvider.notifier).load();
+      expect(c.read(homeControllerProvider).budget.asData?.value?.id,8);
+    });
+  });
+
   test('TC-IT-BUD-184 Home finds current budget beyond first page', () async {
     final repo=_HomeBudgetRepository();
     final client=_client((o)=>{'data':{}});
