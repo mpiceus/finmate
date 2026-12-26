@@ -42,6 +42,12 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-REC-001 | REC | Dự báo sai số dư khi xác nhận/hủy kỳ đồng thời | TC-IT-REC-761–764 | S2 Major (đề xuất) | P1 | Open | Dự báo số dư sai có thể dẫn đến quyết định chi tiêu không phù hợp. |
 | DEF-REC-002 | REC | Hiển thị sai trạng thái kỳ sau khi khôi phục kết quả xác nhận | TC-IT-REC-784 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Người dùng tưởng kỳ đã bị vô hiệu hóa vẫn đang chờ xác nhận và có thể bấm xác nhận lại; chưa chứng minh phát sinh giao dịch sai. |
 | DEF-BUD-001 | BUD | API chấp nhận spent_amount=null | TC-IT-BUD-053, TC-IT-BUD-054 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Giá trị chi tiêu null có thể làm dữ liệu ngân sách thiếu nhất quán. |
+| DEF-BUD-002 | BUD | FE chấp nhận ngày không tồn tại | TC-UT-BUD-020 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Ngày sai có thể bị chuẩn hóa thành ngày khác; BE validate ngày, chỉ mock response. |
+| DEF-BUD-003 | BUD | FE mất khóa gửi khi sửa draft | TC-IT-BUD-148 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Hai request; BE khóa và chặn trùng kỳ, chưa chứng minh ghi trùng. |
+| DEF-BUD-004 | BUD | FE không đối chiếu ID summary | TC-IT-BUD-174 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Có thể hiển thị nhầm số liệu nếu response sai; BE truy vấn đúng ID. |
+| DEF-BUD-005 | BUD | Chi tiết ngân sách tràn màn hình nhỏ | TC-IT-BUD-175 | S2 Major (đề xuất) | P2 (đề xuất) | Open | Chỉ số bị che, overflow 43–81 px ở 360x800. |
+| DEF-BUD-006 | BUD | Cache ngân sách ngoài danh sách không cập nhật | TC-IT-BUD-179 | S2 Major (đề xuất) | P2 (đề xuất) | Open | Chi hiển thị 1250 thay vì 1350; không chứng minh DB sai. |
+| DEF-BUD-007 | BUD | HOME bỏ sót ngân sách trang sau | TC-IT-BUD-184 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Chỉ tải 100 ACTIVE, ngân sách hiện tại có thể không hiện; hiếm. |
 
 | DEF-RPT-001 | RPT | Bỏ qua kiểm tra kỳ khi thiếu ngày kết thúc | TC-IT-RPT-001, TC-IT-RPT-002 | S3 Minor | P3 Medium | Open | Kỳ không hợp lệ có thể làm sai phạm vi phân tích hoặc tăng tải truy vấn. |
 | DEF-RPT-002 | RPT | Tràn số tổng thu | TC-IT-RPT-003 | S3 Minor | P3 Medium | Open | Báo cáo tổng thu lớn có thể lỗi và không cung cấp số liệu. |
@@ -370,3 +376,6 @@ Mỗi defect giữ mã gốc, ghi baseline phát hiện và SHA theo evidence, b
 | Baseline | V1 feature fbc98e78f0f35935d60596e8051456f697c251f5; V2 NOT RUN. |
 | Đề xuất | Giữ khóa khi sửa draft hoặc khóa các trường trong lúc gửi; retest widget và controller. Chưa sửa sản phẩm. |
 | Chống trùng | DEF-SAV-001 khác nguyên nhân; Q-TXN-FE-01 và Q-CAT-FE-01 là nghi vấn liên quan, chưa xác nhận cùng defect. |
+
+## BUD frontend V1 — 26/12/2026
+Evidence chung [run 51880069388](https://github.com/mpiceus/finmate/actions/runs/51880069388), commit test 81032092; fake repository/HTTP, không APK/DB thật. DEF-BUD-002: parse 2026-02-30 không throw (DateTime.parse); 003: setDraft reset isSubmitting, 2 calls thay vì 1; 004: summary ID khác request không throw, repository chỉ kiểm kiểu int; 005: BudgetMetric Column dòng 272 overflow; 006: TXN invalidate chỉ knownBudgets, summary cache 1250 thay vì 1350; 007: HomeController._currentBudget chỉ trang 1, expected id101 actual null. 002/004 lỗi phòng vệ theo quy tắc FE/BE đã thống nhất, không khẳng định BE trả sai. 003 khác DEF-SAV-002 về controller; 006 khác DEF-TXN-002 về cache đích. 007 cần lưu ý BE sort start_date desc mặc định, fixture trang 2 chưa chứng minh tình huống thực tế. Severity đề xuất; V2 NOT RUN. Tổng hợp toàn hệ thống ở đầu file chưa audit lại.
