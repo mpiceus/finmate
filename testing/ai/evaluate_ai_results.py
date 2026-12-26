@@ -79,13 +79,18 @@ def main():
         names = exp["accepted_categories"]
         name, ident = cls["category_name"],cls["category_id"]
         valid_pair = (name is None and ident is None) or (isinstance(name,str) and type(ident) is int and ident > 0)
-        ids = exp.get("accepted_category_ids")
+        pairs = exp.get("accepted_category_pairs")
         if not valid_pair or name not in names:
             add(cid,"category","FAIL",names,cls)
-        elif name is None or ids is not None:
-            check(cid,"category",names,cls,name is None or ident in ids)
-        else:
+        elif name is None:
+            check(cid,"category",names,cls,True)
+        elif pairs is None:
             add(cid,"category","REVIEW_REQUIRED",names,cls)
+        else:
+            check(cid,"category",pairs,cls,any(
+                pair["category_name"] == name and pair["category_id"] == ident
+                for pair in pairs
+            ))
         check(cid,"requires_confirmation",True,data["requires_confirmation"],data["requires_confirmation"] is True)
         add(cid,"note","REVIEW_REQUIRED",exp.get("note_semantics"),ext["note"])
         add(cid,"missing_fields","REVIEW_REQUIRED",None,data["missing_fields"])
