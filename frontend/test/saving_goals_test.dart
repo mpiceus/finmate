@@ -22,6 +22,41 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('TC-IT-SAV-147 UI pending edit reproduction', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412,1000));
+    addTearDown(()=>tester.binding.setSurfaceSize(null));
+    final repo=_ContributionProbe();
+    await tester.pumpWidget(ProviderScope(overrides:[
+      savingGoalsRepositoryProvider.overrideWithValue(repo),
+      goalReservationsProvider.overrideWith((_) async=>[ReservationAccount.fromJson(_reservation())]),
+      accountLookupProvider.overrideWith((_) async=><int,Account>{}),
+    ],child:MaterialApp(theme:FinMateTheme.light(),home:const GoalContributionScreen(goalId:1))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('goal-contribution-account-selector')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cash').last);
+    await tester.pumpAndSettle();
+    final amount=find.byType(TextFormField).first;
+    await tester.enterText(amount,'100.00');
+    await tester.ensureVisible(find.text('Reserve for Goal'));
+    await tester.tap(find.text('Reserve for Goal'));
+    await tester.pumpAndSettle();
+    expect(repo.payloads,hasLength(1));
+    expect(find.text('Reserving…'),findsOneWidget);
+    await tester.ensureVisible(amount);
+    await tester.enterText(amount,'200.00');
+    await tester.pumpAndSettle();
+    final unlocked=find.text('Reserve for Goal').evaluate().isNotEmpty;
+    if(unlocked){
+      await tester.ensureVisible(find.text('Reserve for Goal'));
+      await tester.tap(find.text('Reserve for Goal'));
+      await tester.pumpAndSettle();
+    }
+    print('Q-SAV-FE-04 UI unlocked=$unlocked requests=${repo.payloads.length}');
+    repo.pending.completeError(const NetworkApiException());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(),isNull);
+  });
   group('SAV V1 cross-feature refresh', () {
     for (final cancel in [true,false]) {
       test(cancel ? 'TC-IT-SAV-144 PARTIAL OBSERVED cancel refresh' : 'TC-IT-SAV-145 PARTIAL OBSERVED contribution refresh', () async {
