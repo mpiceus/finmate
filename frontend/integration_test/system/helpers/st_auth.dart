@@ -43,7 +43,7 @@ Future<void> logout(WidgetTester t, ProviderContainer c) async {
 }
 
 Future<void> logoutFromProfile(WidgetTester t, ProviderContainer c) async {
-  await tapVisible(t, find.text('Log Out').hitTestable());
+  await tapVisible(t, find.text('Log Out'));
   await tapVisible(t, find.widgetWithText(FilledButton, 'Log Out'));
   await waitFor(t, find.byType(WelcomeScreen));
   expect(c.read(appSessionProvider).isAuthenticated, isFalse);
