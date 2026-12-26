@@ -346,3 +346,8 @@ CI #17: [CI #17](https://github.com/mpiceus/finmate/actions/runs/51701482979); D
 | DEF-TXN-002 | FR-TXN-04/10; NFR-REL-02; COND-TXN-070; đổi nguồn A sang B, prime accountDetail cả hai | A=1000, B=400 sau PATCH | A vẫn 900; assertion dừng trước B | _invalidate chỉ invalidate accountId/destinationAccountId của kết quả mới, bỏ nguồn cũ | Số dư hiển thị cũ; fake repository, không kết luận số dư DB sai |
 
 Bằng chứng cả hai: [CI #16](https://github.com/mpiceus/finmate/actions/runs/51715609864), commit 6baa7d1, testing/frontend-txn. Open, severity/priority đề xuất; không sửa sản phẩm. UT005/IT263 xem Q-TXN-FE-01, không cấp defect trùng. Ảnh minh chứng chưa tạo.
+
+
+## Phiên bản phát hiện và retest
+
+Mỗi defect giữ mã gốc, ghi baseline phát hiện và SHA theo evidence, baseline retest, kết quả retest và Run ID. Các lỗi lịch sử chưa audit SHA không mặc định xác nhận BL-01. V2 chưa retest. Không tạo defect mới chỉ vì lỗi tái hiện trên V2.
