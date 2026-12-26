@@ -35,3 +35,18 @@ Mỗi lần chạy lưu: Run ID, TC ID gốc, baseline, source SHA, test SHA, re
 ## 4. Cổng chuyển BL-02
 
 Chốt kết quả V1; kiểm tra workflow và cô lập môi trường; tích hợp trên nhánh test; xác nhận SHA, build, API test, DB test và smoke; phân tích diff theo FR/BR/DC/condition/TC; chọn hồi quy Core + Risk-based + Extended, ghi lý do không chọn. Kiểm thử chức năng mới phân biệt với hồi quy chức năng cũ; retest defect phân biệt với hồi quy. ST chỉ thực thi sau khi baseline và môi trường được xác nhận. Không sửa expected/đặc tả để phù hợp code. Chưa có kết quả BL-02.
+
+
+## 5. Trình bày bảng và quản lý revision
+
+Bảng TC giữ một mã chính, thêm KQ V1, Phương án V2, KQ V2. Trạng thái cũ được bảo toàn; chưa tổng hợp hoặc chờ đối soát không phải kết quả. KQ V1 hiện có cần xác minh SHA thực tế. NOT RUN — Deferred to BL-02 là lý do hoãn; BLOCKED chỉ khi trở ngại ngăn thực thi ca đã chọn. N/A và Not Selected không tính vào số ca đã chạy. V2 chưa chạy, chưa chọn hồi quy chính thức.
+
+| Phương án V2 | Xử lý |
+|---|---|
+| Tái sử dụng | Giữ TC và thiết kế |
+| Điều chỉnh | Giữ TC nếu mục tiêu không đổi; lưu revision V1 và V2, lý do |
+| Kiểm thử lần đầu | Google FE, AI BE/FE hoặc TC chưa chạy |
+| Không chọn | Ghi lý do và rủi ro |
+| Thiết kế mới | Cấp mã mới khi có mục tiêu/tình huống mới |
+
+Execution Log giữ mỗi lần chạy riêng: Run ID, TC, baseline, revision, source/test SHA, mục đích, môi trường, actual, status, evidence, defect. Bảng TC hiển thị kết quả đã đối soát theo phiên bản, không thay thế log. Regression ghi TC gốc, thay đổi, FR/BR/DC ảnh hưởng, lý do chọn, revision, kết quả V2. Không nhân bản RTM/defect. Tổng hợp riêng số chọn, PASS, FAIL, BLOCKED, NOT RUN; tỷ lệ PASS = PASS/(PASS+FAIL), báo riêng mức hoàn thành.
