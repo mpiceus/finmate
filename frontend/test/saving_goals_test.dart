@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'package:finmate_app/features/budgets/presentation/providers/budgets_controller.dart';
+import 'package:finmate_app/features/home/presentation/providers/home_controller.dart';
+import 'package:finmate_app/features/reports/presentation/providers/analytics_controller.dart';
 import 'package:finmate_app/features/saving_goals/presentation/screens/saving_goal_detail_screen.dart';
 
 import 'package:dio/dio.dart';
@@ -19,6 +22,47 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('SAV V1 cross-feature refresh', () {
+    for (final cancel in [true,false]) {
+      test(cancel ? 'TC-IT-SAV-144 PARTIAL OBSERVED cancel refresh' : 'TC-IT-SAV-145 PARTIAL OBSERVED contribution refresh', () async {
+        final repo = _RefreshProbe();
+        final budgets = _BudgetRefreshProbe();
+        final accounts = _AccountRefreshProbe();
+        final c = ProviderContainer(overrides:[
+          savingGoalsRepositoryProvider.overrideWithValue(repo),
+          budgetsControllerProvider.overrideWith(()=>budgets),
+          accountsControllerProvider.overrideWith(()=>accounts),
+        ]);
+        addTearDown(c.dispose);
+        final sub = c.listen(savingGoalDetailProvider(1),(_,__) {});
+        addTearDown(sub.close);
+        final before = await c.read(savingGoalDetailProvider(1).future);
+        final reservedBefore = (await c.read(goalReservationsProvider.future)).single;
+        final homeBefore = c.read(homeRefreshSignalProvider);
+        final reportBefore = c.read(reportRefreshSignalProvider).goals;
+        c.read(accountsControllerProvider);
+        c.read(budgetsControllerProvider);
+        final m = c.read(goalMutationProvider.notifier);
+        if (cancel) {
+          expect(await m.cancel(1),isTrue);
+          expect(repo.cancelledId,1);
+        } else {
+          m.setContributionDraft(const ContributionDraft(accountId:4,amount:'100.00'));
+          expect(await m.contribute(1),isNotNull);
+          expect(repo.contributedId,1);
+        }
+        final after = await c.read(savingGoalDetailProvider(1).future);
+        final reservedAfter = (await c.read(goalReservationsProvider.future)).single;
+        expect(before.status,SavingGoalStatus.inProgress);
+        expect(after.status,cancel?SavingGoalStatus.cancelled:SavingGoalStatus.inProgress);
+        expect(reservedBefore.currentBalance,reservedAfter.currentBalance);
+        expect(reservedAfter.availableBalance,cancel?'1000.00':'700.00');
+        expect(c.read(homeRefreshSignalProvider),homeBefore+1);
+        expect(budgets.loads,1);
+        print('Q-SAV-FE-02 cancel=$cancel reportGoalsDelta=${c.read(reportRefreshSignalProvider).goals-reportBefore} accountLoads=${accounts.loads} budgetLoads=${budgets.loads}');
+      });
+    }
+  });
   group('SAV V1 rejection and detail', () {
     test('TC-IT-SAV-134 PARTIAL name length rejection retains draft', () async {
       final name = List.filled(101, 'a').join();
@@ -703,4 +747,35 @@ class _RejectionProbe extends _FakeRepo {
     completionRequest=[id,payload];
     throw const ValidationApiException('Exceeds reservation',{'expenses':['Exceeds reservation']});
   }
+}
+
+class _BudgetRefreshProbe extends BudgetsController {
+  int loads=0;
+  @override
+  Future<void> load() async { loads++; }
+}
+class _AccountRefreshProbe extends AccountsController {
+  int loads=0;
+  @override
+  Future<void> load({bool refreshSummary=true}) async { loads++; }
+}
+class _RefreshProbe extends _FakeRepo {
+  int? cancelledId, contributedId;
+  @override
+  Future<void> cancelGoal(int id) async { cancelledId=id; }
+  @override
+  Future<GoalMutationResult> contribute(int id,Map<String,dynamic> payload) async {
+    contributedId=id;
+    expect(payload,{'account_id':4,'amount':'100.00'});
+    return GoalMutationResult(contribution:GoalContribution.fromJson({..._contribution(),'amount':'100.00'}),summary:GoalProjection.fromJson({..._projection(),'saved_amount':'350.00'}));
+  }
+  @override
+  Future<SavingGoal> getGoal(int id) async => _goal(id,status:cancelledId!=null?'CANCELLED':'IN_PROGRESS');
+  @override
+  Future<List<ReservationAccount>> getReservations() async => [
+    ReservationAccount.fromJson({..._reservation(),
+      'reserved_balance':cancelledId!=null?'0.00':contributedId!=null?'300.00':'200.00',
+      'available_balance':cancelledId!=null?'1000.00':contributedId!=null?'700.00':'800.00',
+    }),
+  ];
 }
