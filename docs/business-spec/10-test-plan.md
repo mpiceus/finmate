@@ -543,3 +543,17 @@ Kết luận: một lỗi từ chối dữ liệu hợp lệ đã được xác 
 Bằng chứng xác nhận cuối: [run 51270637308](https://github.com/mpiceus/finmate/actions/runs/51270637308), [artifact](https://github.com/mpiceus/finmate/actions/runs/51270637308/artifacts/17636552490). 247 tests, 1725 assertions, 4 failures; không execution error. Không sửa sản phẩm.
 
 Quyết định đánh giá ảnh hưởng: hai lỗi email được phân loại S3/P3 do phạm vi dữ liệu biên hẹp, không có bằng chứng ảnh hưởng diện rộng. Giá trị của nghiên cứu tình huống là phát hiện defect masking và phân biệt lỗi cú pháp nhãn với lỗi giới hạn tổng; không đánh đồng số test FAIL với số defect. Giữ nguyên sản phẩm và lịch sử thực thi; đồng bộ TC/RTM sau khi chuẩn hóa DC và thống nhất mã TC bổ sung.
+
+
+## Kế hoạch theo phiên bản
+
+| Hạng mục | V1 | V2 |
+|---|---|---|
+| UT/IT BE | Trừ AI; gồm Google BE | AI lần đầu và hồi quy theo ảnh hưởng |
+| UT/IT FE | Trừ Google và AI | Google/AI lần đầu và hồi quy |
+| ST | Hoãn | Thực thi chính thức sau smoke |
+| Retest | Khi có sửa lỗi | Khi có sửa lỗi |
+| Nhánh | testing/backend, testing/frontend | Dự kiến testing/system |
+| Báo cáo | Kết quả V1 và evidence | Kết quả V2 riêng, không ghi đè V1 |
+
+Mẫu bảng, revision và cách thống kê: [baseline](10b-test-baselines.md).
