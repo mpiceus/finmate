@@ -11,12 +11,12 @@ Trạng thái: PREPARATION; chưa tích hợp V2, chưa chạy kiểm thử V2.
 ## 2. Cổng kiểm thử
 | Bước | Điều kiện hoàn thành |
 |---|---|
-| G0 | Chốt V1, đối soát TC/RTM/defect, lưu evidence |
+| G0 | Chốt UT/IT và ST V1, đối soát TC/RTM/defect, lưu evidence |
 | G1 | Tích hợp mã nguồn và script, audit workflow và cấu hình |
 | G2 | Build BE/FE, DB test độc lập, smoke đăng nhập và giao dịch |
 | G3 | Phân tích diff theo FR/BR/DC/IP, chọn hồi quy Core + Risk-based + Extended |
 | G4 | Thiết kế và thực thi Google FE, AI BE/FE, hồi quy, retest nếu có sửa lỗi |
-| G5 | ST trên app thật và backend test; tổng hợp kết quả, RTM, defect |
+| G5 | ST hồi quy theo ảnh hưởng và ST chức năng mới trên app thật và backend test; tổng hợp kết quả, RTM, defect |
 
 ## 3. Quy tắc thực thi
 - Đọc docs/business-spec/11-test-cases.md, 10b-test-baselines.md và tài liệu nhóm chức năng mới nhất trước khi làm.
