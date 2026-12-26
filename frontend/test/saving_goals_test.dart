@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:finmate_app/features/saving_goals/presentation/screens/saving_goal_detail_screen.dart';
 
 import 'package:dio/dio.dart';
 import 'package:finmate_app/core/network/api_client.dart';
@@ -18,6 +19,68 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('SAV V1 rejection and detail', () {
+    test('TC-IT-SAV-134 PARTIAL name length rejection retains draft', () async {
+      final name = List.filled(101, 'a').join();
+      final repo = _FakeRepo(error: const ValidationApiException('Invalid name', {'name':['Maximum 100 characters']}));
+      final c = ProviderContainer(overrides:[savingGoalsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(goalMutationProvider.notifier);
+      m.setGoalDraft(SavingGoalDraft(name:name,targetAmount:'20000000.00',startDate:DateTime(2026,12,1)));
+      expect(await m.create(),isNull);
+      expect(repo.createCalls,1);
+      expect(c.read(goalMutationProvider).goalDraft.name,name);
+      expect(c.read(goalMutationProvider).validationErrors['name'],isNotEmpty);
+    });
+    test('TC-IT-SAV-139 PARTIAL excessive release rejection', () async {
+      final repo = _RejectionProbe();
+      final c = ProviderContainer(overrides:[savingGoalsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(goalMutationProvider.notifier);
+      expect(await m.release(1,2,const ReleaseDraft(amount:'5000000.01')),isNull);
+      expect(repo.releaseRequest,[1,2,{'amount':'5000000.01'}]);
+      expect(c.read(goalMutationProvider).validationErrors['amount'],isNotEmpty);
+    });
+    test('TC-IT-SAV-143 PARTIAL aggregate completion rejection', () async {
+      final repo = _RejectionProbe();
+      final c = ProviderContainer(overrides:[savingGoalsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(goalMutationProvider.notifier);
+      final allocations = [
+        const CompletionAllocation(accountId:4,categoryId:3,amount:'12000000.00'),
+        const CompletionAllocation(accountId:4,categoryId:3,amount:'9000000.00'),
+      ];
+      expect(await m.complete(1,allocations),isNull);
+      expect(repo.completionRequest,[1,{'expenses':[
+        {'account_id':4,'category_id':3,'amount':'12000000.00'},
+        {'account_id':4,'category_id':3,'amount':'9000000.00'},
+      ]}]);
+      expect(c.read(goalMutationProvider).validationErrors['expenses'],isNotEmpty);
+    });
+    for (final completed in [false,true]) {
+      testWidgets(completed ? 'TC-IT-SAV-141 completed detail read only' : 'TC-IT-SAV-140 target reached still active', (tester) async {
+        await tester.binding.setSurfaceSize(const Size(412,917));
+        addTearDown(()=>tester.binding.setSurfaceSize(null));
+        final goal = SavingGoal.fromJson({
+          ..._goalJson(status:completed?'COMPLETED':'IN_PROGRESS'),
+          'target_amount':'20000000.00',
+          'summary':{..._projection(),'saved_amount':completed?'0.00':'20000000.00',
+            'remaining_amount':'0.00','progress_percentage':'100.00','target_reached':true,
+            'planning_status':completed?'COMPLETED':'TARGET_REACHED'},
+        });
+        await tester.pumpWidget(ProviderScope(overrides:[
+          savingGoalDetailProvider(1).overrideWith((_) async=>goal),
+          goalContributionsProvider(1).overrideWith((_) async=>[]),
+        ],child:MaterialApp(theme:FinMateTheme.light(),home:const SavingGoalDetailScreen(goalId:1))));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('100.00%'),findsOneWidget);
+        expect(find.text('Edit'),completed?findsNothing:findsOneWidget);
+        expect(find.text('Add Savings'),completed?findsNothing:findsOneWidget);
+        expect(find.text('Complete'),completed?findsNothing:findsOneWidget);
+        expect(tester.takeException(),isNull);
+      });
+    }
+  });
   group('SAV V1 request and response integration', () {
     test('TC-IT-SAV-133 PARTIAL create request and zero saved response', () async {
       final draft = SavingGoalDraft(name: 'Mua laptop', targetAmount: '20000000.00',
@@ -625,5 +688,19 @@ class _ContributionProbe extends _FakeRepo {
     payloads.add(Map.of(payload));
     if (error != null) throw error!;
     return pending.future;
+  }
+}
+
+class _RejectionProbe extends _FakeRepo {
+  List<Object>? releaseRequest, completionRequest;
+  @override
+  Future<GoalMutationResult> release(int id,int contributionId,Map<String,dynamic> payload) async {
+    releaseRequest=[id,contributionId,payload];
+    throw const ValidationApiException('Exceeds reservation',{'amount':['Exceeds reservation']});
+  }
+  @override
+  Future<GoalCompletionResult> complete(int id,Map<String,dynamic> payload) async {
+    completionRequest=[id,payload];
+    throw const ValidationApiException('Exceeds reservation',{'expenses':['Exceeds reservation']});
   }
 }
