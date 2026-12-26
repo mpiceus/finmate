@@ -38,7 +38,7 @@ Future<Category> seed(ProviderContainer c, String name, {int? parent, String? ic
 
 Future<void> openCategories(WidgetTester t) async {
   await tapVisible(t, find.bySemanticsLabel('Categories').hitTestable());
-  await waitFor(t, find.byKey(const ValueKey('category-create-action')));
+  await waitFor(t, find.byType(CustomScrollView));
 }
 
 Future<void> openDetail(WidgetTester t, String name) async {
@@ -55,11 +55,13 @@ Future<void> openEdit(WidgetTester t) async {
   await tapVisible(t, find.text('Edit category'));
   await waitFor(t, find.byType(CategoryFormScreen));
   await waitFor(t, find.byType(TextFormField));
-  await waitFor(t, find.byType(CategorySelector));
+  await t.scrollUntilVisible(find.byType(CategorySelector), 150, scrollable: find.byType(Scrollable).last);
+  await t.pumpAndSettle();
 }
 
 Future<void> saveEdit(WidgetTester t) async {
   FocusManager.instance.primaryFocus?.unfocus();
+  await t.scrollUntilVisible(find.text('Save changes'), 180, scrollable: find.byType(Scrollable).last);
   await tapVisible(t, find.text('Save changes'));
   await waitFor(t, find.byType(CategoryDetailScreen));
 }
@@ -80,6 +82,7 @@ Future<Category> createUi(WidgetTester t, ProviderContainer c, String name,
   await fillField(t, 0, name);
   FocusManager.instance.primaryFocus?.unfocus();
   if (parent != null) {
+    await t.scrollUntilVisible(find.byType(CategorySelector), 150, scrollable: find.byType(Scrollable).last);
     await tapVisible(t, find.byType(CategorySelector));
     await t.pumpAndSettle();
     final option = find.text(parent).last;
@@ -87,8 +90,9 @@ Future<Category> createUi(WidgetTester t, ProviderContainer c, String name,
         scrollable: find.byType(Scrollable).last);
     await tapVisible(t, option);
   }
+  await t.scrollUntilVisible(find.text('Create category'), 180, scrollable: find.byType(Scrollable).last);
   await tapVisible(t, find.text('Create category'));
-  await waitFor(t, find.byKey(const ValueKey('category-create-action')));
+  await waitFor(t, find.byType(CustomScrollView));
   return readNamed(c, name);
 }
 
@@ -168,6 +172,7 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     final need = find.byWidgetPredicate((w) =>
         w is DropdownButtonFormField<CategoryNeedType?>);
+    await t.scrollUntilVisible(need, 180, scrollable: find.byType(Scrollable).last);
     await tapVisible(t, need);
     await t.pumpAndSettle();
     await tapVisible(t, find.text('WANT').last);
@@ -178,6 +183,7 @@ void main() {
     expect(updated.name, '$p-edited');
     expect(updated.needType, CategoryNeedType.want);
     await openEdit(t);
+    await t.scrollUntilVisible(find.text('food'), 180, scrollable: find.byType(Scrollable).last);
     await tapVisible(t, find.text('food'));
     await t.pumpAndSettle();
     expect(find.text('transport'), findsOneWidget,
@@ -195,6 +201,7 @@ void main() {
     await openEdit(t);
     expect(find.text('Cannot be changed.'), findsOneWidget);
     expect(find.byWidgetPredicate((w) => w is DropdownButtonFormField<CategoryType>), findsNothing);
+    await t.scrollUntilVisible(find.text('Cancel'), 180, scrollable: find.byType(Scrollable).last);
     await tapVisible(t, find.text('Cancel'));
     final response = await stGet('/categories/${a.id}', c.read(appSessionProvider).token!);
     expect(response.statusCode, 200);
@@ -207,6 +214,8 @@ void main() {
     final category = await seed(c, p);
     final account = await c.read(accountsRepositoryProvider).createAccount({
       'account_name': p, 'account_type': 'REGULAR', 'initial_balance': '100000',
+      'bank_name': 'ST Test Bank',
+      'bank_account_number': DateTime.now().microsecondsSinceEpoch.toString(),
     });
     final txRepo = c.read(transactionsRepositoryProvider);
     final original = (await txRepo.createTransaction({
@@ -232,7 +241,7 @@ void main() {
     expect(historical.amount, original.amount);
     expect(historical.status, original.status);
     expect(historical.note, p);
-    await t.pageBack();
+    await tapVisible(t, find.byTooltip('Back'));
     await openTransactionForm(t, c);
     await searchCategory(t, p);
     expect(find.text('No matching categories'), findsOneWidget);
@@ -275,6 +284,7 @@ Future<void> openTransactionForm(WidgetTester t, ProviderContainer c) async {
   await tapVisible(t, find.bySemanticsLabel('Transactions').hitTestable());
   await tapVisible(t, find.text('Add Transaction'));
   await waitFor(t, find.byKey(const Key('transaction-type-selector')));
+  await waitFor(t, find.byType(HierarchicalCategorySelector));
 }
 
 Future<void> searchCategory(WidgetTester t, String query) async {
