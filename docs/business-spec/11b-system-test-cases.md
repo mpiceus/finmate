@@ -16,7 +16,7 @@ BP01 khởi tạo; BP02 hồ sơ phiên; BP03 thu; BP04 chi ngân sách; BP05 ch
 |---|---|---|---|---|---|---|---|---|
 | TC-ST-AUT-001 | register email mới | một user, CASH và danh mục mặc định | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-AUT-002 | register email trùng | từ chối không tạo thêm | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-AUT-003 | login đúng | phiên hợp lệ và hồ sơ đúng | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-AUT-003 | login đúng | phiên hợp lệ và hồ sơ đúng | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-AUT-004 | login sai mật khẩu | không phiên | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-AUT-005 | login email không tồn tại | không phiên | P2 | Hybrid/Auto | Không chọn V1 — tương đồng sai thông tin xác thực; giữ IT | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-AUT-006 | sửa tên và thử đổi email | tên mới, email giữ nguyên | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
@@ -693,3 +693,13 @@ Schema: users.user_id/full_name; accounts.account_id/user_id/initial_balance; ca
 | Trạng thái mật khẩu | Người kiểm thử xác nhận đã có | Người kiểm thử xác nhận đã có |
 
 Hai tài khoản hiện dùng cùng mật khẩu test do người kiểm thử cung cấp; giá trị thực chỉ lưu ở cấu hình local ngoài Git, không đưa vào báo cáo công khai. Không hardcode mật khẩu trong Dart hoặc PowerShell được commit. Truyền ST_PASSWORD_A/ST_PASSWORD_B qua biến môi trường local và dart-define tương ứng khi script yêu cầu; không in giá trị vào log. Email là định danh fixture, không dùng ID DB cố định. Không dùng tài khoản này trên production. Người kiểm thử xác nhận đã sao lưu DB; chưa kiểm tra độc lập file dump. AUT-007/009 dùng user tạm riêng, không đổi mật khẩu A/B. AUT-003 lần chạy đầu build/cài APK thành công nhưng BLOCKED ở precondition do ST_PASSWORD_A rỗng; chưa kiểm chứng đăng nhập thực tế, không phải defect sản phẩm. Cần chạy lại sau khi cung cấp cấu hình hợp lệ.
+
+
+### Nhật ký thực thi ST V1 — AUT-003 pilot, 26/12/2026
+
+| Run | TC | Kết quả | Minh chứng / ghi chú |
+|---|---|---|---|
+| AUT-003 pilot 1 | TC-ST-AUT-003 | BLOCKED | Build/cài APK thành công; StConfig.validate báo ST_PASSWORD_A rỗng; chưa thực hiện nghiệp vụ; không phải defect. |
+| AUT-003 pilot 2 | TC-ST-AUT-003 | PASS | Log PowerShell do người kiểm thử cung cấp: build 78.6s, install 2.6s, tổng 02:20, +1 All tests passed. Chạy riêng AUT-003 trên emulator, API local, ST_DEMO=true. |
+
+Baseline BL-01; script tham chiếu testing/system commit 98ae7aa; SHA checkout thực tế và log gốc/video chưa được cung cấp, cần bổ sung khi đóng nhóm. PASS dựa trên log thực thi người kiểm thử cung cấp, không suy rộng sang TC khác. Không ghi mật khẩu/token. Các ca AUT còn lại chưa thực thi.
