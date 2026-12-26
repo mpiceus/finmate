@@ -178,7 +178,14 @@ void main() {
           expect(requests.first.path, '/budgets/7');
           expect(requests.first.data, {'status': 'ACTIVE'});
         }
-        await Future<void>.delayed(Duration.zero);
+        // Mutation starts list refresh without awaiting it. Keep the container
+        // alive until that refresh settles, rather than racing Dio's interceptor.
+        final deadline = DateTime.now().add(const Duration(seconds: 5));
+        while (c.read(budgetsControllerProvider).status == BudgetsLoadStatus.loading &&
+            DateTime.now().isBefore(deadline)) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        expect(c.read(budgetsControllerProvider).status, BudgetsLoadStatus.success);
         expect(requests.any((o) => o.method == 'GET' && o.path == '/budgets'), isTrue);
         expect(c.read(homeRefreshSignalProvider), signal + 1);
       });
