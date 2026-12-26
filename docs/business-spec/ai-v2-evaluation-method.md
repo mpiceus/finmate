@@ -100,3 +100,77 @@ NFR-AIQ-01: tiền >=95%, ngày >=90%, loại >=90%, nội dung >=85%; với 11 
 
 ### Bằng chứng báo cáo
 run.json ghi thông tin lần chạy; ground-truth.json lưu đáp án; category-snapshot.json lưu cây danh mục; phản hồi thô để kiểm chứng; report.csv lập bảng; report.json tổng hợp; junit.xml là kết quả máy đọc; manual-review.json ghi lý do chấm thủ công. Chỉ đưa minh chứng đã che dữ liệu nhạy cảm vào báo cáo.
+
+
+## 8. Kiến trúc hệ thống và cấu trúc gọi kiểm thử
+
+### 8.1. Kiến trúc chức năng AI V2
+```mermaid
+flowchart TD
+ F[Flutter] -->|Ảnh và Sanctum token| L[Laravel]
+ L -->|Đọc danh mục| D[(PostgreSQL)]
+ D --> L
+ L -->|Ảnh, context, token nội bộ| P[Python FastAPI]
+ P -->|Ảnh| O[OCR.space]
+ O -->|Văn bản OCR| P
+ P -->|Văn bản đã giảm định danh và context| G[Gemini]
+ G -->|Đề xuất JSON| P
+ P -->|Bản nháp| L
+ L -->|Kiểm tra lại danh mục| D
+ L -->|JSON bản nháp| F
+```
+Flutter gọi POST /api/v1/transactions/scan bằng multipart image và token Sanctum. Laravel xác thực người dùng, kiểm tra ảnh, giới hạn tần suất, đọc danh mục khả dụng từ PostgreSQL. Laravel gọi POST /internal/v1/transactions/scan của FastAPI bằng token nội bộ riêng, không chuyển token Sanctum. Python điều phối OCR.space đọc ảnh thành chữ; Gemini phân tích chữ đã giảm định danh cùng danh mục, locale và timezone. Laravel kiểm tra cấu trúc kết quả, tra category_key tạm thời, kiểm tra lại quyền sở hữu, loại và trạng thái danh mục trước khi trả ID/tên. Scan chỉ trả bản nháp, không ghi giao dịch hay số dư. Tạo giao dịch là API riêng POST /api/v1/transactions.
+
+### 8.2. Kiến trúc kiểm thử tự động
+```mermaid
+flowchart TD
+ S[run-ai.ps1] --> R[run_ai_evaluation.py]
+ I[11 ảnh gốc] --> R
+ M[Manifest và đáp án chuẩn] --> R
+ R -->|Token A và ảnh| L[Laravel local 8000]
+ L --> D[(PostgreSQL kiểm thử)]
+ L --> P[FastAPI local 8001]
+ P --> O[OCR.space]
+ O --> P
+ P --> G[Gemini]
+ G --> P
+ P --> L
+ L -->|JSON phản hồi| R
+ R --> J[Phản hồi thô và snapshot]
+ J --> E[evaluate_ai_results.py]
+ M --> E
+ H[Đánh giá thủ công] --> E
+ E --> X[CSV JSON JUnit XML]
+```
+Runner thay Flutter ở vai trò HTTP client, gọi đúng API sản phẩm, không gọi Gemini trực tiếp. Đáp án chuẩn chỉ dùng trong công cụ kiểm thử, không gửi sang AI. Runner lấy cây danh mục của A qua API, lưu snapshot để đối chiếu ID/tên. Evaluator đọc file đã lưu, không gọi mạng khi chấm lại. GitHub Actions chạy test_runner và test_evaluator bằng dữ liệu giả, không đi qua đường gọi AI thật.
+
+### 8.3. Các thành phần phối hợp và dữ liệu trao đổi
+| Điểm tích hợp | Thành phần gửi → nhận | Dữ liệu | Phạm vi kiểm tra |
+|---|---|---|---|
+| AIQ-1 | Runner → Laravel | Multipart image, Sanctum token | HTTP status và JSON bản nháp |
+| AIQ-2 | Laravel ↔ PostgreSQL | User ID, danh mục, trạng thái, loại, quan hệ cha | ID/tên thuộc A; chưa chứng minh đầy đủ cách ly |
+| AIQ-3 | Laravel ↔ FastAPI | Ảnh, MIME, context JSON, request ID, token nội bộ; đề xuất trả về | Hợp đồng đầu ra, chưa cô lập từng dependency |
+| AIQ-4 | FastAPI ↔ OCR.space | Ảnh → văn bản OCR | Đánh giá gián tiếp qua trích xuất |
+| AIQ-5 | FastAPI ↔ Gemini | OCR đã giảm định danh, locale/timezone, category key/label/type/parent_path → đề xuất | Đánh giá gián tiếp qua trích xuất và phân loại |
+| AIQ-6 | Runner → Evaluator | Phản hồi thô, snapshot, đáp án | Chấm từng trường và xuất báo cáo |
+Các số AIQ-1..6 chỉ là số thứ tự trong bảng này, chưa phải mã IP chính thức. Không thể quy lỗi riêng OCR hoặc Gemini chỉ từ phản hồi cuối; cần điều tra riêng.
+
+### 8.4. Cấu trúc mã nguồn kiểm thử
+```text
+finmate/
+  backend/database/seeders/AiEvaluationSeeder.php
+  ai-service/
+  testing/ai/
+    run-ai.ps1
+    run_ai_evaluation.py
+    evaluate_ai_results.py
+    test_runner.py
+    test_evaluator.py
+    dataset/
+      images/
+      categories.json
+      image-manifest.json
+      ground-truth.local.json
+    results/
+```
+Seeder tạo tài khoản và danh mục; PowerShell khởi chạy; runner kiểm tra đầu vào, gọi API, lưu phản hồi; evaluator chấm điểm; hai test offline xác minh công cụ. Ảnh, đáp án riêng và results không commit. SHA ảnh gốc và seed local chưa xác minh. Nguồn đối chiếu: backend/docs/api/transaction-scan.md, TransactionScanController.php, ai-service/app/main.py trên testing/v2.
