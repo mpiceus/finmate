@@ -116,10 +116,23 @@ void main() {
     expect(saved['status'], 'ACTIVE');
     expect(num.parse(saved['current_balance'].toString()), 1000000);
     final destination = await _createDestination(token, suffix);
-    final transfer = await _postTransfer(token, id, suffix, destination);
-    expect(transfer.statusCode, 201);
+    GoRouter.of(t.element(find.byType(AccountsHeader))).go('/transactions/new');
+    await waitFor(t, find.byKey(const Key('transaction-type-selector')));
+    await tapVisible(t, find.text('Transfer'));
+    final amount = find.byKey(const Key('transaction-amount'));
+    await t.enterText(amount, '100000');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await _chooseAccount(t, 'account-selector-source-account', id, 'ST ACC006 $suffix');
+    await _chooseAccount(t, 'account-selector-destination-account', destination, 'ST destination $suffix');
+    await _submitForm(t, 'Save Transfer');
+    await waitFor(t, find.byType(AccountsHeader));
+    for (var i = 0; i < 300; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+      final saved = await _readAccount(id, token);
+      if (num.parse(saved['current_balance'].toString()) == 900000) break;
+    }
     expect(num.parse((await _readAccount(id, token))['current_balance'].toString()), 900000);
-    // UI picker coverage remains separate.
+    expect(num.parse((await _readAccount(destination, token))['current_balance'].toString()), 100000);
   });
   testWidgets('TC-ST-ACC-004 protect CASH account', (t) async {
     final c = await startStApp(t);
@@ -204,7 +217,16 @@ void main() {
     expect(rejected.statusCode, 422);
     expect((rejected.data['errors'] as Map).containsKey('account_id'), isTrue);
     expect((await _readAccount(id, token))['current_balance'], before['current_balance']);
-    // REC and SAV selection restrictions require separate UI coverage.
+    final router = GoRouter.of(t.element(find.byType(AccountsHeader)));
+    router.go('/transactions/new');
+    await waitFor(t, find.byKey(const Key('transaction-type-selector')));
+    await tapVisible(t, find.text('Transfer'));
+    await _assertExcluded(t, 'account-selector-source-account', id, destination);
+    router.go('/recurring/schedules/new');
+    await _assertExcluded(t, 'account-selector-account', id, destination);
+    final goal = await _createGoal(token, suffix);
+    router.go('/goals/$goal/contribute');
+    await _assertExcluded(t, 'goal-contribution-account-selector', id, destination);
   });
 
   testWidgets('TC-ST-ACC-009 latest filter wins with reordered real responses', (t) async {
@@ -400,4 +422,53 @@ Future<int> _createDestination(String token, String suffix) async {
   } finally {
     dio.close();
   }
+}
+
+Future<Finder> _accountPicker(WidgetTester t, String key) async {
+  final finder = find.byKey(Key(key));
+  await waitFor(t, find.byType(Scrollable));
+  if (finder.evaluate().isEmpty) {
+    await t.scrollUntilVisible(finder, 150, scrollable: find.byType(Scrollable).first, maxScrolls: 30);
+  }
+  await waitFor(t, finder);
+  await t.ensureVisible(finder);
+  return finder;
+}
+
+Future<void> _assertExcluded(WidgetTester t, String key, int excluded, int control) async {
+  final finder = await _accountPicker(t, key);
+  final dropdown = find.descendant(of: finder, matching: find.byType(DropdownButton<int>));
+  final items = t.widget<DropdownButton<int>>(dropdown).items!;
+  expect(items.map((item) => item.value), contains(control));
+  expect(items.map((item) => item.value), isNot(contains(excluded)));
+  await tapVisible(t, finder);
+  await t.pumpAndSettle();
+  await t.pageBack();
+  await t.pumpAndSettle();
+}
+
+Future<void> _chooseAccount(WidgetTester t, String key, int id, String name) async {
+  final finder = await _accountPicker(t, key);
+  final dropdown = find.descendant(of: finder, matching: find.byType(DropdownButton<int>));
+  expect(t.widget<DropdownButton<int>>(dropdown).items!.map((item) => item.value), contains(id));
+  await tapVisible(t, finder);
+  await t.pumpAndSettle();
+  final option = find.text(name).last;
+  await tapVisible(t, option);
+  await t.pumpAndSettle();
+}
+
+Future<int> _createGoal(String token, String suffix) async {
+  final dio = Dio(BaseOptions(baseUrl: AppConfig.apiBaseUrl,
+    headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
+    validateStatus: (_) => true));
+  try {
+    final response = await dio.post('/saving-goals', data: {
+      'name': 'ST ACC005 goal $suffix',
+      'target_amount': 3000000,
+      'start_date': DateTime.now().toIso8601String().split('T').first,
+    });
+    expect(response.statusCode, 201);
+    return response.data['data']['goal']['goal_id'] as int;
+  } finally { dio.close(); }
 }
