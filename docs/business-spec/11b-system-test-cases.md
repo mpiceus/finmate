@@ -14,15 +14,15 @@ BP01 khởi tạo; BP02 hồ sơ phiên; BP03 thu; BP04 chi ngân sách; BP05 ch
 ### AUT
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
 |---|---|---|---|---|---|---|---|---|
-| TC-ST-AUT-001 | register email mới | một user, CASH và danh mục mặc định | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-AUT-002 | register email trùng | từ chối không tạo thêm | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-AUT-001 | register email mới | một user, CASH và danh mục mặc định | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS script — chờ DB | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-AUT-002 | register email trùng | từ chối không tạo thêm | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS script — chờ DB | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-AUT-003 | login đúng | phiên hợp lệ và hồ sơ đúng | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-AUT-004 | login sai mật khẩu | không phiên | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-AUT-004 | login sai mật khẩu | không phiên | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-AUT-005 | login email không tồn tại | không phiên | P2 | Hybrid/Auto | Không chọn V1 — tương đồng sai thông tin xác thực; giữ IT | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-AUT-006 | sửa tên và thử đổi email | tên mới, email giữ nguyên | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-AUT-007 | đổi mật khẩu | mật khẩu mới dùng được, cũ không | P2 | Hybrid/Auto | Chọn V1 — chờ xác minh cấu hình đổi mật khẩu | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-AUT-008 | logout rồi login | phiên cũ thu hồi, không nhân bản dữ liệu | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-AUT-009 | User A đã login; nhập mật khẩu hiện tại sai, mật khẩu mới hợp lệ và xác nhận đúng | Không đổi mật khẩu; đăng nhập lại bằng mật khẩu cũ thành công | P2 | Hybrid/Auto | Chọn V1 — chờ xác minh cấu hình đổi mật khẩu | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-AUT-006 | sửa tên và thử đổi email | tên mới, email giữ nguyên | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-AUT-007 | đổi mật khẩu | mật khẩu mới dùng được, cũ không | P2 | Hybrid/Auto | Chọn V1 — chờ xác minh cấu hình đổi mật khẩu | FAIL script — chờ chạy lại | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-AUT-008 | logout rồi login | phiên cũ thu hồi, không nhân bản dữ liệu | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS script — chờ DB | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-AUT-009 | User A đã login; nhập mật khẩu hiện tại sai, mật khẩu mới hợp lệ và xác nhận đúng | Không đổi mật khẩu; đăng nhập lại bằng mật khẩu cũ thành công | P2 | Hybrid/Auto | Chọn V1 — chờ xác minh cấu hình đổi mật khẩu | FAIL script — chờ chạy lại | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-AUT-010 | Đăng ký email mới, mật khẩu hợp lệ nhưng xác nhận khác | Không tạo user/CASH/danh mục; báo trường xác nhận | P2 | Hybrid/Auto | Không chọn V1 — UT-AUT-027 đã kiểm tra validation | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-AUT-011 | Google đăng ký | đúng một user | P2 | Manual/Hybrid | Hoãn V2 — Google FE | NOT RUN — Deferred to BL-02 | Kiểm thử lần đầu | NOT RUN |
 | TC-ST-AUT-012 | Google login | đúng user | P2 | Manual/Hybrid | Hoãn V2 — Google FE | NOT RUN — Deferred to BL-02 | Kiểm thử lần đầu | NOT RUN |
@@ -703,3 +703,7 @@ Hai tài khoản hiện dùng cùng mật khẩu test do người kiểm thử c
 | AUT-003 pilot 2 | TC-ST-AUT-003 | PASS | Log PowerShell do người kiểm thử cung cấp: build 78.6s, install 2.6s, tổng 02:20, +1 All tests passed. Chạy riêng AUT-003 trên emulator, API local, ST_DEMO=true. |
 
 Baseline BL-01; script tham chiếu testing/system commit 98ae7aa; SHA checkout thực tế và log gốc/video chưa được cung cấp, cần bổ sung khi đóng nhóm. PASS dựa trên log thực thi người kiểm thử cung cấp, không suy rộng sang TC khác. Không ghi mật khẩu/token. Các ca AUT còn lại chưa thực thi.
+
+
+### AUT V1 — thực thi toàn nhóm lần 1
+Log người kiểm thử: 04:19 +6 -2; AUT-001/002/003/004/006/008 pass script; 001/002/008 còn đối chiếu DB theo thiết kế. AUT-007 fail tại đăng nhập đối chứng sau đổi mật khẩu (HomeScreen timeout), nguyên nhân chưa xác minh. AUT-009 fail do pageBack tìm nút mặc định không tồn tại; mã nguồn dùng IconButton Icons.arrow_back; thông báo sai mật khẩu hiện tại đã qua assertion. Không tạo defect sản phẩm khi chưa xác minh. Commit script b285325 sửa locator và bổ sung chẩn đoán re-login; chưa chạy lại. Auth throttle 10 request/phút/IP là yếu tố cần kiểm tra, chưa xác nhận là nguyên nhân. SHA local và log gốc chưa được cung cấp. Fixture tạm quan sát: st.aut001.1798251769770021@example.com, st.aut007.1798251834003947@example.com, st.aut009.1798251939608460@example.com. Không xóa trước khi đối chiếu.
