@@ -74,6 +74,29 @@ Future<Category> readNamed(ProviderContainer c, String name) async {
   return flatten(roots).singleWhere((n) => n.name == name);
 }
 
+Future<void> chooseParent(WidgetTester t, String name) async {
+  final selector = find.byType(CategorySelector);
+  await waitFor(t, selector);
+  await t.ensureVisible(selector);
+  await tapVisible(t, selector);
+  await t.pumpAndSettle();
+  // Dropdown entries are lazily built. Do not apply .last to an empty finder.
+  final menu = find.byType(Scrollable).hitTestable();
+  await waitFor(t, menu);
+  final scrollable = menu.last;
+  // Start at the top so options above the current selection are reachable.
+  await t.drag(scrollable, const Offset(0, 10000));
+  await t.pumpAndSettle();
+  final option = find.text(name).hitTestable();
+  for (var i = 0; i < 150 && option.evaluate().isEmpty; i++) {
+    await t.drag(scrollable, const Offset(0, -180));
+    await t.pumpAndSettle();
+  }
+  expect(option, findsOneWidget, reason: 'Parent option not visible: $name');
+  await tapVisible(t, option);
+  await t.pumpAndSettle();
+}
+
 Future<Category> createUi(WidgetTester t, ProviderContainer c, String name,
     {String? parent}) async {
   await tapVisible(t, find.byTooltip('New category'));
@@ -82,13 +105,7 @@ Future<Category> createUi(WidgetTester t, ProviderContainer c, String name,
   await fillField(t, 0, name);
   FocusManager.instance.primaryFocus?.unfocus();
   if (parent != null) {
-    await t.scrollUntilVisible(find.byType(CategorySelector), 150, scrollable: find.byType(Scrollable).last);
-    await tapVisible(t, find.byType(CategorySelector));
-    await t.pumpAndSettle();
-    final option = find.text(parent).last;
-    await t.scrollUntilVisible(option, 200,
-        scrollable: find.byType(Scrollable).last);
-    await tapVisible(t, option);
+    await chooseParent(t, parent);
   }
   await t.scrollUntilVisible(find.text('Create category'), 180, scrollable: find.byType(Scrollable).last);
   await tapVisible(t, find.text('Create category'));
@@ -127,11 +144,7 @@ void main() {
     await openCategories(t);
     await openDetail(t, a.name);
     await openEdit(t);
-    await tapVisible(t, find.byType(CategorySelector));
-    await t.pumpAndSettle();
-    final option = find.text(d.name).last;
-    await t.scrollUntilVisible(option, 200, scrollable: find.byType(Scrollable).last);
-    await tapVisible(t, option);
+    await chooseParent(t, d.name);
     await saveEdit(t);
     expect((await repo(c).getCategory(a.id)).parentId, d.id);
     expect((await repo(c).getCategory(b.id)).parentId, a.id);
