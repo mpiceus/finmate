@@ -1,66 +1,69 @@
 # AUT — Thiết kế kiểm thử frontend
 
+[Quy ước kết quả theo phiên bản](10b-test-baselines.md). Cột KQ V1 phản ánh trạng thái hiện có trong tài liệu, chưa audit SHA từng run; trạng thái gốc và evidence được giữ nguyên. Chưa tổng hợp/Chờ đối soát không phải kết quả thực thi. KQ V2 NOT RUN; phương án hồi quy chưa chốt.
+
+
 [Chỉ mục](README.md) · [Quy tắc TC](11-test-cases.md) · [RTM backend](12-traceability-matrix.md) · [Điểm tích hợp backend](11a-integration-points.md)
 
 Nguồn: nhánh feature, frontend/lib và frontend/test. 48 TC (25 UT, 23 IT), 41 mới, 7 tái sử dụng; toàn bộ NOT RUN. Không thay đổi backend. UT cô lập dependency; Widget Test cô lập controller/provider. IT dùng thành phần frontend thật phối hợp với HTTP adapter giả lập và memory storage; không chứng minh backend, Secure Storage thiết bị hoặc Google thật. TC 097 là kiểm chứng khả năng tích hợp, không phải bằng chứng IT thành công. Không gọi production. Fixture mặc định độc lập: email a@example.com, tên An, password Abc12345, confirmation giống; thay trường nêu trong bảng. UT mock dependency, IT dùng adapter giả lập; cấu hình password bật khi cần. Kỹ thuật EP mặc định, BVA cho biên 7/8, ST cho chuyển trạng thái phiên, WB cho lỗi và đồng thời. P2 mặc định, P1 cho cách ly/phiên bảo mật (IT 091–096, UT 020). Loại FUN, thêm SEC cho ca phiên/cách ly. Các mã DC/NFR rút gọn sau dấu / cùng prefix. Điều kiện — là kiểm chứng kỹ thuật bổ trợ, không tự tạo BR.
 
 ## UT và Widget Test
 
-| TC | Đối tượng | Tiền điều kiện/dữ liệu | Bước | Expected | Yêu cầu | Condition |
-|---|---|---|---|---|---|---|
-| TC-UT-AUT-013 | AuthRepository | email ' USER@Example.com ', password ' Pass123 ' | login | POST /auth/login; email user@example.com; password nguyên văn | FR-AUT-05, DC-AUT-04 | COND-AUT-031 |
-| TC-UT-AUT-014 | AuthRepository | name ' An ', email ' USER@Example.com ', password và confirmation Pass1234 | register | POST /auth/register; name An, email user@example.com, hai mật khẩu nguyên văn | FR-AUT-01, DC-AUT-01/04 | COND-AUT-001, COND-AUT-004 |
-| TC-UT-AUT-015 | AuthRepository | response data không có token | login | FormatException; không trả token | FR-AUT-05 | — |
-| TC-UT-AUT-016 | AuthRepository | response data.token = chuỗi rỗng | login | Không chấp nhận token rỗng là xác thực thành công | FR-AUT-05, BR-AUT-02 | — |
-| TC-UT-AUT-017 | AppSession | storage trả token-A | restore | token-A; authenticated true | NFR-SEC-11 | — |
-| TC-UT-AUT-018 | AppSession | storage trả null | restore | token null; authenticated false | NFR-SEC-01/11 | — |
-| TC-UT-AUT-019 | AppSession | storage.write ném lỗi; phiên ban đầu rỗng | establish token-A | Không tạo phiên thành công; lỗi được truyền ra | NFR-SEC-11 | — |
-| TC-UT-AUT-020 | AppSession | phiên A; storage.clear ném lỗi | clear; ghi nhận token và exception | Characterization: ghi nhận trạng thái RAM/storage và lỗi; chưa có chính sách fallback duyệt | NFR-SEC-11 | — |
-| TC-UT-AUT-021 | AuthController | repository ném ValidationApiException với email error | register | false; fieldErrors đúng; loading false | NFR-USA-02 | COND-AUT-002 |
-| TC-UT-AUT-022 | AuthController | repository ném lỗi bất ngờ | login | false; thông báo fallback; loading false | FR-AUT-05 | — |
-| TC-UT-AUT-023 | RegisterScreen | tên rỗng | submit | Lỗi tên; không gọi controller submit | FR-AUT-01, DC-AUT-01 | COND-AUT-009 |
-| TC-UT-AUT-024 | RegisterScreen | email abc | submit | Lỗi email; không submit | FR-AUT-01, DC-AUT-02 | COND-AUT-015 |
-| TC-UT-AUT-025 | RegisterScreen | password Abc1234; confirmation giống | submit | Lỗi mật khẩu; không submit | DC-AUT-05 | COND-AUT-020 |
-| TC-UT-AUT-026 | RegisterScreen | password Abc12345; confirmation giống | submit | Không lỗi độ dài; submit một lần | DC-AUT-05 | COND-AUT-017 |
-| TC-UT-AUT-027 | RegisterScreen | confirmation Abc12346 | submit | Lỗi confirmation; không submit | DC-AUT-06 | COND-AUT-023 |
-| TC-UT-AUT-028 | LoginScreen | email rỗng | submit | Lỗi email; không submit | FR-AUT-05 | — |
-| TC-UT-AUT-029 | LoginScreen | password rỗng | submit | Lỗi password; không submit | DC-AUT-07 | COND-AUT-034 |
-| TC-UT-AUT-030 | AuthScreen | controller state loading=true | tap submit liên tục | Không phát sinh submit mới | FR-AUT-05 | — |
-| TC-UT-AUT-031 | EditProfileScreen | tên toàn khoảng trắng | save | Lỗi tên; không mutation | FR-AUT-09, DC-AUT-01 | COND-AUT-037 |
-| TC-UT-AUT-032 | EditProfileScreen | email a@example.com | thử sửa email | Email không chỉnh sửa được | DC-AUT-10 | COND-AUT-038 |
-| TC-UT-AUT-033 | PasswordScreen | current_password rỗng; flag bật | submit | Lỗi current_password; không mutation | DC-AUT-08 | COND-AUT-042 |
-| TC-UT-AUT-034 | PasswordScreen | new password Abc1234; flag bật | submit | Lỗi độ dài; không mutation | DC-AUT-09 | COND-AUT-046 |
-| TC-UT-AUT-035 | PasswordScreen | confirmation khác password; flag bật | submit | Lỗi confirmation; không mutation | DC-AUT-06 | — |
-| TC-UT-AUT-036 | UserProfile | Nguyen Gia Linh | đọc initials | NL | FR-AUT-10 | — |
-| TC-UT-AUT-037 | ProfileScreen | provider giả lập FinMate Tester, tester@example.com | render | Hiển thị đúng tên và email | FR-AUT-10 | COND-AUT-036 |
+| TC | Đối tượng | Tiền điều kiện/dữ liệu | Bước | Expected | Yêu cầu | Condition | KQ V1 | Phương án V2 | KQ V2 |
+|---|---|---|---|---|---|---|---|---|---|
+| TC-UT-AUT-013 | AuthRepository | email ' USER@Example.com ', password ' Pass123 ' | login | POST /auth/login; email user@example.com; password nguyên văn | FR-AUT-05, DC-AUT-04 | COND-AUT-031 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-014 | AuthRepository | name ' An ', email ' USER@Example.com ', password và confirmation Pass1234 | register | POST /auth/register; name An, email user@example.com, hai mật khẩu nguyên văn | FR-AUT-01, DC-AUT-01/04 | COND-AUT-001, COND-AUT-004 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-015 | AuthRepository | response data không có token | login | FormatException; không trả token | FR-AUT-05 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-016 | AuthRepository | response data.token = chuỗi rỗng | login | Không chấp nhận token rỗng là xác thực thành công | FR-AUT-05, BR-AUT-02 | — | FAIL | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-017 | AppSession | storage trả token-A | restore | token-A; authenticated true | NFR-SEC-11 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-018 | AppSession | storage trả null | restore | token null; authenticated false | NFR-SEC-01/11 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-019 | AppSession | storage.write ném lỗi; phiên ban đầu rỗng | establish token-A | Không tạo phiên thành công; lỗi được truyền ra | NFR-SEC-11 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-020 | AppSession | phiên A; storage.clear ném lỗi | clear; ghi nhận token và exception | Characterization: ghi nhận trạng thái RAM/storage và lỗi; chưa có chính sách fallback duyệt | NFR-SEC-11 | — | OBSERVED | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-021 | AuthController | repository ném ValidationApiException với email error | register | false; fieldErrors đúng; loading false | NFR-USA-02 | COND-AUT-002 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-022 | AuthController | repository ném lỗi bất ngờ | login | false; thông báo fallback; loading false | FR-AUT-05 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-023 | RegisterScreen | tên rỗng | submit | Lỗi tên; không gọi controller submit | FR-AUT-01, DC-AUT-01 | COND-AUT-009 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-024 | RegisterScreen | email abc | submit | Lỗi email; không submit | FR-AUT-01, DC-AUT-02 | COND-AUT-015 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-025 | RegisterScreen | password Abc1234; confirmation giống | submit | Lỗi mật khẩu; không submit | DC-AUT-05 | COND-AUT-020 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-026 | RegisterScreen | password Abc12345; confirmation giống | submit | Không lỗi độ dài; submit một lần | DC-AUT-05 | COND-AUT-017 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-027 | RegisterScreen | confirmation Abc12346 | submit | Lỗi confirmation; không submit | DC-AUT-06 | COND-AUT-023 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-028 | LoginScreen | email rỗng | submit | Lỗi email; không submit | FR-AUT-05 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-029 | LoginScreen | password rỗng | submit | Lỗi password; không submit | DC-AUT-07 | COND-AUT-034 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-030 | AuthScreen | controller state loading=true | tap submit liên tục | Không phát sinh submit mới | FR-AUT-05 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-031 | EditProfileScreen | tên toàn khoảng trắng | save | Lỗi tên; không mutation | FR-AUT-09, DC-AUT-01 | COND-AUT-037 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-032 | EditProfileScreen | email a@example.com | thử sửa email | Email không chỉnh sửa được | DC-AUT-10 | COND-AUT-038 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-033 | PasswordScreen | current_password rỗng; flag bật | submit | Lỗi current_password; không mutation | DC-AUT-08 | COND-AUT-042 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-034 | PasswordScreen | new password Abc1234; flag bật | submit | Lỗi độ dài; không mutation | DC-AUT-09 | COND-AUT-046 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-035 | PasswordScreen | confirmation khác password; flag bật | submit | Lỗi confirmation; không mutation | DC-AUT-06 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-036 | UserProfile | Nguyen Gia Linh | đọc initials | NL | FR-AUT-10 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-037 | ProfileScreen | provider giả lập FinMate Tester, tester@example.com | render | Hiển thị đúng tên và email | FR-AUT-10 | COND-AUT-036 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
 
 ## IT
 
-| TC | IP frontend (số cuối) | Tiền điều kiện/dữ liệu | Bước | Expected | Yêu cầu | Condition |
-|---|---|---|---|---|---|---|
-| TC-IT-AUT-084 | 01–07 | đăng ký hợp lệ; HTTP success token-A | submit đăng ký | Payload đúng; lưu token; điều hướng home | FR-AUT-01 | COND-AUT-001 |
-| TC-IT-AUT-085 | 01–04 | HTTP 422 email trùng | submit đăng ký | Hiển thị lỗi email; không tạo phiên | FR-AUT-01, BR-AUT-01 | COND-AUT-002 |
-| TC-IT-AUT-086 | 01–07 | login hợp lệ; HTTP success token-A | submit login | Lưu token-A; home; loading kết thúc | FR-AUT-05 | COND-AUT-031 |
-| TC-IT-AUT-087 | 01–04 | HTTP 401 sai mật khẩu; chưa đăng nhập | submit login | Thông báo lỗi; không tạo phiên | BR-AUT-02 | COND-AUT-032 |
-| TC-IT-AUT-088 | 01–04 | HTTP 429 | submit login | Thông báo giới hạn; không tạo phiên | NFR-SEC-10 | — |
-| TC-IT-AUT-089 | 01–04 | Dio connection error | submit login | Thông báo kết nối; loading false; không tạo phiên | FR-AUT-05 | — |
-| TC-IT-AUT-090 | 06–07 | storage token-A | khởi động app | Khôi phục phiên; điều hướng home; chưa chứng minh token còn hiệu lực | NFR-SEC-11 | — |
-| TC-IT-AUT-091 | 07 | storage rỗng | đi route bảo vệ | Redirect welcome; không hiển thị dữ liệu bảo vệ | NFR-SEC-01 | — |
-| TC-IT-AUT-092 | 04,08 | session token-A | gọi GET /users/me | Authorization Bearer token-A | NFR-SEC-01 | — |
-| TC-IT-AUT-093 | 06–08 | session A; protected API trả 401 | gọi API | Xóa token RAM/storage; về public route | NFR-SEC-05/11 | COND-AUT-052 |
-| TC-IT-AUT-094 | 05–09 | A có cache; logout 204; B login success | logout A rồi login B; mở các màn hình | Không hiển thị dữ liệu A; token B; cache tải lại | FR-AUT-11, NFR-SEC-02/11 | COND-AUT-051, COND-AUT-053 |
-| TC-IT-AUT-095 | 05–09 | A có cache; protected API 401; B login success | gây 401 rồi login B; mở màn hình | Không hiển thị dữ liệu A; token B | NFR-SEC-02/11 | — |
-| TC-IT-AUT-096 | 05,08 | request A bị trì hoãn; thiết lập B trước khi A trả 401 | hoàn thành response A | Phiên B không bị xóa bởi response A; kiểm chứng cách ly phiên | NFR-SEC-02/11 | — |
-| TC-IT-AUT-097 | 01–04 | Google button; kiểm tra wiring; không dùng Google thật | tap Google; quan sát lời gọi | Xác định có đường tích hợp Google hay không; nếu thiếu wiring ghi NC-03 và Q-AUT-FE-01; không tuyên bố kiểm thử Google thật | FR-AUT-02/06 | COND-AUT-025, COND-AUT-026 |
-| TC-IT-AUT-098 | 10–14,17 | profile A; PATCH success tên mới; GET trả tên mới | edit/save rồi mở profile | Tên mới hiển thị; email giữ nguyên; GET được tải lại | FR-AUT-09/10 | COND-AUT-037, COND-AUT-038 |
-| TC-IT-AUT-099 | 11–13 | PATCH trả 422 full_name | save | Lỗi đúng trường; không báo thành công; dữ liệu cũ giữ nguyên | FR-AUT-09, NFR-USA-02 | — |
-| TC-IT-AUT-100 | 15–16 | flag bật; current OldPass1, new NewPass1; PATCH success | submit đổi mật khẩu | Payload đúng; báo thành công; token hiện tại giữ; revoke phiên khác chỉ xác minh backend | FR-AUT-12, NFR-SEC-12 | COND-AUT-041, COND-AUT-045, COND-AUT-049 |
-| TC-IT-AUT-101 | 15–16 | flag bật; PATCH trả 422 current_password | submit | Lỗi mật khẩu hiện tại; không báo thành công; phiên giữ nguyên | BR-AUT-05 | COND-AUT-043 |
-| TC-IT-AUT-102 | 13–14 | GET /users/me envelope hợp lệ | repository.getProfile | Tên và email đúng | FR-AUT-10 | COND-AUT-036 |
-| TC-IT-AUT-103 | 13–14 | HTTP 200 success true, data rỗng | repository.getProfile | FormatException | FR-AUT-10 | — |
-| TC-IT-AUT-104 | 12–13 | name '  New Name  ' | repository.updateProfile | PATCH /users/me; payload chỉ full_name New Name | FR-AUT-09, DC-AUT-01/10 | COND-AUT-037, COND-AUT-038 |
-| TC-IT-AUT-105 | 16 | current OldPassword123!, new NewPassword456!, confirmation giống | repository.changePassword | PATCH /users/me/password; đúng chính xác ba trường và giá trị | FR-AUT-12 | COND-AUT-041, COND-AUT-045 |
-| TC-IT-AUT-106 | 06–07 | storage token; restore | render FinMateApp | Shell có Home, Analytics, Transactions, Categories, Profile | NFR-SEC-11 | — |
+| TC | IP frontend (số cuối) | Tiền điều kiện/dữ liệu | Bước | Expected | Yêu cầu | Condition | KQ V1 | Phương án V2 | KQ V2 |
+|---|---|---|---|---|---|---|---|---|---|
+| TC-IT-AUT-084 | 01–07 | đăng ký hợp lệ; HTTP success token-A | submit đăng ký | Payload đúng; lưu token; điều hướng home | FR-AUT-01 | COND-AUT-001 | PASS (phần UT/IT) | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-085 | 01–04 | HTTP 422 email trùng | submit đăng ký | Hiển thị lỗi email; không tạo phiên | FR-AUT-01, BR-AUT-01 | COND-AUT-002 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-086 | 01–07 | login hợp lệ; HTTP success token-A | submit login | Lưu token-A; home; loading kết thúc | FR-AUT-05 | COND-AUT-031 | PASS (phần UT/IT) | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-087 | 01–04 | HTTP 401 sai mật khẩu; chưa đăng nhập | submit login | Thông báo lỗi; không tạo phiên | BR-AUT-02 | COND-AUT-032 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-088 | 01–04 | HTTP 429 | submit login | Thông báo giới hạn; không tạo phiên | NFR-SEC-10 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-089 | 01–04 | Dio connection error | submit login | Thông báo kết nối; loading false; không tạo phiên | FR-AUT-05 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-090 | 06–07 | storage token-A | khởi động app | Khôi phục phiên; điều hướng home; chưa chứng minh token còn hiệu lực | NFR-SEC-11 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-091 | 07 | storage rỗng | đi route bảo vệ | Redirect welcome; không hiển thị dữ liệu bảo vệ | NFR-SEC-01 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-092 | 04,08 | session token-A | gọi GET /users/me | Authorization Bearer token-A | NFR-SEC-01 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-093 | 06–08 | session A; protected API trả 401 | gọi API | Xóa token RAM/storage; về public route | NFR-SEC-05/11 | COND-AUT-052 | PASS (phần UT/IT) | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-094 | 05–09 | A có cache; logout 204; B login success | logout A rồi login B; mở các màn hình | Không hiển thị dữ liệu A; token B; cache tải lại | FR-AUT-11, NFR-SEC-02/11 | COND-AUT-051, COND-AUT-053 | PASS (phần UT/IT) | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-095 | 05–09 | A có cache; protected API 401; B login success | gây 401 rồi login B; mở màn hình | Không hiển thị dữ liệu A; token B | NFR-SEC-02/11 | — | FAIL | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-096 | 05,08 | request A bị trì hoãn; thiết lập B trước khi A trả 401 | hoàn thành response A | Phiên B không bị xóa bởi response A; kiểm chứng cách ly phiên | NFR-SEC-02/11 | — | FAIL | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-097 | 01–04 | Google button; kiểm tra wiring; không dùng Google thật | tap Google; quan sát lời gọi | Xác định có đường tích hợp Google hay không; nếu thiếu wiring ghi NC-03 và Q-AUT-FE-01; không tuyên bố kiểm thử Google thật | FR-AUT-02/06 | COND-AUT-025, COND-AUT-026 | NOT RUN | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-098 | 10–14,17 | profile A; PATCH success tên mới; GET trả tên mới | edit/save rồi mở profile | Tên mới hiển thị; email giữ nguyên; GET được tải lại | FR-AUT-09/10 | COND-AUT-037, COND-AUT-038 | PASS (phần UT/IT) | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-099 | 11–13 | PATCH trả 422 full_name | save | Lỗi đúng trường; không báo thành công; dữ liệu cũ giữ nguyên | FR-AUT-09, NFR-USA-02 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-100 | 15–16 | flag bật; current OldPass1, new NewPass1; PATCH success | submit đổi mật khẩu | Payload đúng; báo thành công; token hiện tại giữ; revoke phiên khác chỉ xác minh backend | FR-AUT-12, NFR-SEC-12 | COND-AUT-041, COND-AUT-045, COND-AUT-049 | PASS (phần UT/IT) | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-101 | 15–16 | flag bật; PATCH trả 422 current_password | submit | Lỗi mật khẩu hiện tại; không báo thành công; phiên giữ nguyên | BR-AUT-05 | COND-AUT-043 | PASS (phần UT/IT) | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-102 | 13–14 | GET /users/me envelope hợp lệ | repository.getProfile | Tên và email đúng | FR-AUT-10 | COND-AUT-036 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-103 | 13–14 | HTTP 200 success true, data rỗng | repository.getProfile | FormatException | FR-AUT-10 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-104 | 12–13 | name '  New Name  ' | repository.updateProfile | PATCH /users/me; payload chỉ full_name New Name | FR-AUT-09, DC-AUT-01/10 | COND-AUT-037, COND-AUT-038 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-105 | 16 | current OldPassword123!, new NewPassword456!, confirmation giống | repository.changePassword | PATCH /users/me/password; đúng chính xác ba trường và giá trị | FR-AUT-12 | COND-AUT-041, COND-AUT-045 | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-AUT-106 | 06–07 | storage token; restore | render FinMateApp | Shell có Home, Analytics, Transactions, Categories, Profile | NFR-SEC-11 | — | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
 
 ## Điểm tích hợp frontend
 
