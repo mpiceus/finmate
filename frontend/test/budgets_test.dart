@@ -20,7 +20,84 @@ import 'package:finmate_app/features/home/presentation/providers/home_controller
 
 import 'package:finmate_app/features/budgets/presentation/screens/budget_detail_screen.dart';
 
+import 'package:finmate_app/core/formatting/formatters.dart';
+import 'package:finmate_app/features/budgets/presentation/screens/budgets_screen.dart';
+
 void main() {
+
+  group('BUD remaining local cases', () {
+    test('TC-UT-BUD-027 clearing threshold characterization', () {
+      final b = _budget(7);
+      final payload = BudgetDraft.fromBudget(b).copyWith(alertThreshold: '').changedPayload(b);
+      expect(payload.containsKey('alert_threshold'), isFalse);
+      print('OBSERVED UT027: clearing threshold omits PATCH field');
+    });
+    test('TC-UT-BUD-033 money display characterization', () {
+      expect(FinMateFormatters.money('1234.56'), '₫ 1,235');
+      print('OBSERVED UT033: display rounds to whole VND');
+    });
+    for (final id in ['126','127','129']) {
+      testWidgets('TC-IT-BUD-$id invalid dates block submit', (tester) async {
+        final repo = _PendingMutationRepository();
+        final c = ProviderContainer(overrides:[budgetsRepositoryProvider.overrideWithValue(repo)]);
+        addTearDown(c.dispose);
+        await tester.binding.setSurfaceSize(const Size(600,1200));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(UncontrolledProviderScope(container:c, child:MaterialApp(
+          theme:FinMateTheme.light(),home:const BudgetFormScreen())));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const Key('budget-name')), 'December Plan');
+        await tester.enterText(find.byKey(const Key('budget-limit')), '5000000');
+        c.read(budgetMutationProvider.notifier).setDraft(BudgetDraft(
+          name:'December Plan',limitAmount:'5000000',
+          startDate:id=='126'?null:DateTime(2026,12,10),
+          endDate:id=='127'?null:DateTime(2026,12,id=='129'?9:31)));
+        await tester.pump();
+        final submit = find.text('Create Budget').last;
+        await tester.ensureVisible(submit);
+        await tester.tap(submit);
+        await tester.pump();
+        expect(repo.calls,0);
+        expect(find.text(id=='129'?'End date must be on or after start date.':'Select a start and end date.'),findsOneWidget);
+      });
+    }
+    for(final id in ['155','156','159']){
+      testWidgets('TC-IT-BUD-$id list recovery', (tester) async {
+        final repo = _ListRecoveryRepository(id);
+        await tester.binding.setSurfaceSize(const Size(600,1000));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final c = ProviderContainer(overrides:[budgetsRepositoryProvider.overrideWithValue(repo)]);
+        addTearDown(c.dispose);
+        await tester.pumpWidget(UncontrolledProviderScope(container:c,child:MaterialApp(
+          theme:FinMateTheme.light(),home:const BudgetsScreen())));
+        await tester.pumpAndSettle();
+        if(id=='155'){
+          expect(find.text('No Budgets Here'),findsOneWidget);
+        }else if(id=='156'){
+          expect(find.text('Unable to Load Budgets'),findsOneWidget);
+          await tester.tap(find.text('Retry'));
+          await tester.pumpAndSettle();
+          expect(find.text('November Plan'),findsOneWidget);
+        }else{
+          await c.read(budgetsControllerProvider.notifier).loadMore();
+          await tester.pumpAndSettle();
+          expect(c.read(budgetsControllerProvider).items.single.id,7);
+          expect(c.read(budgetsControllerProvider).isLoadingMore,isFalse);
+          print('OBSERVED IT159: error panel visible: ${find.text("Unable to Load Budgets").evaluate().isNotEmpty}');
+          await c.read(budgetsControllerProvider.notifier).loadMore();
+          await tester.pumpAndSettle();
+          expect(c.read(budgetsControllerProvider).items.map((b)=>b.id),[7,8]);
+        }
+      });
+    }
+    test('TC-IT-BUD-176 malformed money characterization',(){
+      final summary = BudgetSummary.fromJson(_summary(spent:'0.001'));
+      expect(summary.spentAmount,'0.001');
+      expect(()=>BudgetBarSegments.fromSummary(summary),throwsFormatException);
+      print('OBSERVED IT176: model accepts three decimals; allocation parser rejects');
+    });
+  });
+
 
   group('BUD detail integration', () {
     for (final id in ['161','163','165','166','167','169','170','171','172','173','175']) {
@@ -883,5 +960,20 @@ class _DetailTestRepository extends _FakeRepository {
     summaryIds.add(id);
     if (failSummary || caseId == '172') throw StateError('summary unavailable');
     return BudgetSummary.fromJson(data);
+  }
+}
+
+class _ListRecoveryRepository extends _FakeRepository {
+  _ListRecoveryRepository(this.caseId);
+  final String caseId;
+  int calls=0;
+  int nextCalls=0;
+  @override
+  Future<BudgetPage> getBudgets({BudgetStatus? status,int page=1,int perPage=15}) async {
+    calls++;
+    if(caseId=='155') return _page([],1,1);
+    if(caseId=='156' && calls==1) throw StateError('offline');
+    if(page==2 && nextCalls++==0) throw StateError('page unavailable');
+    return _page([_budget(page==1?7:8)],page,caseId=='159'?2:1);
   }
 }
