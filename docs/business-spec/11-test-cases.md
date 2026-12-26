@@ -1849,3 +1849,6 @@ Xem [48 TC AUT frontend](11b-frontend-test-cases.md), UT 013–037, IT 084–106
 
 ### BUD FE — tổng kết V1 26/12/2026
 [Chi tiết](11g-frontend-bud-test-cases.md): 93 TC, 68 chọn, 25 NC-05; 40 PASS, 6 FAIL, 19 OBSERVED (gồm partial), 28 NOT RUN (gồm 25 không chọn, 2 timezone, 1 script chờ rerun). [CI 51880069388](https://github.com/mpiceus/finmate/actions/runs/51880069388): 72/81 script pass, 7 fail, 2 skip. V2 NOT RUN; defect/QA còn mở.
+
+
+BUD FE V1 — chốt bổ sung: [run 51880669151](https://github.com/mpiceus/finmate/actions/runs/51880669151), commit c1813f8, 73 PASS / 6 FAIL / 2 SKIP trên 81 script. IT186 PASS sau sửa finder Edit Budget; không phải defect. Thống kê TC cuối: 93 thiết kế, 68 chọn, 41 PASS, 6 FAIL, 19 OBSERVED, 27 NOT RUN (25 NC-05, 2 timezone). Thay thế thống kê tạm trước đó. Đóng đợt V1 có ngoại lệ; defect/QA mở, V2 NOT RUN.
