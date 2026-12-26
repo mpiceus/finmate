@@ -44,13 +44,13 @@ BP01 khởi tạo; BP02 hồ sơ phiên; BP03 thu; BP04 chi ngân sách; BP05 ch
 ### CAT
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
 |---|---|---|---|---|---|---|---|---|
-| TC-ST-CAT-001 | tạo cây ba cấp | đúng cha, loại và cây | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-CAT-002 | chuyển gốc có con dưới gốc khác | giữ cây con | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-CAT-003 | thử tạo chu trình | không cho chọn cha sai | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chờ rà soát phạm vi BL-02 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-CAT-004 | sửa tên icon spending nature | lưu đúng | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-CAT-005 | thử đổi loại | không cho phép | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-CAT-006 | ngừng danh mục | giữ lịch sử, không dùng mới | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-CAT-007 | chọn danh mục sai loại | không cho phép | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chờ rà soát phạm vi BL-02 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-CAT-001 | tạo cây ba cấp | đúng cha, loại và cây | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-CAT-002 | chuyển gốc có con dưới gốc khác | giữ cây con | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-CAT-003 | thử tạo chu trình | không cho chọn cha sai | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-CAT-004 | sửa tên icon spending nature | lưu đúng | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-CAT-005 | thử đổi loại | không cho phép | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-CAT-006 | ngừng danh mục | giữ lịch sử, không dùng mới | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-CAT-007 | chọn danh mục sai loại | không cho phép | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 
 ### TXN
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
@@ -720,3 +720,7 @@ AUT-007 và AUT-009: PASS theo log local người kiểm thử cung cấp, 02:22
 | Phiên bản script | b285325 là commit sửa tham chiếu; SHA checkout thực tế, phiên bản Flutter/Dart tại lần chạy và log gốc chưa được xác nhận độc lập |
 
 Quy ước bảng AUT: ngày chạy là ngày thực thi được báo cáo; môi trường/thiết bị tham chiếu cấu hình trên. Không suy rộng PASS sang V2. Các nhận định chưa chạy trong các mục lịch sử trước đó được thay thế về trạng thái hiện tại bởi nhật ký này.
+
+
+### CAT V1 — rà soát thiết kế thực thi 26/12/2026
+Chọn 7 TC hiện có, không thêm ID. BR-CAT-01..09, DC-CAT-01..09; dùng fixture A, tên riêng ST-CAT-<TC>-<run>, tra ID từ API, không sửa danh mục mặc định, không reset DB. Fixture riêng mỗi ca; API thật dùng chuẩn bị dữ liệu phụ và đọc đối chứng, thao tác mục tiêu qua UI. CAT-001 tạo A→B→C qua UI, xác minh parent/type/ownership; CAT-002 chuẩn bị cây riêng A→B→C và D, sửa cha A thành D qua UI, xác minh toàn cây; CAT-003 mở picker cha của A, xác minh A/B/C không thể chọn và D có thể chọn, dữ liệu không đổi; CAT-004 sửa tên, need_type và icon food→transport, giữ expected FR-CAT-04, nếu không có control icon ghi FAIL liên kết DEF-CAT-001, không tạo lỗi trùng; CAT-005 edit EXPENSE, xác minh type chỉ đọc và API giữ EXPENSE; CAT-006 chuẩn bị giao dịch thật dùng danh mục riêng, deactivate qua UI, xác minh INACTIVE/unavailable, giao dịch cũ còn và picker giao dịch mới không cho chọn; CAT-007 chuẩn bị danh mục INCOME/EXPENSE riêng, chọn loại giao dịch và xác minh picker chỉ cho chọn đúng loại. Không coi API setup là thao tác UI mục tiêu. CAT-003/007 thuộc V1, sửa nhãn hoãn V2 do phân loại nhầm trước đó. DEF-CAT-002 cần fault injection có kiểm soát, chưa chọn ST; Q-CAT-FE-01 giữ minh chứng UT/IT, không thêm ST khi chưa có oracle và fixture. Chưa viết/chạy script CAT, chưa xác nhận PASS/FAIL ST. Môi trường dự kiến ENV-ST-V1-LOCAL; không chạy song song ACC trên DB chung.
