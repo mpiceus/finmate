@@ -70,4 +70,91 @@ void main() {
       // This script does not claim coverage of that separate assertion.
     });
   }
+
+  testWidgets('TC-ST-ACC-002 edit unused account', (t) async {
+    final c = await startStApp(t);
+    await login(t, StConfig.emailA, StConfig.passwordA);
+    final token = c.read(appSessionProvider).token!;
+    final suffix = DateTime.now().microsecondsSinceEpoch.toString();
+    final name = 'ST ACC002 $suffix';
+    final id = await _createRegular(t, name, suffix);
+    await _detailAction(t, 'Edit Account');
+    await waitFor(t, find.byKey(const Key('account-type-read-only')));
+    expect(find.byKey(const Key('account-type-dropdown')), findsNothing);
+    await _setField(t, 0, '$name edited');
+    await _setField(t, 3, '2000000');
+    await _submitForm(t, 'Save Changes');
+    await waitFor(t, find.widgetWithText(AccountCard, '$name edited'));
+    final saved = await _readAccount(id, token);
+    expect(saved['account_name'], '$name edited');
+    expect(saved['account_type'], 'REGULAR');
+    expect(num.parse(saved['initial_balance'].toString()), 2000000);
+    expect(num.parse(saved['current_balance'].toString()), 2000000);
+  });
+
+  testWidgets('TC-ST-ACC-006 reactivate account', (t) async {
+    final c = await startStApp(t);
+    await login(t, StConfig.emailA, StConfig.passwordA);
+    final token = c.read(appSessionProvider).token!;
+    final suffix = DateTime.now().microsecondsSinceEpoch.toString();
+    final id = await _createRegular(t, 'ST ACC006 $suffix', suffix);
+    await _detailAction(t, 'Deactivate Account');
+    await tapVisible(t, find.widgetWithText(FilledButton, 'Deactivate'));
+    await waitFor(t, find.widgetWithText(FinMateActionButton, 'Reactivate Account'));
+    expect((await _readAccount(id, token))['status'], 'INACTIVE');
+    await _detailAction(t, 'Reactivate Account');
+    await tapVisible(t, find.widgetWithText(FilledButton, 'Reactivate'));
+    await waitFor(t, find.widgetWithText(FinMateActionButton, 'Deactivate Account'));
+    final saved = await _readAccount(id, token);
+    expect(saved['status'], 'ACTIVE');
+    expect(num.parse(saved['current_balance'].toString()), 1000000);
+    // Transaction selection usability remains a separate assertion.
+  });
+}
+
+Future<void> _setField(WidgetTester t, int index, String value) async {
+  final scroll = find.descendant(of: find.byType(Form), matching: find.byType(Scrollable)).first;
+  await t.scrollUntilVisible(find.byType(TextFormField).at(index), 150, scrollable: scroll);
+  await fillField(t, index, value);
+  FocusManager.instance.primaryFocus?.unfocus();
+  await t.pump();
+}
+
+Future<void> _submitForm(WidgetTester t, String label) async {
+  final scroll = find.descendant(of: find.byType(Form), matching: find.byType(Scrollable)).first;
+  final button = find.widgetWithText(FinMateActionButton, label);
+  await t.scrollUntilVisible(button, 150, scrollable: scroll);
+  await tapVisible(t, button);
+}
+
+Future<int> _createRegular(WidgetTester t, String name, String number) async {
+  await tapVisible(t, find.text('Accounts').hitTestable());
+  await waitFor(t, find.byKey(const Key('accounts-list')));
+  final scroll = find.descendant(of: find.byKey(const Key('accounts-list')), matching: find.byType(Scrollable)).first;
+  final add = find.widgetWithText(FinMateActionButton, '+ Add Account');
+  await t.scrollUntilVisible(add, 250, scrollable: scroll, maxScrolls: 40);
+  await tapVisible(t, add);
+  await tapVisible(t, find.byKey(const Key('account-type-dropdown')));
+  await tapVisible(t, find.text('Regular Bank Account').last);
+  final values = [name, 'ST Bank', number, '1000000'];
+  for (var i = 0; i < values.length; i++) {
+    await _setField(t, i, values[i]);
+  }
+  await _submitForm(t, 'Add Account');
+  final card = find.widgetWithText(AccountCard, name);
+  await waitFor(t, card);
+  return t.widget<AccountCard>(card).account.id;
+}
+
+Future<void> _detailAction(WidgetTester t, String label) async {
+  final button = find.widgetWithText(FinMateActionButton, label);
+  final scroll = find.byType(Scrollable).first;
+  await t.scrollUntilVisible(button, 150, scrollable: scroll);
+  await tapVisible(t, button);
+}
+
+Future<Map> _readAccount(int id, String token) async {
+  final response = await stGet('/accounts/$id', token);
+  expect(response.statusCode, 200);
+  return response.data['data']['account'] as Map;
 }
