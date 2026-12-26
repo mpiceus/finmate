@@ -59,7 +59,9 @@ void main() {
     final stale=find.text('ON TRACK').evaluate().isNotEmpty;
     final oldProgress=find.text('25.00%').evaluate().isNotEmpty;
     print('Q-SAV-FE-02 UI after cancel stale=$stale oldProgress=$oldProgress reportCalls=$reportCalls');
-    await c.read(analyticsControllerProvider.notifier).load(refresh:true);
+    final reload=c.read(analyticsControllerProvider.notifier).load(refresh:true);
+    await tester.pumpAndSettle();
+    await reload;
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Travel'),300,scrollable:find.byType(Scrollable).first);
     await tester.pumpAndSettle();
