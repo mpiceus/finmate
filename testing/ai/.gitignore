@@ -1,0 +1,6 @@
+/dataset/images/
+/dataset/ground-truth.local.json
+/results/
+/.env
+/.env.*
+/__pycache__/
