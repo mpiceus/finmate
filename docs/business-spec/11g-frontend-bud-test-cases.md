@@ -107,7 +107,7 @@ Form mặc định name December, limit 5000000.00, start 2026-12-01, end 2026-1
 | TC-IT-BUD-183 | SAV | Hoàn thành goal | Mutation thật; stub summary mới | BUD refresh | FR-BUD-12 | — | — | WB | 11 | New | P2 | NOT RUN | KHÔNG CHỌN — NC-05: refresh SAV đại diện IT180/181; BE kiểm tra hoàn thành | NOT RUN | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-IT-BUD-184 | HOME | 101 ACTIVE, kỳ hiện tại ở trang 2 | Load Home | Chọn đúng kỳ; characterization giới hạn trang | FR-BUD-07 | — | — | WB | 12 | New | P2 | FAIL | CHỌN — baseline hoặc script ưu tiên | FAIL | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-IT-BUD-185 | HOME | Ngày thiết bị khác VN | Load Home | Characterization lựa chọn kỳ tại giao ngày | FR-BUD-13 | — | — | WB | 12 | New | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên | NOT RUN | Chờ phân tích ảnh hưởng | NOT RUN |
-| TC-IT-BUD-186 | Router | Planning → list → detail id7 → edit | Tap theo luồng | Đúng route và ID | FR-BUD-07, FR-BUD-08, FR-BUD-10 | — | COND-BUD-110 | ST | 01,04 | Reuse+ | P2 | NOT RUN | CHỌN — baseline hoặc script ưu tiên | NOT RUN | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-BUD-186 | Router | Planning → list → detail id7 → edit | Tap theo luồng | Đúng route và ID | FR-BUD-07, FR-BUD-08, FR-BUD-10 | — | COND-BUD-110 | ST | 01,04 | Reuse+ | P2 | PASS | CHỌN — baseline hoặc script ưu tiên | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
 
 ## Điểm tích hợp
 | IP-FE-BUD | Thành phần phối hợp | Dữ liệu trao đổi |
@@ -161,3 +161,6 @@ Run [51720039579](https://github.com/mpiceus/finmate/actions/runs/51720039579), 
 
 ## Tổng kết V1 — 26/12/2026
 Run [51880069388](https://github.com/mpiceus/finmate/actions/runs/51880069388), test commit 81032092, [log](https://github.com/mpiceus/finmate/actions/runs/51880069388/artifacts/17885487070): 81 script, 72 pass, 7 fail, 2 skip (gồm 15 baseline). TC chính thức: {"PASS":40,"FAIL":6,"NOT RUN":28,"OBSERVED":19}. OBSERVED gồm ca characterization và ca assertion chỉ bao phủ một phần expected; không tính PASS. UT034/IT185 chưa có chênh lệch ngày UTC/VN; IT186 lỗi finder tìm Edit thay vì Edit Budget, đã sửa commit c1813f8, chờ CI. 25 NC-05 không chọn. Sáu FAIL sản phẩm/phòng vệ: UT020, IT148, IT174, IT175, IT179, IT184. UT020/IT174 BE bảo vệ theo source, ghi thiếu phòng vệ FE mức thấp theo quy tắc đã thống nhất; không chứng minh BE trả sai. Không sửa sản phẩm. Mock không chứng minh API thật, APK hoặc DB; chưa có ảnh minh chứng. V2 NOT RUN. Đóng phạm vi thiết kế/thực thi đợt V1 có ngoại lệ, không đóng defect hoặc QA.
+
+
+BUD FE V1 — chốt bổ sung: [run 51880669151](https://github.com/mpiceus/finmate/actions/runs/51880669151), commit c1813f8, 73 PASS / 6 FAIL / 2 SKIP trên 81 script. IT186 PASS sau sửa finder Edit Budget; không phải defect. Thống kê TC cuối: 93 thiết kế, 68 chọn, 41 PASS, 6 FAIL, 19 OBSERVED, 27 NOT RUN (25 NC-05, 2 timezone). Thay thế thống kê tạm trước đó. Đóng đợt V1 có ngoại lệ; defect/QA mở, V2 NOT RUN.
