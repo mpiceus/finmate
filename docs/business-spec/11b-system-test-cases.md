@@ -680,3 +680,16 @@ Nguồn: kết quả SELECT và schema psql do người kiểm thử cung cấp;
 | TXN/REC/BUD/SAV | 0/0/0/0 | 0/0/0/0 |
 
 Schema: users.user_id/full_name; accounts.account_id/user_id/initial_balance; categories.category_id/user_id; transactions.transaction_id/account_id (không có user_id); recurring_schedules.schedule_id/account_id; recurring_occurrences.occurrence_id/schedule_id; budgets.budget_id/user_id; saving_goals.goal_id/user_id; goal_contributions.contribution_id/goal_id/account_id; personal_access_tokens.id/tokenable_id/tokenable_type. Tra ID theo email, không hardcode ID quan sát. Không coi initial_balance là số dư hiện tại. Kiểm tra quyền sở hữu TXN/REC qua accounts; occurrence qua schedule. AUT-001/002/008 đối chiếu dữ liệu mặc định 1 CASH và 57 danh mục (9/48), xác minh seed khi build thay đổi. Lỗi hiển thị tiếng Việt psql WIN1252 đã chuyển client UTF8, terminal còn mojibake; chưa kết luận lỗi sản phẩm. Chờ xác nhận backup pg_dump, API local, đăng nhập thật A/B và smoke. Không lưu mật khẩu/token/dump vào Git. Không ghi PASS ST từ SELECT fixture.
+
+
+### Cấu hình tài khoản fixture dùng chung ST V1 — 26/12/2026
+
+| Thuộc tính | User A | User B |
+|---|---|---|
+| Mã fixture | ST-V1-USER-A | ST-V1-USER-B |
+| Email | finmate.st.a@example.com | finmate.st.b@example.com |
+| Vai trò kiểm thử | Chủ dữ liệu nghiệp vụ chính | Người dùng độc lập để đối chứng cách ly dữ liệu |
+| Mật khẩu local | ST_PASSWORD_A | ST_PASSWORD_B |
+| Trạng thái mật khẩu | Người kiểm thử xác nhận đã có | Người kiểm thử xác nhận đã có |
+
+Hai tài khoản hiện dùng cùng mật khẩu test do người kiểm thử cung cấp; giá trị thực chỉ lưu ở cấu hình local ngoài Git, không đưa vào báo cáo công khai. Không hardcode mật khẩu trong Dart hoặc PowerShell được commit. Truyền ST_PASSWORD_A/ST_PASSWORD_B qua biến môi trường local và dart-define tương ứng khi script yêu cầu; không in giá trị vào log. Email là định danh fixture, không dùng ID DB cố định. Không dùng tài khoản này trên production. Người kiểm thử xác nhận đã sao lưu DB; chưa kiểm tra độc lập file dump. AUT-007/009 dùng user tạm riêng, không đổi mật khẩu A/B. AUT-003 lần chạy đầu build/cài APK thành công nhưng BLOCKED ở precondition do ST_PASSWORD_A rỗng; chưa kiểm chứng đăng nhập thực tế, không phải defect sản phẩm. Cần chạy lại sau khi cung cấp cấu hình hợp lệ.
