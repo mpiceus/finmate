@@ -37,8 +37,10 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-ACC-001 | ACC | Tràn kiểu dữ liệu khi tổng hợp số dư | TC-IT-ACC-157 | S3 Minor | P3 Medium | Open | Tổng số dư lớn có thể không hiển thị, cản trở theo dõi tài sản. |
 | DEF-ACC-002 | ACC | Treo trạng thái tải khi đổi bộ lọc | TC-UT-ACC-013, TC-UT-ACC-014 | S2 Major | P2 High | Open | Người dùng bị kẹt ở trạng thái tải, không xem được dữ liệu theo bộ lọc. |
 | DEF-ACC-003 | ACC | Bắt buộc nhập số dư ban đầu | TC-IT-ACC-158 | S3 Minor | P3 Medium | Open | Không thể tạo nguồn tiền khi bỏ trống số dư ban đầu theo quy tắc cho phép. |
-| DEF-CAT-001 | CAT | Không có thao tác đổi icon khi sửa danh mục | TC-IT-CAT-188 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Không thể cập nhật icon theo FR-CAT-04. |
+| DEF-CAT-001 | CAT | Không có thao tác đổi icon khi sửa danh mục | TC-IT-CAT-188, TC-ST-CAT-004 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Không thể cập nhật icon theo FR-CAT-04. |
 | DEF-CAT-002 | CAT | Hiển thị No parent khi tải cây lỗi | TC-IT-CAT-199 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Người dùng hiểu nhầm danh mục con là danh mục gốc. |
+| DEF-CAT-003 | CAT | Ô chọn danh mục cha tràn ngang | TC-ST-CAT-001, TC-ST-CAT-002, TC-ST-CAT-005 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Nội dung ô chọn cha bị tràn, có thể che khuất thông tin khi tạo/sửa danh mục. |
+| DEF-CAT-004 | CAT | Thẻ danh mục tràn dọc | TC-ST-CAT-002, TC-ST-CAT-005, TC-ST-CAT-006 | S3 Minor (đề xuất) | P3 Medium (đề xuất) | Open | Nội dung thẻ danh mục vượt vùng hiển thị, giảm khả năng đọc. |
 | DEF-REC-001 | REC | Dự báo sai số dư khi xác nhận/hủy kỳ đồng thời | TC-IT-REC-761–764 | S2 Major (đề xuất) | P1 | Open | Dự báo số dư sai có thể dẫn đến quyết định chi tiêu không phù hợp. |
 | DEF-REC-002 | REC | Hiển thị sai trạng thái kỳ sau khi khôi phục kết quả xác nhận | TC-IT-REC-784 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Người dùng tưởng kỳ đã bị vô hiệu hóa vẫn đang chờ xác nhận và có thể bấm xác nhận lại; chưa chứng minh phát sinh giao dịch sai. |
 | DEF-BUD-001 | BUD | API chấp nhận spent_amount=null | TC-IT-BUD-053, TC-IT-BUD-054 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Giá trị chi tiêu null có thể làm dữ liệu ngân sách thiếu nhất quán. |
@@ -383,3 +385,8 @@ Evidence chung [run 51880069388](https://github.com/mpiceus/finmate/actions/runs
 
 ### Quy tắc nhật ký thực thi và minh chứng chung
 Áp dụng [10d-execution-log-rules.md](10d-execution-log-rules.md) cho mọi lần chạy mới và đối soát lịch sử: Run ID, phiên bản/SHA thực tế, môi trường, fixture, actual, runner result, verdict, nguyên nhân, evidence, defect/QA và liên kết retest. Không ghi đè lịch sử, không đếm trùng tự động/hồi quy, không suy PASS từ lỗi script hoặc thiếu đối chứng. Căn cứ Mau_BaoCao_Testing.pdf mục 1.4, 2.7, 3.1–3.4.
+
+
+### CAT ST V1 — 26/12/2026
+
+DEF-CAT-001: tái hiện ST CAT-004 R01, bổ sung TC, không tạo trùng. DEF-CAT-003/004: XML `CAT-V1-20261226-100538-577.xml`, R02 local. 003: đăng nhập A, mở tạo/sửa danh mục có danh sách cha, expected ô chọn vừa vùng hiển thị, actual DropdownButtonFormField tại category_widgets.dart:192 tràn phải 50px (R01 35px). 004: mở lưới danh mục có fixture, expected thẻ vừa vùng hiển thị, actual Column tại dòng 91 tràn dưới 2.9px, vùng 110.5x153.4. Hai vị trí độc lập; lỗi inspector phụ không tạo mã riêng. Severity/priority đề xuất, Open; chưa sửa sản phẩm, chưa kiểm chứng release APK/thiết bị khác. Retest các TC liên quan sau sửa, giữ evidence R01/R02.
