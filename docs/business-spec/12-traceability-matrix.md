@@ -1411,3 +1411,8 @@ Giới hạn: UT031 chưa so toàn bộ snapshot; UT046 action đầu cố ý l�
 | TC-IT-SAV-153 | FR-SAV-06 | — | — | — | Partial FE (baseline candidate) | NOT RUN — Reuse |
 | TC-IT-SAV-154 | FR-SAV-02 | — | — | COND-SAV-025 | Partial FE (baseline candidate) | NOT RUN — Reuse |
 | TC-IT-SAV-155 | FR-SAV-05, FR-SAV-06 | — | — | COND-SAV-080 | Partial FE (baseline candidate) | NOT RUN — Reuse |
+
+
+## Truy vết theo phiên bản
+
+Giữ nguyên ánh xạ yêu cầu–condition–TC. Kết quả lịch sử trong RTM không tự động áp dụng V2; tra cột KQ V1/V2 trong tài liệu TC tương ứng và evidence theo [baseline](10b-test-baselines.md). Chưa xác minh SHA từng run; không suy diễn coverage thực thi V2.
