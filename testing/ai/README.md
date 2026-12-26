@@ -15,7 +15,7 @@
 ## Chạy
 Từ testing/ai: ` .\run-ai.ps1 -ApproveProviderUpload` (bỏ khoảng trắng đầu lệnh nếu sao chép).
 Runner kiểm tra nhãn, SHA-256, định dạng, kích thước, tài khoản và danh mục trước khi scan. Gửi tuần tự, không retry tự động. Nếu dừng sớm, không chạy lại toàn bộ khi chưa kiểm tra kết quả và chi phí.
-Chấm offline: `.\run-ai.ps1 -EvaluateOnly .\results\<run-id>`.
+Runner tự động xuất báo cáo sau khi kết thúc vòng scan, kể cả dừng sớm có kiểm soát. Chấm lại offline: `.\run-ai.ps1 -EvaluateOnly .\results\<run-id>`.
 
 ## Bằng chứng
 results/<run-id>/ chứa ground-truth.json, category-snapshot.json, run.json, phản hồi thô theo mã ảnh, report.csv, report.json và junit.xml sau bước chấm.
@@ -24,3 +24,13 @@ Không đưa bằng chứng chứa dữ liệu thật lên repo công khai.
 
 ## Trạng thái
 Hướng dẫn chưa được xác nhận end-to-end trên DB local. Chưa có kết quả AI thật. Không coi việc commit script là bằng chứng thực thi.
+
+## Duyệt thủ công
+Tạo manual-review.json trong thư mục run, ví dụ (dữ liệu minh họa):
+```json
+{"AI-IMG-001":{"note":{"status":"PASS","actual":"Thanh toán dịch vụ","reason":"Khớp nội dung chứng từ, không suy diễn"}}}
+```
+Áp dụng tương tự cho missing_fields và warnings; actual phải khớp chính xác giá trị phản hồi đã lưu. Chạy lại -EvaluateOnly để cập nhật báo cáo. Không gọi lại provider.
+
+## Kiểm thử công cụ offline
+Từ testing/ai chạy `python -m unittest test_evaluator -v`. Đây là kiểm thử dữ liệu giả lập, không phải kết quả AI thật.
