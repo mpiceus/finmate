@@ -155,16 +155,28 @@ void main() {
       } else {
         await waitFor(t, find.text('The current password is incorrect.'));
         expect(find.byType(ChangePasswordScreen), findsOneWidget);
-        await t.pageBack();
-        await t.pumpAndSettle();
+        await tapVisible(t, find.byIcon(Icons.arrow_back));
+        await waitFor(t, find.text('Log Out'));
       }
       await logoutFromProfile(t, c);
       await submitLogin(t, email, valid ? oldPassword : newPassword);
       await waitFor(t, find.text('Thông tin đăng nhập không chính xác'));
       expect(c.read(appSessionProvider).isAuthenticated, isFalse);
+      // Ensure the previous auth request has completed before retrying.
+      expect(c.read(authControllerProvider).isLoading, isFalse);
+      await fillField(t, 0, email);
       await fillField(t, 1, valid ? newPassword : oldPassword);
       FocusManager.instance.primaryFocus?.unfocus();
+      await t.pump();
       await tapVisible(t, find.widgetWithText(FilledButton, 'Log In'));
+      for (var i = 0; i < 650; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+        if (!c.read(authControllerProvider).isLoading) break;
+      }
+      final auth = c.read(authControllerProvider);
+      expect(auth.isLoading, isFalse, reason: 'Login request did not finish');
+      expect(c.read(appSessionProvider).isAuthenticated, isTrue,
+          reason: 'Re-login rejected: ${auth.message ?? "no server message"}');
       await waitFor(t, find.byType(HomeScreen));
       final response = await stGet('/users/me', c.read(appSessionProvider).token!);
       expect(response.statusCode, 200);
