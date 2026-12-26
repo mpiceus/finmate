@@ -33,7 +33,12 @@ class EvaluatorTests(unittest.TestCase):
             (root/"ground-truth.json").write_text(json.dumps(dict(cases=cases)))
             subprocess.run([sys.executable,str(Path(__file__).with_name("evaluate_ai_results.py")),str(root)],
                            check=True,capture_output=True)
-            rows = json.loads((root/"report.json").read_text())["rows"]
+            report = json.loads((root/"report.json").read_text())
+            rows = report["rows"]
+            self.assertEqual(report["acceptance"]["category"]["total"],5)
+            self.assertEqual(report["acceptance"]["category"]["counts"].get("FAIL",0),0)
+            self.assertEqual(report["acceptance"]["category"]["status"],"NOT_EVALUATED")
+            self.assertEqual(report["summary"]["category"]["counts"]["FAIL"],1)
             status = {(r["image_id"],r["field"]):r["status"] for r in rows}
             for i,field,want in [(1,"category","PASS"),(1,"transaction_date","PASS"),
                 (2,"category","FAIL"),(3,"amount","FAIL"),(4,"transaction_date","FAIL"),
