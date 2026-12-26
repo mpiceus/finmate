@@ -284,7 +284,7 @@ Xác nhận công cụ và phiên bản thực tế trước khi chạy; danh s�
 
 **Quy tắc thu thập bằng chứng**
 
-Mọi ca đã thực thi phải có kết quả và bằng chứng truy xuất được. Baseline, ca FAIL, BLOCKED, lỗi phát hiện, retest và ca quan trọng (đặc biệt P1/P2, xác thực, phân quyền, số dư, rollback, concurrency, toàn vẹn dữ liệu) phải lưu ảnh minh chứng; quay video khi cần tái hiện luồng giao diện hoặc trạng thái thay đổi. PASS thông thường lưu log/kết quả; hồi quy lưu báo cáo tổng hợp. Có thể dùng chung ảnh nếu truy vết rõ từng TC. Với backend, ảnh báo cáo tự động không phải ảnh giao diện sản phẩm; log và XML là bằng chứng chính. Workflow hiện tạo ảnh tổng hợp, chưa xác minh ảnh riêng từng TC. Với Android, ưu tiên tự động thu ảnh/video nếu công cụ hỗ trợ; bổ sung thủ công khi cần.
+Mọi ca đã thực thi phải có kết quả và bằng chứng truy xuất được. Baseline, ca FAIL, BLOCKED, lỗi phát hiện, retest và ca quan trọng (đặc biệt P1/P2, xác thực, phân quyền, số dư, rollback, concurrency, toàn vẹn dữ liệu) lưu ảnh minh chứng khi cần; quay video khi cần tái hiện luồng giao diện hoặc trạng thái thay đổi. PASS thông thường lưu log/kết quả; hồi quy lưu báo cáo tổng hợp. Có thể dùng chung ảnh nếu truy vết rõ từng TC. Với backend, ảnh báo cáo tự động không phải ảnh giao diện sản phẩm; log và XML là bằng chứng chính. Workflow hiện tạo ảnh tổng hợp, chưa xác minh ảnh riêng từng TC. Với Android, ưu tiên tự động thu ảnh/video nếu công cụ hỗ trợ; bổ sung thủ công khi cần.
 
 Đặt tên EV-{TC-ID}-{RUN}-{RESULT}-{STT}.{ext}; baseline dùng BASELINE thay TC-ID. Liên kết TC, commit, run/job, kết quả thực tế và DEF-ID nếu có. Không ghi đè bằng chứng retest, không lưu bí mật hoặc dữ liệu cá nhân. Lưu lâu dài minh chứng cần nộp trước khi Artifacts hết hạn; tài liệu kết quả được commit riêng sau đối chiếu, không cấp quyền ghi cho workflow. Không ghi PASS chỉ từ trạng thái CI; phân biệt lỗi sản phẩm, cảnh báo và lỗi môi trường.
 
@@ -559,5 +559,5 @@ Quyết định đánh giá ảnh hưởng: hai lỗi email được phân loạ
 Mẫu bảng, revision và cách thống kê: [baseline](10b-test-baselines.md).
 
 
-### Quy tắc nhật ký thực thi và minh chứng chung
-Áp dụng [10d-execution-log-rules.md](10d-execution-log-rules.md) cho mọi lần chạy mới và đối soát lịch sử: Run ID, phiên bản/SHA thực tế, môi trường, fixture, actual, runner result, verdict, nguyên nhân, evidence, defect/QA và liên kết retest. Không ghi đè lịch sử, không đếm trùng tự động/hồi quy, không suy PASS từ lỗi script hoặc thiếu đối chứng. Căn cứ Mau_BaoCao_Testing.pdf mục 1.4, 2.7, 3.1–3.4.
+### Quy tắc lưu kết quả thực thi và minh chứng chung
+Áp dụng [10d-execution-log-rules.md](10d-execution-log-rules.md): XML gốc theo Run ID là minh chứng tự động chính; bảng TC lưu verdict chính thức, metadata dùng chung theo run. Không bắt buộc bảng Execution Log riêng; giữ lịch sử cũ, không ghi đè minh chứng, không suy PASS từ thiếu đối chứng.
