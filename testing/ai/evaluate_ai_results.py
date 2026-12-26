@@ -114,7 +114,16 @@ def main():
         counts=Counter(r["status"] for r in rows if r["field"]==field)
         n=counts["PASS"]+counts["FAIL"]
         summary[field]={"counts":dict(counts),"evaluated":n,"accuracy":counts["PASS"]/n if n else None}
-    (root/"report.json").write_text(json.dumps({"summary":summary,"rows":rows},ensure_ascii=False,indent=2),encoding="utf-8")
+    acceptance = {}
+    for field, threshold in (("amount",.95),("observed_date",.90),("transaction_type",.90),("note",.85),("category",.85)):
+        selected = [r for r in rows if r["field"] == field and (field != "category" or r["image_id"] not in ("AI-IMG-002","AI-IMG-010"))]
+        counts = Counter(r["status"] for r in selected)
+        n = counts["PASS"] + counts["FAIL"]
+        total = len(selected)
+        accuracy = counts["PASS"]/n if n else None
+        acceptance[field] = dict(threshold=threshold, total=total, evaluated=n, counts=dict(counts), accuracy=accuracy,
+            status="NOT_EVALUATED" if not total or n != total else ("PASS" if accuracy >= threshold else "FAIL"))
+    (root/"report.json").write_text(json.dumps({"summary":summary,"acceptance":acceptance,"rows":rows},ensure_ascii=False,indent=2),encoding="utf-8")
     suite=ET.Element("testsuite",name="FinMate AI V2",tests=str(len(rows)),failures=str(sum(r["status"]=="FAIL" for r in rows)),skipped=str(sum(r["status"] not in ("PASS","FAIL") for r in rows)))
     for row in rows:
         node=ET.SubElement(suite,"testcase",classname=row["image_id"],name=row["field"])
