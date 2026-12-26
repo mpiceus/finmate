@@ -30,6 +30,16 @@ import 'package:finmate_app/features/saving_goals/data/models/saving_goal.dart';
 import 'package:finmate_app/features/saving_goals/presentation/providers/saving_goals_controller.dart';
 
 void main() {
+  test('TC-IT-BUD-184 Home finds current budget beyond first page', () async {
+    final repo=_HomeBudgetRepository();
+    final client=_client((o)=>{'data':{}});
+    final c=ProviderContainer(overrides:[budgetsRepositoryProvider.overrideWithValue(repo),apiClientProvider.overrideWithValue(client)]);
+    addTearDown(c.dispose);
+    await c.read(homeControllerProvider.notifier).load();
+    expect(repo.pages.first,1);
+    expect(c.read(homeControllerProvider).budget.asData?.value?.id,101);
+  });
+
   group('BUD saving goal refresh integration',(){
     for(final id in ['180','181']){
       test('TC-IT-BUD-$id goal mutation refreshes allocation',() async {
@@ -1187,4 +1197,18 @@ class _GoalBudgetRepository extends _FakeRepository {
   Future<Budget> getBudget(int id) async => Budget.fromJson(_budgetJson(id:id)..['summary']=_summary(allocation:allocation));
   @override
   Future<BudgetSummary> getSummary(int id) async => BudgetSummary.fromJson(_summary(allocation:allocation));
+}
+
+class _HomeBudgetRepository extends _FakeRepository {
+  final pages=<int>[];
+  @override
+  Future<BudgetPage> getBudgets({BudgetStatus? status,int page=1,int perPage=15}) async {
+    pages.add(page);
+    final now=DateTime.now();
+    final items=page==1?List.generate(100,(i)=>Budget.fromJson(_budgetJson(id:i+1)
+      ..['start_date']=serializeBudgetDate(DateTime(now.year,now.month,now.day-101+i))
+      ..['end_date']=serializeBudgetDate(DateTime(now.year,now.month,now.day-101+i)))):
+      [Budget.fromJson(_budgetJson(id:101)..['start_date']=serializeBudgetDate(now)..['end_date']=serializeBudgetDate(now))];
+    return BudgetPage(items:items,pagination:BudgetPagination(currentPage:page,perPage:100,total:101,lastPage:2));
+  }
 }
