@@ -479,12 +479,12 @@ Kết quả tạm thời theo Test Execution: 81 PASS, 2 FAIL; 12 test cũ đã 
 | COND-TXN-113 | FR-TXN-06, —, DC-TXN-12, — | — | Chờ AI | Phạm vi AI |
 | COND-TXN-114 | FR-TXN-06, —, DC-TXN-13, — | — | Chờ AI | Phạm vi AI |
 | COND-TXN-115 | FR-TXN-06, —, DC-TXN-13, — | — | Chờ AI | Phạm vi AI |
-| COND-TXN-116 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, —, NFR-USA-04 | — | Chờ AI | Phạm vi AI |
-| COND-TXN-117 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, —, NFR-USA-04 | — | Chờ AI | Phạm vi AI |
-| COND-TXN-118 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, —, NFR-USA-04 | — | Chờ AI | Phạm vi AI |
-| COND-TXN-119 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, —, NFR-USA-04 | — | Chờ AI | Phạm vi AI |
-| COND-TXN-120 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, —, NFR-USA-04 | — | Chờ AI | Phạm vi AI |
-| COND-TXN-121 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, —, NFR-USA-04 | — | Chờ AI | Phạm vi AI |
+| COND-TXN-116 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, —, NFR-USA-04 | TC-IT-AIQ-001–TC-IT-AIQ-011 | Một phần (BL-02, NOT RUN) | Bộ 11 ảnh; chưa bao phủ mọi biến thể |
+| COND-TXN-117 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, —, NFR-USA-04 | TC-IT-AIQ-001–TC-IT-AIQ-011 | Một phần (BL-02, NOT RUN) | Bộ 11 ảnh; chưa bao phủ mọi biến thể |
+| COND-TXN-118 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, —, NFR-USA-04 | TC-IT-AIQ-001–TC-IT-AIQ-011 | Một phần (BL-02, NOT RUN) | Bộ 11 ảnh; chưa bao phủ mọi biến thể |
+| COND-TXN-119 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, —, NFR-USA-04 | TC-IT-AIQ-001–TC-IT-AIQ-011 | Một phần (BL-02, NOT RUN) | Bộ 11 ảnh; chưa bao phủ mọi biến thể |
+| COND-TXN-120 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, —, NFR-USA-04 | TC-IT-AIQ-001–TC-IT-AIQ-011 | Một phần (BL-02, NOT RUN) | Bộ 11 ảnh; chưa bao phủ mọi biến thể |
+| COND-TXN-121 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, —, NFR-USA-04 | TC-IT-AIQ-001–TC-IT-AIQ-011 | Một phần (BL-02, NOT RUN) | Chỉ kiểm tra ID thuộc A; chưa thử cách ly chủ động |
 | COND-TXN-122 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, —, NFR-USA-04 | — | Chờ AI | Phạm vi AI |
 | COND-TXN-123 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, —, NFR-USA-04 | — | Chờ AI | Phạm vi AI |
 | COND-TXN-124 | FR-TXN-09, BR-TXN-18, —, NFR-USA-04 | — | Chờ AI | Phạm vi AI |
@@ -535,7 +535,7 @@ Kết quả tạm thời theo Test Execution: 81 PASS, 2 FAIL; 12 test cũ đã 
 | COND-TXN-169 | FR-TXN-07, BR-TXN-27, —, — | — | Chờ AI | Phạm vi AI |
 | COND-TXN-170 | FR-TXN-07, BR-TXN-28, —, — | — | Chờ AI | Phạm vi AI |
 | COND-TXN-171 | FR-TXN-07, BR-TXN-28, —, — | — | Chờ AI | Phạm vi AI |
-| COND-TXN-172 | FR-TXN-07, BR-TXN-28, —, — | — | Chờ AI | Phạm vi AI |
+| COND-TXN-172 | FR-TXN-07, BR-TXN-28, —, — | TC-IT-AIQ-001–TC-IT-AIQ-011 | Một phần (BL-02, NOT RUN) | Bộ 11 ảnh; chưa bao phủ mọi biến thể |
 | COND-TXN-173 | FR-TXN-07, BR-TXN-29, —, — | — | Chờ AI | Phạm vi AI |
 | COND-TXN-174 | FR-TXN-08, BR-TXN-31, —, — | — | Chờ AI | Phạm vi AI |
 | COND-TXN-175 | FR-TXN-08, BR-TXN-31, —, — | — | Chờ AI | Phạm vi AI |
@@ -1419,3 +1419,16 @@ Giữ nguyên ánh xạ yêu cầu–condition–TC. Kết quả lịch sử tro
 
 
 BUD FE V1 — chốt bổ sung: [run 51880669151](https://github.com/mpiceus/finmate/actions/runs/51880669151), commit c1813f8, 73 PASS / 6 FAIL / 2 SKIP trên 81 script. IT186 PASS sau sửa finder Edit Budget; không phải defect. Thống kê TC cuối: 93 thiết kế, 68 chọn, 41 PASS, 6 FAIL, 19 OBSERVED, 27 NOT RUN (25 NC-05, 2 timezone). Thay thế thống kê tạm trước đó. Đóng đợt V1 có ngoại lệ; defect/QA mở, V2 NOT RUN.
+
+
+## AIQ — BL-02
+
+[TC AIQ](11-aiq-test-cases.md). Tất cả NOT RUN.
+
+| Condition | Yêu cầu | TC | Bao phủ thiết kế | Lý do |
+|---|---|---|---|---|
+| COND-AIQ-001 | FR-TXN-07, NFR-AIQ-01 | TC-IT-AIQ-001, TC-IT-AIQ-002, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-010, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Chưa thực thi |
+| COND-AIQ-002 | FR-TXN-07, NFR-AIQ-01 | TC-IT-AIQ-001, TC-IT-AIQ-002, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-010, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Chưa thực thi |
+| COND-AIQ-003 | FR-TXN-07, NFR-AIQ-01 | TC-IT-AIQ-001, TC-IT-AIQ-002, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-010, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Chưa thực thi |
+| COND-AIQ-004 | FR-TXN-07, NFR-AIQ-01 | TC-IT-AIQ-001, TC-IT-AIQ-002, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-010, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Chưa thực thi |
+| COND-AIQ-005 | FR-TXN-08, NFR-AIQ-02 | TC-IT-AIQ-001, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Chưa thực thi |
