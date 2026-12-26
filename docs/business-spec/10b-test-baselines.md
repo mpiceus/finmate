@@ -57,3 +57,7 @@ Nhánh testing/v2 đã tạo để chuẩn bị, thay cho dự kiến testing/sy
 
 ## Quyết định ST V1 — 26/12/2026
 Thực thi ST V1 trước, sau gate môi trường và fixture; Google FE và AI hoãn BL-02. V2 hồi quy ST theo ảnh hưởng, kiểm thử lần đầu chức năng mới. Không suy PASS từ demo UT FE.
+
+
+### Quy tắc nhật ký thực thi và minh chứng chung
+Áp dụng [10d-execution-log-rules.md](10d-execution-log-rules.md) cho mọi lần chạy mới và đối soát lịch sử: Run ID, phiên bản/SHA thực tế, môi trường, fixture, actual, runner result, verdict, nguyên nhân, evidence, defect/QA và liên kết retest. Không ghi đè lịch sử, không đếm trùng tự động/hồi quy, không suy PASS từ lỗi script hoặc thiếu đối chứng. Căn cứ Mau_BaoCao_Testing.pdf mục 1.4, 2.7, 3.1–3.4.
