@@ -1399,8 +1399,8 @@ Giới hạn: UT031 chưa so toàn bộ snapshot; UT046 action đầu cố ý l�
 | TC-IT-SAV-143 | FR-SAV-14 | BR-SAV-22 | DC-SAV-13, DC-SAV-16 | COND-SAV-127 | Partial FE (design) | NOT RUN — chọn |
 | TC-IT-SAV-144 | FR-SAV-09 | BR-SAV-24 | — | COND-SAV-092 | Partial FE (design) | NOT RUN — chọn |
 | TC-IT-SAV-145 | FR-SAV-02 | BR-SAV-07, BR-SAV-09 | — | COND-SAV-043 | Partial FE (design) | NOT RUN — chọn |
-| TC-IT-SAV-146 | FR-SAV-02 | — | — | COND-SAV-045 (partial FE) | Partial FE (design) | NOT RUN — chọn |
-| TC-IT-SAV-147 | FR-SAV-02 | — | — | COND-SAV-045 (partial FE) | Partial FE (design) | NOT RUN — chọn |
+| TC-IT-SAV-146 | FR-SAV-02 | — | — | COND-SAV-045 (partial FE) | Partial FE (design) | PASS V1 — CI 51874915729 |
+| TC-IT-SAV-147 | FR-SAV-02 | — | — | COND-SAV-045 (partial FE) | Partial FE (design) | FAIL V1 — DEF-SAV-002; Q-SAV-FE-04 CLOSED |
 | TC-IT-SAV-148 | FR-SAV-02 | — | — | — | Partial FE (design) | NOT RUN — chọn |
 | TC-UT-SAV-005 | FR-SAV-07, FR-SAV-05 | — | — | COND-SAV-084, COND-SAV-080 | Partial FE (baseline candidate) | NOT RUN — Reuse |
 | TC-UT-SAV-006 | FR-SAV-01, FR-SAV-02, FR-SAV-03, FR-SAV-08 | — | — | COND-SAV-082, COND-SAV-068 | Partial FE (baseline candidate) | NOT RUN — Reuse |
