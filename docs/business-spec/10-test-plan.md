@@ -561,3 +561,14 @@ Mẫu bảng, revision và cách thống kê: [baseline](10b-test-baselines.md).
 
 ### Quy tắc lưu kết quả thực thi và minh chứng chung
 Áp dụng [10d-execution-log-rules.md](10d-execution-log-rules.md): XML gốc theo Run ID là minh chứng tự động chính; bảng TC lưu verdict chính thức, metadata dùng chung theo run. Không bắt buộc bảng Execution Log riêng; giữ lịch sử cũ, không ghi đè minh chứng, không suy PASS từ thiếu đối chứng.
+
+
+### Quy tắc định danh và truy vết ST liên chức năng
+
+- Mã `TC-ST-{Nhóm chức năng chính}-{STT}` theo mục tiêu kiểm thử nghiệp vụ trọng tâm, không theo màn hình bắt đầu hoặc số nhóm tham gia. Ghi riêng nhóm chính và các nhóm phối hợp trong thiết kế chi tiết.
+- Một TC có thể ánh xạ nhiều BP/FR/BR/DC và nhiều nhóm chức năng trong RTM. Thống kê TC và kết quả đúng một lần theo nhóm chính; độ bao phủ ghi nhận mọi điều kiện thực sự được kiểm chứng.
+- Defect phân nhóm theo chức năng xảy ra lỗi đã xác minh, có thể khác nhóm chính của TC; liên kết mã TC với defect hiện có nếu trùng nguyên nhân, không nhân bản defect.
+- Ví dụ: TC-ST-TXN-002 ghi nhận khoản chi, phối hợp ACC/BUD/RPT; TC-ST-REC-005 xác nhận kỳ, phối hợp TXN/ACC/RPT. Các ánh xạ chỉ được xác nhận theo oracle thực tế, không suy diễn từ tên nhóm.
+- Giữ nguyên mã, kết quả, minh chứng AUT/ACC/CAT/TXN đã thiết kế hoặc đang chạy. Không yêu cầu dừng TXN hay chạy lại chỉ vì chuẩn hóa tài liệu. Nếu mở rộng mục tiêu/luồng, quản lý revision hoặc TC mới phù hợp và không kế thừa PASS chưa kiểm chứng.
+
+Chi tiết thiết kế: [System Test](11b-system-test-cases.md).
