@@ -557,3 +557,7 @@ Quyết định đánh giá ảnh hưởng: hai lỗi email được phân loạ
 | Báo cáo | Kết quả V1 và evidence | Kết quả V2 riêng, không ghi đè V1 |
 
 Mẫu bảng, revision và cách thống kê: [baseline](10b-test-baselines.md).
+
+
+### Quy tắc nhật ký thực thi và minh chứng chung
+Áp dụng [10d-execution-log-rules.md](10d-execution-log-rules.md) cho mọi lần chạy mới và đối soát lịch sử: Run ID, phiên bản/SHA thực tế, môi trường, fixture, actual, runner result, verdict, nguyên nhân, evidence, defect/QA và liên kết retest. Không ghi đè lịch sử, không đếm trùng tự động/hồi quy, không suy PASS từ lỗi script hoặc thiếu đối chứng. Căn cứ Mau_BaoCao_Testing.pdf mục 1.4, 2.7, 3.1–3.4.
