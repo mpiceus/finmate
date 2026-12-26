@@ -30,6 +30,10 @@ def main():
     cases = manifest["cases"]
     if len(cases) != 11 or {c["image_id"] for c in cases} != {f"AI-IMG-{i:03}" for i in range(1,12)}:
         p.error("Expected exactly 11 distinct case IDs.")
+    frozen = json.loads((ROOT / "dataset/image-manifest.json").read_text(encoding="utf-8"))["images"]
+    fixed = {item["image_id"]: item for item in frozen}
+    if len(frozen) != 11 or set(fixed) != {c["image_id"] for c in cases}:
+        p.error("Invalid frozen image manifest.")
     prepared = []
     hashes = set()
     for case in cases:
@@ -38,12 +42,17 @@ def main():
             p.error("All cases must have approved labels and safe filenames.")
         path = ROOT / "dataset/images" / name
         raw = path.read_bytes()
+        identity = fixed[case["image_id"]]
+        if name != identity["filename"] or len(raw) != identity["bytes"] or hashlib.sha256(raw).hexdigest() != identity["sha256"]:
+            p.error(f"{case['image_id']}: image does not match frozen manifest.")
         if not 0 < len(raw) <= 1_000_000:
             p.error(f"{case['image_id']}: invalid byte size")
         with Image.open(path) as im:
             if im.format not in ("JPEG", "PNG") or im.width * im.height > 12_000_000 or getattr(im, "n_frames", 1) != 1:
                 p.error(f"{case['image_id']}: invalid image format/dimensions")
             mime = "image/jpeg" if im.format == "JPEG" else "image/png"
+            if im.size != (identity["width"], identity["height"]):
+                p.error(f"{case['image_id']}: dimensions differ from manifest.")
             im.verify()
         digest = hashlib.sha256(raw).hexdigest()
         if digest in hashes:
