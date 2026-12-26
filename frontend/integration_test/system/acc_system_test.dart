@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+import 'package:finmate_app/core/config/app_config.dart';
+import 'package:go_router/go_router.dart';
 import 'package:finmate_app/core/auth/app_session.dart';
 import 'package:finmate_app/features/accounts/presentation/widgets/account_widgets.dart';
 import 'package:flutter/material.dart';
@@ -37,17 +40,13 @@ void main() {
       await tapVisible(t, add);
       await tapVisible(t, find.byKey(const Key('account-type-dropdown')));
       await tapVisible(t, find.text(scenario.label).last);
-      final fields = find.byType(TextFormField);
       final formScroll = find.descendant(
         of: find.byType(Form),
         matching: find.byType(Scrollable),
       ).first;
       final values = [name, 'ST Bank', suffix, scenario.input];
       for (var i = 0; i < values.length; i++) {
-        await t.scrollUntilVisible(fields.at(i), 150, scrollable: formScroll);
-        await fillField(t, i, values[i]);
-        FocusManager.instance.primaryFocus?.unfocus();
-        await t.pump();
+        await _setField(t, i, values[i]);
       }
       final submit = find.widgetWithText(FinMateActionButton, 'Add Account');
       await t.scrollUntilVisible(submit, 150, scrollable: formScroll);
@@ -152,12 +151,85 @@ void main() {
     expect(saved['account_type'], 'CASH');
   });
 
+  testWidgets('TC-ST-ACC-008 reject duplicate bank identity', (t) async {
+    final c = await startStApp(t);
+    await login(t, StConfig.emailA, StConfig.passwordA);
+    final token = c.read(appSessionProvider).token!;
+    final suffix = DateTime.now().microsecondsSinceEpoch.toString();
+    final id = await _createRegular(t, 'ST ACC008 A $suffix', suffix);
+    final before = await _readAccount(id, token);
+    GoRouter.of(t.element(find.byType(AccountsHeader))).go('/accounts/new');
+    await waitFor(t, find.byKey(const Key('account-type-dropdown')));
+    await tapVisible(t, find.byKey(const Key('account-type-dropdown')));
+    await tapVisible(t, find.text('Regular Bank Account').last);
+    final values = ['ST ACC008 B $suffix', 'ST Bank', suffix, '1000000'];
+    for (var i = 0; i < values.length; i++) {
+      await _setField(t, i, values[i]);
+    }
+    await _submitForm(t, 'Add Account');
+    await waitFor(t, find.byType(SnackBar));
+    expect(find.byType(Form), findsOneWidget);
+    final matches = await _matchingAccounts(token, suffix);
+    expect(matches, hasLength(1));
+    expect(matches.single['account_id'], id);
+    expect(await _readAccount(id, token), before);
+  });
+
+  testWidgets('TC-ST-ACC-003 reject initial balance edit after transaction', (t) async {
+    final c = await startStApp(t);
+    await login(t, StConfig.emailA, StConfig.passwordA);
+    final token = c.read(appSessionProvider).token!;
+    final suffix = DateTime.now().microsecondsSinceEpoch.toString();
+    final id = await _createRegular(t, 'ST ACC003 $suffix', suffix);
+    await _seedTransfer(token, id, suffix);
+    final before = await _readAccount(id, token);
+    expect(num.parse(before['current_balance'].toString()), 900000);
+    await _detailAction(t, 'Edit Account');
+    await waitFor(t, find.byKey(const Key('account-type-read-only')));
+    await _setField(t, 3, '2000000');
+    await _submitForm(t, 'Save Changes');
+    await waitFor(t, find.byType(SnackBar));
+    expect(find.byType(Form), findsOneWidget);
+    final after = await _readAccount(id, token);
+    expect(after['initial_balance'], before['initial_balance']);
+    expect(after['current_balance'], before['current_balance']);
+  });
+
+  testWidgets('TC-ST-ACC-005 deactivate and preserve transaction history', (t) async {
+    final c = await startStApp(t);
+    await login(t, StConfig.emailA, StConfig.passwordA);
+    final token = c.read(appSessionProvider).token!;
+    final suffix = DateTime.now().microsecondsSinceEpoch.toString();
+    final id = await _createRegular(t, 'ST ACC005 $suffix', suffix);
+    final txn = await _seedTransfer(token, id, suffix);
+    final before = await _readAccount(id, token);
+    await _detailAction(t, 'Deactivate Account');
+    await tapVisible(t, find.widgetWithText(FilledButton, 'Deactivate'));
+    await waitFor(t, find.widgetWithText(FinMateActionButton, 'Reactivate Account'));
+    final after = await _readAccount(id, token);
+    expect(after['status'], 'INACTIVE');
+    expect(after['current_balance'], before['current_balance']);
+    final history = await stGet('/transactions/$txn', token);
+    expect(history.statusCode, 200);
+    expect(history.data['data']['transaction']['transaction_id'], txn);
+    final rejected = await _postTransfer(token, id, suffix);
+    expect(rejected.statusCode, anyOf(409, 422));
+    expect((await _readAccount(id, token))['current_balance'], before['current_balance']);
+    // REC and SAV selection restrictions require separate UI coverage.
+  });
+
 }
 
 Future<void> _setField(WidgetTester t, int index, String value) async {
   final scroll = find.descendant(of: find.byType(Form), matching: find.byType(Scrollable)).first;
-  await t.scrollUntilVisible(find.byType(TextFormField).at(index), 150, scrollable: scroll);
-  await fillField(t, index, value);
+  final label = ['Account Name', 'Bank Name', 'Account Number', 'Initial Balance'][index];
+  final field = find.descendant(
+    of: find.byWidgetPredicate((w) => w is AccountsFormField && w.label == label),
+    matching: find.byType(TextFormField),
+  );
+  await t.scrollUntilVisible(field, index == 0 ? -150 : 150, scrollable: scroll);
+  await t.ensureVisible(field);
+  await t.enterText(field, value);
   FocusManager.instance.primaryFocus?.unfocus();
   await t.pump();
 }
@@ -199,4 +271,50 @@ Future<Map> _readAccount(int id, String token) async {
   final response = await stGet('/accounts/$id', token);
   expect(response.statusCode, 200);
   return response.data['data']['account'] as Map;
+}
+
+Future<List<Map>> _matchingAccounts(String token, String number) async {
+  final matches = <Map>[];
+  var page = 1;
+  while (true) {
+    final response = await stGet('/accounts?page=$page', token);
+    expect(response.statusCode, 200);
+    final data = response.data['data'] as Map;
+    matches.addAll((data['accounts'] as List).cast<Map>().where(
+      (a) => a['bank_name'] == 'ST Bank' && a['bank_account_number'] == number,
+    ));
+    if (page >= (data['pagination']['last_page'] as int)) return matches;
+    page++;
+  }
+}
+
+Future<Response<dynamic>> _postTransfer(String token, int id, String suffix) async {
+  final cashResponse = await stGet('/accounts?type=CASH', token);
+  expect(cashResponse.statusCode, 200);
+  final cash = (cashResponse.data['data']['accounts'] as List).single as Map;
+  final dio = Dio(BaseOptions(
+    baseUrl: AppConfig.apiBaseUrl,
+    headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
+    validateStatus: (_) => true,
+    connectTimeout: const Duration(seconds: 20),
+    receiveTimeout: const Duration(seconds: 30),
+  ));
+  try {
+    return await dio.post('/transactions', data: {
+      'account_id': id,
+      'destination_account_id': cash['account_id'],
+      'transaction_type': 'TRANSFER',
+      'amount': 100000,
+      'transaction_date': DateTime.now().toIso8601String().split('T').first,
+      'note': 'ST ACC fixture $suffix',
+    });
+  } finally {
+    dio.close();
+  }
+}
+
+Future<int> _seedTransfer(String token, int id, String suffix) async {
+  final response = await _postTransfer(token, id, suffix);
+  expect(response.statusCode, 201, reason: 'Transaction fixture setup');
+  return response.data['data']['transaction']['transaction_id'] as int;
 }
