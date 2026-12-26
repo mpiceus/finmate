@@ -18,6 +18,95 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('SAV V1 request and response integration', () {
+    test('TC-IT-SAV-133 PARTIAL create request and zero saved response', () async {
+      final draft = SavingGoalDraft(name: 'Mua laptop', targetAmount: '20000000.00',
+        startDate: DateTime(2026,12,1), deadline: DateTime(2027,12,31));
+      final repo = ApiSavingGoalsRepository(_client((o) {
+        expect(o.method, 'POST');
+        expect(o.path, '/saving-goals');
+        expect(o.data, {'name':'Mua laptop','target_amount':'20000000.00',
+          'start_date':'2026-12-01','deadline':'2027-12-31'});
+        return {'data': {'goal': {..._goalJson(), 'name':'Mua laptop',
+          'target_amount':'20000000.00', 'summary': {..._projection(),
+            'saved_amount':'0.00','remaining_amount':'20000000.00','progress_percentage':'0.00'}}}};
+      }));
+      final goal = await repo.createGoal(draft.createPayload());
+      expect(goal.name, 'Mua laptop');
+      expect(goal.summary.savedAmount, '0.00');
+    });
+    test('TC-IT-SAV-135 PARTIAL patch only changed target', () async {
+      final original = SavingGoal.fromJson({..._goalJson(), 'target_amount':'20000000.00'});
+      final draft = SavingGoalDraft.fromGoal(original).copyWith(targetAmount:'21000000.00');
+      final repo = ApiSavingGoalsRepository(_client((o) {
+        expect(o.method, 'PATCH');
+        expect(o.path, '/saving-goals/1');
+        expect(o.data, {'target_amount':'21000000.00'});
+        return {'data': {'goal': {..._goalJson(), 'target_amount':'21000000.00'}}};
+      }));
+      expect((await repo.updateGoal(original.id,draft.changedPayload(original))).targetAmount,'21000000.00');
+    });
+    test('TC-IT-SAV-136 PARTIAL contribution at available balance', () async {
+      final repo = ApiSavingGoalsRepository(_client((o) {
+        if (o.path.endsWith('/reservations')) {
+          return {'data': {'accounts': [{..._reservation(), 'current_balance':'12000000.00',
+            'reserved_balance':'12000000.00','available_balance':'0.00'}]}};
+        }
+        expect(o.method,'POST');
+        expect(o.path,'/saving-goals/1/contributions');
+        expect(o.data,{'account_id':4,'amount':'7000000.00'});
+        return {'data': {'contribution': {..._contribution(),'amount':'7000000.00'},
+          'goal_summary': {..._projection(),'saved_amount':'12000000.00',
+            'remaining_amount':'8000000.00','progress_percentage':'60.00'}}};
+      }));
+      final result = await repo.contribute(1,const ContributionDraft(accountId:4,amount:'7000000.00').payload());
+      expect(result.summary.savedAmount,'12000000.00');
+      expect(result.contribution?.accountId,4);
+      final account = (await repo.getReservations()).single;
+      expect(account.currentBalance,'12000000.00');
+      expect(account.availableBalance,'0.00');
+    });
+    test('TC-IT-SAV-138 PARTIAL release linked to original contribution', () async {
+      final repo = ApiSavingGoalsRepository(_client((o) {
+        final release = {..._contribution(type:'RELEASE',source:2),'contribution_id':3,'amount':'1000000.00'};
+        if (o.method == 'GET') {
+          expect(o.path,'/saving-goals/1/contributions');
+          return {'data':{'contributions':[{..._contribution(),'amount':'5000000.00'},release]}};
+        }
+        expect(o.method,'POST');
+        expect(o.path,'/saving-goals/1/contributions/2/releases');
+        expect(o.data,{'amount':'1000000.00'});
+        return {'data':{'release':release,'goal_summary':{..._projection(),'saved_amount':'4000000.00'}}};
+      }));
+      final result = await repo.release(1,2,const ReleaseDraft(amount:'1000000.00').payload());
+      expect(result.summary.savedAmount,'4000000.00');
+      expect(result.release?.sourceContributionId,2);
+      final history = await repo.getContributions(1);
+      expect(history.map((e)=>e.entryType),['CONTRIBUTION','RELEASE']);
+      expect(history.last.sourceContributionId,history.first.id);
+    });
+    test('TC-IT-SAV-142 PARTIAL completion sends two expenses', () async {
+      final expenses = [
+        const CompletionAllocation(accountId:4,categoryId:3,amount:'12000000.00'),
+        const CompletionAllocation(accountId:4,categoryId:3,amount:'7000000.00'),
+      ];
+      final repo = ApiSavingGoalsRepository(_client((o) {
+        expect(o.method,'POST');
+        expect(o.path,'/saving-goals/1/completion');
+        expect(o.data,{'expenses':[
+          {'account_id':4,'category_id':3,'amount':'12000000.00'},
+          {'account_id':4,'category_id':3,'amount':'7000000.00'},
+        ]});
+        return {'data':{'goal':{..._goalJson(status:'COMPLETED'),'target_amount':'20000000.00',
+          'summary':{..._projection(),'saved_amount':'0.00','remaining_amount':'0.00',
+            'progress_percentage':'100.00','target_reached':true,'planning_status':'COMPLETED'}},
+          'transactions':[{'transaction_id':9},{'transaction_id':10}]}};
+      }));
+      final result = await repo.complete(1,{'expenses':expenses.map((e)=>e.payload()).toList()});
+      expect(result.goal.status,SavingGoalStatus.completed);
+      expect(result.transactions.map((e)=>e['transaction_id']),[9,10]);
+    });
+  });
   group('SAV V1 selected UT', () {
     test('TC-UT-SAV-001 maximum decimal', () {
       final goal = SavingGoal.fromJson({..._goalJson(), 'target_amount': '9999999999999.99'});
