@@ -7,7 +7,7 @@ Tham chiếu [Giới thiệu hệ thống được kiểm thử](00a-system-over
 
 ## Quản lý phiên bản thực thi
 
-Áp dụng [baseline BL-01/BL-02](10b-test-baselines.md). BL-01 thực thi UT/IT hiện có, gồm Google BE; hoãn Google FE và AI cả BE/FE sang BL-02. BL-02 thực thi chức năng mới, hồi quy theo ảnh hưởng và ST sau khi xác nhận tích hợp. Phạm vi thiết kế bên dưới không bị thu hẹp; không ghi đè kết quả lịch sử.
+Áp dụng [baseline BL-01/BL-02](10b-test-baselines.md). BL-01 thực thi UT/IT hiện có, gồm Google BE; hoãn Google FE và AI cả BE/FE sang BL-02. BL-01 thực thi ST nghiệp vụ hiện có sau gate; BL-02 thực thi chức năng mới và hồi quy UT/IT/ST theo ảnh hưởng sau khi xác nhận tích hợp. Phạm vi thiết kế bên dưới không bị thu hẹp; không ghi đè kết quả lịch sử.
 
 ## 1. Phạm vi và rủi ro kiểm thử
 
@@ -551,7 +551,7 @@ Quyết định đánh giá ảnh hưởng: hai lỗi email được phân loạ
 |---|---|---|
 | UT/IT BE | Trừ AI; gồm Google BE | AI lần đầu và hồi quy theo ảnh hưởng |
 | UT/IT FE | Trừ Google và AI | Google/AI lần đầu và hồi quy |
-| ST | Hoãn | Thực thi chính thức sau smoke |
+| ST | Thực thi sau smoke | Hồi quy theo ảnh hưởng và chức năng mới |
 | Retest | Khi có sửa lỗi | Khi có sửa lỗi |
 | Nhánh | testing/backend, testing/frontend | Dự kiến testing/system |
 | Báo cáo | Kết quả V1 và evidence | Kết quả V2 riêng, không ghi đè V1 |
