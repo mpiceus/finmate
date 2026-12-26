@@ -4,6 +4,10 @@ import 'package:finmate_app/features/categories/data/models/category.dart';
 import 'package:finmate_app/features/categories/presentation/screens/category_form_screen.dart';
 import 'package:finmate_app/features/categories/presentation/screens/category_detail_screen.dart';
 import 'package:finmate_app/features/categories/presentation/widgets/category_widgets.dart';
+import 'package:finmate_app/features/accounts/data/accounts_repository.dart';
+import 'package:finmate_app/features/transactions/data/transactions_repository.dart';
+import 'package:finmate_app/features/transactions/presentation/providers/transactions_controller.dart';
+import 'package:finmate_app/features/categories/presentation/widgets/hierarchical_category_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,7 +48,7 @@ Future<void> openDetail(WidgetTester t, String name) async {
           matching: find.byType(Scrollable)).first);
   await tapVisible(t, target);
   await waitFor(t, find.byType(CategoryDetailScreen));
-  await waitFor(t, find.text('Edit category'));
+  await t.scrollUntilVisible(find.text('Edit category'), 200, scrollable: find.byType(Scrollable).last);
 }
 
 Future<void> openEdit(WidgetTester t) async {
@@ -72,6 +76,7 @@ Future<Category> createUi(WidgetTester t, ProviderContainer c, String name,
     {String? parent}) async {
   await tapVisible(t, find.byTooltip('New category'));
   await waitFor(t, find.byType(CategoryFormScreen));
+  await waitFor(t, find.byType(CategorySelector));
   await fillField(t, 0, name);
   FocusManager.instance.primaryFocus?.unfocus();
   if (parent != null) {
@@ -195,4 +200,90 @@ void main() {
     expect(response.statusCode, 200);
     expect(response.data['data']['category']['category_type'], 'EXPENSE');
   });
+
+  testWidgets('TC-ST-CAT-006 - Deactivate category and preserve history', (t) async {
+    final c = await startCat(t);
+    final p = prefix('006');
+    final category = await seed(c, p);
+    final account = await c.read(accountsRepositoryProvider).createAccount({
+      'account_name': p, 'account_type': 'REGULAR', 'initial_balance': '100000',
+    });
+    final txRepo = c.read(transactionsRepositoryProvider);
+    final original = (await txRepo.createTransaction({
+      'transaction_type': 'EXPENSE', 'account_id': account.id,
+      'category_id': category.id, 'amount': '1000',
+      'transaction_date': DateTime.now().toIso8601String().split('T').first,
+      'note': p,
+    })).transaction;
+    await openCategories(t);
+    await openDetail(t, category.name);
+    await t.scrollUntilVisible(find.text('Deactivate'), 200,
+        scrollable: find.byType(Scrollable).last);
+    await tapVisible(t, find.text('Deactivate'));
+    await waitFor(t, find.text('Deactivate category?'));
+    await tapVisible(t, find.widgetWithText(FilledButton, 'Deactivate'));
+    await waitFor(t, find.text('Reactivate'));
+    final updated = await repo(c).getCategory(category.id);
+    expect(updated.status, CategoryStatus.inactive);
+    expect(updated.isAvailableForTransactions, isFalse);
+    final historical = await txRepo.getTransaction(original.id);
+    expect(historical.categoryId, category.id);
+    expect(historical.accountId, original.accountId);
+    expect(historical.amount, original.amount);
+    expect(historical.status, original.status);
+    expect(historical.note, p);
+    await t.pageBack();
+    await openTransactionForm(t, c);
+    await searchCategory(t, p);
+    expect(find.text('No matching categories'), findsOneWidget);
+    expect(find.byKey(ValueKey('category-node-${category.id}')), findsNothing);
+    // ignore: avoid_print
+    print('ST CAT fixture: $p; transaction id: ${original.id}');
+  });
+
+  testWidgets('TC-ST-CAT-007 - Reject category of wrong transaction type', (t) async {
+    final c = await startCat(t);
+    final p = prefix('007');
+    final expense = await seed(c, '$p-expense');
+    final income = await repo(c).createCategory({
+      'category_name': '$p-income', 'category_type': 'INCOME',
+    });
+    await openTransactionForm(t, c);
+    await tapVisible(t, find.text('Income'));
+    await waitFor(t, find.text('Income Category'));
+    await searchCategory(t, p);
+    expect(find.byKey(ValueKey('category-node-${expense.id}')), findsNothing);
+    await tapVisible(t, find.byKey(ValueKey('category-node-${income.id}')));
+    await waitFor(t, find.text(income.name));
+    expect(t.widget<HierarchicalCategorySelector>(
+        find.byType(HierarchicalCategorySelector)).value, income.id);
+    await tapVisible(t, find.text('Expense'));
+    await waitFor(t, find.text('Expense Category'));
+    expect(t.widget<HierarchicalCategorySelector>(
+        find.byType(HierarchicalCategorySelector)).value, isNull);
+    await searchCategory(t, p);
+    expect(find.byKey(ValueKey('category-node-${income.id}')), findsNothing);
+    await tapVisible(t, find.byKey(ValueKey('category-node-${expense.id}')));
+    await waitFor(t, find.text(expense.name));
+    expect(t.widget<HierarchicalCategorySelector>(
+        find.byType(HierarchicalCategorySelector)).value, expense.id);
+  });
+}
+
+Future<void> openTransactionForm(WidgetTester t, ProviderContainer c) async {
+  c.invalidate(transactionLookupsProvider);
+  await tapVisible(t, find.bySemanticsLabel('Transactions').hitTestable());
+  await tapVisible(t, find.text('Add Transaction'));
+  await waitFor(t, find.byKey(const Key('transaction-type-selector')));
+}
+
+Future<void> searchCategory(WidgetTester t, String query) async {
+  final picker = find.byKey(const Key('transaction-category-selector'));
+  await t.scrollUntilVisible(picker, 150, scrollable: find.byType(Scrollable).last);
+  await tapVisible(t, picker);
+  final search = find.byKey(const Key('category-search'));
+  await waitFor(t, search);
+  await t.enterText(search, query);
+  FocusManager.instance.primaryFocus?.unfocus();
+  await t.pumpAndSettle();
 }
