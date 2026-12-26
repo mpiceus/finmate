@@ -126,8 +126,8 @@ void main() {
     await _chooseAccount(t, 'account-selector-destination-account', destination, 'ST destination $suffix');
     await _submitForm(t, 'Save Transfer');
     await waitFor(t, find.byType(AccountsHeader));
-    for (var i = 0; i < 300; i++) {
-      await t.pump(const Duration(milliseconds: 100));
+    for (var i = 0; i < 15; i++) {
+      await t.pump(const Duration(seconds: 1));
       final saved = await _readAccount(id, token);
       if (num.parse(saved['current_balance'].toString()) == 900000) break;
     }
@@ -204,6 +204,8 @@ void main() {
     final destination = await _createDestination(token, suffix);
     final txn = await _seedTransfer(token, id, suffix, destination: destination);
     final before = await _readAccount(id, token);
+    final historyBefore = await stGet('/transactions/$txn', token);
+    expect(historyBefore.statusCode, 200);
     await _detailAction(t, 'Deactivate Account');
     await tapVisible(t, find.widgetWithText(FilledButton, 'Deactivate'));
     await waitFor(t, find.widgetWithText(FinMateActionButton, 'Reactivate Account'));
@@ -213,6 +215,7 @@ void main() {
     final history = await stGet('/transactions/$txn', token);
     expect(history.statusCode, 200);
     expect(history.data['data']['transaction']['transaction_id'], txn);
+    expect(history.data['data']['transaction'], historyBefore.data['data']['transaction']);
     final rejected = await _postTransfer(token, id, suffix, destination);
     expect(rejected.statusCode, 422);
     expect((rejected.data['errors'] as Map).containsKey('account_id'), isTrue);
@@ -222,6 +225,7 @@ void main() {
     await waitFor(t, find.byKey(const Key('transaction-type-selector')));
     await tapVisible(t, find.text('Transfer'));
     await _assertExcluded(t, 'account-selector-source-account', id, destination);
+    await _assertExcluded(t, 'account-selector-destination-account', id, destination);
     router.go('/recurring/schedules/new');
     await _assertExcluded(t, 'account-selector-account', id, destination);
     final goal = await _createGoal(token, suffix);
@@ -241,6 +245,7 @@ void main() {
     await waitFor(t, find.byType(AccountCard));
     final dio = c.read(dioProvider);
     Response<dynamic>? held;
+    bool activeResponse = false;
     ResponseInterceptorHandler? heldHandler;
     final interceptor = InterceptorsWrapper(onResponse: (response, handler) {
       if (response.requestOptions.path == '/accounts' &&
@@ -249,6 +254,10 @@ void main() {
         held = response;
         heldHandler = handler;
         return;
+      }
+      if (response.requestOptions.path == '/accounts' &&
+          response.requestOptions.queryParameters['status'] == 'ACTIVE') {
+        activeResponse = true;
       }
       handler.next(response);
     });
@@ -263,7 +272,10 @@ void main() {
       }
       expect(held, isNotNull, reason: 'Real INACTIVE response must be held');
       await t.tap(active);
-      await t.pump();
+      for (var i = 0; i < 300 && !activeResponse; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(activeResponse, isTrue, reason: 'ACTIVE response must arrive before releasing INACTIVE');
       await waitFor(t, find.byType(AccountCard));
       expect(c.read(accountsControllerProvider).accounts, isNotEmpty);
       heldHandler!.next(held!);
@@ -293,7 +305,9 @@ Future<void> _setField(WidgetTester t, int index, String value) async {
     of: find.byWidgetPredicate((w) => w is AccountsFormField && w.label == label),
     matching: find.byType(TextFormField),
   );
-  await t.scrollUntilVisible(field, index == 0 ? -150 : 150, scrollable: scroll);
+  if (field.evaluate().isEmpty) {
+    await t.scrollUntilVisible(field, 150, scrollable: scroll);
+  }
   await t.ensureVisible(field);
   await t.enterText(field, value);
   FocusManager.instance.primaryFocus?.unfocus();
@@ -324,7 +338,9 @@ Future<int> _createRegular(WidgetTester t, String name, String number) async {
   await _submitForm(t, 'Add Account');
   final card = find.widgetWithText(AccountCard, name);
   await waitFor(t, card);
-  return t.widget<AccountCard>(card).account.id;
+  final id = t.widget<AccountCard>(card).account.id;
+  debugPrint('ST ACC fixture account id: $id');
+  return id;
 }
 
 Future<void> _detailAction(WidgetTester t, String label) async {
@@ -443,7 +459,7 @@ Future<void> _assertExcluded(WidgetTester t, String key, int excluded, int contr
   expect(items.map((item) => item.value), isNot(contains(excluded)));
   await tapVisible(t, finder);
   await t.pumpAndSettle();
-  await t.pageBack();
+  await t.tapAt(const Offset(2, 2));
   await t.pumpAndSettle();
 }
 
@@ -454,6 +470,9 @@ Future<void> _chooseAccount(WidgetTester t, String key, int id, String name) asy
   await tapVisible(t, finder);
   await t.pumpAndSettle();
   final option = find.text(name).last;
+  if (option.evaluate().isEmpty || option.hitTestable().evaluate().isEmpty) {
+    await t.scrollUntilVisible(option, 150, scrollable: find.byType(Scrollable).last, maxScrolls: 80);
+  }
   await tapVisible(t, option);
   await t.pumpAndSettle();
 }
