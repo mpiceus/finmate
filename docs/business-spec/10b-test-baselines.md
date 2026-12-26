@@ -49,7 +49,7 @@ Bảng TC giữ một mã chính, thêm KQ V1, Phương án V2, KQ V2. Trạng t
 | Không chọn | Ghi lý do và rủi ro |
 | Thiết kế mới | Cấp mã mới khi có mục tiêu/tình huống mới |
 
-Execution Log giữ mỗi lần chạy riêng: Run ID, TC, baseline, revision, source/test SHA, mục đích, môi trường, actual, status, evidence, defect. Bảng TC hiển thị kết quả đã đối soát theo phiên bản, không thay thế log. Regression ghi TC gốc, thay đổi, FR/BR/DC ảnh hưởng, lý do chọn, revision, kết quả V2. Không nhân bản RTM/defect. Tổng hợp riêng số chọn, PASS, FAIL, BLOCKED, NOT RUN; tỷ lệ PASS = PASS/(PASS+FAIL), báo riêng mức hoàn thành.
+XML và metadata giữ minh chứng mỗi lần chạy riêng; bảng TC hiển thị kết quả đã đối soát theo phiên bản, liên kết evidence và defect. Không bắt buộc bảng Execution Log riêng. Regression ghi TC gốc, thay đổi, FR/BR/DC ảnh hưởng, lý do chọn, revision, kết quả V2. Không nhân bản RTM/defect. Tổng hợp riêng số chọn, PASS, FAIL, BLOCKED, NOT RUN; tỷ lệ PASS = PASS/(PASS+FAIL), báo riêng mức hoàn thành.
 
 
 ## Cập nhật nhánh V2 (26/12/2026)
@@ -59,5 +59,5 @@ Nhánh testing/v2 đã tạo để chuẩn bị, thay cho dự kiến testing/sy
 Thực thi ST V1 trước, sau gate môi trường và fixture; Google FE và AI hoãn BL-02. V2 hồi quy ST theo ảnh hưởng, kiểm thử lần đầu chức năng mới. Không suy PASS từ demo UT FE.
 
 
-### Quy tắc nhật ký thực thi và minh chứng chung
-Áp dụng [10d-execution-log-rules.md](10d-execution-log-rules.md) cho mọi lần chạy mới và đối soát lịch sử: Run ID, phiên bản/SHA thực tế, môi trường, fixture, actual, runner result, verdict, nguyên nhân, evidence, defect/QA và liên kết retest. Không ghi đè lịch sử, không đếm trùng tự động/hồi quy, không suy PASS từ lỗi script hoặc thiếu đối chứng. Căn cứ Mau_BaoCao_Testing.pdf mục 1.4, 2.7, 3.1–3.4.
+### Quy tắc lưu kết quả thực thi và minh chứng chung
+Áp dụng [10d-execution-log-rules.md](10d-execution-log-rules.md): XML gốc theo Run ID là minh chứng tự động chính; bảng TC lưu verdict chính thức, metadata dùng chung theo run. Không bắt buộc bảng Execution Log riêng; giữ lịch sử cũ, không ghi đè minh chứng, không suy PASS từ thiếu đối chứng.
