@@ -379,3 +379,7 @@ Mỗi defect giữ mã gốc, ghi baseline phát hiện và SHA theo evidence, b
 
 ## BUD frontend V1 — 26/12/2026
 Evidence chung [run 51880069388](https://github.com/mpiceus/finmate/actions/runs/51880069388), commit test 81032092; fake repository/HTTP, không APK/DB thật. DEF-BUD-002: parse 2026-02-30 không throw (DateTime.parse); 003: setDraft reset isSubmitting, 2 calls thay vì 1; 004: summary ID khác request không throw, repository chỉ kiểm kiểu int; 005: BudgetMetric Column dòng 272 overflow; 006: TXN invalidate chỉ knownBudgets, summary cache 1250 thay vì 1350; 007: HomeController._currentBudget chỉ trang 1, expected id101 actual null. 002/004 lỗi phòng vệ theo quy tắc FE/BE đã thống nhất, không khẳng định BE trả sai. 003 khác DEF-SAV-002 về controller; 006 khác DEF-TXN-002 về cache đích. 007 cần lưu ý BE sort start_date desc mặc định, fixture trang 2 chưa chứng minh tình huống thực tế. Severity đề xuất; V2 NOT RUN. Tổng hợp toàn hệ thống ở đầu file chưa audit lại.
+
+
+### Quy tắc nhật ký thực thi và minh chứng chung
+Áp dụng [10d-execution-log-rules.md](10d-execution-log-rules.md) cho mọi lần chạy mới và đối soát lịch sử: Run ID, phiên bản/SHA thực tế, môi trường, fixture, actual, runner result, verdict, nguyên nhân, evidence, defect/QA và liên kết retest. Không ghi đè lịch sử, không đếm trùng tự động/hồi quy, không suy PASS từ lỗi script hoặc thiếu đối chứng. Căn cứ Mau_BaoCao_Testing.pdf mục 1.4, 2.7, 3.1–3.4.
