@@ -42,15 +42,15 @@ BP01 khởi tạo; BP02 hồ sơ phiên; BP03 thu; BP04 chi ngân sách; BP05 ch
 | TC-ST-ACC-010 | Tạo REGULAR với tên, ngân hàng, số tài khoản hợp lệ; xóa số dư mặc định 0 rồi lưu | Tạo thành công, số dư và khả dụng 0 | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 
 ### CAT
-| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
-|---|---|---|---|---|---|---|---|---|
-| TC-ST-CAT-001 | tạo cây ba cấp | đúng cha, loại và cây | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-CAT-002 | chuyển gốc có con dưới gốc khác | giữ cây con | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-CAT-003 | thử tạo chu trình | không cho chọn cha sai | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-CAT-004 | sửa tên icon spending nature | lưu đúng | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-CAT-005 | thử đổi loại | không cho phép | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-CAT-006 | ngừng danh mục | giữ lịch sử, không dùng mới | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-CAT-007 | chọn danh mục sai loại | không cho phép | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 | Ngày chạy V1 | Môi trường V1 | Thiết bị V1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| TC-ST-CAT-001 | tạo cây ba cấp | đúng cha, loại và cây | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL script — chờ chạy lại | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
+| TC-ST-CAT-002 | chuyển gốc có con dưới gốc khác | giữ cây con | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL script — chờ chạy lại | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
+| TC-ST-CAT-003 | thử tạo chu trình | không cho chọn cha sai | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
+| TC-ST-CAT-004 | sửa tên icon spending nature | lưu đúng | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL — DEF-CAT-001 | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
+| TC-ST-CAT-005 | thử đổi loại | không cho phép | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL — nghi vấn overflow ngang 35px | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
+| TC-ST-CAT-006 | ngừng danh mục | giữ lịch sử, không dùng mới | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL — nghi vấn overflow dọc 2,9px | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
+| TC-ST-CAT-007 | chọn danh mục sai loại | không cho phép | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
 
 ### TXN
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
@@ -724,3 +724,19 @@ Quy ước bảng AUT: ngày chạy là ngày thực thi được báo cáo; mô
 
 ### CAT V1 — rà soát thiết kế thực thi 26/12/2026
 Chọn 7 TC hiện có, không thêm ID. BR-CAT-01..09, DC-CAT-01..09; dùng fixture A, tên riêng ST-CAT-<TC>-<run>, tra ID từ API, không sửa danh mục mặc định, không reset DB. Fixture riêng mỗi ca; API thật dùng chuẩn bị dữ liệu phụ và đọc đối chứng, thao tác mục tiêu qua UI. CAT-001 tạo A→B→C qua UI, xác minh parent/type/ownership; CAT-002 chuẩn bị cây riêng A→B→C và D, sửa cha A thành D qua UI, xác minh toàn cây; CAT-003 mở picker cha của A, xác minh A/B/C không thể chọn và D có thể chọn, dữ liệu không đổi; CAT-004 sửa tên, need_type và icon food→transport, giữ expected FR-CAT-04, nếu không có control icon ghi FAIL liên kết DEF-CAT-001, không tạo lỗi trùng; CAT-005 edit EXPENSE, xác minh type chỉ đọc và API giữ EXPENSE; CAT-006 chuẩn bị giao dịch thật dùng danh mục riêng, deactivate qua UI, xác minh INACTIVE/unavailable, giao dịch cũ còn và picker giao dịch mới không cho chọn; CAT-007 chuẩn bị danh mục INCOME/EXPENSE riêng, chọn loại giao dịch và xác minh picker chỉ cho chọn đúng loại. Không coi API setup là thao tác UI mục tiêu. CAT-003/007 thuộc V1, sửa nhãn hoãn V2 do phân loại nhầm trước đó. DEF-CAT-002 cần fault injection có kiểm soát, chưa chọn ST; Q-CAT-FE-01 giữ minh chứng UT/IT, không thêm ST khi chưa có oracle và fixture. Chưa viết/chạy script CAT, chưa xác nhận PASS/FAIL ST. Môi trường dự kiến ENV-ST-V1-LOCAL; không chạy song song ACC trên DB chung.
+
+
+### Nhật ký CAT V1 — CAT-V1-R01 (26/12/2026)
+Nguồn: log PowerShell local do người kiểm thử cung cấp. Windows, D:/finmate-st-v1/frontend, emulator-5554 Android API 37 theo cấu hình đã khai báo, Laravel API http://10.0.2.2:8000/api/v1, PostgreSQL finmate_test, ST_DEMO=true. Đường dẫn SDK trong log: flutter_windows_3.47.3-stable; chưa xác minh flutter --version hoặc SHA checkout. Script tham chiếu 2d56ca1. Build APK 74,9s; tổng 05:22; 2 PASS, 5 FAIL framework. Không phải CI.
+
+| TC | Kết quả lần 1 | Minh chứng / phân loại | Hành động |
+|---|---|---|---|
+| CAT-001 | FAIL | 02:09, StateError No element, createUi dòng 89, .last trên finder rỗng | Sửa locator, chạy lại |
+| CAT-002 | FAIL | 02:38, StateError No element, dòng 133, .last trên finder rỗng | Sửa locator, chạy lại |
+| CAT-003 | PASS | Suy từ thứ tự suite và bộ đếm +1 trước CAT-004 | Giữ kết quả |
+| CAT-004 | FAIL | 03:43, dòng 189, không có transport sau thao tác icon; tên và need type đã qua assertion | DEF-CAT-001, không tạo trùng |
+| CAT-005 | FAIL | 04:06, RenderFlex ngang 35px; lỗi inspector phát sinh khi mô tả lỗi | Nghi vấn UI, xác minh riêng |
+| CAT-006 | FAIL | 04:46, RenderFlex dọc 2,9px, category_widgets.dart:91; fixture ST-CAT-006-1798253323363668, transaction id 1; đã qua assertion nghiệp vụ trước khi framework báo lỗi | Nghi vấn UI, xác minh riêng |
+| CAT-007 | PASS | Suy từ thứ tự suite và tổng +2 -5 | Giữ kết quả |
+
+Sửa script CAT-001/002 tại ef524be25d5ebb098ffaf41e0b029270d92c6cdc: cuộn dropdown trước khi chọn, không dùng .last trên finder tên chưa tồn tại. Chưa chạy lại. Không tắt Flutter layout assertions, không sửa sản phẩm. Log gốc hiện do người kiểm thử cung cấp trong chat, chưa xác nhận file local. Không tính lỗi script thành defect sản phẩm. Hai overflow chưa gán defect mới trước đối soát.
