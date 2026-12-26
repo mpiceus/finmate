@@ -16,6 +16,14 @@ BP01 khởi tạo; BP02 hồ sơ phiên; BP03 thu; BP04 chi ngân sách; BP05 ch
 - AUT giữ nguyên kết quả đã chạy và phần DB còn chờ. ACC/TXN đang thực hiện: không đổi ID, expected, script hay verdict của phiên khác. TXN cần rà soát gộp luồng trước khi mở rộng script; các ca AI thuộc BL-02. Mọi gộp/không chọn phải ghi lý do và ánh xạ TC/RTM; không xóa lịch sử hoặc chuyển PASS từ ca cũ sang luồng mở rộng chưa chạy.
 - Mô tả AUT/ACC/TXN trong danh mục là diễn giải thiết kế hiện có, không phải xác nhận đã chạy đủ luồng mở rộng. TXN cần hoàn thiện mô tả chi tiết và chốt lựa chọn cùng phiên phụ trách.
 
+### Quy tắc định danh và truy vết ST liên chức năng
+
+- Mã `TC-ST-{Nhóm chức năng chính}-{STT}` theo mục tiêu kiểm thử nghiệp vụ trọng tâm, không theo màn hình bắt đầu hoặc số nhóm tham gia. Ghi riêng nhóm chính và các nhóm phối hợp trong thiết kế chi tiết.
+- Một TC có thể ánh xạ nhiều BP/FR/BR/DC và nhiều nhóm chức năng trong RTM. Thống kê TC và kết quả đúng một lần theo nhóm chính; độ bao phủ ghi nhận mọi điều kiện thực sự được kiểm chứng.
+- Defect phân nhóm theo chức năng xảy ra lỗi đã xác minh, có thể khác nhóm chính của TC; liên kết mã TC với defect hiện có nếu trùng nguyên nhân, không nhân bản defect.
+- Ví dụ: TC-ST-TXN-002 ghi nhận khoản chi, phối hợp ACC/BUD/RPT; TC-ST-REC-005 xác nhận kỳ, phối hợp TXN/ACC/RPT. Các ánh xạ chỉ được xác nhận theo oracle thực tế, không suy diễn từ tên nhóm.
+- Giữ nguyên mã, kết quả, minh chứng AUT/ACC/CAT/TXN đã thiết kế hoặc đang chạy. Không yêu cầu dừng TXN hay chạy lại chỉ vì chuẩn hóa tài liệu. Nếu mở rộng mục tiêu/luồng, quản lý revision hoặc TC mới phù hợp và không kế thừa PASS chưa kiểm chứng.
+
 ## Danh mục
 
 ### AUT
