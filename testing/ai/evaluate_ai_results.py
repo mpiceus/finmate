@@ -25,6 +25,15 @@ def main():
     args = p.parse_args()
     root = args.run_dir
     cases = read(root / "ground-truth.json")["cases"]
+    review_path = root / "manual-review.json"
+    reviews = read(review_path) if review_path.exists() else {}
+    def manual(cid, field, expected, actual):
+        entry = reviews.get(cid, {}).get(field, {})
+        status = entry.get("status")
+        if status in ("PASS", "FAIL") and isinstance(entry.get("reason"), str) and entry["reason"].strip() and "actual" in entry and entry["actual"] == actual:
+            add(cid, field, status, expected, {"value": actual, "reason": entry["reason"]})
+        else:
+            add(cid, field, "REVIEW_REQUIRED", expected, actual)
     rows = []
     def add(cid, field, status, expected=None, actual=None):
         rows.append(dict(image_id=cid, field=field, status=status, expected=expected, actual=actual))
@@ -92,9 +101,9 @@ def main():
                 for pair in pairs
             ))
         check(cid,"requires_confirmation",True,data["requires_confirmation"],data["requires_confirmation"] is True)
-        add(cid,"note","REVIEW_REQUIRED",exp.get("note_semantics"),ext["note"])
-        add(cid,"missing_fields","REVIEW_REQUIRED",None,data["missing_fields"])
-        add(cid,"warnings","REVIEW_REQUIRED",None,data["warnings"])
+        manual(cid,"note",exp.get("note_semantics"),ext["note"])
+        manual(cid,"missing_fields",None,data["missing_fields"])
+        manual(cid,"warnings",None,data["warnings"])
     with (root/"report.csv").open("w",encoding="utf-8-sig",newline="") as f:
         writer=csv.DictWriter(f,fieldnames=["image_id","field","status","expected","actual"])
         writer.writeheader()
