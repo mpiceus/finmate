@@ -110,6 +110,48 @@ void main() {
     expect(num.parse(saved['current_balance'].toString()), 1000000);
     // Transaction selection usability remains a separate assertion.
   });
+  testWidgets('TC-ST-ACC-004 protect CASH account', (t) async {
+    final c = await startStApp(t);
+    await login(t, StConfig.emailA, StConfig.passwordA);
+    final token = c.read(appSessionProvider).token!;
+    final response = await stGet('/accounts?type=CASH', token);
+    expect(response.statusCode, 200);
+    final accounts = response.data['data']['accounts'] as List;
+    expect(accounts, hasLength(1));
+    final cash = accounts.single as Map;
+    final id = cash['account_id'] as int;
+    await tapVisible(t, find.text('Accounts').hitTestable());
+    await waitFor(t, find.byKey(const Key('accounts-list')));
+    final scroll = find.descendant(of: find.byKey(const Key('accounts-list')), matching: find.byType(Scrollable)).first;
+    // CASH may be on a later page after repeated fixture creation.
+    final card = find.byWidgetPredicate((w) => w is AccountCard && w.account.id == id);
+    for (var page = 0; page < 30 && card.evaluate().isEmpty; page++) {
+      await t.pump(const Duration(milliseconds: 200));
+      if (card.evaluate().isNotEmpty) break;
+      final more = find.byKey(const Key('load-more-accounts'));
+      if (more.evaluate().isEmpty) continue;
+      await t.scrollUntilVisible(more, 300, scrollable: scroll, maxScrolls: 40);
+      await tapVisible(t, more);
+      await t.pumpAndSettle();
+    }
+    await t.scrollUntilVisible(card, -250, scrollable: scroll, maxScrolls: 40);
+    await tapVisible(t, card);
+    await waitFor(t, find.text('Protected Account'));
+    await _detailAction(t, 'Edit Account');
+    await waitFor(t, find.byKey(const Key('account-type-read-only')));
+    expect(find.byKey(const Key('account-type-dropdown')), findsNothing);
+    await tapVisible(t, find.descendant(of: find.byType(AccountsHeader), matching: find.byType(IconButton)));
+    await waitFor(t, find.text('Protected Account'));
+    final detailScroll = find.byType(Scrollable).first;
+    await t.scrollUntilVisible(find.widgetWithText(FinMateActionButton, 'Edit Account'), 150, scrollable: detailScroll);
+    await t.drag(detailScroll, const Offset(0, -500));
+    await t.pumpAndSettle();
+    expect(find.widgetWithText(FinMateActionButton, 'Deactivate Account'), findsNothing);
+    final saved = await _readAccount(id, token);
+    expect(saved['status'], 'ACTIVE');
+    expect(saved['account_type'], 'CASH');
+  });
+
 }
 
 Future<void> _setField(WidgetTester t, int index, String value) async {
