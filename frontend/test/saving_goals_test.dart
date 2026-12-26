@@ -1,3 +1,6 @@
+import 'package:finmate_app/features/reports/data/models/report_models.dart';
+import 'package:finmate_app/features/reports/data/reports_repository.dart';
+import 'package:finmate_app/features/reports/presentation/screens/analytics_screen.dart';
 import 'dart:async';
 import 'package:finmate_app/features/budgets/presentation/providers/budgets_controller.dart';
 import 'package:finmate_app/features/home/presentation/providers/home_controller.dart';
@@ -22,6 +25,50 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('TC-IT-SAV-144 report UI after cancel and reload', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412,917));
+    addTearDown(()=>tester.binding.setSurfaceSize(null));
+    final repo=_RefreshProbe();
+    var reportCalls=0;
+    final reports=ApiReportsRepository(_client((options) {
+      if(options.path=='/reports/saving-goals') {
+        reportCalls++;
+        final cancelled=repo.cancelledId!=null;
+        return {'success':true,'data':{'goals':[{
+          ..._savReportGoal(),
+          if(cancelled) ...{'status':'CANCELLED','planning_status':'CANCELLED','saved_amount':'0.00','progress_percentage':'0.00'},
+        }]},'message':'ok'};
+      }
+      return _savReportResponse(options);
+    }));
+    final c=ProviderContainer(overrides:[
+      savingGoalsRepositoryProvider.overrideWithValue(repo),
+      reportsRepositoryProvider.overrideWithValue(reports),
+      budgetsControllerProvider.overrideWith(()=>_BudgetRefreshProbe()),
+      accountsControllerProvider.overrideWith(()=>_AccountRefreshProbe()),
+    ]);
+    addTearDown(c.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(container:c,child:MaterialApp(theme:FinMateTheme.light(),home:const AnalyticsScreen())));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Travel'),300,scrollable:find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(find.text('ON TRACK'),findsOneWidget);
+    expect(find.text('25.00%'),findsOneWidget);
+    expect(await c.read(goalMutationProvider.notifier).cancel(1),isTrue);
+    await tester.pumpAndSettle();
+    final stale=find.text('ON TRACK').evaluate().isNotEmpty;
+    final oldProgress=find.text('25.00%').evaluate().isNotEmpty;
+    print('Q-SAV-FE-02 UI after cancel stale=$stale oldProgress=$oldProgress reportCalls=$reportCalls');
+    await c.read(analyticsControllerProvider.notifier).load(refresh:true);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Travel'),300,scrollable:find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(find.text('CANCELLED'),findsOneWidget);
+    expect(find.text('0.00%'),findsOneWidget);
+    print('Q-SAV-FE-02 UI after reload CANCELLED 0.00% reportCalls=$reportCalls');
+    expect(tester.takeException(),isNull);
+  });
+
   testWidgets('TC-IT-SAV-147 UI pending edit reproduction', (tester) async {
     await tester.binding.setSurfaceSize(const Size(412,1000));
     addTearDown(()=>tester.binding.setSurfaceSize(null));
@@ -814,3 +861,98 @@ class _RefreshProbe extends _FakeRepo {
     }),
   ];
 }
+
+Map<String, dynamic> _savReportResponse(RequestOptions options) {
+  final data = switch (options.path) {
+    '/reports/overview' => {
+      'current_snapshot': {
+        'total_current_balance': '3000.00',
+        'total_reserved_balance': '500.00',
+        'total_available_balance': '2500.00',
+      },
+    },
+    '/reports/categories' => _savReportCategories(),
+    '/reports/saving-goals' => {
+      'goals': [_savReportGoal()],
+    },
+    _ => _savReportCashJson(),
+  };
+  return {'success': true, 'data': data, 'message': 'ok'};
+}
+
+Map<String, dynamic> _savReportCashJson({String income = '200.00'}) => {
+  'total_income': income,
+  'total_expense': '100.00',
+  'net_cash_flow': '100.00',
+  'future_dated_transactions': 1,
+  'time_series': [
+    {
+      'period': '2026-11-16',
+      'income': income,
+      'expense': '0.00',
+      'net_cash_flow': income,
+    },
+    {
+      'period': '2026-11-17',
+      'income': '0.00',
+      'expense': '100.00',
+      'net_cash_flow': '-100.00',
+    },
+  ],
+};
+Map<String, dynamic> _savReportCategories() => {
+  'total_amount': '100.00',
+  'transaction_count': 2,
+  'hierarchy': [
+    {
+      'category_id': 1,
+      'category_name': 'Housing',
+      'direct_amount': '60.00',
+      'aggregate_amount': '100.00',
+      'percentage': '100.00',
+      'direct_transaction_count': 1,
+      'children': [
+        {
+          'category_id': 2,
+          'category_name': 'Rent',
+          'direct_amount': '40.00',
+          'aggregate_amount': '40.00',
+          'percentage': '40.00',
+          'direct_transaction_count': 1,
+          'children': <Object>[],
+        },
+      ],
+    },
+  ],
+  'uncategorized': {
+    'amount': '0.00',
+    'transaction_count': 0,
+    'percentage': '0.00',
+  },
+};
+Map<String, dynamic> _savReportGoal() => {
+  'goal_id': 1,
+  'name': 'Travel',
+  'target_amount': '1000.00',
+  'saved_amount': '250.00',
+  'remaining_amount': '750.00',
+  'progress_percentage': '25.00',
+  'target_reached': false,
+  'remaining_days': 30,
+  'required_daily_saving': '25.00',
+  'planning_status': 'ON_TRACK',
+  'status': 'IN_PROGRESS',
+  'warnings': <Object>[],
+  'progress_time_series': <Object>[],
+};
+CashFlowReport _savReportCash(String income) =>
+    CashFlowReport.fromJson(_savReportCashJson(income: income));
+OverviewReport _savReportOverview() => OverviewReport.fromJson(
+  _savReportResponse(RequestOptions(path: '/reports/overview'))['data']
+      as Map<String, dynamic>,
+);
+CategoryReport _savReportCategory() => CategoryReport.fromJson(_savReportCategories());
+SavingGoalsReport _savReportGoals() => SavingGoalsReport.fromJson({
+  'goals': [_savReportGoal()],
+});
+
