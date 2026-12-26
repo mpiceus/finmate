@@ -1846,3 +1846,6 @@ Xem [48 TC AUT frontend](11b-frontend-test-cases.md), UT 013–037, IT 084–106
 ## SAV frontend
 
 [29 nhóm TC SAV frontend](11h-frontend-sav-test-cases.md): UT001–006, IT133–155; 20 nhóm bổ sung, 9 baseline; NOT RUN, chưa tách dataset. Không cộng thống kê backend.
+
+### BUD FE — tổng kết V1 26/12/2026
+[Chi tiết](11g-frontend-bud-test-cases.md): 93 TC, 68 chọn, 25 NC-05; 40 PASS, 6 FAIL, 19 OBSERVED (gồm partial), 28 NOT RUN (gồm 25 không chọn, 2 timezone, 1 script chờ rerun). [CI 51880069388](https://github.com/mpiceus/finmate/actions/runs/51880069388): 72/81 script pass, 7 fail, 2 skip. V2 NOT RUN; defect/QA còn mở.
