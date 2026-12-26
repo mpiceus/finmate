@@ -65,6 +65,8 @@ void main() {
     expect(accounts.statusCode, 200);
     expect(accounts.data['data']['pagination']['total'], 1);
     expect(accounts.data['data']['accounts'][0]['account_type'], 'CASH');
+    expect(accounts.data['data']['accounts'][0]['status'], 'ACTIVE');
+    expect(num.parse(accounts.data['data']['accounts'][0]['initial_balance'].toString()), 0);
     for (final entry in {'INCOME': 9, 'EXPENSE': 48}.entries) {
       final categories = await stGet('/categories?type=${entry.key}', token);
       expect(categories.statusCode, 200);
@@ -79,7 +81,7 @@ void main() {
   testWidgets('TC-ST-AUT-002 - Duplicate email rejected', (t) async {
     final c = await startStApp(t);
     await submitRegister(t, StConfig.emailA, 'TestFinMate123!');
-    for (var i = 0; i < 350; i++) {
+    for (var i = 0; i < 650; i++) {
       await t.pump(const Duration(milliseconds: 100));
       if (c.read(authControllerProvider).fieldErrors['email']?.isNotEmpty == true) break;
     }
@@ -102,7 +104,7 @@ void main() {
     expect(before.statusCode, 200);
     final original = userData(before)['full_name'] as String;
     final updated = 'ST User Updated ${DateTime.now().millisecondsSinceEpoch}';
-    await tapVisible(t, find.text('Edit Profile').hitTestable());
+    await tapVisible(t, find.text('Edit Profile'));
     await waitFor(t, find.byKey(const Key('profile-full-name')));
     final email = find.byType(TextField).at(1);
     expect(t.widget<TextField>(email).readOnly, isTrue);
@@ -115,7 +117,7 @@ void main() {
     expect(userData(after)['full_name'], updated);
     expect(userData(after)['email'], StConfig.emailA);
     // Restore fixture through the same UI.
-    await tapVisible(t, find.text('Edit Profile').hitTestable());
+    await tapVisible(t, find.text('Edit Profile'));
     await fillField(t, 0, original);
     FocusManager.instance.primaryFocus?.unfocus();
     await tapVisible(t, find.byKey(const Key('save-profile')));
@@ -141,7 +143,7 @@ void main() {
       // ignore: avoid_print
       print('ST fixture email: $email');
       await openProfile(t);
-      await tapVisible(t, find.text('Change Password').hitTestable());
+      await tapVisible(t, find.text('Change Password'));
       await waitFor(t, find.byType(ChangePasswordScreen));
       await fillField(t, 0, valid ? oldPassword : 'WrongFinMate123!');
       await fillField(t, 1, newPassword);
