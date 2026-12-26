@@ -24,8 +24,8 @@ Nhánh feature chỉ đọc; thực thi testing/frontend-sav. Core + Risk-based 
 | TC-IT-SAV-143 | Completion | Same source expenses 12000000 and 9000000 | Confirm; if sent stub rejection | No completion success; retain allocations | FR-SAV-14 | BR-SAV-22 | DC-SAV-13, DC-SAV-16 | COND-SAV-127 | BVA | P1 | New | 01,03,05 | NOT RUN | CHỌN | NOT RUN | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-IT-SAV-144 | Cancel | IN_PROGRESS goal1 | Confirm cancel; stub CANCELED; spy refresh | Correct ID; canceled UI; record RPT refresh separately Q-SAV-FE-02 | FR-SAV-09 | BR-SAV-24 | — | COND-SAV-092 | STT | P1 | New | 01,03,04,07 | NOT RUN | CHỌN | NOT RUN | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-IT-SAV-145 | Refresh | Successful contribution fixture | Submit; observe ACC/BUD/Home/RPT providers | Record refresh and new fixture values; no claim of actual server balance; uncertain dependencies Q-SAV-FE-02 | FR-SAV-02 | BR-SAV-07, BR-SAV-09 | — | COND-SAV-043 | WB | P1 | New | 04,06,07 | NOT RUN | CHỌN | NOT RUN | Chờ phân tích ảnh hưởng | NOT RUN |
-| TC-IT-SAV-146 | Pending | Contribution pending Completer | Submit twice before completion | One request while pending | FR-SAV-02 | — | — | COND-SAV-045 (partial FE) | WB | P1 | New | 01,02 | NOT RUN | CHỌN | NOT RUN | Chờ phân tích ảnh hưởng | NOT RUN |
-| TC-IT-SAV-147 | Pending edit | Contribution pending Completer | Submit; change draft; submit again | One request while pending; if UI locks edits verify lock; controller characterization separately | FR-SAV-02 | — | — | COND-SAV-045 (partial FE) | WB | P1 | New | 01,02 | NOT RUN | CHỌN | NOT RUN | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-SAV-146 | Pending | Contribution pending Completer | Submit twice before completion | One request while pending | FR-SAV-02 | — | — | COND-SAV-045 (partial FE) | WB | P1 | New | 01,02 | PASS | CHỌN | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-IT-SAV-147 | Pending edit | Contribution pending Completer | Submit; change draft; submit again | One request while pending; if UI locks edits verify lock; controller characterization separately | FR-SAV-02 | — | — | COND-SAV-045 (partial FE) | WB | P1 | New | 01,02 | FAIL — DEF-SAV-002 | CHỌN | FAIL | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-IT-SAV-148 | Timeout | Contribution request timeout | Submit; inspect state and retry availability | No false success or automatic retry; retain draft; record manual retry policy Q-SAV-FE-03 | FR-SAV-02 | — | — | — | STT | P1 | Reuse+ | 01,03 | NOT RUN | CHỌN | NOT RUN | Chờ phân tích ảnh hưởng | NOT RUN |
 
 ## Điểm tích hợp và dữ liệu trao đổi
@@ -68,10 +68,15 @@ Mỗi dòng là nhóm assertion baseline, không phải bằng chứng PASS; khi
 Tổng tạm: 29 nhóm TC (6 UT, 23 IT), 20 nhóm bổ sung và 9 nhóm baseline; chưa tách dataset. IT149–151 IP03; IT152–153 IP02; IT154 IP04; IT155 IP01. Không coi nhóm assertion là kết quả từng dataset.
 
 ## Đồng bộ QA
-[14-qa-log.md](14-qa-log.md): Q-SAV-FE-01 → UT002; Q-SAV-FE-02 → IT144–145; Q-SAV-FE-03 → IT148; Q-SAV-FE-04 → IT146–147. Tất cả OPEN, NOT RUN; chưa xác nhận defect.
+[14-qa-log.md](14-qa-log.md): Q-SAV-FE-01 → UT002; Q-SAV-FE-02 → IT144–145; Q-SAV-FE-03 → IT148; Q-SAV-FE-04 → IT146–147. Q-SAV-FE-04 CLOSED — DEF-SAV-002; ba nghi vấn còn lại OPEN.
 
 ## Kiểm tra đồng bộ 25/12/2026
 29/29 mã nhóm TC xuất hiện trong RTM SAV FE; không trùng nội bộ hoặc bảng SAV backend; 4 QA OPEN; chỉ mục và IP đã liên kết. Chưa audit đầy đủ từng assertion/COND, chưa tách dataset baseline, chưa chạy. Trước thực thi cần chốt SHA nguồn FE thực tế, đối chiếu feature/frontend và nhánh test chung, kiểm tra baseline CI; không merge vào production. Các oracle QA chưa chốt chỉ characterization, không cấp defect tự động.
 
 ## Chốt phiên bản thực thi V1
 Theo yêu cầu thống nhất toàn bộ FE, dùng `testing/frontend-sav-v1` từ `feature` commit `fbc98e78f0f35935d60596e8051456f697c251f5`. Đối chiếu blob/tree SAV, AUT, pubspec.yaml, pubspec.lock và baseline SAV giống các nhánh test BUD/TXN/REC. Workflow commit `0957bddcb03cee212da3cae5c79be96955e7ae17`. Nhánh `testing/frontend-sav` từ frontend không dùng làm bằng chứng V1; giữ nguyên để tránh reset lịch sử. Google Auth và AI bổ sung thuộc phạm vi hồi quy V2. Chưa ghi nhận kết quả thực thi.
+
+
+## Evidence V1 — xác minh pending edit
+
+CI [51874915729](https://github.com/mpiceus/finmate/actions/runs/51874915729), job 160380507745, commit 4d7de4e8110b899669f352a7cc599aad15548c62, testing/frontend-sav-v1: 33 script chạy thành công. TC146 PASS (1 request khi bấm lặp không sửa); TC147 FAIL (widget sửa 100.00 thành 200.00 khi pending, unlocked=true requests=2). DEF-SAV-002, Q-SAV-FE-04 CLOSED. Fake repository, chưa xác nhận DB. Các dòng NOT RUN khác là trạng thái tài liệu chưa đối soát, không phải kết luận chưa thực thi. V2 NOT RUN.
