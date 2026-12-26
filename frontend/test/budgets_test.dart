@@ -496,7 +496,7 @@ void main() {
       final pages = <int>[];
       final repo = ApiBudgetsRepository(_client((o) {
         final page = o.queryParameters['page'] as int;
-        requestedPages.add(page);
+        pages.add(page);
         return {'data': {'budgets': [_budgetJson(), if (page == 2) _budgetJson(id: 2)], 'pagination': _pagination()..['current_page'] = page..['last_page'] = 2}};
       }));
       final c = ProviderContainer(overrides: [budgetsRepositoryProvider.overrideWithValue(repo)]);
@@ -1238,7 +1238,7 @@ class _HomeBudgetRepository extends _FakeRepository {
   final requestedPages=<int>[];
   @override
   Future<BudgetPage> getBudgets({BudgetStatus? status,int page=1,int perPage=15}) async {
-    pages.add(page);
+    requestedPages.add(page);
     final now=DateTime.now();
     final items=page==1?List.generate(100,(i)=>Budget.fromJson(_budgetJson(id:i+1)
       ..['start_date']=serializeBudgetDate(DateTime(now.year,now.month,now.day-101+i))
