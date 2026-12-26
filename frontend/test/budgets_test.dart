@@ -26,7 +26,48 @@ import 'package:finmate_app/features/budgets/presentation/screens/budgets_screen
 import 'package:finmate_app/features/transactions/data/transactions_repository.dart';
 import 'package:finmate_app/features/transactions/presentation/providers/transactions_controller.dart';
 
+import 'package:finmate_app/features/saving_goals/data/models/saving_goal.dart';
+import 'package:finmate_app/features/saving_goals/presentation/providers/saving_goals_controller.dart';
+
 void main() {
+  group('BUD saving goal refresh integration',(){
+    for(final id in ['180','181']){
+      test('TC-IT-BUD-$id goal mutation refreshes allocation',() async {
+        final repo=_GoalBudgetRepository();
+        final requests=<RequestOptions>[];
+        final original=<String,dynamic>{
+          'goal_id':9,'name':'Trip','target_amount':'100000.00',
+          'start_date':'2026-11-01','deadline':'2026-11-30','status':'IN_PROGRESS',
+          'summary':{'saved_amount':'0.00','remaining_amount':'100000.00','progress_percentage':'0.00','target_reached':false,'remaining_days':10,'required_daily_saving':'10000.00','planning_status':'ON_TRACK','budget_allocations':[]}
+        };
+        final client=_client((o){
+          requests.add(o);
+          if(o.method=='POST'||o.method=='PATCH'){
+            repo.allocation='200.00';
+            return {'data':{'goal':{...original,'target_amount':'200000.00'}}};
+          }
+          return {'data':{'goals':[],'pagination':_pagination()}};
+        });
+        final c=ProviderContainer(overrides:[budgetsRepositoryProvider.overrideWithValue(repo),apiClientProvider.overrideWithValue(client)]);
+        addTearDown(c.dispose);
+        await c.read(budgetsControllerProvider.notifier).load();
+        final sub=c.listen(budgetSummaryProvider(7),(_,__) {});
+        addTearDown(sub.close);
+        expect((await c.read(budgetSummaryProvider(7).future)).totalGoalAllocation,'100.00');
+        final m=c.read(goalMutationProvider.notifier);
+        m.setGoalDraft(SavingGoalDraft.fromGoal(SavingGoal.fromJson(original)).copyWith(targetAmount:'200000.00'));
+        final result=id=='180'?await m.create():await m.update(SavingGoal.fromJson(original));
+        expect(result,isNotNull);
+        await Future<void>.delayed(const Duration(milliseconds:100));
+        final mutation=requests.singleWhere((o)=>o.method==(id=='180'?'POST':'PATCH'));
+        expect(mutation.path,id=='180'?'/saving-goals':'/saving-goals/9');
+        expect((mutation.data as Map)['target_amount'],'200000.00');
+        expect(repo.listCalls,greaterThanOrEqualTo(2));
+        expect((await c.read(budgetSummaryProvider(7).future)).totalGoalAllocation,'200.00');
+      });
+    }
+  });
+
   group('BUD expense refresh integration',(){
     for(final id in ['177','179']){
       test('TC-IT-BUD-$id expense refreshes watched budget',() async {
@@ -1132,4 +1173,18 @@ class _ExpenseBudgetRepository extends _FakeRepository {
   Future<Budget> getBudget(int id) async => Budget.fromJson(_budgetJson(id:id)..['summary']=_summary(spent:spent));
   @override
   Future<BudgetSummary> getSummary(int id) async => BudgetSummary.fromJson(_summary(spent:spent));
+}
+
+class _GoalBudgetRepository extends _FakeRepository {
+  String allocation='100.00';
+  int listCalls=0;
+  @override
+  Future<BudgetPage> getBudgets({BudgetStatus? status,int page=1,int perPage=15}) async {
+    listCalls++;
+    return _page([await getBudget(7)],1,1);
+  }
+  @override
+  Future<Budget> getBudget(int id) async => Budget.fromJson(_budgetJson(id:id)..['summary']=_summary(allocation:allocation));
+  @override
+  Future<BudgetSummary> getSummary(int id) async => BudgetSummary.fromJson(_summary(allocation:allocation));
 }
