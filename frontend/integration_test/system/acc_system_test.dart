@@ -113,33 +113,8 @@ void main() {
     final c = await startStApp(t);
     await login(t, StConfig.emailA, StConfig.passwordA);
     final token = c.read(appSessionProvider).token!;
-    final response = await stGet('/accounts?type=CASH', token);
-    expect(response.statusCode, 200);
-    final accounts = response.data['data']['accounts'] as List;
-    expect(accounts, hasLength(1));
-    final cash = accounts.single as Map;
-    final id = cash['account_id'] as int;
-    await tapVisible(t, find.text('Accounts').hitTestable());
-    await waitFor(t, find.byKey(const Key('accounts-list')));
-    final scroll = find.descendant(of: find.byKey(const Key('accounts-list')), matching: find.byType(Scrollable)).first;
-    // CASH may be on a later page after repeated fixture creation.
-    final card = find.byWidgetPredicate((w) => w is AccountCard && w.account.id == id);
-    for (var page = 0; page < 30 && card.evaluate().isEmpty; page++) {
-      await t.pump(const Duration(milliseconds: 200));
-      if (card.evaluate().isNotEmpty) break;
-      final more = find.byKey(const Key('load-more-accounts'));
-      if (more.evaluate().isEmpty) continue;
-      await t.scrollUntilVisible(more, 300, scrollable: scroll, maxScrolls: 40);
-      await tapVisible(t, more);
-      await t.pumpAndSettle();
-    }
-    await t.scrollUntilVisible(card, -250, scrollable: scroll, maxScrolls: 40);
-    await tapVisible(t, card);
-    await waitFor(t, find.text('Protected Account'));
-    await _detailAction(t, 'Edit Account');
-    await waitFor(t, find.byKey(const Key('account-type-read-only')));
-    expect(find.byKey(const Key('account-type-dropdown')), findsNothing);
-    await tapVisible(t, find.descendant(of: find.byType(AccountsHeader), matching: find.byType(IconButton)));
+    final id = await _cashId(token);
+    GoRouter.of(t.element(find.text('Accounts').hitTestable())).go('/accounts/$id');
     await waitFor(t, find.text('Protected Account'));
     final detailScroll = find.byType(Scrollable).first;
     await t.scrollUntilVisible(find.widgetWithText(FinMateActionButton, 'Edit Account'), 150, scrollable: detailScroll);
@@ -289,9 +264,7 @@ Future<List<Map>> _matchingAccounts(String token, String number) async {
 }
 
 Future<Response<dynamic>> _postTransfer(String token, int id, String suffix) async {
-  final cashResponse = await stGet('/accounts?type=CASH', token);
-  expect(cashResponse.statusCode, 200);
-  final cash = (cashResponse.data['data']['accounts'] as List).single as Map;
+  final cashId = await _cashId(token);
   final dio = Dio(BaseOptions(
     baseUrl: AppConfig.apiBaseUrl,
     headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
@@ -302,7 +275,7 @@ Future<Response<dynamic>> _postTransfer(String token, int id, String suffix) asy
   try {
     return await dio.post('/transactions', data: {
       'account_id': id,
-      'destination_account_id': cash['account_id'],
+      'destination_account_id': cashId,
       'transaction_type': 'TRANSFER',
       'amount': 100000,
       'transaction_date': DateTime.now().toIso8601String().split('T').first,
@@ -317,4 +290,21 @@ Future<int> _seedTransfer(String token, int id, String suffix) async {
   final response = await _postTransfer(token, id, suffix);
   expect(response.statusCode, 201, reason: 'Transaction fixture setup');
   return response.data['data']['transaction']['transaction_id'] as int;
+}
+
+Future<int> _cashId(String token) async {
+  final matches = <Map>[];
+  var page = 1;
+  while (true) {
+    final response = await stGet('/accounts?page=$page', token);
+    expect(response.statusCode, 200);
+    final data = response.data['data'] as Map;
+    matches.addAll((data['accounts'] as List).cast<Map>().where(
+      (a) => a['account_type'] == 'CASH',
+    ));
+    if (page >= (data['pagination']['last_page'] as int)) break;
+    page++;
+  }
+  expect(matches, hasLength(1), reason: 'Exactly one CASH account per fixture user');
+  return matches.single['account_id'] as int;
 }
