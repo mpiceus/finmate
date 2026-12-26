@@ -740,3 +740,7 @@ Nguồn: log PowerShell local do người kiểm thử cung cấp. Windows, D:/f
 | CAT-007 | PASS | Suy từ thứ tự suite và tổng +2 -5 | Giữ kết quả |
 
 Sửa script CAT-001/002 tại ef524be25d5ebb098ffaf41e0b029270d92c6cdc: cuộn dropdown trước khi chọn, không dùng .last trên finder tên chưa tồn tại. Chưa chạy lại. Không tắt Flutter layout assertions, không sửa sản phẩm. Log gốc hiện do người kiểm thử cung cấp trong chat, chưa xác nhận file local. Không tính lỗi script thành defect sản phẩm. Hai overflow chưa gán defect mới trước đối soát.
+
+
+### Quy tắc nhật ký thực thi và minh chứng chung
+Áp dụng [10d-execution-log-rules.md](10d-execution-log-rules.md) cho mọi lần chạy mới và đối soát lịch sử: Run ID, phiên bản/SHA thực tế, môi trường, fixture, actual, runner result, verdict, nguyên nhân, evidence, defect/QA và liên kết retest. Không ghi đè lịch sử, không đếm trùng tự động/hồi quy, không suy PASS từ lỗi script hoặc thiếu đối chứng. Căn cứ Mau_BaoCao_Testing.pdf mục 1.4, 2.7, 3.1–3.4.
