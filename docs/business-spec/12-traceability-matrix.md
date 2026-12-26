@@ -1373,7 +1373,7 @@ Giới hạn: UT031 chưa so toàn bộ snapshot; UT046 action đầu cố ý l�
 | TC-IT-BUD-183 | FR-BUD-12 | BR-BUD-16 | — | — | Partial FE (V1; mock) | NOT RUN — NC-05 |
 | TC-IT-BUD-184 | FR-BUD-07 | — | — | — | Partial FE (V1; mock) | FAIL — V1; run 51880069388 |
 | TC-IT-BUD-185 | FR-BUD-13 | — | — | — | Partial FE (V1; mock) | NOT RUN — V1; run 51880069388 |
-| TC-IT-BUD-186 | FR-BUD-07, FR-BUD-08, FR-BUD-10 | — | — | COND-BUD-110 | Partial FE (V1; mock) | NOT RUN — V1; run 51880069388 |
+| TC-IT-BUD-186 | FR-BUD-07, FR-BUD-08, FR-BUD-10 | — | — | COND-BUD-110 | Partial FE (V1; mock) | PASS — V1; run 51880669151 |
 
 
 ## SAV frontend — truy vết thiết kế
@@ -1416,3 +1416,6 @@ Giới hạn: UT031 chưa so toàn bộ snapshot; UT046 action đầu cố ý l�
 ## Truy vết theo phiên bản
 
 Giữ nguyên ánh xạ yêu cầu–condition–TC. Kết quả lịch sử trong RTM không tự động áp dụng V2; tra cột KQ V1/V2 trong tài liệu TC tương ứng và evidence theo [baseline](10b-test-baselines.md). Chưa xác minh SHA từng run; không suy diễn coverage thực thi V2.
+
+
+BUD FE V1 — chốt bổ sung: [run 51880669151](https://github.com/mpiceus/finmate/actions/runs/51880669151), commit c1813f8, 73 PASS / 6 FAIL / 2 SKIP trên 81 script. IT186 PASS sau sửa finder Edit Budget; không phải defect. Thống kê TC cuối: 93 thiết kế, 68 chọn, 41 PASS, 6 FAIL, 19 OBSERVED, 27 NOT RUN (25 NC-05, 2 timezone). Thay thế thống kê tạm trước đó. Đóng đợt V1 có ngoại lệ; defect/QA mở, V2 NOT RUN.
