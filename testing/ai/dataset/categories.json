@@ -1,0 +1,57 @@
+{
+  "use_default_categories": true,
+  "user_a_additions": [
+    {
+      "name": "Thể thao",
+      "parent": null,
+      "type": "EXPENSE"
+    },
+    {
+      "name": "Gym & Fitness",
+      "parent": "Thể thao",
+      "type": "EXPENSE"
+    },
+    {
+      "name": "Dụng cụ thể thao",
+      "parent": "Thể thao",
+      "type": "EXPENSE"
+    },
+    {
+      "name": "Siêu thị",
+      "parent": "Mua sắm",
+      "type": "EXPENSE"
+    },
+    {
+      "name": "Nhà hàng",
+      "parent": "Ăn uống",
+      "type": "EXPENSE"
+    },
+    {
+      "name": "Trái cây",
+      "parent": "Ăn uống",
+      "type": "EXPENSE"
+    },
+    {
+      "name": "Thực phẩm",
+      "parent": "Ăn uống",
+      "type": "EXPENSE"
+    },
+    {
+      "name": "Thực phẩm bổ sung",
+      "parent": "Sức khỏe",
+      "type": "EXPENSE"
+    }
+  ],
+  "user_b_additions": [
+    {
+      "name": "Gym & Fitness",
+      "parent": null,
+      "type": "EXPENSE"
+    },
+    {
+      "name": "Cà phê",
+      "parent": null,
+      "type": "EXPENSE"
+    }
+  ]
+}
