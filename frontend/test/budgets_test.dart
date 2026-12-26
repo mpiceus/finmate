@@ -25,6 +25,87 @@ import 'package:finmate_app/features/budgets/presentation/screens/budgets_screen
 
 void main() {
 
+  group('BUD additional mutation and navigation', () {
+    testWidgets('TC-IT-BUD-138 conflict retains form', (tester) async {
+      final repo = _RetryBudgetRepository(conflict:true);
+      await tester.binding.setSurfaceSize(const Size(600,1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(ProviderScope(overrides:[budgetsRepositoryProvider.overrideWithValue(repo)],
+        child:MaterialApp(theme:FinMateTheme.light(),home:const BudgetFormScreen())));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('budget-name')),'December Plan');
+      await tester.enterText(find.byKey(const Key('budget-limit')),'5000000');
+      await tester.ensureVisible(find.text('This Month'));
+      await tester.tap(find.text('This Month'));
+      await tester.pump();
+      final submit=find.text('Create Budget').last;
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(repo.payloads.single['name'],'December Plan');
+      expect(find.textContaining('This period conflicts'),findsOneWidget);
+      expect(tester.widget<TextFormField>(find.byKey(const Key('budget-name'))).controller!.text,'December Plan');
+    });
+    test('TC-IT-BUD-151 correction after validation', () async {
+      final repo=_RetryBudgetRepository();
+      final c=ProviderContainer(overrides:[budgetsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m=c.read(budgetMutationProvider.notifier);
+      final draft=BudgetDraft(name:List.filled(101,'a').join(),limitAmount:'5000000',startDate:DateTime(2026,12,1),endDate:DateTime(2026,12,31));
+      m.setDraft(draft);
+      expect(await m.create(),isNull);
+      expect(c.read(budgetMutationProvider).validationErrors['name'],isNotEmpty);
+      m.setDraft(draft.copyWith(name:'December Plan'));
+      expect(await m.create(),isNotNull);
+      expect(repo.payloads.last['name'],'December Plan');
+      expect(c.read(budgetMutationProvider).validationErrors,isEmpty);
+      await Future<void>.delayed(Duration.zero);
+    });
+    test('TC-IT-BUD-140 expired period update refreshes summary', () async {
+      final repo=_RetryBudgetRepository();
+      final c=ProviderContainer(overrides:[budgetsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final sub=c.listen(budgetSummaryProvider(7),(_,__) {});
+      addTearDown(sub.close);
+      final original=Budget.fromJson(_budgetJson(id:7)..['start_date']='2020-01-01'..['end_date']='2020-01-31');
+      expect(original.hasEnded,isTrue);
+      expect((await c.read(budgetSummaryProvider(7).future)).spentAmount,'1250.00');
+      final m=c.read(budgetMutationProvider.notifier);
+      m.setDraft(BudgetDraft.fromBudget(original).copyWith(endDate:DateTime(2020,2,1)));
+      expect(await m.update(original),isNotNull);
+      expect(repo.payloads.single,{'end_date':'2020-02-01'});
+      expect((await c.read(budgetSummaryProvider(7).future)).spentAmount,'1500.00');
+      await Future<void>.delayed(Duration.zero);
+    });
+    testWidgets('TC-IT-BUD-186 planning list detail edit route', (tester) async {
+      final repo=_FakeRepository(pages:{1:_page([_budget(7)],1,1)});
+      final router=GoRouter(initialLocation:'/planning',routes:[
+        GoRoute(path:'/planning',builder:(_,__)=>const FinancialPlanningScreen()),
+        GoRoute(path:'/budgets',builder:(_,__)=>const BudgetsScreen()),
+        GoRoute(path:'/budgets/:id',builder:(_,s)=>BudgetDetailScreen(budgetId:int.parse(s.pathParameters['id']!))),
+        GoRoute(path:'/budgets/:id/edit',builder:(_,s)=>EditBudgetScreen(budgetId:int.parse(s.pathParameters['id']!))),
+      ]);
+      addTearDown(router.dispose);
+      await tester.binding.setSurfaceSize(const Size(800,1800));
+      addTearDown(()=>tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(ProviderScope(overrides:[budgetsRepositoryProvider.overrideWithValue(repo)],child:MaterialApp.router(theme:FinMateTheme.light(),routerConfig:router)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('budgets-entry')));
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path,'/budgets');
+      await tester.tap(find.text('November Plan'));
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path,'/budgets/7');
+      final edit=find.text('Edit').last;
+      await tester.ensureVisible(edit);
+      await tester.tap(edit);
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path,'/budgets/7/edit');
+      expect(find.byKey(const Key('budget-name')),findsOneWidget);
+    });
+  });
+
+
   group('BUD remaining local cases', () {
     test('TC-UT-BUD-027 clearing threshold characterization', () {
       final b = _budget(7);
@@ -976,4 +1057,26 @@ class _ListRecoveryRepository extends _FakeRepository {
     if(page==2 && nextCalls++==0) throw StateError('page unavailable');
     return _page([_budget(page==1?7:8)],page,caseId=='159'?2:1);
   }
+}
+
+class _RetryBudgetRepository extends _FakeRepository {
+  _RetryBudgetRepository({this.conflict=false});
+  final bool conflict;
+  final payloads=<Map<String,dynamic>>[];
+  bool updated=false;
+  @override
+  Future<Budget> createBudget(Map<String,dynamic> payload) async {
+    payloads.add(Map.of(payload));
+    if(conflict) throw const ConflictApiException('Conflict');
+    if(payloads.length==1) throw const ValidationApiException('Invalid',{'name':['Too long']});
+    return _budget(7);
+  }
+  @override
+  Future<Budget> updateBudget(int id,Map<String,dynamic> payload) async {
+    payloads.add(Map.of(payload));
+    updated=true;
+    return Budget.fromJson(_budgetJson(id:id)..['start_date']='2020-01-01'..['end_date']=payload['end_date']);
+  }
+  @override
+  Future<BudgetSummary> getSummary(int id) async => BudgetSummary.fromJson(_summary(spent:updated?'1500.00':'1250.00'));
 }
