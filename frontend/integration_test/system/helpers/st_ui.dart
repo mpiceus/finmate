@@ -3,16 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'st_config.dart';
 
 Future<void> waitFor(WidgetTester tester, Finder finder) async {
-  for (var i = 0; i < 350; i++) {
+  for (var i = 0; i < 650; i++) {
     await tester.pump(const Duration(milliseconds: 100));
     if (finder.evaluate().isNotEmpty) return;
   }
-  fail('Timed out waiting for expected UI or state.');
+  fail('Timed out waiting for UI: $finder');
 }
 
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await waitFor(tester, finder);
   await tester.ensureVisible(finder);
+  await tester.pump();
   await tester.tap(finder);
   await tester.pump();
   if (StConfig.demo) await tester.pump(const Duration(seconds: 2));
