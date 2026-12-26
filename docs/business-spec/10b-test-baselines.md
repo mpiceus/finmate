@@ -9,10 +9,10 @@ Quyết định phạm vi ngày 25/12/2026. Áp dụng cho mọi phiên thiết 
 
 | Mã | Phiên bản | Mã nguồn cơ sở | Trạng thái |
 |---|---|---|---|
-| BL-01 | V1 | feature; mốc tham chiếu fbc98e78f0f35935d60596e8051456f697c251f5 | Đang thực thi UT/IT |
+| BL-01 | V1 | feature; mốc tham chiếu fbc98e78f0f35935d60596e8051456f697c251f5 | Đang thực thi UT/IT; chuẩn bị ST |
 | BL-02 | V2 | BL-01 tích hợp thay đổi frontend (mốc tham chiếu ed61ce1e45bb9494c0bd0807051466da09745c86), giữ backend AI | Chưa tích hợp; SHA chưa xác định |
 
-Mốc tham chiếu không thay thế SHA thực tế từng lần chạy. Xác minh source SHA, test commit SHA và phiên bản đặc tả từ evidence; nếu thiếu ghi chưa xác minh, không suy diễn. V1/V2 là nhãn kiểm thử, không phải bản phát hành production. Không merge vào feature/frontend/main hoặc triển khai production. Dự kiến tích hợp trên testing/system sau khi kiểm tra CI/CD, xung đột và cấu hình test; testing/backend và testing/frontend tiếp tục V1.
+Mốc tham chiếu không thay thế SHA thực tế từng lần chạy. Xác minh source SHA, test commit SHA và phiên bản đặc tả từ evidence; nếu thiếu ghi chưa xác minh, không suy diễn. V1/V2 là nhãn kiểm thử, không phải bản phát hành production. Không merge vào feature/frontend/main hoặc triển khai production. ST V1 trên testing/system; tích hợp V2 trên testing/v2 sau kiểm tra CI/CD, xung đột và cấu hình test.
 
 ## 2. Phạm vi thực thi
 
@@ -23,7 +23,7 @@ Mốc tham chiếu không thay thế SHA thực tế từng lần chạy. Xác m
 | AI BE (kể cả AIQ và tích hợp dịch vụ scan) | Hoãn sang BL-02 | Kiểm thử chức năng |
 | AI FE | Hoãn sang BL-02 | Kiểm thử chức năng |
 | UT/IT BE và FE còn lại | Thực thi chính | Hồi quy theo ảnh hưởng |
-| ST | Chưa chọn thực thi chính thức | Thực thi chính |
+| ST | Thực thi nghiệp vụ V1 sau gate | Hồi quy theo ảnh hưởng; kiểm thử lần đầu phần mới |
 | SEC/PER và NFR khác | Theo kế hoạch và phạm vi áp dụng | Theo ảnh hưởng và kế hoạch |
 
 Hoãn thực thi không loại bỏ yêu cầu, điều kiện, TC hoặc coverage thiết kế. TC chưa chạy thuộc phạm vi hoãn ghi NOT RUN, lý do Deferred to BL-02; không ghi FAIL/BLOCKED chỉ vì hoãn. Nếu đã chạy, bảo toàn kết quả và evidence lịch sử, không đổi thành NOT RUN. Google BE vẫn thuộc BL-01. Không gọi dịch vụ AI thật trên BL-01; BL-02 chọn ca đại diện, kiểm soát chi phí, dùng fixture và tiêu chí AIQ đã duyệt.
@@ -54,3 +54,6 @@ Execution Log giữ mỗi lần chạy riêng: Run ID, TC, baseline, revision, s
 
 ## Cập nhật nhánh V2 (26/12/2026)
 Nhánh testing/v2 đã tạo để chuẩn bị, thay cho dự kiến testing/system làm nhánh chung. Chưa tích hợp BL-02. Xem [quy trình V2](10c-v2-testing-workflow.md). Giữ các nhánh V1 theo nhóm chức năng.
+
+## Quyết định ST V1 — 26/12/2026
+Thực thi ST V1 trước, sau gate môi trường và fixture; Google FE và AI hoãn BL-02. V2 hồi quy ST theo ảnh hưởng, kiểm thử lần đầu chức năng mới. Không suy PASS từ demo UT FE.
