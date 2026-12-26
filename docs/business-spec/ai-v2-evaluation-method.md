@@ -49,4 +49,54 @@ Tỷ lệ đúng từng trường = PASS/(PASS+FAIL), báo cáo kèm mẫu số 
 
 ## 6. Quy trình và bằng chứng
 Chuẩn bị DB riêng, seed, giải nén ảnh, đặt Ground Truth đã duyệt, chạy preflight, gọi API khi được phép, lưu raw response, tự động chấm, duyệt thủ công và xuất lại báo cáo offline. Đối chiếu lỗi với đặc tả, mã nguồn, defect hiện có và RTM trước khi ghi nhận lỗi mới. Hướng dẫn thao tác chi tiết: testing/ai/README.md trên testing/v2.
-Kết quả AI thật: chưa thực thi tại thời điểm lập tài liệu. Kết quả CI offline: cần xác minh riêng. Không ghi tỷ lệ PASS hay số bug khi chưa có bằng chứng.
+Kết quả AI thật: chưa thực thi tại thời điểm lập tài liệu. Kết quả CI offline: PASS, [run 51952603057](https://github.com/mpiceus/finmate/actions/runs/51952603057). Không ghi tỷ lệ PASS hay số bug khi chưa có bằng chứng.
+
+
+## 7. Giải thích quy trình dành cho người mới
+
+### Chức năng làm gì?
+Thay vì nhập tay giao dịch, người dùng gửi ảnh chuyển khoản. OCR.space đọc chữ trên ảnh; Gemini phân tích chữ và danh mục của người dùng; Laravel trả bản nháp gồm số tiền, ngày, loại, nội dung, danh mục. Người dùng vẫn phải xác nhận. Nhóm gửi ảnh trực tiếp tới API (điểm tiếp nhận yêu cầu của máy chủ), không thao tác màn hình; đây là kiểm thử tích hợp xử lý AI, không kiểm thử giao diện hay lưu giao dịch.
+
+### Làm sao biết AI đúng?
+Đọc từng ảnh trước khi chạy và ghi đáp án chuẩn (Ground Truth). Ví dụ minh họa: ảnh thanh toán cà phê 50.000 đồng ngày 20/12/2026. Số tiền và ngày phải đúng; loại là khoản chi; danh mục có thể là Cà phê/đồ uống hoặc Ăn uống nếu đã duyệt cả hai. Ghi chú không cần trùng từng chữ nhưng phải đúng ý, không bịa thông tin. Nếu không đủ căn cứ phân loại, không ép AI đoán. Khóa đáp án trước khi chạy để tránh sửa đáp án theo kết quả. Mỗi ảnh có một TC trong [bảng ca kiểm thử](11-aiq-test-cases.md).
+
+### Vì sao tạo tài khoản kiểm thử?
+AI chọn danh mục từ danh sách của người đăng nhập. Tạo A có nhiều danh mục phù hợp và không phù hợp (ăn uống, giáo dục, đi lại, thể thao...) để AI phải thực sự lựa chọn. Nếu chỉ có một danh mục cà phê thì chọn đúng không có nhiều ý nghĩa. B có danh mục riêng để chuẩn bị kiểm thử phân quyền; bộ 11 ảnh chỉ chạy bằng A nên chưa chứng minh đầy đủ cách ly. Nguồn tiền giả phục vụ tái lập môi trường, không phải trường đầu ra của API.
+
+### Hai giai đoạn khác nhau
+| Giai đoạn | Cách làm | Ý nghĩa |
+|---|---|---|
+| Kiểm tra công cụ offline | Dùng phản hồi giả lập đúng/sai, chạy unittest trên GitHub Actions | Kiểm tra bộ gửi và chấm điểm, không gọi AI thật |
+| Kiểm thử AI thật | Gửi 11 ảnh qua Laravel, Python, OCR.space, Gemini | Đo độ chính xác sản phẩm trên bộ ảnh |
+Ví dụ đáp án 50.000 đồng nhưng phản hồi giả 60.000 đồng thì công cụ phải chấm FAIL. Nếu chấm PASS thì lỗi công cụ, không phải lỗi AI. CI offline đã PASS, AI thật chưa chạy.
+
+### Các bước thực hiện
+| Bước | Thao tác | Mục đích |
+|---|---|---|
+| 1 | Chọn testing/v2, tạo DB riêng, migration và seed | Không ảnh hưởng dữ liệu thật |
+| 2 | Chuẩn bị 11 ảnh và đáp án đã duyệt | Có căn cứ đánh giá độc lập |
+| 3 | Chạy kiểm thử công cụ offline | Tránh mất phí vì lỗi công cụ |
+| 4 | Khởi động backend và AI service, đăng nhập A | Xác định đúng môi trường và người dùng |
+| 5 | Kiểm tra quyền gửi provider, file, mã băm, nhãn, token và danh mục | Dừng trước scan nếu điều kiện sai; lưu cây danh mục |
+| 6 | Gửi mỗi ảnh một request, cách nhau tối thiểu 13 giây giữa thời điểm bắt đầu | Hạn chế lỗi tần suất và chi phí; không tự retry |
+| 7 | OCR đọc chữ, Gemini phân tích, Laravel trả bản nháp | Lưu phản hồi gốc theo mã ảnh |
+| 8 | Evaluator so sánh đáp án với phản hồi | Chấm từng trường tự động |
+| 9 | Người kiểm thử đọc ghi chú, cảnh báo, trường thiếu | Chấm đúng ngữ nghĩa, ghi lý do |
+| 10 | EvaluateOnly tổng hợp lại CSV, JSON, XML | Không gọi AI lần nữa |
+| 11 | Điều tra ca sai, đối chiếu đặc tả, defect và RTM | Phân biệt lỗi sản phẩm, môi trường, công cụ, nghi vấn |
+
+### Ví dụ chấm điểm (giả lập, không phải kết quả thật)
+| Trường | Đáp án | Phản hồi | Đánh giá |
+|---|---|---|---|
+| Số tiền | 50.000 | 50.000 | PASS |
+| Ngày | 20/12/2026 | 21/12/2026 | FAIL |
+| Loại | Chi | Chi | PASS |
+| Danh mục | Cà phê/đồ uống hoặc Ăn uống | Ăn uống, ID hợp lệ của A | PASS |
+| Ghi chú | Thanh toán cà phê | Thanh toán đồ uống | Cần duyệt |
+Một ảnh có thể đúng tiền nhưng sai ngày. Báo cáo riêng từng trường. PASS là đúng; FAIL là sai; REVIEW_REQUIRED là cần duyệt; BLOCKED là bị cản trở; NOT RUN là chưa chạy.
+
+### Khi nào đạt yêu cầu?
+NFR-AIQ-01: tiền >=95%, ngày >=90%, loại >=90%, nội dung >=85%; với 11 ảnh chấm đủ cần lần lượt 11,10,10,10 ảnh đúng. NFR-AIQ-02: danh mục >=85% trên ảnh đủ căn cứ; dự kiến 9 ảnh đủ căn cứ cần 8 đúng, hai ảnh thiếu/mơ hồ báo cáo riêng. Đây là lựa chọn thiết kế trước khi chạy, không phải kết quả. Không kết luận đạt khi chưa chấm đủ; không suy rộng ngoài mẫu.
+
+### Bằng chứng báo cáo
+run.json ghi thông tin lần chạy; ground-truth.json lưu đáp án; category-snapshot.json lưu cây danh mục; phản hồi thô để kiểm chứng; report.csv lập bảng; report.json tổng hợp; junit.xml là kết quả máy đọc; manual-review.json ghi lý do chấm thủ công. Chỉ đưa minh chứng đã che dữ liệu nhạy cảm vào báo cáo.
