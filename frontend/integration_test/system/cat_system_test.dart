@@ -1,0 +1,198 @@
+import 'package:finmate_app/core/auth/app_session.dart';
+import 'package:finmate_app/features/categories/data/categories_repository.dart';
+import 'package:finmate_app/features/categories/data/models/category.dart';
+import 'package:finmate_app/features/categories/presentation/screens/category_form_screen.dart';
+import 'package:finmate_app/features/categories/presentation/screens/category_detail_screen.dart';
+import 'package:finmate_app/features/categories/presentation/widgets/category_widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'helpers/st_app.dart';
+import 'helpers/st_auth.dart';
+import 'helpers/st_config.dart';
+import 'helpers/st_ui.dart';
+import 'helpers/st_api.dart';
+
+String prefix(String tc) => 'ST-CAT-$tc-${DateTime.now().microsecondsSinceEpoch}';
+
+Future<ProviderContainer> startCat(WidgetTester t) async {
+  final c = await startStApp(t);
+  await login(t, StConfig.emailA, StConfig.passwordA);
+  return c;
+}
+
+CategoriesRepository repo(ProviderContainer c) =>
+    c.read(categoriesRepositoryProvider);
+
+Future<Category> seed(ProviderContainer c, String name, {int? parent, String? icon}) =>
+    repo(c).createCategory({
+      'category_name': name, 'category_type': 'EXPENSE',
+      if (parent != null) 'parent_category_id': parent,
+      if (icon != null) 'icon': icon,
+    });
+
+Future<void> openCategories(WidgetTester t) async {
+  await tapVisible(t, find.bySemanticsLabel('Categories').hitTestable());
+  await waitFor(t, find.byKey(const ValueKey('category-create-action')));
+}
+
+Future<void> openDetail(WidgetTester t, String name) async {
+  final target = find.byTooltip('View $name details');
+  await t.scrollUntilVisible(target, 250,
+      scrollable: find.descendant(of: find.byType(CustomScrollView),
+          matching: find.byType(Scrollable)).first);
+  await tapVisible(t, target);
+  await waitFor(t, find.byType(CategoryDetailScreen));
+  await waitFor(t, find.text('Edit category'));
+}
+
+Future<void> openEdit(WidgetTester t) async {
+  await tapVisible(t, find.text('Edit category'));
+  await waitFor(t, find.byType(CategoryFormScreen));
+  await waitFor(t, find.byType(TextFormField));
+  await waitFor(t, find.byType(CategorySelector));
+}
+
+Future<void> saveEdit(WidgetTester t) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tapVisible(t, find.text('Save changes'));
+  await waitFor(t, find.byType(CategoryDetailScreen));
+}
+
+Future<Category> readNamed(ProviderContainer c, String name) async {
+  final roots = await repo(c).getTree(type: CategoryType.expense);
+  Iterable<Category> flatten(List<Category> nodes) sync* {
+    for (final n in nodes) { yield n; yield* flatten(n.children); }
+  }
+  return flatten(roots).singleWhere((n) => n.name == name);
+}
+
+Future<Category> createUi(WidgetTester t, ProviderContainer c, String name,
+    {String? parent}) async {
+  await tapVisible(t, find.byTooltip('New category'));
+  await waitFor(t, find.byType(CategoryFormScreen));
+  await fillField(t, 0, name);
+  FocusManager.instance.primaryFocus?.unfocus();
+  if (parent != null) {
+    await tapVisible(t, find.byType(CategorySelector));
+    await t.pumpAndSettle();
+    final option = find.text(parent).last;
+    await t.scrollUntilVisible(option, 200,
+        scrollable: find.byType(Scrollable).last);
+    await tapVisible(t, option);
+  }
+  await tapVisible(t, find.text('Create category'));
+  await waitFor(t, find.byKey(const ValueKey('category-create-action')));
+  return readNamed(c, name);
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('TC-ST-CAT-001 - Create three-level category tree', (t) async {
+    final c = await startCat(t);
+    final p = prefix('001');
+    await openCategories(t);
+    final a = await createUi(t, c, '$p-A');
+    final b = await createUi(t, c, '$p-B', parent: a.name);
+    final child = await createUi(t, c, '$p-C', parent: b.name);
+    expect(a.parentId, isNull);
+    expect(b.parentId, a.id);
+    expect(child.parentId, b.id);
+    expect([a,b,child].every((n) => n.type == CategoryType.expense), isTrue);
+    final root = await readNamed(c, a.name);
+    expect(root.children.single.id, b.id);
+    expect(root.children.single.children.single.id, child.id);
+    // ignore: avoid_print
+    print('ST CAT fixture: $p');
+  });
+
+  testWidgets('TC-ST-CAT-002 - Move subtree to another parent', (t) async {
+    final c = await startCat(t);
+    final p = prefix('002');
+    final a = await seed(c, '$p-A');
+    final b = await seed(c, '$p-B', parent: a.id);
+    final child = await seed(c, '$p-C', parent: b.id);
+    final d = await seed(c, '$p-D');
+    await openCategories(t);
+    await openDetail(t, a.name);
+    await openEdit(t);
+    await tapVisible(t, find.byType(CategorySelector));
+    await t.pumpAndSettle();
+    final option = find.text(d.name).last;
+    await t.scrollUntilVisible(option, 200, scrollable: find.byType(Scrollable).last);
+    await tapVisible(t, option);
+    await saveEdit(t);
+    expect((await repo(c).getCategory(a.id)).parentId, d.id);
+    expect((await repo(c).getCategory(b.id)).parentId, a.id);
+    expect((await repo(c).getCategory(child.id)).parentId, b.id);
+  });
+
+  testWidgets('TC-ST-CAT-003 - Prevent category cycles', (t) async {
+    final c = await startCat(t);
+    final p = prefix('003');
+    final a = await seed(c, '$p-A');
+    final b = await seed(c, '$p-B', parent: a.id);
+    final child = await seed(c, '$p-C', parent: b.id);
+    final d = await seed(c, '$p-D');
+    await openCategories(t);
+    await openDetail(t, a.name);
+    await openEdit(t);
+    final selector = t.widget<CategorySelector>(find.byType(CategorySelector));
+    final ids = selector.categories.map((n) => n.id);
+    expect(ids, isNot(contains(a.id)));
+    expect(ids, isNot(contains(b.id)));
+    expect(ids, isNot(contains(child.id)));
+    expect(ids, contains(d.id));
+    await tapVisible(t, find.byType(CategorySelector));
+    await t.pumpAndSettle();
+    expect(find.text(b.name), findsNothing);
+    expect(find.text(child.name), findsNothing);
+    expect((await repo(c).getCategory(a.id)).parentId, isNull);
+  });
+
+  testWidgets('TC-ST-CAT-004 - Edit name, need type and icon', (t) async {
+    final c = await startCat(t);
+    final p = prefix('004');
+    final a = await seed(c, p, icon: 'food');
+    await openCategories(t);
+    await openDetail(t, a.name);
+    await openEdit(t);
+    await fillField(t, 0, '$p-edited');
+    FocusManager.instance.primaryFocus?.unfocus();
+    final need = find.byWidgetPredicate((w) =>
+        w is DropdownButtonFormField<CategoryNeedType?>);
+    await tapVisible(t, need);
+    await t.pumpAndSettle();
+    await tapVisible(t, find.text('WANT').last);
+    // Existing V1 form has no icon editor. Keep the expected icon change.
+    // Save and verify the supported changes before asserting the missing control.
+    await saveEdit(t);
+    final updated = await repo(c).getCategory(a.id);
+    expect(updated.name, '$p-edited');
+    expect(updated.needType, CategoryNeedType.want);
+    await openEdit(t);
+    await tapVisible(t, find.text('food'));
+    await t.pumpAndSettle();
+    expect(find.text('transport'), findsOneWidget,
+        reason: 'FR-CAT-04: icon must be editable (DEF-CAT-001 candidate)');
+    await tapVisible(t, find.text('transport'));
+    await saveEdit(t);
+    expect((await repo(c).getCategory(a.id)).icon, 'transport');
+  });
+
+  testWidgets('TC-ST-CAT-005 - Category type is immutable', (t) async {
+    final c = await startCat(t);
+    final a = await seed(c, prefix('005'));
+    await openCategories(t);
+    await openDetail(t, a.name);
+    await openEdit(t);
+    expect(find.text('Cannot be changed.'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is DropdownButtonFormField<CategoryType>), findsNothing);
+    await tapVisible(t, find.text('Cancel'));
+    final response = await stGet('/categories/${a.id}', c.read(appSessionProvider).token!);
+    expect(response.statusCode, 200);
+    expect(response.data['data']['category']['category_type'], 'EXPENSE');
+  });
+}
