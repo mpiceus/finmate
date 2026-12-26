@@ -664,3 +664,19 @@ Cổng kỹ thuật: kiểm tra API_BASE_URL trước khi khởi động app; m�
 
 ### Quyết định dùng chung DB ST V1 — 26/12/2026
 Người kiểm thử xác nhận đã tạo DB test và hai user A/B. Dùng chung finmate_test cho ST V1, A cho nghiệp vụ chính, B cho cách ly dữ liệu; user tạm chỉ khi cần đăng ký hoặc thay đổi xác thực độc lập. Mỗi ca ghi nhận trạng thái ban đầu, chuẩn bị fixture và dọn dữ liệu thuộc ca hoặc khôi phục snapshot khi cần; không phụ thuộc kết quả ca trước. AUT-007/009 ưu tiên user tạm để bảo toàn mật khẩu A/B. Không chạy đồng thời suite có reset/ghi DB; không migrate:fresh, db:wipe hoặc RefreshDatabase trên DB ST khi chưa sao lưu và xác nhận phương án khôi phục. Không xóa dữ liệu ngoài fixture. Chưa xác minh lại thông tin A/B, snapshot hoặc cấu hình DB từ máy local; không ghi thông tin đăng nhập vào Git.
+
+### Fixture baseline ST V1 — xác minh local 26/12/2026
+Nguồn: kết quả SELECT và schema psql do người kiểm thử cung cấp; chưa xác minh độc lập kết nối API hoặc snapshot.
+
+| Thuộc tính | A | B |
+|---|---|---|
+| Email | finmate.st.a@example.com | finmate.st.b@example.com |
+| Họ tên | FinMate Test A | FinMate Test B |
+| user_id quan sát | 12 | 13 |
+| account_id CASH quan sát | 4 | 5 |
+| Nguồn tiền | 1 CASH ACTIVE | 1 CASH ACTIVE |
+| initial_balance | 0.00 | 0.00 |
+| Danh mục | 57 (9 INCOME, 48 EXPENSE) | 57 (9 INCOME, 48 EXPENSE) |
+| TXN/REC/BUD/SAV | 0/0/0/0 | 0/0/0/0 |
+
+Schema: users.user_id/full_name; accounts.account_id/user_id/initial_balance; categories.category_id/user_id; transactions.transaction_id/account_id (không có user_id); recurring_schedules.schedule_id/account_id; recurring_occurrences.occurrence_id/schedule_id; budgets.budget_id/user_id; saving_goals.goal_id/user_id; goal_contributions.contribution_id/goal_id/account_id; personal_access_tokens.id/tokenable_id/tokenable_type. Tra ID theo email, không hardcode ID quan sát. Không coi initial_balance là số dư hiện tại. Kiểm tra quyền sở hữu TXN/REC qua accounts; occurrence qua schedule. AUT-001/002/008 đối chiếu dữ liệu mặc định 1 CASH và 57 danh mục (9/48), xác minh seed khi build thay đổi. Lỗi hiển thị tiếng Việt psql WIN1252 đã chuyển client UTF8, terminal còn mojibake; chưa kết luận lỗi sản phẩm. Chờ xác nhận backup pg_dump, API local, đăng nhập thật A/B và smoke. Không lưu mật khẩu/token/dump vào Git. Không ghi PASS ST từ SELECT fixture.
