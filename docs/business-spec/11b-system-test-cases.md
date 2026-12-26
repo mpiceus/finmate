@@ -12,242 +12,242 @@ BP01 khởi tạo; BP02 hồ sơ phiên; BP03 thu; BP04 chi ngân sách; BP05 ch
 ## Danh mục
 
 ### AUT
-| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
-|---|---|---|---|---|---|
-| TC-ST-AUT-001 | register email mới | một user, CASH và danh mục mặc định | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-AUT-002 | register email trùng | từ chối không tạo thêm | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-AUT-003 | login đúng | phiên hợp lệ và hồ sơ đúng | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-AUT-004 | login sai mật khẩu | không phiên | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-AUT-005 | login email không tồn tại | không phiên | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-AUT-006 | sửa tên và thử đổi email | tên mới, email giữ nguyên | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-AUT-007 | đổi mật khẩu | mật khẩu mới dùng được, cũ không | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-AUT-008 | logout rồi login | phiên cũ thu hồi, không nhân bản dữ liệu | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-AUT-009 | User A đã login; nhập mật khẩu hiện tại sai, mật khẩu mới hợp lệ và xác nhận đúng | Không đổi mật khẩu; đăng nhập lại bằng mật khẩu cũ thành công | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-AUT-010 | Đăng ký email mới, mật khẩu hợp lệ nhưng xác nhận khác | Không tạo user/CASH/danh mục; báo trường xác nhận | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-AUT-011 | Google đăng ký | đúng một user | P2 | Manual/Hybrid | Chờ năng lực môi trường |
-| TC-ST-AUT-012 | Google login | đúng user | P2 | Manual/Hybrid | Chờ năng lực môi trường |
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
+|---|---|---|---|---|---|---|---|---|
+| TC-ST-AUT-001 | register email mới | một user, CASH và danh mục mặc định | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-AUT-002 | register email trùng | từ chối không tạo thêm | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-AUT-003 | login đúng | phiên hợp lệ và hồ sơ đúng | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-AUT-004 | login sai mật khẩu | không phiên | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-AUT-005 | login email không tồn tại | không phiên | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-AUT-006 | sửa tên và thử đổi email | tên mới, email giữ nguyên | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-AUT-007 | đổi mật khẩu | mật khẩu mới dùng được, cũ không | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-AUT-008 | logout rồi login | phiên cũ thu hồi, không nhân bản dữ liệu | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-AUT-009 | User A đã login; nhập mật khẩu hiện tại sai, mật khẩu mới hợp lệ và xác nhận đúng | Không đổi mật khẩu; đăng nhập lại bằng mật khẩu cũ thành công | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-AUT-010 | Đăng ký email mới, mật khẩu hợp lệ nhưng xác nhận khác | Không tạo user/CASH/danh mục; báo trường xác nhận | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-AUT-011 | Google đăng ký | đúng một user | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-AUT-012 | Google login | đúng user | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
 
 ### ACC
-| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
-|---|---|---|---|---|---|
-| TC-ST-ACC-001 | tạo REGULAR số dư 10 triệu | số dư và khả dụng 10 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-ACC-002 | sửa tên và số dư đầu trước giao dịch | lưu đúng, loại không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-ACC-003 | sửa số dư đầu sau giao dịch | không cho phép | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-ACC-004 | ngừng CASH | không cho phép | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-ACC-005 | ngừng nguồn thường | giữ lịch sử, không dùng cho TXN REC SAV mới | P2 | Hybrid/Auto | Chờ tách/duyệt fixture |
-| TC-ST-ACC-006 | kích hoạt lại | dùng được | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-ACC-007 | tạo SAVINGS số dư 5 triệu | số dư và khả dụng đúng | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-ACC-008 | Tạo nguồn A ngân hàng X số tài khoản 123456789; tạo nguồn B cùng ngân hàng và số tài khoản | Từ chối nguồn B; chỉ một nguồn tồn tại | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-ACC-009 | Có nguồn ACTIVE và INACTIVE; trì hoãn response bộ lọc đầu, đổi sang bộ lọc cuối rồi trả response đầu | Loading kết thúc; chỉ hiển thị tập nguồn đúng bộ lọc cuối | P2 | Hybrid/Auto | Chờ năng lực môi trường |
-| TC-ST-ACC-010 | Tạo REGULAR với tên, ngân hàng, số tài khoản hợp lệ; xóa số dư mặc định 0 rồi lưu | Tạo thành công, số dư và khả dụng 0 | P3 | Hybrid/Auto | Ứng viên chạy baseline |
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
+|---|---|---|---|---|---|---|---|---|
+| TC-ST-ACC-001 | tạo REGULAR số dư 10 triệu | số dư và khả dụng 10 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-ACC-002 | sửa tên và số dư đầu trước giao dịch | lưu đúng, loại không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-ACC-003 | sửa số dư đầu sau giao dịch | không cho phép | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-ACC-004 | ngừng CASH | không cho phép | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-ACC-005 | ngừng nguồn thường | giữ lịch sử, không dùng cho TXN REC SAV mới | P2 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-ACC-006 | kích hoạt lại | dùng được | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-ACC-007 | tạo SAVINGS số dư 5 triệu | số dư và khả dụng đúng | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-ACC-008 | Tạo nguồn A ngân hàng X số tài khoản 123456789; tạo nguồn B cùng ngân hàng và số tài khoản | Từ chối nguồn B; chỉ một nguồn tồn tại | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-ACC-009 | Có nguồn ACTIVE và INACTIVE; trì hoãn response bộ lọc đầu, đổi sang bộ lọc cuối rồi trả response đầu | Loading kết thúc; chỉ hiển thị tập nguồn đúng bộ lọc cuối | P2 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-ACC-010 | Tạo REGULAR với tên, ngân hàng, số tài khoản hợp lệ; xóa số dư mặc định 0 rồi lưu | Tạo thành công, số dư và khả dụng 0 | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
 
 ### CAT
-| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
-|---|---|---|---|---|---|
-| TC-ST-CAT-001 | tạo cây ba cấp | đúng cha, loại và cây | P3 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-CAT-002 | chuyển gốc có con dưới gốc khác | giữ cây con | P3 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-CAT-003 | thử tạo chu trình | không cho chọn cha sai | P3 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-CAT-004 | sửa tên icon spending nature | lưu đúng | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-CAT-005 | thử đổi loại | không cho phép | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-CAT-006 | ngừng danh mục | giữ lịch sử, không dùng mới | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-CAT-007 | chọn danh mục sai loại | không cho phép | P2 | Hybrid/Auto | Ứng viên chạy baseline |
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
+|---|---|---|---|---|---|---|---|---|
+| TC-ST-CAT-001 | tạo cây ba cấp | đúng cha, loại và cây | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-CAT-002 | chuyển gốc có con dưới gốc khác | giữ cây con | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-CAT-003 | thử tạo chu trình | không cho chọn cha sai | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-CAT-004 | sửa tên icon spending nature | lưu đúng | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-CAT-005 | thử đổi loại | không cho phép | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-CAT-006 | ngừng danh mục | giữ lịch sử, không dùng mới | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-CAT-007 | chọn danh mục sai loại | không cho phép | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
 
 ### TXN
-| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
-|---|---|---|---|---|---|
-| TC-ST-TXN-001 | thu 8 triệu | bank 18 triệu, một giao dịch | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-002 | chi 500k | bank 9.5 triệu, BUD RPT tăng 500k | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-003 | chuyển 2 triệu | bank 8 triệu CASH 4 triệu, tổng 12 triệu, không danh mục | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-004 | chuyển hết 10 triệu | nguồn đi 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-005 | chuyển 10000000.01 | từ chối, hai nguồn không đổi | P1 | Hybrid/Auto | Chờ năng lực môi trường |
-| TC-ST-TXN-006 | Bank 10 triệu; chi 11 triệu hôm nay | Từ chối; không TXN, bank 10 triệu, BUD/RPT không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-007 | Chọn bank làm nguồn đi và thử chọn chính bank làm đích | Không cho chuyển; không TXN, số dư không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-008 | Chi 0 từ bank hôm nay | Không cho lưu; không TXN, số dư không đổi | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-009 | Ngân sách 5 triệu, không phân bổ, còn 10 ngày inclusive; tạo chi 500k rồi sửa thành 800k | Bank 9.2 triệu, BUD/RPT 800k; mức mỗi ngày 450k trước sửa và 420k sau sửa | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-010 | sửa chi 500k thành 200k | bank 9.8 triệu, BUD RPT 200k | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-011 | đổi nguồn chi 500k sang CASH | bank 10 triệu CASH 1.5 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-012 | thử đổi loại | không cho phép | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-013 | sửa giao dịch đã hủy | không cho phép | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-014 | hủy thu 8 triệu | bank về 10 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-015 | hủy chi 500k | bank 10 triệu BUD RPT về 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-016 | hủy chuyển 2 triệu | bank 10 triệu CASH 2 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-017 | hủy thu 5 triệu khi đầu kỳ 2 triệu và chi 6 triệu | từ chối, số dư 1 triệu | P3 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-018 | từ chối xác nhận hủy | không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-019 | hủy lần hai | không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-020 | thu ngày quá khứ | có hiệu lực | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-021 | thu tương lai | số dư hiện tại không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-022 | chi tương lai | số dư hiện tại không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-023 | đến thời điểm chi tương lai | giảm đúng một lần | P1 | Hybrid/Auto | Chờ năng lực môi trường |
-| TC-ST-TXN-024 | đổi chi thực tế ra tương lai ngoài kỳ BUD | hoàn hiệu lực | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-025 | đổi chi tương lai vào hiện tại trong kỳ BUD | áp dụng hiệu lực | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-026 | hủy chi tương lai | số dư hiện tại không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-027 | chi 5 triệu khi bank 10 triệu dành riêng 6 triệu | bank 5 triệu, dành riêng 6 triệu, khả dụng âm 1 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-028 | hai user xem danh sách | chỉ dữ liệu bản thân | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-029 | xem chi tiết | đúng dữ liệu | P3 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-030 | lọc cùng ngày | đúng tập | P3 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-031 | lọc nhiều ngày và loại | đúng tập | P3 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt |
-| TC-ST-TXN-032 | ngày cuối trước ngày đầu | từ chối | P3 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt |
-| TC-ST-TXN-033 | lọc không kết quả | rỗng | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-TXN-034 | phân tích ảnh | đề xuất chưa tạo TXN | P2 | Manual/Hybrid | Chờ năng lực môi trường |
-| TC-ST-TXN-035 | sửa số tiền đề xuất và xác nhận | lưu số tiền sửa | P2 | Manual/Hybrid | Chờ năng lực môi trường |
-| TC-ST-TXN-036 | sửa ngày và danh mục đề xuất và xác nhận | lưu đúng | P2 | Manual/Hybrid | Chờ năng lực môi trường |
-| TC-ST-TXN-037 | hủy đề xuất | không tạo TXN | P2 | Manual/Hybrid | Chờ năng lực môi trường |
-| TC-ST-TXN-038 | xác nhận đề xuất | một TXN và cập nhật số dư báo cáo | P2 | Manual/Hybrid | Chờ năng lực môi trường |
-| TC-ST-TXN-039 | AI timeout | báo lỗi không tạo TXN | P2 | Manual/Hybrid | Chờ năng lực môi trường |
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
+|---|---|---|---|---|---|---|---|---|
+| TC-ST-TXN-001 | thu 8 triệu | bank 18 triệu, một giao dịch | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-002 | chi 500k | bank 9.5 triệu, BUD RPT tăng 500k | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-003 | chuyển 2 triệu | bank 8 triệu CASH 4 triệu, tổng 12 triệu, không danh mục | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-004 | chuyển hết 10 triệu | nguồn đi 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-005 | chuyển 10000000.01 | từ chối, hai nguồn không đổi | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-006 | Bank 10 triệu; chi 11 triệu hôm nay | Từ chối; không TXN, bank 10 triệu, BUD/RPT không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-007 | Chọn bank làm nguồn đi và thử chọn chính bank làm đích | Không cho chuyển; không TXN, số dư không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-008 | Chi 0 từ bank hôm nay | Không cho lưu; không TXN, số dư không đổi | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-009 | Ngân sách 5 triệu, không phân bổ, còn 10 ngày inclusive; tạo chi 500k rồi sửa thành 800k | Bank 9.2 triệu, BUD/RPT 800k; mức mỗi ngày 450k trước sửa và 420k sau sửa | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-010 | sửa chi 500k thành 200k | bank 9.8 triệu, BUD RPT 200k | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-011 | đổi nguồn chi 500k sang CASH | bank 10 triệu CASH 1.5 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-012 | thử đổi loại | không cho phép | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-013 | sửa giao dịch đã hủy | không cho phép | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-014 | hủy thu 8 triệu | bank về 10 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-015 | hủy chi 500k | bank 10 triệu BUD RPT về 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-016 | hủy chuyển 2 triệu | bank 10 triệu CASH 2 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-017 | hủy thu 5 triệu khi đầu kỳ 2 triệu và chi 6 triệu | từ chối, số dư 1 triệu | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-018 | từ chối xác nhận hủy | không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-019 | hủy lần hai | không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-020 | thu ngày quá khứ | có hiệu lực | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-021 | thu tương lai | số dư hiện tại không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-022 | chi tương lai | số dư hiện tại không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-023 | đến thời điểm chi tương lai | giảm đúng một lần | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-024 | đổi chi thực tế ra tương lai ngoài kỳ BUD | hoàn hiệu lực | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-025 | đổi chi tương lai vào hiện tại trong kỳ BUD | áp dụng hiệu lực | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-026 | hủy chi tương lai | số dư hiện tại không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-027 | chi 5 triệu khi bank 10 triệu dành riêng 6 triệu | bank 5 triệu, dành riêng 6 triệu, khả dụng âm 1 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-028 | hai user xem danh sách | chỉ dữ liệu bản thân | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-029 | xem chi tiết | đúng dữ liệu | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-030 | lọc cùng ngày | đúng tập | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-031 | lọc nhiều ngày và loại | đúng tập | P3 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-032 | ngày cuối trước ngày đầu | từ chối | P3 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-033 | lọc không kết quả | rỗng | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-034 | phân tích ảnh | đề xuất chưa tạo TXN | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-035 | sửa số tiền đề xuất và xác nhận | lưu số tiền sửa | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-036 | sửa ngày và danh mục đề xuất và xác nhận | lưu đúng | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-037 | hủy đề xuất | không tạo TXN | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-038 | xác nhận đề xuất | một TXN và cập nhật số dư báo cáo | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-TXN-039 | AI timeout | báo lỗi không tạo TXN | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
 
 ### REC
-| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
-|---|---|---|---|---|---|
-| TC-ST-REC-001 | tạo lịch thu 8 triệu | lịch đúng | Chờ đối chiếu | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-002 | tạo lịch chi 500k | lịch đúng | Chờ đối chiếu | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-003 | đến hạn | PENDING không TXN | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-004 | xác nhận thu | một TXN, bank tăng 8 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-005 | xác nhận chi | một TXN, bank giảm 500k | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-006 | điều chỉnh số tiền khi xác nhận | TXN đúng số sửa | Chờ đối chiếu | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-007 | Kỳ chi PENDING 500k, nguồn chỉ có 100k; xác nhận | Từ chối; kỳ PENDING, không TXN, số dư 100k | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-008 | xác nhận lại | không trùng | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-009 | hủy TXN liên kết | PENDING, hoàn số dư và BUD | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-010 | xác nhận lại sau hủy | một TXN hiệu lực | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-011 | skip pending | không TXN | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-012 | skip confirmed | không cho phép | P2 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt |
-| TC-ST-REC-013 | skip suppressed | không cho phép | P2 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt |
-| TC-ST-REC-014 | reopen skipped | PENDING | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-015 | sửa số tiền chu kỳ nguồn | giữ snapshot đến hạn quá hạn và lịch sử | P2 | Hybrid/Auto | Chờ tách/duyệt fixture |
-| TC-ST-REC-016 | đổi loại | không cho phép | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-017 | pause | giữ kỳ đến hạn quá hạn, suppress tương lai | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-018 | resume | không tạo bù | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-019 | hai user xem lịch chi tiết và kỳ | đúng chủ và lịch | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-020 | xem forecast | thu chi riêng, không đổi số dư | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-021 | xác nhận kỳ rồi forecast | không trùng | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-022 | forecast thiếu tiền | cảnh báo | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-023 | forecast đủ tiền | không cảnh báo | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REC-024 | Kỳ chi 500k PENDING; hai client cùng user, điều phối confirm/cancel và đọc forecast trong các trạng thái commit | Forecast tương ứng trạng thái nhất quán, không cộng trùng kỳ và TXN; lưu thứ tự request/commit | P1 | Hybrid/Auto | Chờ năng lực môi trường |
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
+|---|---|---|---|---|---|---|---|---|
+| TC-ST-REC-001 | tạo lịch thu 8 triệu | lịch đúng | Chờ đối chiếu | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-002 | tạo lịch chi 500k | lịch đúng | Chờ đối chiếu | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-003 | đến hạn | PENDING không TXN | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-004 | xác nhận thu | một TXN, bank tăng 8 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-005 | xác nhận chi | một TXN, bank giảm 500k | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-006 | điều chỉnh số tiền khi xác nhận | TXN đúng số sửa | Chờ đối chiếu | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-007 | Kỳ chi PENDING 500k, nguồn chỉ có 100k; xác nhận | Từ chối; kỳ PENDING, không TXN, số dư 100k | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-008 | xác nhận lại | không trùng | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-009 | hủy TXN liên kết | PENDING, hoàn số dư và BUD | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-010 | xác nhận lại sau hủy | một TXN hiệu lực | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-011 | skip pending | không TXN | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-012 | skip confirmed | không cho phép | P2 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-013 | skip suppressed | không cho phép | P2 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-014 | reopen skipped | PENDING | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-015 | sửa số tiền chu kỳ nguồn | giữ snapshot đến hạn quá hạn và lịch sử | P2 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-016 | đổi loại | không cho phép | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-017 | pause | giữ kỳ đến hạn quá hạn, suppress tương lai | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-018 | resume | không tạo bù | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-019 | hai user xem lịch chi tiết và kỳ | đúng chủ và lịch | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-020 | xem forecast | thu chi riêng, không đổi số dư | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-021 | xác nhận kỳ rồi forecast | không trùng | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-022 | forecast thiếu tiền | cảnh báo | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-023 | forecast đủ tiền | không cảnh báo | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REC-024 | Kỳ chi 500k PENDING; hai client cùng user, điều phối confirm/cancel và đọc forecast trong các trạng thái commit | Forecast tương ứng trạng thái nhất quán, không cộng trùng kỳ và TXN; lưu thứ tự request/commit | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
 
 ### BUD
-| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
-|---|---|---|---|---|---|
-| TC-ST-BUD-001 | tạo ngân sách 5 triệu | còn 5 triệu, 0% | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-BUD-002 | tạo trùng kỳ | từ chối | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-BUD-003 | tạo kỳ liền kề | thành công | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-BUD-004 | chi 3 triệu | 60% còn 2 triệu không cảnh báo | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-BUD-005 | chi 4 triệu | 80% cảnh báo | P3 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-BUD-006 | chi 4.5 triệu | 90% cảnh báo | P3 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt |
-| TC-ST-BUD-007 | chi 5 triệu | 100% cảnh báo vượt | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-BUD-008 | chi 6 triệu | 120% còn âm 1 triệu | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-BUD-009 | sửa tên hạn mức | giữ chi thực tế | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-BUD-010 | sửa kỳ | tính lại chi đúng kỳ | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-BUD-011 | ngừng ngân sách | INACTIVE giữ lịch sử và số dư | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-BUD-012 | phân bổ 2 triệu chi 1 triệu | khả dụng 3 triệu còn 2 triệu | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-BUD-013 | phân bổ 6 triệu | khả dụng âm 1 triệu | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-BUD-014 | phân bổ 2 triệu chi 3 triệu | còn 0 không cảnh báo mất cân đối chỉ vì 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-BUD-015 | phân bổ 2 triệu chi 4 triệu | còn âm 1 triệu cảnh báo | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-BUD-016 | hai user tra cứu | đúng chủ | P1 | Hybrid/Auto | Ứng viên chạy baseline |
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
+|---|---|---|---|---|---|---|---|---|
+| TC-ST-BUD-001 | tạo ngân sách 5 triệu | còn 5 triệu, 0% | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-002 | tạo trùng kỳ | từ chối | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-003 | tạo kỳ liền kề | thành công | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-004 | chi 3 triệu | 60% còn 2 triệu không cảnh báo | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-005 | chi 4 triệu | 80% cảnh báo | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-006 | chi 4.5 triệu | 90% cảnh báo | P3 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-007 | chi 5 triệu | 100% cảnh báo vượt | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-008 | chi 6 triệu | 120% còn âm 1 triệu | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-009 | sửa tên hạn mức | giữ chi thực tế | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-010 | sửa kỳ | tính lại chi đúng kỳ | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-011 | ngừng ngân sách | INACTIVE giữ lịch sử và số dư | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-012 | phân bổ 2 triệu chi 1 triệu | khả dụng 3 triệu còn 2 triệu | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-013 | phân bổ 6 triệu | khả dụng âm 1 triệu | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-014 | phân bổ 2 triệu chi 3 triệu | còn 0 không cảnh báo mất cân đối chỉ vì 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-015 | phân bổ 2 triệu chi 4 triệu | còn âm 1 triệu cảnh báo | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-BUD-016 | hai user tra cứu | đúng chủ | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
 
 ### SAV
-| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
-|---|---|---|---|---|---|
-| TC-ST-SAV-001 | tạo mục tiêu 3 triệu | ACTIVE tích lũy 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-002 | tạo không khả thi | thành công và cảnh báo | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-003 | tăng mục tiêu | cập nhật thiếu và phân bổ | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-004 | giảm mục tiêu bằng tích lũy | thiếu 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-005 | giảm dưới tích lũy | từ chối | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-006 | bắt đầu tương lai | số ngày từ ngày bắt đầu đến hạn inclusive | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-007 | đóng góp 1 triệu | tích lũy 1 triệu, bank không đổi khả dụng giảm, tỷ lệ 33.33% | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-008 | đóng góp bằng khả dụng | khả dụng 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-009 | Mục tiêu thiếu 3 triệu, nguồn khả dụng 1 triệu; đóng góp 1000000.01 | Từ chối; tích lũy, dành riêng, khả dụng và lịch sử không đổi | P1 | Hybrid/Auto | Chờ năng lực môi trường |
-| TC-ST-SAV-010 | đóng góp đúng phần thiếu | 100% vẫn ACTIVE | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-011 | Mục tiêu thiếu 1 triệu, nguồn khả dụng 10 triệu; đóng góp 1000000.01 | Từ chối; không thêm đóng góp, số dư và dành riêng không đổi | P1 | Hybrid/Auto | Chờ năng lực môi trường |
-| TC-ST-SAV-012 | giải phóng một phần | tăng khả dụng không thu nhập, giữ gốc và liên kết | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-013 | giải phóng nhiều lần đến hết | tổng đúng gốc | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-014 | Đóng góp gốc 1 triệu, đã giải phóng 400k; thử giải phóng 600000.01 | Từ chối; tổng giải phóng vẫn 400k, còn dành riêng 600k | P1 | Hybrid/Auto | Chờ năng lực môi trường |
-| TC-ST-SAV-015 | hai mục tiêu cùng nguồn | tổng dành riêng đúng | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-016 | hoàn thành chưa đủ | từ chối | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-017 | hoàn thành chi đúng 3 triệu | COMPLETED, bank 7 triệu, dành riêng 0, tiến độ 100%, tích lũy 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-018 | hoàn thành chi 2.5 triệu | bank 7.5 triệu, dành riêng 0, BUD RPT chi 2.5 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-019 | hoàn thành nhiều khoản nhiều nguồn | đúng từng nguồn | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-020 | chi vượt dành riêng một nguồn | rollback toàn bộ | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-021 | xác nhận hoàn thành lại | không trùng | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-022 | hoàn thành chi tương lai | COMPLETED và giải phóng ngay, chi hiệu lực đúng ngày | P1 | Hybrid/Auto | Chờ năng lực môi trường |
-| TC-ST-SAV-023 | hủy mục tiêu nhiều nguồn | giải phóng hết, không thu nhập | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-024 | hủy lại | không trùng | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-025 | mục tiêu COMPLETED | không đóng góp sửa hủy | P1 | Hybrid/Auto | Chờ tách/duyệt fixture |
-| TC-ST-SAV-026 | mục tiêu CANCELLED | không đóng góp sửa | P1 | Hybrid/Auto | Chờ tách/duyệt fixture |
-| TC-ST-SAV-027 | sửa hủy TXN hoàn thành | không cho phép | P1 | Hybrid/Auto | Chờ tách/duyệt fixture |
-| TC-ST-SAV-028 | quá hạn chưa đủ | OVERDUE cảnh báo | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-029 | khả dụng ngân sách âm | AT_RISK nếu không NOT_FEASIBLE | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-030 | phân bổ bằng hạn mức còn 0 | không cảnh báo chỉ vì 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-031 | sửa thành không khả thi | vẫn thành công nếu hợp lệ | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-032 | hạn hôm nay | một ngày | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-033 | xem đề xuất | đúng trạng thái, WANT trước ESSENTIAL | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-SAV-034 | hai user xem danh sách chi tiết lịch sử | đúng chủ | P1 | Hybrid/Auto | Ứng viên chạy baseline |
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
+|---|---|---|---|---|---|---|---|---|
+| TC-ST-SAV-001 | tạo mục tiêu 3 triệu | ACTIVE tích lũy 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-002 | tạo không khả thi | thành công và cảnh báo | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-003 | tăng mục tiêu | cập nhật thiếu và phân bổ | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-004 | giảm mục tiêu bằng tích lũy | thiếu 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-005 | giảm dưới tích lũy | từ chối | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-006 | bắt đầu tương lai | số ngày từ ngày bắt đầu đến hạn inclusive | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-007 | đóng góp 1 triệu | tích lũy 1 triệu, bank không đổi khả dụng giảm, tỷ lệ 33.33% | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-008 | đóng góp bằng khả dụng | khả dụng 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-009 | Mục tiêu thiếu 3 triệu, nguồn khả dụng 1 triệu; đóng góp 1000000.01 | Từ chối; tích lũy, dành riêng, khả dụng và lịch sử không đổi | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-010 | đóng góp đúng phần thiếu | 100% vẫn ACTIVE | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-011 | Mục tiêu thiếu 1 triệu, nguồn khả dụng 10 triệu; đóng góp 1000000.01 | Từ chối; không thêm đóng góp, số dư và dành riêng không đổi | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-012 | giải phóng một phần | tăng khả dụng không thu nhập, giữ gốc và liên kết | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-013 | giải phóng nhiều lần đến hết | tổng đúng gốc | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-014 | Đóng góp gốc 1 triệu, đã giải phóng 400k; thử giải phóng 600000.01 | Từ chối; tổng giải phóng vẫn 400k, còn dành riêng 600k | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-015 | hai mục tiêu cùng nguồn | tổng dành riêng đúng | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-016 | hoàn thành chưa đủ | từ chối | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-017 | hoàn thành chi đúng 3 triệu | COMPLETED, bank 7 triệu, dành riêng 0, tiến độ 100%, tích lũy 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-018 | hoàn thành chi 2.5 triệu | bank 7.5 triệu, dành riêng 0, BUD RPT chi 2.5 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-019 | hoàn thành nhiều khoản nhiều nguồn | đúng từng nguồn | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-020 | chi vượt dành riêng một nguồn | rollback toàn bộ | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-021 | xác nhận hoàn thành lại | không trùng | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-022 | hoàn thành chi tương lai | COMPLETED và giải phóng ngay, chi hiệu lực đúng ngày | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-023 | hủy mục tiêu nhiều nguồn | giải phóng hết, không thu nhập | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-024 | hủy lại | không trùng | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-025 | mục tiêu COMPLETED | không đóng góp sửa hủy | P1 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-026 | mục tiêu CANCELLED | không đóng góp sửa | P1 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-027 | sửa hủy TXN hoàn thành | không cho phép | P1 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-028 | quá hạn chưa đủ | OVERDUE cảnh báo | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-029 | khả dụng ngân sách âm | AT_RISK nếu không NOT_FEASIBLE | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-030 | phân bổ bằng hạn mức còn 0 | không cảnh báo chỉ vì 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-031 | sửa thành không khả thi | vẫn thành công nếu hợp lệ | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-032 | hạn hôm nay | một ngày | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-033 | xem đề xuất | đúng trạng thái, WANT trước ESSENTIAL | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-SAV-034 | hai user xem danh sách chi tiết lịch sử | đúng chủ | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
 
 ### RPT
-| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
-|---|---|---|---|---|---|
-| TC-ST-RPT-001 | tổng tài sản ACTIVE | đúng tổng số dư dành riêng khả dụng | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-002 | đổi kỳ | snapshot hiện tại không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-003 | thu 8 triệu chi 2 triệu chuyển 2 triệu, thêm thu chi ngoài kỳ, chi hủy và tương lai | tổng thu 8 triệu chi 2 triệu net 6 triệu | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-004 | thu nhỏ hơn chi | net âm đúng | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-005 | thu bằng chi | net 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-006 | chọn ngày tuần tháng | nhóm theo ngày | P2 | Hybrid/Auto | Chờ tách/duyệt fixture |
-| TC-ST-RPT-007 | chọn năm | nhóm theo tháng | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-008 | ngày không giao dịch | điểm 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-009 | kỳ rỗng | chuỗi 0 tỷ trọng 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-010 | cha và con có chi | không trùng, trực tiếp và tổng hợp đúng, tỷ trọng cắt 2 chữ số | P2 | Hybrid/Auto | Chờ tách/duyệt fixture |
-| TC-ST-RPT-011 | báo cáo theo nguồn | thu chi chuyển vào ra đúng | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-012 | nguồn ngừng | lịch sử vẫn tính | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-013 | danh mục ngừng | lịch sử vẫn tính | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-014 | ngân sách giao kỳ và ngoài kỳ, ACTIVE INACTIVE | chọn đúng và tính theo kỳ riêng | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-015 | tiến độ mục tiêu | khớp chi tiết, hoàn thành 100% tích lũy 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-016 | giao dịch gần đây 0,1, hơn 5 và dữ liệu phân trang | tối đa 5 hợp lệ | P2 | Hybrid/Auto | Chờ tách/duyệt fixture |
-| TC-ST-RPT-017 | kỳ sắp tới đến hạn quá hạn hơn 3 và fallback | tối đa 3 phù hợp | P2 | Hybrid/Auto | Chờ tách/duyệt fixture |
-| TC-ST-RPT-018 | thực tế và forecast REC | không trộn trùng | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-019 | biểu đồ tích lũy | đúng đầu kỳ, tăng giảm và ngày trống | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-020 | đóng góp tương lai | tích lũy hiện tại tăng, biểu đồ đúng ngày | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-021 | Ngân sách 5 triệu ngưỡng 80%, chi 4.25 triệu, không mục tiêu; sau đó fixture có cảnh báo mục tiêu, REC, dành riêng | Fixture đầu có đúng 1 cảnh báo ngân sách; fixture sau đủ nhóm theo dữ liệu, không đếm trùng | P2 | Hybrid/Auto | Chờ tách/duyệt fixture |
-| TC-ST-RPT-022 | không cảnh báo | từng nhóm 0 | P3 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-023 | đổi kỳ liên tục | response cũ không ghi đè | P2 | Hybrid/Auto | Chờ năng lực môi trường |
-| TC-ST-RPT-024 | không nguồn phù hợp | tổng 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-RPT-025 | Clock kiểm thử cố định T; tạo thu 100k có thời điểm T, đọc báo cáo tại T | Thu thực tế 100k, future count 0 | P2 | Hybrid/Auto | Chờ năng lực môi trường |
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
+|---|---|---|---|---|---|---|---|---|
+| TC-ST-RPT-001 | tổng tài sản ACTIVE | đúng tổng số dư dành riêng khả dụng | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-002 | đổi kỳ | snapshot hiện tại không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-003 | thu 8 triệu chi 2 triệu chuyển 2 triệu, thêm thu chi ngoài kỳ, chi hủy và tương lai | tổng thu 8 triệu chi 2 triệu net 6 triệu | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-004 | thu nhỏ hơn chi | net âm đúng | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-005 | thu bằng chi | net 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-006 | chọn ngày tuần tháng | nhóm theo ngày | P2 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-007 | chọn năm | nhóm theo tháng | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-008 | ngày không giao dịch | điểm 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-009 | kỳ rỗng | chuỗi 0 tỷ trọng 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-010 | cha và con có chi | không trùng, trực tiếp và tổng hợp đúng, tỷ trọng cắt 2 chữ số | P2 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-011 | báo cáo theo nguồn | thu chi chuyển vào ra đúng | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-012 | nguồn ngừng | lịch sử vẫn tính | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-013 | danh mục ngừng | lịch sử vẫn tính | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-014 | ngân sách giao kỳ và ngoài kỳ, ACTIVE INACTIVE | chọn đúng và tính theo kỳ riêng | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-015 | tiến độ mục tiêu | khớp chi tiết, hoàn thành 100% tích lũy 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-016 | giao dịch gần đây 0,1, hơn 5 và dữ liệu phân trang | tối đa 5 hợp lệ | P2 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-017 | kỳ sắp tới đến hạn quá hạn hơn 3 và fallback | tối đa 3 phù hợp | P2 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-018 | thực tế và forecast REC | không trộn trùng | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-019 | biểu đồ tích lũy | đúng đầu kỳ, tăng giảm và ngày trống | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-020 | đóng góp tương lai | tích lũy hiện tại tăng, biểu đồ đúng ngày | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-021 | Ngân sách 5 triệu ngưỡng 80%, chi 4.25 triệu, không mục tiêu; sau đó fixture có cảnh báo mục tiêu, REC, dành riêng | Fixture đầu có đúng 1 cảnh báo ngân sách; fixture sau đủ nhóm theo dữ liệu, không đếm trùng | P2 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-022 | không cảnh báo | từng nhóm 0 | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-023 | đổi kỳ liên tục | response cũ không ghi đè | P2 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-024 | không nguồn phù hợp | tổng 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-RPT-025 | Clock kiểm thử cố định T; tạo thu 100k có thời điểm T, đọc báo cáo tại T | Thu thực tế 100k, future count 0 | P2 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
 
 ### REL
-| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
-|---|---|---|---|---|---|
-| TC-ST-REL-001 | mất mạng trước commit | không báo thành công giả | P1 | Hybrid/Auto | Chờ năng lực môi trường |
-| TC-ST-REL-002 | Chi 500k; proxy chuyển request đến backend, xác nhận DB commit rồi ngắt response | UI thông báo chưa xác định, hướng dẫn đối chiếu; DB đúng một TXN, bank 9.5 triệu | P1 | Hybrid/Auto | Chờ năng lực môi trường |
-| TC-ST-REL-003 | Tái hiện mất response sau commit; kết nối lại và kiểm tra danh sách trước khi gửi lại | Đọc đúng TXN đã lưu, không gửi trùng; nếu chưa commit thì retry tạo đúng một TXN | P1 | Hybrid/Auto | Chờ năng lực môi trường |
-| TC-ST-REL-004 | nhấn lưu liên tục | một request | P1 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REL-005 | mất mạng khi nhập và lưu | giữ form | P3 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REL-006 | timeout | giữ form | P3 | Hybrid/Auto | Chờ năng lực môi trường |
-| TC-ST-REL-007 | HTTP 500 | giữ form và báo lỗi | P3 | Hybrid/Auto | Chờ năng lực môi trường |
-| TC-ST-REL-008 | backend phục hồi | đọc đúng trạng thái | P1 | Hybrid/Auto | Chờ năng lực môi trường |
-| TC-ST-REL-009 | đối chiếu tiền DB API UI | nhất quán | P2 | Hybrid/Auto | Ứng viên chạy baseline |
-| TC-ST-REL-010 | nhấn đăng ký liên tục | không tạo trùng user CASH danh mục | P1 | Hybrid/Auto | Ứng viên chạy baseline |
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
+|---|---|---|---|---|---|---|---|---|
+| TC-ST-REL-001 | mất mạng trước commit | không báo thành công giả | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REL-002 | Chi 500k; proxy chuyển request đến backend, xác nhận DB commit rồi ngắt response | UI thông báo chưa xác định, hướng dẫn đối chiếu; DB đúng một TXN, bank 9.5 triệu | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REL-003 | Tái hiện mất response sau commit; kết nối lại và kiểm tra danh sách trước khi gửi lại | Đọc đúng TXN đã lưu, không gửi trùng; nếu chưa commit thì retry tạo đúng một TXN | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REL-004 | nhấn lưu liên tục | một request | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REL-005 | mất mạng khi nhập và lưu | giữ form | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REL-006 | timeout | giữ form | P3 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REL-007 | HTTP 500 | giữ form và báo lỗi | P3 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REL-008 | backend phục hồi | đọc đúng trạng thái | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REL-009 | đối chiếu tiền DB API UI | nhất quán | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-REL-010 | nhấn đăng ký liên tục | không tạo trùng user CASH danh mục | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
 
 ### USA
-| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
-|---|---|---|---|---|---|
-| TC-ST-USA-001 | từ chối xác nhận hủy mục tiêu | không đổi | P1 | Manual/Hybrid | Ứng viên chạy baseline |
-| TC-ST-USA-002 | từ chối xác nhận giải phóng | không đổi | P1 | Manual/Hybrid | Ứng viên chạy baseline |
-| TC-ST-USA-003 | lỗi tải | không giả rỗng | P2 | Manual/Hybrid | Ứng viên chạy baseline |
-| TC-ST-USA-004 | retry tải | đúng dữ liệu | P2 | Manual/Hybrid | Ứng viên chạy baseline |
-| TC-ST-USA-005 | back từ chi tiết TXN | đúng màn hình | P3 | Manual/Hybrid | Ứng viên chạy baseline |
-| TC-ST-USA-006 | điều hướng 5 tab | đúng màn hình | P3 | Manual/Hybrid | Ứng viên chạy baseline |
-| TC-ST-USA-007 | tiền giá trị biên | không sai chữ số | P3 | Manual/Hybrid | Ứng viên chạy baseline |
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
+|---|---|---|---|---|---|---|---|---|
+| TC-ST-USA-001 | từ chối xác nhận hủy mục tiêu | không đổi | P1 | Manual/Hybrid | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-USA-002 | từ chối xác nhận giải phóng | không đổi | P1 | Manual/Hybrid | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-USA-003 | lỗi tải | không giả rỗng | P2 | Manual/Hybrid | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-USA-004 | retry tải | đúng dữ liệu | P2 | Manual/Hybrid | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-USA-005 | back từ chi tiết TXN | đúng màn hình | P3 | Manual/Hybrid | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-USA-006 | điều hướng 5 tab | đúng màn hình | P3 | Manual/Hybrid | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-USA-007 | tiền giá trị biên | không sai chữ số | P3 | Manual/Hybrid | Ứng viên chạy baseline | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
 
 ### COM
-| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn |
-|---|---|---|---|---|---|
-| TC-ST-COM-001 | API24 cài chạy smoke | không crash | P2 | Manual/Hybrid | Chờ năng lực môi trường |
-| TC-ST-COM-002 | API30 cài chạy smoke | không crash | P2 | Manual/Hybrid | Chờ năng lực môi trường |
-| TC-ST-COM-003 | API33 cài chạy smoke | không crash | P2 | Manual/Hybrid | Chờ năng lực môi trường |
-| TC-ST-COM-004 | API36 cài chạy smoke | không crash | P2 | Manual/Hybrid | Chờ năng lực môi trường |
-| TC-ST-COM-005 | API23 cài APK | bị từ chối | P2 | Manual/Hybrid | Ứng viên hoãn; chưa duyệt |
-| TC-ST-COM-006 | ARM64 cài chạy | thành công | P2 | Manual/Hybrid | Chờ năng lực môi trường |
-| TC-ST-COM-007 | x86_64 cài chạy | thành công | P2 | Manual/Hybrid | Chờ năng lực môi trường |
-| TC-ST-COM-008 | 360x800 xác thực | không tràn | P2 | Manual/Hybrid | Ứng viên hoãn; chưa duyệt |
-| TC-ST-COM-009 | 393x852 xác thực | không tràn | P2 | Manual/Hybrid | Chờ năng lực môi trường |
-| TC-ST-COM-010 | 412x917 xác thực | không tràn | P2 | Manual/Hybrid | Ứng viên hoãn; chưa duyệt |
+| TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
+|---|---|---|---|---|---|---|---|---|
+| TC-ST-COM-001 | API24 cài chạy smoke | không crash | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-COM-002 | API30 cài chạy smoke | không crash | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-COM-003 | API33 cài chạy smoke | không crash | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-COM-004 | API36 cài chạy smoke | không crash | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-COM-005 | API23 cài APK | bị từ chối | P2 | Manual/Hybrid | Ứng viên hoãn; chưa duyệt | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-COM-006 | ARM64 cài chạy | thành công | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-COM-007 | x86_64 cài chạy | thành công | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-COM-008 | 360x800 xác thực | không tràn | P2 | Manual/Hybrid | Ứng viên hoãn; chưa duyệt | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-COM-009 | 393x852 xác thực | không tràn | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
+| TC-ST-COM-010 | 412x917 xác thực | không tràn | P2 | Manual/Hybrid | Ứng viên hoãn; chưa duyệt | NOT RUN — hoãn ST | ST — chờ xác nhận lựa chọn | NOT RUN |
 
 ## RTM — điều kiện ST
 Ánh xạ dự kiến, chưa xác nhận bao phủ thực thi. Các dòng có TC chỉ là ứng viên truy vết; cần assertion cụ thể. Không coi điều kiện bị chặn UI là chứng minh API từ chối. FR/BR/DC/NFR lấy nguyên từ bảng điều kiện hiện hành.
