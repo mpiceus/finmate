@@ -58,7 +58,7 @@ Mỗi dòng độc lập, ProviderScope override repository, fake ApiClient khi 
 | TC-IT-TXN-275 | FR-TXN-13 | COND-TXN-099 | Controller đang có id10; đổi filter sang INCOME; fake trả page rỗng | Request page1 đúng filter; state empty, không còn id10; UI empty nếu gắn screen | ST | P2 | 05 | PASS (partial FE) | PASS (partial FE) | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-IT-TXN-276 | FR-TXN-17 | COND-TXN-081 | Detail fixture giao dịch hoàn thành goal; xác nhận hủy nếu UI cho phép; fake 409 | Không báo hủy thành công, giữ dữ liệu; ghi nhận khả năng truy cập UI, không tự yêu cầu ẩn nút | DT | P2 | 06,02 | PASS (partial FE) | PASS (partial FE) | Chờ phân tích ảnh hưởng | NOT RUN |
 
-| TC-IT-TXN-277 | FR-TXN-02 | COND-TXN-010 | Form chi hợp lệ A,E,T, xóa toàn bộ amount; Save | Hiển thị lỗi trường số tiền, không POST, giữ các trường khác | EP | P1 | 01 | PASS |
+| TC-IT-TXN-277 | FR-TXN-02 | COND-TXN-010 | Form chi hợp lệ A,E,T, xóa toàn bộ amount; Save | Hiển thị lỗi trường số tiền, không POST, giữ các trường khác | EP | P1 | 01 | PASS | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
 
 ## Rà soát baseline và oracle (lần 2)
 - Baseline create navigation chỉ xác nhận điều hướng, không thay thế kiểm tra chính xác payload IT249–251. Baseline transfer test chỉ kiểm tra hiện đích/ẩn danh mục, không chứng minh nguồn đích loại trừ nguồn đi; giữ IT260. Baseline BusinessDate kiểm tra hàm ngày, chưa kiểm tra query HTTP; bổ sung IT274. Baseline stale filter và dedup không thay thế empty state IT275 hoặc retry UT006.
