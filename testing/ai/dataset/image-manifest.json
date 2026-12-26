@@ -1,0 +1,92 @@
+{
+  "images": [
+    {
+      "image_id": "AI-IMG-001",
+      "filename": "IMG_2768.jpeg",
+      "sha256": "55e2de1dded60a9bde286f317cff06e287a31e08414bebabcfe0b7e6c8dc9c3d",
+      "bytes": 477356,
+      "width": 1320,
+      "height": 1959
+    },
+    {
+      "image_id": "AI-IMG-002",
+      "filename": "IMG_2767.jpeg",
+      "sha256": "d7ae196f9a5df4c5ae5e2c97ece67c1cd6a14355ec13fbecb16c79637d545469",
+      "bytes": 492158,
+      "width": 1320,
+      "height": 1958
+    },
+    {
+      "image_id": "AI-IMG-003",
+      "filename": "IMG_2765.jpeg",
+      "sha256": "eb08ff11c1404192fe2b2c834652c9fb7698bae3391d9435776c156712e2af1c",
+      "bytes": 489472,
+      "width": 1320,
+      "height": 2098
+    },
+    {
+      "image_id": "AI-IMG-004",
+      "filename": "IMG_2764.jpeg",
+      "sha256": "c0a5a665aff231f8018d3d598b46181424d003a950e172ffe9c04df1a374e6a4",
+      "bytes": 477572,
+      "width": 1320,
+      "height": 1899
+    },
+    {
+      "image_id": "AI-IMG-005",
+      "filename": "IMG_2763.jpeg",
+      "sha256": "a3bc367a9c85cb0324d2ab6cac1792ee3a8948117868b46114bb8a471010077c",
+      "bytes": 476190,
+      "width": 1320,
+      "height": 1959
+    },
+    {
+      "image_id": "AI-IMG-006",
+      "filename": "IMG_2762.jpeg",
+      "sha256": "0af197aa52000e4749602cd6050c2d32d087ee4e70f71d35b8f6171723fdf349",
+      "bytes": 467135,
+      "width": 1320,
+      "height": 1899
+    },
+    {
+      "image_id": "AI-IMG-007",
+      "filename": "IMG_2761.jpeg",
+      "sha256": "236037c170f0c363da67da17413bbb8fd6748c71c53a6bfa1e2298d5c850e84e",
+      "bytes": 487639,
+      "width": 1320,
+      "height": 1968
+    },
+    {
+      "image_id": "AI-IMG-008",
+      "filename": "IMG_2760.jpeg",
+      "sha256": "f89cfcf5df6e38b2667187933b377c4cc03c6b95a2cf302644f4a82ed6929741",
+      "bytes": 471475,
+      "width": 1320,
+      "height": 1959
+    },
+    {
+      "image_id": "AI-IMG-009",
+      "filename": "IMG_2757.jpeg",
+      "sha256": "5414276c173bbbd148a3c18dddb600019c4a547febd9423fd26fe5a2ea973141",
+      "bytes": 133326,
+      "width": 944,
+      "height": 2046
+    },
+    {
+      "image_id": "AI-IMG-010",
+      "filename": "IMG_2759.jpeg",
+      "sha256": "f007f2b8e8d068ab911cbfa02553ed58434aa664bfa264b0dedf19bf7aa092e1",
+      "bytes": 141232,
+      "width": 944,
+      "height": 2046
+    },
+    {
+      "image_id": "AI-IMG-011",
+      "filename": "IMG_2758.jpeg",
+      "sha256": "9fcae0546a840863c95a28bdfc185560ebe76cde6efe7790a37d1e7ea255ec38",
+      "bytes": 125273,
+      "width": 944,
+      "height": 2046
+    }
+  ]
+}
