@@ -21,7 +21,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 
 | Tổng | Open | Closed | S2 | S3 |
 |---|---|---|---|---|
-| 22 | 22 | 0 | 7 | 15 |
+| 23 | 23 | 0 | 8 | 15 |
 
 ## 2. Defect Register
 
@@ -49,6 +49,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-RPT-004 | RPT | Tổng quan bỏ sót cảnh báo ngân sách | TC-IT-RPT-005 | S3 Minor | P3 Medium | Open | Người dùng có thể bỏ lỡ cảnh báo và tiếp tục chi tiêu vượt ngưỡng. |
 
 | DEF-SAV-001 | SAV | Tính ngày tiết kiệm trước ngày bắt đầu mục tiêu | TC-IT-SAV-001 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Tính ngày ngoài thời gian mục tiêu có thể làm sai đánh giá tiến độ. |
+| DEF-SAV-002 | SAV | Sửa số tiền khi đang gửi làm mở khóa nút đóng góp | TC-IT-SAV-147 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Có thể gửi hai yêu cầu khi yêu cầu đầu chưa hoàn tất; tiền dành riêng có thể tăng ngoài ý muốn nếu cả hai được backend chấp nhận. |
 
 | DEF-TXN-001 | TXN | Không xóa được ghi chú và địa điểm khi sửa giao dịch | TC-UT-TXN-002, TC-UT-TXN-003 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Thông tin cũ có thể tiếp tục tồn tại dù người dùng đã xóa. |
 | DEF-TXN-002 | TXN | Không làm mới số dư nguồn tiền cũ khi đổi nguồn giao dịch | TC-IT-TXN-271 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Hiển thị số dư cũ, có thể dẫn đến quyết định chi tiêu sai; chưa chứng minh DB sai. |
@@ -351,3 +352,21 @@ Bằng chứng cả hai: [CI #16](https://github.com/mpiceus/finmate/actions/run
 ## Phiên bản phát hiện và retest
 
 Mỗi defect giữ mã gốc, ghi baseline phát hiện và SHA theo evidence, baseline retest, kết quả retest và Run ID. Các lỗi lịch sử chưa audit SHA không mặc định xác nhận BL-01. V2 chưa retest. Không tạo defect mới chỉ vì lỗi tái hiện trên V2.
+
+
+### DEF-SAV-002 — Mất khóa gửi yêu cầu đóng góp khi sửa số tiền
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Ánh xạ | TC-IT-SAV-147; FR-SAV-02; COND-SAV-045 (phần FE); Q-SAV-FE-04 |
+| Tiền điều kiện | Mục tiêu đang hoạt động; nguồn Cash ID4; repository giả lập giữ yêu cầu đầu chưa hoàn tất. |
+| Tái hiện | Nhập 100.00, bấm Reserve for Goal, thấy Reserving…; sửa thành 200.00 khi yêu cầu đầu còn pending; bấm Reserve for Goal lần nữa. |
+| Expected | Nút vẫn khóa; chỉ một yêu cầu được gửi. |
+| Actual | Nút mở khóa; hai lần gọi repository. Log: Q-SAV-FE-04 UI unlocked=true requests=2. |
+| RCA | GoalContributionScreen._sync gọi setContributionDraft; GoalMutationController tạo GoalMutationState mới không giữ isSubmitting. |
+| Rủi ro | Nếu backend chấp nhận cả hai, tiền dành riêng tăng ngoài ý muốn; chưa chứng minh DB ghi hai khoản. |
+| Phạm vi | Widget/controller V1, fake repository; không phải APK hoặc API thật. TC146 PASS khi không sửa draft. |
+| Evidence | [CI 51874915729](https://github.com/mpiceus/finmate/actions/runs/51874915729), job 160380507745, testing/frontend-sav-v1, commit 4d7de4e8110b899669f352a7cc599aad15548c62; runner 33/33 vì script thu thập quan sát. TC147 FAIL theo expected nghiệp vụ. |
+| Baseline | V1 feature fbc98e78f0f35935d60596e8051456f697c251f5; V2 NOT RUN. |
+| Đề xuất | Giữ khóa khi sửa draft hoặc khóa các trường trong lúc gửi; retest widget và controller. Chưa sửa sản phẩm. |
+| Chống trùng | DEF-SAV-001 khác nguyên nhân; Q-TXN-FE-01 và Q-CAT-FE-01 là nghi vấn liên quan, chưa xác nhận cùng defect. |
