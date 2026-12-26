@@ -44,12 +44,12 @@ BP01 khởi tạo; BP02 hồ sơ phiên; BP03 thu; BP04 chi ngân sách; BP05 ch
 ### CAT
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 | Ngày chạy V1 | Môi trường V1 | Thiết bị V1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| TC-ST-CAT-001 | tạo cây ba cấp | đúng cha, loại và cây | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL script — chờ chạy lại | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
-| TC-ST-CAT-002 | chuyển gốc có con dưới gốc khác | giữ cây con | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL script — chờ chạy lại | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
+| TC-ST-CAT-001 | tạo cây ba cấp | đúng cha, loại và cây | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL — DEF-CAT-003 | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
+| TC-ST-CAT-002 | chuyển gốc có con dưới gốc khác | giữ cây con | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL — DEF-CAT-003, DEF-CAT-004 | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
 | TC-ST-CAT-003 | thử tạo chu trình | không cho chọn cha sai | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
 | TC-ST-CAT-004 | sửa tên icon spending nature | lưu đúng | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL — DEF-CAT-001 | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
-| TC-ST-CAT-005 | thử đổi loại | không cho phép | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL — nghi vấn overflow ngang 35px | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
-| TC-ST-CAT-006 | ngừng danh mục | giữ lịch sử, không dùng mới | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL — nghi vấn overflow dọc 2,9px | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
+| TC-ST-CAT-005 | thử đổi loại | không cho phép | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL — DEF-CAT-003, DEF-CAT-004 | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
+| TC-ST-CAT-006 | ngừng danh mục | giữ lịch sử, không dùng mới | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL — DEF-CAT-004 | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
 | TC-ST-CAT-007 | chọn danh mục sai loại | không cho phép | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (API 37) |
 
 ### TXN
@@ -744,3 +744,17 @@ Sửa script CAT-001/002 tại ef524be25d5ebb098ffaf41e0b029270d92c6cdc: cuộn 
 
 ### Quy tắc lưu kết quả thực thi và minh chứng chung
 Áp dụng [10d-execution-log-rules.md](10d-execution-log-rules.md): XML gốc theo Run ID là minh chứng tự động chính; bảng TC lưu verdict chính thức, metadata dùng chung theo run. Không bắt buộc bảng Execution Log riêng; giữ lịch sử cũ, không ghi đè minh chứng, không suy PASS từ thiếu đối chứng.
+
+
+### CAT V1 — R02 (26/12/2026)
+
+Evidence: `CAT-V1-20261226-100538-577.xml` (user-provided local JUnit XML; 4 tests, 4 errors, 0 skipped; timestamp 2026-12-26T03:09:49, timezone unspecified). ENV-ST-V1-LOCAL, emulator-5554 API37 per preceding run context; actual checkout SHA/tool versions not supplied in XML. Script reference ef524be, actual SHA unverified. R01 retained.
+
+| TC | Runner | Verdict | Seconds | Actual / evidence |
+|---|---|---|---:|---|
+| TC-ST-CAT-001 | ERROR | FAIL | 54.082 | Dropdown overflow 50px, line 192; fixture ST-CAT-001-1798254439525345; DEF-CAT-003 |
+| TC-ST-CAT-002 | ERROR | FAIL | 42.082 | Dropdown overflow 50px and grid Column 2.9px, lines 192/91; DEF-CAT-003/004 |
+| TC-ST-CAT-005 | ERROR | FAIL | 21.877 | Same two layout defects; DEF-CAT-003/004 |
+| TC-ST-CAT-006 | ERROR | FAIL | 39.639 | Grid Column overflow 2.9px; fixture ST-CAT-006-1798254553231489, transaction 3; DEF-CAT-004 |
+
+No No element error in R02. Inspector ancestor errors secondary to overflow diagnostics, not separate defect. Business assertions not independently certified by XML. Latest V1: 2 PASS, 5 FAIL of 7 (28.57%); no product fix; retest after fix. Raw XML remains local/user attachment, not committed.
