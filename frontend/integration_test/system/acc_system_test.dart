@@ -33,6 +33,7 @@ void main() {
       final name = 'ST ${scenario.id} $suffix';
       await tapVisible(t, find.text('Accounts').hitTestable());
       await waitFor(t, find.byKey(const Key('accounts-list')));
+    await waitFor(t, find.byType(AccountCard));
       final add = find.widgetWithText(FinMateActionButton, '+ Add Account');
       final scroll = find.descendant(
         of: find.byKey(const Key('accounts-list')),
@@ -57,6 +58,7 @@ void main() {
       final card = find.widgetWithText(AccountCard, name);
       await waitFor(t, card);
       final account = t.widget<AccountCard>(card).account;
+      expect(num.parse(account.currentBalance), scenario.amount);
       final response = await stGet('/accounts/${account.id}', token);
       expect(response.statusCode, 200);
       final saved = response.data['data']['account'] as Map;
@@ -113,7 +115,11 @@ void main() {
     final saved = await _readAccount(id, token);
     expect(saved['status'], 'ACTIVE');
     expect(num.parse(saved['current_balance'].toString()), 1000000);
-    // Transaction selection usability remains a separate assertion.
+    final destination = await _createDestination(token, suffix);
+    final transfer = await _postTransfer(token, id, suffix, destination);
+    expect(transfer.statusCode, 201);
+    expect(num.parse((await _readAccount(id, token))['current_balance'].toString()), 900000);
+    // UI picker coverage remains separate.
   });
   testWidgets('TC-ST-ACC-004 protect CASH account', (t) async {
     final c = await startStApp(t);
@@ -148,7 +154,7 @@ void main() {
       await _setField(t, i, values[i]);
     }
     await _submitForm(t, 'Add Account');
-    await waitFor(t, find.byType(SnackBar));
+    await waitFor(t, find.text('Tài khoản ngân hàng này đã tồn tại.'));
     expect(find.byType(Form), findsOneWidget);
     final matches = await _matchingAccounts(token, suffix);
     expect(matches, hasLength(1));
@@ -169,7 +175,7 @@ void main() {
     await waitFor(t, find.byKey(const Key('account-type-read-only')));
     await _setField(t, 3, '2000000');
     await _submitForm(t, 'Save Changes');
-    await waitFor(t, find.byType(SnackBar));
+    await waitFor(t, find.text('Không thể sửa số dư ban đầu của tài khoản đã phát sinh giao dịch.'));
     expect(find.byType(Form), findsOneWidget);
     final after = await _readAccount(id, token);
     expect(after['initial_balance'], before['initial_balance']);
@@ -182,7 +188,8 @@ void main() {
     final token = c.read(appSessionProvider).token!;
     final suffix = DateTime.now().microsecondsSinceEpoch.toString();
     final id = await _createRegular(t, 'ST ACC005 $suffix', suffix);
-    final txn = await _seedTransfer(token, id, suffix);
+    final destination = await _createDestination(token, suffix);
+    final txn = await _seedTransfer(token, id, suffix, destination: destination);
     final before = await _readAccount(id, token);
     await _detailAction(t, 'Deactivate Account');
     await tapVisible(t, find.widgetWithText(FilledButton, 'Deactivate'));
@@ -193,8 +200,9 @@ void main() {
     final history = await stGet('/transactions/$txn', token);
     expect(history.statusCode, 200);
     expect(history.data['data']['transaction']['transaction_id'], txn);
-    final rejected = await _postTransfer(token, id, suffix);
-    expect(rejected.statusCode, anyOf(409, 422));
+    final rejected = await _postTransfer(token, id, suffix, destination);
+    expect(rejected.statusCode, 422);
+    expect((rejected.data['errors'] as Map).containsKey('account_id'), isTrue);
     expect((await _readAccount(id, token))['current_balance'], before['current_balance']);
     // REC and SAV selection restrictions require separate UI coverage.
   });
@@ -238,6 +246,7 @@ void main() {
       expect(c.read(accountsControllerProvider).accounts, isNotEmpty);
       heldHandler!.next(held!);
       heldHandler = null;
+      await t.pump(const Duration(seconds: 1));
       await t.pumpAndSettle();
       expect(t.widget<ChoiceChip>(active).selected, isTrue);
       expect(find.byType(AccountsSkeleton), findsNothing);
@@ -279,6 +288,7 @@ Future<void> _submitForm(WidgetTester t, String label) async {
 Future<int> _createRegular(WidgetTester t, String name, String number) async {
   await tapVisible(t, find.text('Accounts').hitTestable());
   await waitFor(t, find.byKey(const Key('accounts-list')));
+    await waitFor(t, find.byType(AccountCard));
   final scroll = find.descendant(of: find.byKey(const Key('accounts-list')), matching: find.byType(Scrollable)).first;
   final add = find.widgetWithText(FinMateActionButton, '+ Add Account');
   await t.scrollUntilVisible(add, 250, scrollable: scroll, maxScrolls: 40);
@@ -323,8 +333,7 @@ Future<List<Map>> _matchingAccounts(String token, String number) async {
   }
 }
 
-Future<Response<dynamic>> _postTransfer(String token, int id, String suffix) async {
-  final cashId = await _cashId(token);
+Future<Response<dynamic>> _postTransfer(String token, int id, String suffix, int destination) async {
   final dio = Dio(BaseOptions(
     baseUrl: AppConfig.apiBaseUrl,
     headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
@@ -335,7 +344,7 @@ Future<Response<dynamic>> _postTransfer(String token, int id, String suffix) asy
   try {
     return await dio.post('/transactions', data: {
       'account_id': id,
-      'destination_account_id': cashId,
+      'destination_account_id': destination,
       'transaction_type': 'TRANSFER',
       'amount': 100000,
       'transaction_date': DateTime.now().toIso8601String().split('T').first,
@@ -346,8 +355,9 @@ Future<Response<dynamic>> _postTransfer(String token, int id, String suffix) asy
   }
 }
 
-Future<int> _seedTransfer(String token, int id, String suffix) async {
-  final response = await _postTransfer(token, id, suffix);
+Future<int> _seedTransfer(String token, int id, String suffix, {int? destination}) async {
+  final target = destination ?? await _createDestination(token, suffix);
+  final response = await _postTransfer(token, id, suffix, target);
   expect(response.statusCode, 201, reason: 'Transaction fixture setup');
   return response.data['data']['transaction']['transaction_id'] as int;
 }
@@ -367,4 +377,27 @@ Future<int> _cashId(String token) async {
   }
   expect(matches, hasLength(1), reason: 'Exactly one CASH account per fixture user');
   return matches.single['account_id'] as int;
+}
+
+Future<int> _createDestination(String token, String suffix) async {
+  final dio = Dio(BaseOptions(
+    baseUrl: AppConfig.apiBaseUrl,
+    headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
+    validateStatus: (_) => true,
+  ));
+  try {
+    final response = await dio.post('/accounts', data: {
+      'account_name': 'ST destination $suffix',
+      'account_type': 'REGULAR',
+      'bank_name': 'ST Bank',
+      'bank_account_number': 'D$suffix',
+      'initial_balance': 0,
+    });
+    expect(response.statusCode, 201, reason: 'Isolated transfer destination setup');
+    final id = response.data['data']['account']['account_id'] as int;
+    debugPrint('ST ACC destination fixture id: $id');
+    return id;
+  } finally {
+    dio.close();
+  }
 }
