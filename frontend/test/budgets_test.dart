@@ -23,7 +23,44 @@ import 'package:finmate_app/features/budgets/presentation/screens/budget_detail_
 import 'package:finmate_app/core/formatting/formatters.dart';
 import 'package:finmate_app/features/budgets/presentation/screens/budgets_screen.dart';
 
+import 'package:finmate_app/features/transactions/data/transactions_repository.dart';
+import 'package:finmate_app/features/transactions/presentation/providers/transactions_controller.dart';
+
 void main() {
+  group('BUD expense refresh integration',(){
+    for(final id in ['177','179']){
+      test('TC-IT-BUD-$id expense refreshes watched budget',() async {
+        final repo=_ExpenseBudgetRepository(id=='177');
+        final requests=<RequestOptions>[];
+        final client=_client((o){
+          requests.add(o);
+          if(o.method=='POST' && o.path=='/transactions'){
+            repo.spent='1350.00';
+            return {'data':{'transaction':{'transaction_id':9,'account_id':1,'category_id':2,'transaction_type':'EXPENSE','amount':'100.00','transaction_date':'2026-11-20T00:00:00Z','status':'COMPLETED'}}};
+          }
+          return {'data':{'items':[],'transactions':[],'accounts':[],'pagination':_pagination()}};
+        });
+        final c=ProviderContainer(overrides:[budgetsRepositoryProvider.overrideWithValue(repo),apiClientProvider.overrideWithValue(client)]);
+        addTearDown(c.dispose);
+        await c.read(budgetsControllerProvider.notifier).load();
+        final sub=c.listen(budgetSummaryProvider(7),(_,__) {});
+        addTearDown(sub.close);
+        final detail=c.listen(budgetDetailProvider(7),(_,__) {});
+        addTearDown(detail.close);
+        expect((await c.read(budgetSummaryProvider(7).future)).spentAmount,'1250.00');
+        await c.read(budgetDetailProvider(7).future);
+        final m=c.read(transactionMutationProvider.notifier);
+        m.updateDraft(TransactionDraft(amount:'100.00',accountId:1,categoryId:2,date:DateTime(2026,11,20)));
+        expect(await m.create(),isNotNull);
+        await Future<void>.delayed(const Duration(milliseconds:100));
+        expect(requests.where((o)=>o.method=='POST' && o.path=='/transactions').length,1);
+        expect(repo.listCalls,greaterThanOrEqualTo(2));
+        expect((await c.read(budgetSummaryProvider(7).future)).spentAmount,'1350.00');
+        expect((await c.read(budgetDetailProvider(7).future)).summary!.spentAmount,'1350.00');
+      });
+    }
+  });
+
 
   group('BUD additional mutation and navigation', () {
     testWidgets('TC-IT-BUD-138 conflict retains form', (tester) async {
@@ -1079,4 +1116,20 @@ class _RetryBudgetRepository extends _FakeRepository {
   }
   @override
   Future<BudgetSummary> getSummary(int id) async => BudgetSummary.fromJson(_summary(spent:updated?'1500.00':'1250.00'));
+}
+
+class _ExpenseBudgetRepository extends _FakeRepository {
+  _ExpenseBudgetRepository(this.known);
+  final bool known;
+  String spent='1250.00';
+  int listCalls=0;
+  @override
+  Future<BudgetPage> getBudgets({BudgetStatus? status,int page=1,int perPage=15}) async {
+    listCalls++;
+    return _page(known?[await getBudget(7)]:[],1,1);
+  }
+  @override
+  Future<Budget> getBudget(int id) async => Budget.fromJson(_budgetJson(id:id)..['summary']=_summary(spent:spent));
+  @override
+  Future<BudgetSummary> getSummary(int id) async => BudgetSummary.fromJson(_summary(spent:spent));
 }
