@@ -116,7 +116,12 @@ Future<void> account(WidgetTester t, String field, Account a) async {
   await reveal(t, target);
   await tapVisible(t, target);
   await t.pumpAndSettle();
-  await tapVisible(t, find.text(a.name).last);
+  final option = find.byWidgetPredicate(
+    (widget) => widget is DropdownMenuItem<int> && widget.value == a.id,
+    description: 'dropdown account id ${a.id}',
+  ).hitTestable();
+  await waitFor(t, option);
+  await tapVisible(t, option.last);
   await t.pumpAndSettle();
 }
 Future<void> category(WidgetTester t, Category a) async {
