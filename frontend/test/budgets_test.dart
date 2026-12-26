@@ -220,7 +220,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(BudgetDetailScreen),findsOneWidget);
       expect(tester.widget<BudgetDetailScreen>(find.byType(BudgetDetailScreen)).budgetId,7);
-      final edit=find.text('Edit').last;
+      final edit=find.text('Edit Budget').last;
       await tester.ensureVisible(edit);
       await tester.tap(edit);
       await tester.pumpAndSettle();
