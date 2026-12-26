@@ -77,9 +77,38 @@ def main():
                 yield from emails(v)
     if set(emails(me.json())) != {"ai.test.a@example.com"}:
         p.error("Token must belong to fixture User A.")
+    response = session.get(base + "/categories", params={"tree":"true"}, timeout=15, allow_redirects=False)
+    if response.status_code != 200 or response.json().get("success") is not True:
+        p.error("Cannot retrieve fixture categories.")
+    roots = response.json()["data"]["categories"]
+    eligible = {}
+    seen = set()
+    def visit(nodes, parent=None, active=True, depth=1):
+        for node in nodes:
+            ident = node["category_id"]
+            if type(ident) is not int or ident <= 0 or ident in seen or node["parent_category_id"] != parent or depth > 8:
+                p.error("Invalid category tree.")
+            seen.add(ident)
+            available = active and node["status"] == "ACTIVE"
+            if available and node["category_type"] == "EXPENSE" and node["is_available_for_transactions"] is True:
+                eligible.setdefault(node["category_name"], []).append(ident)
+            visit(node.get("children", []), ident, available, depth+1)
+    visit(roots)
+    for case in cases:
+        exp = case["expected"]
+        pairs = []
+        for name in exp["accepted_categories"]:
+            if name is None:
+                continue
+            ids = eligible.get(name, [])
+            if len(ids) != 1:
+                p.error(f"Missing or ambiguous eligible fixture category: {name}")
+            pairs.append({"category_name":name,"category_id":ids[0]})
+        exp["accepted_category_pairs"] = pairs
     out = ROOT / "results" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     out.mkdir(parents=True, exist_ok=False)
     save(out / "ground-truth.json", manifest)
+    save(out / "category-snapshot.json", roots)
     save(out / "run.json", {"base_url":base,"cases":[{"image_id":c["image_id"],"sha256":h} for c,_,_,h in prepared]})
     last = None
     for case, raw, mime, digest in prepared:
