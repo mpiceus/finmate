@@ -1852,3 +1852,7 @@ Xem [48 TC AUT frontend](11b-frontend-test-cases.md), UT 013–037, IT 084–106
 
 
 BUD FE V1 — chốt bổ sung: [run 51880669151](https://github.com/mpiceus/finmate/actions/runs/51880669151), commit c1813f8, 73 PASS / 6 FAIL / 2 SKIP trên 81 script. IT186 PASS sau sửa finder Edit Budget; không phải defect. Thống kê TC cuối: 93 thiết kế, 68 chọn, 41 PASS, 6 FAIL, 19 OBSERVED, 27 NOT RUN (25 NC-05, 2 timezone). Thay thế thống kê tạm trước đó. Đóng đợt V1 có ngoại lệ; defect/QA mở, V2 NOT RUN.
+
+
+### Quy tắc nhật ký thực thi và minh chứng chung
+Áp dụng [10d-execution-log-rules.md](10d-execution-log-rules.md) cho mọi lần chạy mới và đối soát lịch sử: Run ID, phiên bản/SHA thực tế, môi trường, fixture, actual, runner result, verdict, nguyên nhân, evidence, defect/QA và liên kết retest. Không ghi đè lịch sử, không đếm trùng tự động/hồi quy, không suy PASS từ lỗi script hoặc thiếu đối chứng. Căn cứ Mau_BaoCao_Testing.pdf mục 1.4, 2.7, 3.1–3.4.
