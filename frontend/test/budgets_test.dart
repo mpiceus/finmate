@@ -71,7 +71,7 @@ void main() {
     final c=ProviderContainer(overrides:[budgetsRepositoryProvider.overrideWithValue(repo),apiClientProvider.overrideWithValue(client)]);
     addTearDown(c.dispose);
     await c.read(homeControllerProvider.notifier).load();
-    expect(repo.pages.first,1);
+    expect(repo.requestedPages.first,1);
     expect(c.read(homeControllerProvider).budget.asData?.value?.id,101);
   });
 
@@ -496,7 +496,7 @@ void main() {
       final pages = <int>[];
       final repo = ApiBudgetsRepository(_client((o) {
         final page = o.queryParameters['page'] as int;
-        pages.add(page);
+        requestedPages.add(page);
         return {'data': {'budgets': [_budgetJson(), if (page == 2) _budgetJson(id: 2)], 'pagination': _pagination()..['current_page'] = page..['last_page'] = 2}};
       }));
       final c = ProviderContainer(overrides: [budgetsRepositoryProvider.overrideWithValue(repo)]);
@@ -1235,7 +1235,7 @@ class _GoalBudgetRepository extends _FakeRepository {
 }
 
 class _HomeBudgetRepository extends _FakeRepository {
-  final pages=<int>[];
+  final requestedPages=<int>[];
   @override
   Future<BudgetPage> getBudgets({BudgetStatus? status,int page=1,int perPage=15}) async {
     pages.add(page);
