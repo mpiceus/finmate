@@ -50,3 +50,7 @@ Bảng TC giữ một mã chính, thêm KQ V1, Phương án V2, KQ V2. Trạng t
 | Thiết kế mới | Cấp mã mới khi có mục tiêu/tình huống mới |
 
 Execution Log giữ mỗi lần chạy riêng: Run ID, TC, baseline, revision, source/test SHA, mục đích, môi trường, actual, status, evidence, defect. Bảng TC hiển thị kết quả đã đối soát theo phiên bản, không thay thế log. Regression ghi TC gốc, thay đổi, FR/BR/DC ảnh hưởng, lý do chọn, revision, kết quả V2. Không nhân bản RTM/defect. Tổng hợp riêng số chọn, PASS, FAIL, BLOCKED, NOT RUN; tỷ lệ PASS = PASS/(PASS+FAIL), báo riêng mức hoàn thành.
+
+
+## Cập nhật nhánh V2 (26/12/2026)
+Nhánh testing/v2 đã tạo để chuẩn bị, thay cho dự kiến testing/system làm nhánh chung. Chưa tích hợp BL-02. Xem [quy trình V2](10c-v2-testing-workflow.md). Giữ các nhánh V1 theo nhóm chức năng.
