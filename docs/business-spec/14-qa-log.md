@@ -53,3 +53,13 @@ Q-REC-FE-04: [run 51714925775](https://github.com/mpiceus/finmate/actions/runs/5
 
 
 Q-TXN-FE-01: [CI #16](https://github.com/mpiceus/finmate/actions/runs/51715609864); UT005 expected true actual false; IT263 expected 1 actual 2. updateDraft tái tạo state và bỏ isSubmitting. Liên quan Q-CAT-FE-01 và Q-ACC-FE-01 nhưng luồng giao dịch riêng; nguy cơ tạo giao dịch trùng, ảnh hưởng số dư. Chưa chứng minh DB trùng; không cấp defect. Cần xác minh hai POST hợp lệ trên môi trường test và thống nhất tiêu chí chống lặp.
+
+## BUD FE — nghi vấn V1
+| Mã | TC | Quan sát / rủi ro | Câu hỏi | Trạng thái |
+|---|---|---|---|---|
+| Q-BUD-FE-01 | TC-UT-BUD-027 | Xóa trắng ngưỡng không gửi PATCH, giá trị cũ giữ nguyên | Xóa trắng có nghĩa đặt mặc định hay giữ cũ? | OPEN |
+| Q-BUD-FE-02 | TC-UT-BUD-033 | 1234.56 hiển thị 1.235 đồng | Có cần hiển thị phần thập phân? | OPEN |
+| Q-BUD-FE-03 | TC-IT-BUD-159 | Lỗi tải trang sau không hiện panel, controller retry được | Cần thông báo và nút thử lại? | OPEN |
+| Q-BUD-FE-04 | TC-IT-BUD-171 | Summary lỗi vẫn hiện số liệu cũ không cảnh báo | Cần đánh dấu dữ liệu cũ? | OPEN |
+| Q-BUD-FE-05 | TC-IT-BUD-176 | Model nhận 0.001, parser bar throw | Xử lý response ngoài hợp đồng thế nào? | OPEN |
+Evidence [51880069388](https://github.com/mpiceus/finmate/actions/runs/51880069388). UT034/IT185 chưa chạy điều kiện lệch ngày; IT186 sửa finder chờ CI, không lập defect.
