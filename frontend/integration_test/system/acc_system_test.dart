@@ -1,3 +1,5 @@
+import 'package:finmate_app/core/network/api_client.dart';
+import 'package:finmate_app/features/accounts/presentation/providers/accounts_controller.dart';
 import 'package:dio/dio.dart';
 import 'package:finmate_app/core/config/app_config.dart';
 import 'package:go_router/go_router.dart';
@@ -65,8 +67,12 @@ void main() {
       expect(num.parse(saved['initial_balance'].toString()), scenario.amount);
       expect(num.parse(saved['current_balance'].toString()), scenario.amount);
       expect(saved['status'], 'ACTIVE');
-      // Available balance is not exposed by AccountResource.
-      // This script does not claim coverage of that separate assertion.
+      final reservations = await stGet('/saving-goals/reservations', token);
+      expect(reservations.statusCode, 200);
+      final balance = (reservations.data['data']['accounts'] as List)
+          .cast<Map>().singleWhere((row) => row['account_id'] == account.id);
+      expect(num.parse(balance['reserved_balance'].toString()), 0);
+      expect(num.parse(balance['available_balance'].toString()), scenario.amount);
     });
   }
 
@@ -193,6 +199,60 @@ void main() {
     // REC and SAV selection restrictions require separate UI coverage.
   });
 
+  testWidgets('TC-ST-ACC-009 latest filter wins with reordered real responses', (t) async {
+    final c = await startStApp(t);
+    await login(t, StConfig.emailA, StConfig.passwordA);
+    final suffix = DateTime.now().microsecondsSinceEpoch.toString();
+    await _createRegular(t, 'ST ACC009 $suffix', suffix);
+    await _detailAction(t, 'Deactivate Account');
+    await tapVisible(t, find.widgetWithText(FilledButton, 'Deactivate'));
+    await waitFor(t, find.widgetWithText(FinMateActionButton, 'Reactivate Account'));
+    GoRouter.of(t.element(find.byType(AccountsHeader))).go('/accounts');
+    await waitFor(t, find.byType(AccountCard));
+    final dio = c.read(dioProvider);
+    Response<dynamic>? held;
+    ResponseInterceptorHandler? heldHandler;
+    final interceptor = InterceptorsWrapper(onResponse: (response, handler) {
+      if (response.requestOptions.path == '/accounts' &&
+          response.requestOptions.queryParameters['status'] == 'INACTIVE' &&
+          held == null) {
+        held = response;
+        heldHandler = handler;
+        return;
+      }
+      handler.next(response);
+    });
+    dio.interceptors.add(interceptor);
+    try {
+      final inactive = find.widgetWithText(ChoiceChip, 'Inactive');
+      final active = find.widgetWithText(ChoiceChip, 'Active');
+      await t.ensureVisible(inactive);
+      await t.tap(inactive);
+      for (var i = 0; i < 300 && held == null; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(held, isNotNull, reason: 'Real INACTIVE response must be held');
+      await t.tap(active);
+      await t.pump();
+      await waitFor(t, find.byType(AccountCard));
+      expect(c.read(accountsControllerProvider).accounts, isNotEmpty);
+      heldHandler!.next(held!);
+      heldHandler = null;
+      await t.pumpAndSettle();
+      expect(t.widget<ChoiceChip>(active).selected, isTrue);
+      expect(find.byType(AccountsSkeleton), findsNothing);
+      final state = c.read(accountsControllerProvider);
+      expect(state.status, AccountsLoadStatus.success);
+      expect(state.isLoadingMore, isFalse);
+      expect(state.accounts.every((a) => a.isActive), isTrue);
+      expect(t.widgetList<AccountCard>(find.byType(AccountCard)).every(
+        (card) => card.account.isActive,
+      ), isTrue);
+    } finally {
+      if (heldHandler != null) heldHandler!.next(held!);
+      dio.interceptors.remove(interceptor);
+    }
+  });
 }
 
 Future<void> _setField(WidgetTester t, int index, String value) async {
