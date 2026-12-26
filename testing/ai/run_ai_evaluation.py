@@ -4,6 +4,8 @@ import hashlib
 import json
 import os
 import time
+import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -129,6 +131,7 @@ def main():
             print(cid, "transport error; stopped without retry")
             break
     print("Local results:",out)
+    subprocess.run([sys.executable, str(ROOT / "evaluate_ai_results.py"), str(out)], check=True)
 
 if __name__ == "__main__":
     main()
