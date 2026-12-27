@@ -427,3 +427,6 @@ DEF-BUD-001: run BUD-V1-20261227-105924-346-67f2bf6d, TC-IT-BUD-053 POST spent_a
 - DEF-BUD-005: TC-ST-BUD-001, BUD-V1-20261227-095348-681.xml, viewport logic 360x640, BudgetMetric Column budget_widgets.dart:272, overflow 1.9 px (3 lần), 21 px (1 lần). Nguy cơ che chỉ số. Giữ Open; không tạo defect mới.
 - DEF-BUD-006: TC-ST-BUD-004, cùng XML, API spent=3000000, cache=0. Script giữ summary provider bằng listener và lọc danh sách INACTIVE qua controller; đây là minh chứng hybrid về invalidation, không chứng minh người dùng có thể tái hiện đúng chuỗi UI thuần. Không chứng minh DB sai. Giữ Open.
 - 002 lỗi script đã PASS; 015 lỗi fixture đã sửa, API PASS, UI chưa xác minh do locator không cuộn. Không ghi bug mới; V2 chưa chạy.
+
+### Bổ sung minh chứng DEF-SAV-001 – Postman V1
+Run SAV-V1-20261227-130149-374-c2e8630d, TC-IT-SAV-001, GET summary HTTP 200, expected 10 ngày, actual 20 ngày (XML assertion failure). Daily saving chưa xác nhận độc lập do assertion dừng. Source b25e293bff04d6b14d70e6dcfa0074bb1b7a2fda, test 96ca2626cd6bf1dcbbe7440d195bde52e923f900; XML local, server checkout chưa xác minh độc lập. Giữ Open, severity/priority hiện có; không tạo defect trùng.
