@@ -69,7 +69,16 @@ Future<Fixture> setup(WidgetTester t, String id,
   final tag = 'ST-TXN-$id-$stamp';
   final email = 'st.txn$id.$stamp@example.com';
   await submitRegister(t, email, StConfig.passwordA);
-  await waitFor(t, find.byType(HomeScreen));
+  try {
+    await waitFor(t, find.byType(HomeScreen));
+  } catch (_) {
+    // Record visible registration feedback, without dumping input fields.
+    final messages = t.widgetList<Text>(find.byType(Text))
+        .map((w) => w.data ?? '')
+        .where((v) => RegExp(r'error|failed|too many|try again|wait|already|invalid|unable|couldn', caseSensitive: false).hasMatch(v));
+    print('ST TXN registration feedback: ${messages.join(" | ")}');
+    rethrow;
+  }
   final token = c.read(appSessionProvider).token!;
   final response = await stGet('/accounts?type=CASH', token);
   expect(response.statusCode, 200);
@@ -114,15 +123,24 @@ Future<void> enter(WidgetTester t, String field, String value) async {
 Future<void> account(WidgetTester t, String field, Account a) async {
   final target = key('account-selector-$field');
   await reveal(t, target);
-  await tapVisible(t, target);
+  final button = find.descendant(
+    of: target, matching: find.byType(DropdownButton<int>));
+  await waitFor(t, button);
+  final ids = t.widget<DropdownButton<int>>(button).items!.map((e) => e.value).toList();
+  expect(ids, contains(a.id), reason: 'Account picker $field options: $ids');
+  await tapVisible(t, button);
   await t.pumpAndSettle();
-  final option = find.byWidgetPredicate(
+  final item = find.byWidgetPredicate(
     (widget) => widget is DropdownMenuItem<int> && widget.value == a.id,
     description: 'dropdown account id ${a.id}',
-  ).hitTestable();
-  await waitFor(t, option);
-  await tapVisible(t, option.last);
+  );
+  // A one-item menu can position the item differently from the field.
+  // Target the menu item's visible child rather than its wrapper.
+  final child = find.descendant(of: item, matching: find.byType(Text)).hitTestable();
+  await waitFor(t, child);
+  await tapVisible(t, child.first);
   await t.pumpAndSettle();
+  expect(t.widget<DropdownButton<int>>(button).value, a.id);
 }
 Future<void> category(WidgetTester t, Category a) async {
   final target = key('transaction-category-selector');
@@ -135,7 +153,11 @@ Future<void> category(WidgetTester t, Category a) async {
   await tapVisible(t, key('category-node-${a.id}'));
 }
 Future<void> openList(WidgetTester t) async {
-  await tapVisible(t, find.bySemanticsLabel('Transactions').hitTestable());
+  if (key('add-transaction').hitTestable().evaluate().isEmpty) {
+    final nav = find.bySemanticsLabel('Transactions').hitTestable();
+    await waitFor(t, nav);
+    await tapVisible(t, nav.first);
+  }
   await waitFor(t, key('add-transaction'));
 }
 Future<void> form(WidgetTester t, Fixture f, String type, int amount,
@@ -185,7 +207,10 @@ Future<void> edit(WidgetTester t) async {
 Future<void> cancel(WidgetTester t) async {
   await tapVisible(t, find.text('Cancel Transaction'));
   await waitFor(t, find.text('Cancel This Transaction?'));
-  await tapVisible(t, find.widgetWithText(FilledButton, 'Cancel Transaction'));
+  await tapVisible(t, find.descendant(
+    of: find.byType(AlertDialog),
+    matching: find.widgetWithText(FilledButton, 'Cancel Transaction'),
+  ));
 }
 
 void main() {
@@ -217,12 +242,15 @@ void main() {
   });
   testWidgets('TC-ST-TXN-006 reject overspending', (t) async {
     final f = await setup(t, '006');
+    final b = await f.budget();
+    await f.spending(b, 0);
     await form(t, f, 'Expense', 11000000);
     await save(t, 'Save Expense');
     await waitFor(t, key('transaction-form-error'));
     expect(f.c.read(transactionMutationProvider).isOutcomeUnknown, isFalse);
     await f.balance(f.bank, 10000000);
     expect(await f.rows(), isEmpty);
+    await f.spending(b, 0);
   });
   testWidgets('TC-ST-TXN-007 reject same source and destination', (t) async {
     final f = await setup(t, '007');
