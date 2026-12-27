@@ -204,13 +204,13 @@ REC: 10 luồng chọn V1, 14 ca giữ lịch sử không chạy riêng. Oracle 
 |---|---|---|---|---|---|---|---|---|
 | TC-ST-RPT-001 | tổng tài sản ACTIVE | đúng tổng số dư dành riêng khả dụng | P1 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-RPT-002 | đổi kỳ | snapshot hiện tại không đổi | P1 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-003 | thu 8 triệu chi 2 triệu chuyển 2 triệu, thêm thu chi ngoài kỳ, chi hủy và tương lai | tổng thu 8 triệu chi 2 triệu net 6 triệu | P2 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-003 | thu 8 triệu chi 2 triệu chuyển 2 triệu, thêm thu chi ngoài kỳ, chi hủy và tương lai | tổng thu 8 triệu chi 2 triệu net 6 triệu | P2 | Hybrid/Auto | Đã chọn V1 | PARTIAL thiết kế — script PASS; xem giới hạn RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-RPT-004 | thu nhỏ hơn chi | net âm đúng | P2 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-RPT-005 | thu bằng chi | net 0 | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-RPT-006 | chọn ngày tuần tháng | nhóm theo ngày | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-RPT-007 | chọn năm | nhóm theo tháng | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-RPT-008 | ngày không giao dịch | điểm 0 | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-009 | kỳ rỗng | chuỗi 0 tỷ trọng 0 | P2 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-009 | kỳ rỗng | chuỗi 0 tỷ trọng 0 | P2 | Hybrid/Auto | Đã chọn V1 | PARTIAL thiết kế — script PASS; xem giới hạn RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-RPT-010 | cha và con có chi | không trùng, trực tiếp và tổng hợp đúng, tỷ trọng cắt 2 chữ số | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-RPT-011 | báo cáo theo nguồn | thu chi chuyển vào ra đúng | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-RPT-012 | nguồn ngừng | lịch sử vẫn tính | P1 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
@@ -938,11 +938,13 @@ Truy vết bổ sung: REC-006 → COND-REC-051 (một TXN); REC-007 → COND-REC
 | 002 | Snapshot 11 triệu không đổi khi lùi ngày rồi quay lại; thu 0 rồi 1 triệu | XML retest 002, timestamp 12:39:52, bank 191 | 157.302 |
 | 003 | Thu 8 triệu, chi 2 triệu, net 6 triệu; loại chuyển nội bộ, hủy, ngoài kỳ | XML retest 003, timestamp 12:56:12, bank 195 | 383.792 |
 | 004 | Thu 1 triệu, chi 3 triệu, net -2 triệu | XML retest 004, timestamp 12:48:16, bank 193 | 235.984 |
-| 009 | Thu chi net 0, chuỗi không rỗng toàn 0, danh mục rỗng, tổng và số giao dịch 0 | RPT-V1-20261227-195705-469.xml | 377.011 |
+| 009 | Thu chi net 0, chuỗi không rỗng toàn 0, danh mục rỗng, tổng và số giao dịch 0 | XML retest 009 (377.011s; tên file chưa xác minh) | 377.011 |
 | 012 | Nguồn INACTIVE không tính snapshot; lịch sử thu 1 triệu chi 2 triệu vẫn tính | RPT-V1-20261227-173458-070.xml | 107.402 |
 | 015 | COMPLETED, tiến độ 100%, tích lũy 0, khớp summary API và hiển thị % | RPT-V1-20261227-173458-070.xml | 26.260 |
 | 018 | Một kỳ xác nhận chi 500k; kỳ DUE chưa xác nhận không cộng thực tế, transactionCount 1 | RPT-V1-20261227-201134-106.xml | 172.145 |
 
-Lịch sử: lượt đầu 8 tests, 6 ERROR (001 UnmountedRefException; 002/003/004/009/018 lỗi scroll/finder), 2 PASS. 002 retest trung gian lỗi chờ control previous-period. Sửa test harness (9edc37e2, 1dd8184, 1208acd): chờ dữ liệu, cuộn từ đầu, tìm control hit-testable, kiểm tra ngày đổi kỳ. Không sửa logic sản phẩm, không bỏ oracle. Sáu ca ERROR đã PASS khi chạy riêng; giữ lịch sử cũ. XML lưu local ngoài Git theo quy tắc evidence; tên file 002/003/004 chưa xác minh, định danh bằng timestamp và fixture, không bịa tên.
+Lịch sử: lượt đầu 8 tests, 6 ERROR (001 UnmountedRefException; 002/003/004/009/018 lỗi scroll/finder), 2 PASS. 002 retest trung gian lỗi chờ control previous-period. Sửa test harness (9edc37e2, 1dd8184, 1208acd): chờ dữ liệu, cuộn từ đầu, tìm control hit-testable, kiểm tra ngày đổi kỳ. Không sửa logic sản phẩm, không bỏ oracle. Sáu ca ERROR đã PASS khi chạy riêng; giữ lịch sử cũ. XML lưu local ngoài Git theo quy tắc evidence; tên file 002/003/004/009 chưa xác minh, định danh bằng timestamp và fixture, không bịa tên.
 
 Giới hạn: 003 fixture tương lai nằm ngoài kỳ ngày nên chưa chứng minh độc lập COND-RPT-011 (tương lai trong kỳ); 009 không kiểm tra tỷ trọng từng danh mục khi tổng 0 (031); 012 không lọc báo cáo riêng theo nguồn (100); 002 không kiểm tra báo cáo riêng nguồn hoặc số kỳ REC/dự báo khi đổi kỳ (101/103/104); 015 không kiểm tra biểu đồ tích lũy (064); 018 không kiểm tra giá trị forecast đầy đủ (083). PASS là verdict script, không đồng nghĩa toàn bộ condition thiết kế đạt. 17 ca không chọn: 005/007/008/013/022/024 giảm lặp hoặc ưu tiên thấp hơn; 006/010/016/017/021 cần tách fixture; 011/014/019/020 phạm vi mở rộng; 023/025 cần môi trường concurrency/clock. Giữ rủi ro và thiết kế, V2 NOT RUN. Chốt thực thi phạm vi đã chọn.
+
+**Đối soát cuối:** 8/8 script PASS; ở cấp TC thiết kế, 003 và 009 là PARTIAL do chưa kiểm chứng độc lập tương lai trong kỳ và tỷ trọng khi tổng 0. Sáu ca còn lại PASS theo expected tóm tắt của TC, không suy rộng sang mọi condition liên kết. 17 Not Selected. Không chạy bổ sung trong đợt này; giữ các khoảng trống cho hồi quy/mở rộng V2. Không có defect mới.
