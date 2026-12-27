@@ -1,0 +1,37 @@
+name: Security Fixtures
+on:
+  workflow_dispatch:
+  push:
+    branches: [testing/security]
+    paths:
+      - '.github/workflows/security-fixtures.yml'
+      - 'testing/security/prepare-fixtures.py'
+permissions:
+  contents: read
+concurrency:
+  group: finmate-security
+  cancel-in-progress: false
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    environment: security-testing
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify product baseline
+        run: |
+          git fetch --no-tags --depth=1 origin fbc98e78f0f35935d60596e8051456f697c251f5
+          git diff --exit-code FETCH_HEAD HEAD -- backend frontend ai-service
+      - name: Install dependencies
+        run: python -m pip install 'psycopg[binary]>=3.2,<4' 'bcrypt>=4,<6' 'requests>=2.32,<3'
+      - name: Prepare synthetic fixtures
+        env:
+          SEC_DB_URL: ${{ secrets.SEC_DB_URL }}
+          SEC_DB_HOST: ${{ secrets.SEC_DB_HOST }}
+        run: python testing/security/prepare-fixtures.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-fixtures-${{ github.run_id }}-${{ github.run_attempt }}
+          path: security-evidence/
+          if-no-files-found: warn
