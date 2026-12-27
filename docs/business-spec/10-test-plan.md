@@ -572,3 +572,14 @@ Mẫu bảng, revision và cách thống kê: [baseline](10b-test-baselines.md).
 - Giữ nguyên mã, kết quả, minh chứng AUT/ACC/CAT/TXN đã thiết kế hoặc đang chạy. Không yêu cầu dừng TXN hay chạy lại chỉ vì chuẩn hóa tài liệu. Nếu mở rộng mục tiêu/luồng, quản lý revision hoặc TC mới phù hợp và không kế thừa PASS chưa kiểm chứng.
 
 Chi tiết thiết kế: [System Test](11b-system-test-cases.md).
+
+### Bổ sung môi trường ST Android thật — 27/12/2026
+
+| Môi trường | Thiết bị | Kết nối backend local | Trạng thái |
+|---|---|---|---|
+| ENV-ST-V1-LOCAL (emulator) | Pixel 7 AVD, API37 | http://10.0.2.2:8000/api/v1 | Giữ nguyên |
+| ENV-ST-V1-USB | Samsung Galaxy S7 Edge SM-G935F, Android 8.0 API26, ARM64 | USB debugging, adb reverse tcp:8000 tcp:8000; http://127.0.0.1:8000/api/v1 | Đã thực thi TXN: 9 PASS/1 FAIL tích lũy |
+
+Windows PowerShell, Flutter integration_test, Laravel local cổng 8000, PostgreSQL finmate_test dự kiến (metadata DB chưa xác minh). Kiểm tra adb devices -l, flutter devices, health check và fixture trước chạy. Runner testing/system tự chọn URL theo -Device và thiết lập reverse; ví dụ .\\scripts\\run-st.ps1 -Module TXN -Device <device-id>. Không dùng production, không reset DB, không gỡ app cá nhân. Cài đặt công cụ API có thể song song; thực thi API/ST cần cô lập backend/DB hoặc chạy tuần tự. Lỗi kết nối TXN đã vượt qua retest, nguyên nhân chưa xác minh. Không suy tương thích mọi Android từ một model.
+
+Minh chứng UT/IT/ST/API lưu local và sao lưu Drive theo [10d](10d-execution-log-rules.md); Git chỉ lưu tài liệu/script/chỉ mục, không bắt buộc raw XML. Backup chưa xác nhận.
