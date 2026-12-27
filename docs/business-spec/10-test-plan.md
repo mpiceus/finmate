@@ -322,7 +322,7 @@ Theo [FR/NFR](05-requirements.md), mục 4:
 | NFR-AIQ-01 | Số tiền ≥ 95%; ngày ≥ 90%; loại giao dịch ≥ 90%; nội dung ≥ 85% |
 | NFR-AIQ-02 | Danh mục đúng ≥ 85% trên ảnh đủ căn cứ |
 
-p95 là phân vị thứ 95: ngưỡng thời gian phản hồi mà ít nhất 95% số quan sát không vượt quá theo phương pháp nearest-rank. JMeter: ramp-up 30 giây, duy trì 5 phút mỗi mức tải, 3 lần lặp; đo đầu cuối tối thiểu 30 lần/thao tác/môi trường. Ghi p50, p95, p99, trung bình, lớn nhất, thông lượng và tỷ lệ lỗi; tách cold start và AI khỏi API thông thường. Độ chính xác AI tính trên ảnh đủ căn cứ từng trường; bỏ sót trường có căn cứ tính sai. 100% đầu vào lỗi không gây crash hoặc tự ghi nhận giao dịch.
+p95 là phân vị thứ 95: ngưỡng thời gian phản hồi mà ít nhất 95% số quan sát không vượt quá theo phương pháp nearest-rank. JMeter: ramp-up 30 giây, duy trì 5 phút mỗi mức tải, 3 lần lặp; đo đầu cuối tối thiểu 30 lần/thao tác/môi trường. Ghi p50, p95, p99, trung bình, lớn nhất, thông lượng và tỷ lệ lỗi; tách AI khỏi API thông thường. Độ chính xác AI tính trên ảnh đủ căn cứ từng trường; bỏ sót trường có căn cứ tính sai. 100% đầu vào lỗi không gây crash hoặc tự ghi nhận giao dịch.
 
 **Giả lập phụ thuộc bên ngoài (Mock) trong kiểm thử xác thực Google**
 
@@ -503,7 +503,7 @@ New → Open → In Progress → Fixed → Retest → Closed. Người kiểm th
 - Tải cơ sở: 1 người dùng. Tải đồng thời: 10 người dùng, tăng tải 30 giây, duy trì 5 phút, giảm tải 30 giây; 3 lần chạy mỗi kịch bản.
 - Đo đầu cuối tối thiểu 30 lần mỗi kịch bản; ghi p95, trung bình, throughput, tỷ lệ lỗi và đối soát dữ liệu. Ghi rõ thiết bị, cấu hình, phiên bản, dữ liệu, mạng và thời điểm đo.
 - Công cụ dự kiến: k6, Flutter DevTools, Flutter Integration Test. Chưa có script tải hoặc integration test riêng trong repo tại thời điểm rà soát.
-- Ghi riêng cold start và warm; không tự ý loại kết quả hoặc thay đổi ngưỡng NFR. Dùng token cấp trước cho tải nghiệp vụ; không tính request chuẩn bị vào cửa sổ đo.
+- không tự ý loại kết quả hoặc thay đổi ngưỡng NFR. Dùng token cấp trước cho tải nghiệp vụ; không tính request chuẩn bị vào cửa sổ đo.
 - PER-001, PER-002, PER-005 là điều kiện tổng quát; liên kết các điều kiện chi tiết để tránh thực thi trùng. PER-006 tạm hoãn cùng AI.
 
 
