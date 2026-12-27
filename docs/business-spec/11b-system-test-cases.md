@@ -801,4 +801,22 @@ Lý do không chọn: 004/005/008 biên số tiền, 010/012/013 biến thể s�
 RTM: giữ mapping condition hiện có; COND-TXN-070 có bằng chứng FAIL cache nguồn cũ (011); các mapping còn lại chưa xác nhận từng assertion, không nâng coverage chỉ từ verdict TC. 
 
 ### TXN V1 — trạng thái hồ sơ và lưu trữ
-Thực thi 10/10 ca chọn đã hoàn thành; 9 PASS/1 FAIL. ENV-ST-V1-USB, ngày 27/12/2026. XML gốc lưu local theo Run ID, không bắt buộc commit Git theo 10d; sao lưu Drive và metadata thực tế chưa xác nhận. RTM giữ mapping hiện có, COND-TXN-070 liên kết DEF-TXN-002; rà từng assertion và cảnh báo widget còn mở, không tuyên bố đóng toàn bộ hồ sơ. Không cần chạy lại toàn bộ suite chỉ vì thay đổi quy tắc lưu trữ.
+Thực thi 10/10 ca chọn đã hoàn thành; 9 PASS/1 FAIL. ENV-ST-V1-USB, ngày 27/12/2026. XML gốc lưu local theo Run ID, không bắt buộc commit Git theo 10d; sao lưu Drive hoãn đến cuối đợt V1 theo quyết định người kiểm thử; metadata thực tế chưa xác nhận. RTM giữ mapping hiện có, COND-TXN-070 liên kết DEF-TXN-002; rà từng assertion và cảnh báo widget còn mở, không tuyên bố đóng toàn bộ hồ sơ. Không cần chạy lại toàn bộ suite chỉ vì thay đổi quy tắc lưu trữ.
+
+### TXN — đối soát oracle thực tế (27/12/2026)
+Đọc script frontend/integration_test/system/txn_system_test.dart trên testing/system; đối chiếu verdict XML đã cung cấp. Không suy coverage toàn FR/BR từ một TC.
+
+| TC | Assertion đã đối chiếu với script | Kết quả |
+|---|---|---|
+| 001 | UI tạo thu, API amount/type/account/category, một TXN, bank 18 triệu | PASS |
+| 002 | UI tạo chi, API bank 9.5 triệu, BUD/RPT từ 0 lên 500k, một TXN | PASS |
+| 003 | UI chuyển, API source/destination, category null, bank 8 triệu/CASH 4 triệu, overview 12 triệu, một TXN | PASS |
+| 006 | UI lỗi form, outcomeUnknown false, bank 10 triệu, không TXN, BUD/RPT 0 | PASS |
+| 007 | Dropdown loại nguồn đi khỏi đích, UI required fields, bank/CASH không đổi, không TXN | PASS |
+| 009 | UI sửa chi, API amount 800k, bank 9.2 triệu, BUD/RPT 800k, daily 450k→420k, một TXN | PASS |
+| 011 | API accountId CASH, bank 10 triệu/CASH 1.5 triệu đã qua; cache BANK 9.5 triệu sai; cache CASH chưa đến assertion | FAIL DEF-TXN-002 |
+| 015 | UI thông báo hủy, API isCancelled true, bank 10 triệu, BUD/RPT 0 | PASS |
+| 017 | UI từ chối hủy, API isCancelled false, bank 1 triệu, hai TXN | PASS |
+| 027 | UI cảnh báo thiếu tiền dành riêng và ba số tiền, API current 5 triệu/reserved 6 triệu/available -1 triệu, một TXN | PASS |
+
+RTM condition đối chiếu trực tiếp: COND-TXN-001/002 (001), 003/004 (002), 005/006/044/047 (003: chỉ các oracle nêu trên), 068 (009), 070 (011, FAIL cache), 077 (015). Mapping khác giữ dự kiến nếu chưa đủ oracle; không tự nâng coverage. Cảnh báo hit-test run đầu: chưa có log đầy đủ để xác định thao tác cụ thể; không có assertion failure ở 5 ca PASS, không tạo defect từ cảnh báo đơn lẻ; ghi hạn chế. Thực thi hoàn thành, hồ sơ kết quả đã đối soát oracle; sao lưu Drive cuối V1, metadata và cảnh báo chi tiết còn chưa xác minh.
