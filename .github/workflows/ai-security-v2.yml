@@ -1,0 +1,73 @@
+name: AI Security V2
+on:
+  workflow_dispatch:
+  push:
+    branches: [testing/v2]
+    paths: ['.github/workflows/ai-security-v2.yml']
+permissions:
+  contents: read
+jobs:
+  laravel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, pdo_pgsql, mbstring, bcmath, dom
+      - name: Install dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Run existing security-related cases
+        working-directory: backend
+        run: |
+          mkdir -p ../security-evidence
+          vendor/bin/phpunit -c phpunit.ai-scan.xml --filter 'test_(route_is_authenticated|invalid_uploads|full_scan_with_transport|category_query_is_owned|rejects_unusable_category|label_matching_user_name|logs_contain_only_safe_metadata|mapping_logs_are_safe|upstream_errors_are_safe|rate_limit_is_per_user)' --log-junit ../security-evidence/laravel.xml
+      - name: Execute default quota variant in temporary test copy
+        if: always()
+        working-directory: backend
+        run: |
+          mkdir -p ../security-evidence
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('tests/Feature/TransactionScanApiTest.php')
+          s=p.read_text()
+          start=s.index('public function test_rate_limit_is_per_user_and_returns_retry_after')
+          end=s.index('public function test_label_matching_user_name_is_not_sent',start)
+          method=s[start:end]
+          assert "rate_per_minute' => 1" in method
+          method=method.replace("rate_per_minute' => 1","rate_per_minute' => 5")
+          method=method.replace('$this->scan($this->image())->assertOk();','for ($i = 0; $i < 5; $i++) { $this->scan($this->image())->assertOk(); }',1)
+          method=method.replace('Http::assertSentCount(2);','Http::assertSentCount(6);')
+          p.write_text(s[:start]+method+s[end:])
+          PY
+          vendor/bin/phpunit -c phpunit.ai-scan.xml --filter test_rate_limit_is_per_user_and_returns_retry_after --log-junit ../security-evidence/quota-five.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-security-v2-laravel
+          path: security-evidence/
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        working-directory: ai-service
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Run isolated provider and security tests
+        working-directory: ai-service
+        env:
+          AI_PROVIDER_CALLS_ENABLED: 'false'
+        run: |
+          mkdir -p ../security-evidence
+          python -m pytest tests/test_auth.py tests/test_image_validation.py tests/test_cp2_providers.py tests/test_cp2_pipeline.py --junitxml=../security-evidence/python.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-security-v2-python
+          path: security-evidence/
