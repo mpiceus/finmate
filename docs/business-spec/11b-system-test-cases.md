@@ -50,7 +50,7 @@ BP01 khởi tạo; BP02 hồ sơ phiên; BP03 thu; BP04 chi ngân sách; BP05 ch
 | TC-ST-ACC-003 | sửa số dư đầu sau giao dịch | không cho phép | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng có nguồn đã phát sinh giao dịch, thử sửa số dư đầu và kiểm tra hệ thống từ chối. |
 | TC-ST-ACC-004 | ngừng CASH | không cho phép | P2 | Hybrid/Auto | Không chọn V1 — bảo vệ CASH đã kiểm tra UT/IT | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng thử ngừng nguồn tiền mặt mặc định và kiểm tra nguồn vẫn hoạt động. |
 | TC-ST-ACC-005 | ngừng nguồn thường | giữ lịch sử, không dùng cho TXN REC SAV mới | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng ngừng nguồn thường đã có lịch sử, kiểm tra lịch sử còn nguyên và nguồn không dùng được cho nghiệp vụ mới. |
-| TC-ST-ACC-006 | kích hoạt lại | dùng được | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng kích hoạt lại nguồn đã ngừng và kiểm tra có thể sử dụng trở lại. |
+| TC-ST-ACC-006 | kích hoạt lại | dùng được | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | ERROR — tiền điều kiện; DEF-ACC-004 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng kích hoạt lại nguồn đã ngừng và kiểm tra có thể sử dụng trở lại. |
 | TC-ST-ACC-007 | tạo SAVINGS số dư 5 triệu | số dư và khả dụng đúng | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng tạo nguồn tiết kiệm với số dư 5 triệu và kiểm tra số dư, khả dụng. |
 | TC-ST-ACC-008 | Tạo nguồn A ngân hàng X số tài khoản 123456789; tạo nguồn B cùng ngân hàng và số tài khoản | Từ chối nguồn B; chỉ một nguồn tồn tại | P2 | Hybrid/Auto | Không chọn V1 — trùng định danh ngân hàng đã kiểm tra UT/IT | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng tạo hai nguồn trùng ngân hàng và số tài khoản; kiểm tra nguồn thứ hai bị từ chối. |
 | TC-ST-ACC-009 | Có nguồn ACTIVE và INACTIVE; trì hoãn response bộ lọc đầu, đổi sang bộ lọc cuối rồi trả response đầu | Loading kết thúc; chỉ hiển thị tập nguồn đúng bộ lọc cuối | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng đổi bộ lọc nguồn khi phản hồi trước chưa về; kiểm tra danh sách cuối đúng bộ lọc hiện hành. |
@@ -838,3 +838,12 @@ Fixture riêng từng TC, đăng ký UI, BANK 10 triệu, ngân sách 5 triệu,
 | 015 | Tạo mục tiêu còn thiếu 2 triệu, kỳ tích lũy trùng 10 ngày ngân sách, chưa đóng góp; tạo chi 4 triệu | Phân bổ 2 triệu, hạn mức khả dụng 3 triệu, còn -1 triệu, daily -100k nếu đủ 10 ngày, cảnh báo mất cân đối, BANK 6 triệu | BR-BUD-10/11/12/13/16 |
 
 Mapping condition dùng tiền tố COND-BUD-. Chỉ là thiết kế, không nâng coverage thực thi. DEF-BUD-005 cần dữ liệu tiền lớn và viewport hẹp; DEF-BUD-006 cần cache sống ngoài danh sách, không ép invalidate hoặc mock response. Nếu không tái hiện đúng tiền đề, ghi giới hạn và giữ kết quả IT hiện có. Không tạo thêm TC ST ngoài 10 mã chọn. Minh chứng theo 10d, sao lưu cuối V1.
+
+
+### Nhật ký ACC V1 — 27/12/2026 (retest 006)
+
+| TC | Run / evidence local | Actual | Verdict / xử lý |
+|---|---|---|---|
+| TC-ST-ACC-006 | ACC-V1-20261227-103147-731.xml; script 905d2e4; SM-G935F API 26; 230.47s | Hai nguồn tạo qua UI ID 131/132; picker thiếu nguồn đối chứng ACTIVE 131; assertion _primePicker dòng 487 thất bại trước kích hoạt lại. | ERROR (XML); nghiệp vụ kích hoạt lại chưa đánh giá được; phát hiện DEF-ACC-004. |
+
+Giữ expected gốc. Không tính ca 006 là PASS hoặc FAIL nghiệp vụ kích hoạt lại. Retest riêng bằng fixture tồn tại trước phiên; giữ nguyên cache trong luồng kiểm thử. Chưa có XML retest 005/010 trong lượt này. SHA sản phẩm thực tế chưa xác minh metadata.
