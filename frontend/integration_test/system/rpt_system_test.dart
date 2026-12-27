@@ -6,6 +6,7 @@ import 'package:finmate_app/features/reports/presentation/widgets/analytics_widg
 import 'package:finmate_app/features/reports/presentation/providers/analytics_controller.dart';
 import 'package:finmate_app/features/saving_goals/data/saving_goals_repository.dart';
 import 'package:finmate_app/features/recurring/data/recurring_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -61,16 +62,27 @@ Future<void> reveal(WidgetTester t, Finder target) async {
   await waitFor(t,list);
   final scroll = find.descendant(of:list, matching:find.byWidgetPredicate((w)=>w is Scrollable && w.axisDirection==AxisDirection.down)).first;
   await waitFor(t,scroll);
-  if (target.evaluate().isEmpty) {
-    await t.scrollUntilVisible(target, 180, scrollable:scroll, maxScrolls:30);
-  }
-  await t.ensureVisible(target);
+  final position = t.state<ScrollableState>(scroll).position;
+  // Start from the top for every lookup, including period controls.
+  position.jumpTo(position.minScrollExtent);
   await t.pumpAndSettle();
+  for (var i = 0; i < 40; i++) {
+    if (target.evaluate().isNotEmpty) {
+      await t.ensureVisible(target);
+      await t.pumpAndSettle();
+      return;
+    }
+    final next = (position.pixels + 180).clamp(position.minScrollExtent, position.maxScrollExtent).toDouble();
+    if (next == position.pixels) break;
+    position.jumpTo(next);
+    await t.pumpAndSettle();
+  }
+  fail('Report widget not found: $target');
 }
 void money(String value, num expected) => expect(num.parse(value), expected);
 Future<void> snapshot(WidgetTester t, num current, num reserved, num available) async {
   final card = find.byType(FinancialOverviewCard);
-  await waitFor(t, card);
+  await reveal(t, card);
   final data = t.widget<FinancialOverviewCard>(card).overview;
   money(data.totalCurrentBalance, current);
   money(data.totalReservedBalance, reserved);
