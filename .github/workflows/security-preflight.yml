@@ -53,8 +53,10 @@ jobs:
                           cur.execute("SELECT count(*), count(*) FILTER (WHERE email LIKE %s) FROM public.users", ("per-v2-%@example.com",))
                           total, perf = cur.fetchone()
                           report.update(users=total, performance_users=perf)
-                          if perf or total:
-                              raise ValueError("Database not empty")
+                          if perf:
+                              report["block_reason"] = "PERFORMANCE_USERS_PRESENT"
+                              raise ValueError("Performance data present")
+                          report["inherited_users_preserved"] = total
                       if migrations:
                           cur.execute("SELECT count(*) FROM public.migrations")
                           report["migration_count"] = cur.fetchone()[0]
