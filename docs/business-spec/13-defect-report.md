@@ -37,6 +37,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-ACC-001 | ACC | Tràn kiểu dữ liệu khi tổng hợp số dư | TC-IT-ACC-157 | S3 Minor | P3 Medium | Open | Tổng số dư lớn có thể không hiển thị, cản trở theo dõi tài sản. |
 | DEF-ACC-002 | ACC | Treo trạng thái tải khi đổi bộ lọc | TC-UT-ACC-013, TC-UT-ACC-014 | S2 Major | P2 High | Open | Người dùng bị kẹt ở trạng thái tải, không xem được dữ liệu theo bộ lọc. |
 | DEF-ACC-003 | ACC | Bắt buộc nhập số dư ban đầu | TC-IT-ACC-158 | S3 Minor | P3 Medium | Open | Không thể tạo nguồn tiền khi bỏ trống số dư ban đầu theo quy tắc cho phép. |
+| DEF-ACC-004 | ACC | Nguồn tiền mới không xuất hiện trong danh sách chọn giao dịch | TC-ST-ACC-006 (phát hiện tại tiền điều kiện) | S2 Major | P2 High | Open | Người dùng tạo nguồn tiền thành công nhưng không thể chọn để giao dịch trong phiên hiện tại. |
 | DEF-CAT-001 | CAT | Không có thao tác đổi icon khi sửa danh mục | TC-IT-CAT-188, TC-ST-CAT-004 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Không thể cập nhật icon theo FR-CAT-04. |
 | DEF-CAT-002 | CAT | Hiển thị No parent khi tải cây lỗi | TC-IT-CAT-199 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Người dùng hiểu nhầm danh mục con là danh mục gốc. |
 | DEF-CAT-003 | CAT | Ô chọn danh mục cha tràn ngang | TC-ST-CAT-001, TC-ST-CAT-002, TC-ST-CAT-005 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Nội dung ô chọn cha bị tràn, có thể che khuất thông tin khi tạo/sửa danh mục. |
@@ -398,3 +399,17 @@ Bổ sung đối soát script TC-ST-TXN-011: trước assertion cache BANK dòng
 
 ### Đối chứng HTTP DEF-TXN-001 và DEF-TXN-002 – 27/12/2026
 Newman local BL-01, run TXN-V1-20261227-094908-729-5ea10ff5, source checkout 95968d8, test 4d5ac2c, server checkout chưa xác minh. DEF-TXN-001: PATCH note/location null trả 200, GET xác nhận cả hai null. DEF-TXN-002: PATCH đổi nguồn chi trả 200, GET nguồn cũ 1000000 và nguồn mới 300000 đúng expected. Kết quả củng cố phân loại FE, không chứng minh mọi tình huống backend đúng; giữ Open cả hai, không tạo DEF mới. Minh chứng XML local, xem 10e-postman-testing.md.
+
+
+### DEF-ACC-004 — Danh sách chọn nguồn tiền không cập nhật sau khi tạo
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Phiên bản / môi trường | V1, 27/12/2026, Android thật SM-G935F API 26, Laravel local; SHA sản phẩm thực tế chưa đối chiếu metadata. Script 905d2e4. |
+| Tái hiện | Đăng nhập, tạo hai nguồn tiền qua UI (131 đối chứng ACTIVE, 132 mục tiêu), vô hiệu hóa 132, mở form chuyển khoản trong cùng phiên. |
+| Expected | Nguồn tiền đối chứng ACTIVE 131 xuất hiện trong danh sách nguồn chuyển. |
+| Actual | Danh sách [130,129,96,94,93,92,91,90,89,88,13,12,11,4] thiếu 131; assertion tiền điều kiện thất bại. |
+| Nguyên nhân | AccountMutationController làm mới chi tiết, danh sách ACC và Home nhưng không invalidate accountLookupProvider; transactionLookupsProvider đọc cache này. Phù hợp evidence; chưa thử bản sửa. |
+| Evidence | ACC-V1-20261227-103147-731.xml, TC-ST-ACC-006, 230.47s, ERROR, _primePicker dòng 487. XML gốc lưu local. |
+| Trạng thái | Open; S2 Major/P2 High. Chưa sửa sản phẩm. Chưa xác nhận riêng lỗi kích hoạt lại hoặc ảnh hưởng REC/SAV. |
+| Retest | Xác minh nguồn mới xuất hiện trong picker cùng phiên; tách kiểm thử kích hoạt lại bằng fixture đã có trước phiên, không xóa cache giữa các bước nghiệp vụ. |
