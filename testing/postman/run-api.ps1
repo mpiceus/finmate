@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('AUT','ACC','CAT','TXN','REC','BUD','SAV','ALL')][string]$Module = 'AUT',
+    [ValidateSet('AUT','ACC','CAT','TXN','REC','BUD','SAV','RPT','ALL')][string]$Module = 'AUT',
     [string]$BackendPath = 'D:\finmate-st-v1\backend',
     [string]$EvidenceRoot = 'D:\finmate-evidence',
     [string]$Purpose = 'initial'
