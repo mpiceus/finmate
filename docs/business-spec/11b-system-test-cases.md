@@ -882,9 +882,21 @@ Giữ expected gốc. Không tính ca 006 là PASS hoặc FAIL nghiệp vụ kí
 | 011 | PASS | BUD-V1-20261227-095348-681 | INACTIVE, chi lịch sử 1 triệu, BANK 9 triệu, giữ giao dịch |
 | 015 | PARTIAL | BUD-V1-20261227-112047-869 | API phân bổ 2 triệu, hiệu dụng 3 triệu, chi 4 triệu, còn -1 triệu, 10 ngày, -100k/ngày, có cảnh báo; UI Planning Warnings chưa tìm thấy, chưa cuộn; 5808.057s |
 
-Lịch sử: run 095348-681 có 6 PASS/4 errors; 002 timeout locator, 015 fixture gửi target_date thay deadline. Run 104439-667 (002) và 104807-668 (015) lỗi nhiều Scrollable, chưa đến oracle. Script sửa e80691b, c6edcec; run cuối 002 PASS, 015 chỉ thiếu oracle UI. XML cuối 015 vẫn errors=1, PARTIAL là phân loại nghiệp vụ, không đổi XML. Không suy diễn cảnh báo UI đã hiển thị; xác minh thủ công sau hoặc V2. Không thêm bug mới. Chưa xác minh metadata SHA/DB, sao lưu Drive cuối baseline. Thời gian bất thường chưa xác định nguyên nhân. Không thêm ca nhập 0/ngày sai vào V1 đã chạy.
+Lịch sử: run 095348-681 có 6 PASS/4 errors; 002 timeout locator, 015 fixture gửi target_date thay deadline. Run 104439-667 (002) và lần chạy lại 015 trước run cuối (Run ID cần đối chiếu XML) lỗi nhiều Scrollable, chưa đến oracle. Script sửa e80691b, c6edcec; run cuối 002 PASS, 015 chỉ thiếu oracle UI. XML cuối 015 vẫn errors=1, PARTIAL là phân loại nghiệp vụ, không đổi XML. Không suy diễn cảnh báo UI đã hiển thị; xác minh thủ công sau hoặc V2. Không thêm bug mới. Chưa xác minh metadata SHA/DB, sao lưu Drive cuối baseline. Thời gian bất thường chưa xác định nguyên nhân. Không thêm ca nhập 0/ngày sai vào V1 đã chạy.
 
 #### Ghi chú bàn giao lần chạy ST-BUD tiếp theo
 - Script: frontend/integration_test/system/bud_system_test.dart, nhánh testing/system, commit b0f0e953da00252fec76ceac8dd859d7956efea6. Sửa sau thực thi V1: cuộn ListView tới Planning Warnings, tối đa 12 lượt, duration 100ms/lượt, kiểm tra hitTestable. Chưa chạy kiểm chứng bản sửa; không đổi expected hay kết quả V1 PARTIAL.
 - Khi chuẩn bị V2, xác minh baseline sản phẩm và tích hợp bản sửa script vào checkout V2 trước khi chạy; ưu tiên TC-ST-BUD-015 (oracle UI), 001/004 nếu defect tương ứng đã sửa. Không tự động chạy lại toàn bộ V1. Dùng runner với -Baseline V2 -Filter TC-ST-BUD-015 và thiết bị phù hợp; lưu XML/JSON/metadata riêng V2. Nếu không tìm thấy cảnh báo, kiểm tra dữ liệu API, trạng thái provider và vùng cuộn trước khi phân loại defect. Không sửa expected để ép PASS.
 - Thời gian 015 V1 bất thường 5808.057s; nguyên nhân chưa xác định. Giới hạn lượt cuộn không phải giới hạn wall-clock toàn ca. Helper/runner chung chưa sửa; cần rà soát riêng trước đợt chạy tiếp theo. Không ghi nhận tối ưu tốc độ đã được kiểm chứng.
+
+#### Phân tích sai lệch và bảo trì kịch bản ST-BUD — tư liệu báo cáo
+| TC | Hiện tượng | Phân loại | Xử lý và kết quả |
+|---|---|---|---|
+| 001 | Tràn layout BudgetMetric trên viewport 360x640 | Product defect DEF-BUD-005 | FAIL; giữ Open, liên kết bug cũ |
+| 004 | API chi 3 triệu nhưng summary cache 0 | Product defect DEF-BUD-006, minh chứng hybrid | FAIL; giữ Open; chưa chứng minh luồng UI thuần |
+| 002 | Locator trùng chữ tiêu đề/nút; sau sửa gặp nhiều Scrollable | Test script defect | Định vị FilledButton và Scrollable ngoài; chạy lại PASS |
+| 015 | Fixture dùng target_date thay deadline; sau sửa gặp nhiều Scrollable | Test script/fixture defect | Sửa payload, xác nhận deadline và allocation trước giao dịch; oracle API lần cuối PASS |
+| 015 | Không tìm thấy Planning Warnings ở cuối ListView | Partial verification; nghi vấn locator chưa cuộn | Sửa script cuộn có giới hạn; chưa kiểm chứng lại, giữ PARTIAL, không tạo bug mới |
+| 015 | 5808.057 giây theo XML | Bất thường thời gian thực thi, nguyên nhân chưa xác định | Không quy kết lỗi thiết bị/mạng/sản phẩm; rà soát helper và metadata ở đợt sau |
+
+**Nhận xét dùng cho báo cáo:** Kết quả tự động không đồng nhất với kết luận lỗi sản phẩm. Nhóm đối chiếu oracle API, mã nguồn giao diện và fixture để phân loại sai lệch; bảo toàn XML gốc, liên kết defect đã tồn tại, ghi nhận lịch sử sửa script và chỉ công nhận PASS khi đủ minh chứng. Với TC-015, API xác nhận các phép tính ngân sách và có cảnh báo nhưng chưa chứng minh cảnh báo hiển thị; việc bổ sung cuộn là biện pháp sửa kịch bản chưa được kiểm chứng. Đợt V1 kết thúc có ngoại lệ, không đồng nghĩa mọi yêu cầu đã đạt. Không sửa sản phẩm hoặc expected để ép PASS. Tỷ lệ PASS 7/10 ca chọn, tỷ lệ thực thi 10/10, 6 ca không chọn không tính vào mẫu số PASS; không suy diễn độ bao phủ toàn hệ thống từ các tỷ lệ này.
