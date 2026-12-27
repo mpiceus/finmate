@@ -127,3 +127,33 @@ Thực thi rút gọn 30s ramp + 150s steady, một lần mỗi mức; thay đ�
 
 ## Chạy tuần tự rút gọn
 Runner run-remaining.ps1 trên testing/performance-v2 (f45d941) chạy CASH 1/5/10 user, 150s steady mỗi lượt; AUT 30 request tuần tự. Có tùy chọn IncludeWrites cho WRITE/MIX, nhưng chưa xác minh runtime batch hay đối soát số dư đầy đủ, cần giám sát lần đầu và xác minh reset; không mặc định bật. Stress, Cold, AI không tự chạy. Ghi log tiến độ, dừng khi lỗi thực thi hoặc lỗi request trong summary; p95 vượt ngưỡng vẫn ghi nhận, không sửa kết quả. Kết quả không đủ 30 mẫu từng API chỉ mang tính khảo sát, đặc biệt MIX; không đánh đồng với 3 lần/300s ban đầu.
+
+
+## Tổng hợp CASH, AUT, WRITE, MIX — 27/12/2026
+Nguồn: bảng summary.csv đầy đủ và console do người thực thi cung cấp; JTL gốc chưa đối soát trực tiếp. Script batch 804ec73, BATCH COMPLETE. Đơn vị thời gian ms. CASH/WRITE 150s steady, MIX 180s steady, ramp 30s, AUT 30 lần tuần tự.
+
+| Run | API/TC | n | p50 | p95 | p99 | Mean | Max | Error % | req/s |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| CASH-1-20261227-131348-941 | RPT-002 | 37 | 397 | 1562 | 1811 | 525.43 | 1811 | 0 | 0.25873 |
+| CASH-5-20261227-131709-182 | RPT-002 | 186 | 403 | 1069 | 1751 | 517.75 | 3120 | 0 | 1.25054 |
+| CASH-10-20261227-132355-690 | RPT-002 | 365 | 517 | 1218 | 1918 | 634.68 | 13684 | 0 | 2.43736 |
+| AUT-1-20261227-132820-804 | AUT-001 | 30 | 583 | 975 | 2665 | 677.27 | 2665 | 0 | 0.13421 |
+| WRITE-1-20261227-133224-054 | TXN-002 | 40 | 407 | 694 | 4768 | 547.70 | 4768 | 0 | 0.27311 |
+| WRITE-5-20261227-133555-058 | TXN-002 | 181 | 458 | 1170 | 2888 | 617.57 | 3524 | 0 | 1.21497 |
+| WRITE-10-20261227-133926-473 | TXN-002 | 352 | 653 | 1323 | 1703 | 770.74 | 16090 | 0 | 2.36384 |
+| MIX-5-20261227-134256-166 | TXN-001 | 86 | 294 | 694 | 1941 | 372.37 | 1941 | 0 | 0.49448 |
+| MIX-5-20261227-134256-166 | RPT-001 | 67 | 820 | 1397 | 1531 | 887.64 | 1531 | 0 | 0.38285 |
+| MIX-5-20261227-134256-166 | RPT-002 | 44 | 392 | 1058 | 1425 | 487.11 | 1425 | 0 | 0.25444 |
+| MIX-5-20261227-134256-166 | TXN-002 | 22 | 479 | 698 | 806 | 519.23 | 806 | 0 | 0.13110 |
+| MIX-10-20261227-134656-270 | TXN-001 | 167 | 398 | 915 | 1719 | 456.59 | 1738 | 0 | 0.93433 |
+| MIX-10-20261227-134656-270 | RPT-001 | 126 | 1074 | 1734 | 2117 | 1130.39 | 5815 | 0 | 0.70345 |
+| MIX-10-20261227-134656-270 | RPT-002 | 84 | 502 | 1021 | 5301 | 603.79 | 5301 | 0 | 0.47179 |
+| MIX-10-20261227-134656-270 | TXN-002 | 40 | 582 | 1557 | 4088 | 785.20 | 4088 | 0 | 0.24661 |
+
+- Tổng hợp: TXN 3682, RPT 525, CASH 588, AUT 30, WRITE 573, MIX 636 = 6034 mẫu chính thức, 0 lỗi trong mẫu chính thức. Không tính smoke hoặc warm-up; không suy ra toàn bộ request không lỗi.
+- RPT độc lập 10 user p95 2184 ms vượt ngưỡng, MIX sau đó RPT p95 1734 ms đạt ở 10 user; hai workload khác nhau, không thay thế bằng chứng độc lập. RPT đạt 2/3 mức độc lập, đạt cả 2 mức MIX; chưa có lượt RPT độc lập 10 user mới trong bảng đầy đủ. Không quy kết bug sản phẩm trước khi xác minh nguyên nhân.
+- CASH/AUT/WRITE đạt tiêu chí latency trong phạm vi đo. MIX đạt p95 tất cả nhóm nhưng WRITE tại 5 user chỉ 22 mẫu, dưới 30, kết quả tham khảo. Không gộp percentile giữa các run.
+- Reset sau WRITE lần lượt 46/201/386, MIX 22/41, tổng 696 giao dịch phát sinh; khớp HTTP 201 thành công toàn lượt theo batch. Verify-data ok=true sau từng lượt, bảo toàn số lượng fixture và hai kiểm tra bất biến của fixture; chưa đối soát số dư hoặc toàn bộ tác động phụ. Token AUT phát sinh chưa xác nhận thu hồi.
+- CASH 10 user lần đầu warm-up thất bại 19176 ms, NoHttpResponseException; lần sau hoàn thành. Không coi lỗi kết nối là lỗi nghiệp vụ hoặc bỏ mất bằng chứng.
+- Các giá trị max đột biến đến 16090 ms ở WRITE, 13684 ms CASH; ghi nhận rủi ro trải nghiệm. Chưa có phân tích nguyên nhân.
+- STRESS chưa chạy; COLD BLOCKED; AI chưa chạy. Không yêu cầu chạy lại toàn bộ batch.
