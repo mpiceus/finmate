@@ -1,0 +1,17 @@
+[
+  {
+    "label": "TC-PER-TXN-002",
+    "n": 40,
+    "p50": 407,
+    "p95": 694,
+    "p99": 4768,
+    "mean": 547.7,
+    "max": 4768,
+    "errors": 0,
+    "error_pct": 0.0,
+    "throughput": 0.2731102477792723,
+    "rate_limited": 0,
+    "timeouts": 0,
+    "assertion_errors": 0
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "label": "TC-PER-AIQ-001",
+    "n": 6,
+    "p50": 16056,
+    "p95": 35075,
+    "p99": 35075,
+    "mean": 19886.333333333332,
+    "max": 35075,
+    "errors": 1,
+    "error_pct": 16.666666666666668,
+    "throughput": 0.032525790241178736,
+    "rate_limited": 0,
+    "timeouts": 1,
+    "assertion_errors": 0
+  }
+]

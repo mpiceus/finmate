@@ -1,0 +1,17 @@
+[
+  {
+    "label": "TC-PER-AUT-001",
+    "n": 30,
+    "p50": 583,
+    "p95": 975,
+    "p99": 2665,
+    "mean": 677.2666666666667,
+    "max": 2665,
+    "errors": 0,
+    "error_pct": 0.0,
+    "throughput": 0.13421017313112335,
+    "rate_limited": 0,
+    "timeouts": 0,
+    "assertion_errors": 0
+  }
+]

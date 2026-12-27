@@ -1,0 +1,2 @@
+﻿label,n,p50,p95,p99,mean,max,errors,error_pct,throughput,rate_limited,timeouts,assertion_errors
+TC-PER-AIQ-001,6,16056,35075,35075,19886.333333333332,35075,1,16.666666666666668,0.032525790241178736,0,1,0

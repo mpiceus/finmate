@@ -1,0 +1,62 @@
+[
+  {
+    "label": "TC-PER-TXN-001",
+    "n": 167,
+    "p50": 398,
+    "p95": 915,
+    "p99": 1719,
+    "mean": 456.5928143712575,
+    "max": 1738,
+    "errors": 0,
+    "error_pct": 0.0,
+    "throughput": 0.9343284584139915,
+    "rate_limited": 0,
+    "timeouts": 0,
+    "assertion_errors": 0
+  },
+  {
+    "label": "TC-PER-RPT-001",
+    "n": 126,
+    "p50": 1074,
+    "p95": 1734,
+    "p99": 2117,
+    "mean": 1130.388888888889,
+    "max": 5815,
+    "errors": 0,
+    "error_pct": 0.0,
+    "throughput": 0.7034468897598232,
+    "rate_limited": 0,
+    "timeouts": 0,
+    "assertion_errors": 0
+  },
+  {
+    "label": "TC-PER-RPT-002",
+    "n": 84,
+    "p50": 502,
+    "p95": 1021,
+    "p99": 5301,
+    "mean": 603.7857142857143,
+    "max": 5301,
+    "errors": 0,
+    "error_pct": 0.0,
+    "throughput": 0.4717881895689878,
+    "rate_limited": 0,
+    "timeouts": 0,
+    "assertion_errors": 0
+  },
+  {
+    "label": "TC-PER-TXN-002",
+    "n": 40,
+    "p50": 582,
+    "p95": 1557,
+    "p99": 4088,
+    "mean": 785.2,
+    "max": 4088,
+    "errors": 0,
+    "error_pct": 0.0,
+    "throughput": 0.2466106449484892,
+    "rate_limited": 0,
+    "timeouts": 0,
+    "assertion_errors": 0
+  }
+]

@@ -1,0 +1,23 @@
+﻿{
+    "test_case":  "TC-PER-AIQ-001",
+    "started_utc":  "2026-12-27T13:17:18.8740278Z",
+    "base_url":  "https://finmate-backend-per.onrender.com/api/v1",
+    "users":  1,
+    "planned":  33,
+    "spacing_seconds":  13,
+    "target_p95_ms":  60000,
+    "git_commit":  "4fd9d6d17be8323a1dc544a9eb92ae3630f1ddf3",
+    "image_ids":  [
+                      "AI-IMG-001",
+                      "AI-IMG-002",
+                      "AI-IMG-003",
+                      "AI-IMG-004",
+                      "AI-IMG-005",
+                      "AI-IMG-006",
+                      "AI-IMG-007",
+                      "AI-IMG-008",
+                      "AI-IMG-009",
+                      "AI-IMG-010",
+                      "AI-IMG-011"
+                  ]
+}

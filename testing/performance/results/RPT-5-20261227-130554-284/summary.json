@@ -1,0 +1,17 @@
+[
+  {
+    "label": "TC-PER-RPT-001",
+    "n": 173,
+    "p50": 832,
+    "p95": 1481,
+    "p99": 2077,
+    "mean": 917.3236994219653,
+    "max": 3468,
+    "errors": 0,
+    "error_pct": 0.0,
+    "throughput": 1.1655404267360152,
+    "rate_limited": 0,
+    "timeouts": 0,
+    "assertion_errors": 0
+  }
+]
