@@ -1471,3 +1471,13 @@ DEF-BUD-005 là rủi ro responsive, không đánh đồng với COND-BUD-007 (g
 ## SEC — Security Testing chuyên đề (thiết kế ngày 27/12/2026)
 
 [Ma trận truy vết Security](12b-security-traceability.md) · [Test cases bảo mật](11-sec-test-cases.md). 54 ca đại diện (15 Core, 24 Risk-based, 15 Extended), 16/16 NFR-SEC có liên kết thiết kế, tất cả NOT RUN. Bao gồm liên kết tới TC gốc và condition/module; không cộng trùng coverage nghiệp vụ, không ghi đè trạng thái thực thi cũ. Chỉ chạy sau khi PER kết thúc với môi trường đã xác minh; ca mutation/token/rate dùng DB security tách biệt.
+
+## REC ST V1 — truy vết thực thi 27/12/2026
+
+| Condition | TC | Assertion thực tế |
+|---|---|---|
+| COND-REC-048 | TC-ST-REC-003 | PENDING, không TXN, số dư 2 triệu — PASS |
+| COND-REC-051 | TC-ST-REC-004, TC-ST-REC-005 | CONFIRMED, số tiền, nguồn, danh mục, số lượng TXN và số dư — PASS |
+| COND-REC-052 | TC-ST-REC-008 | Replay API cùng ID TXN, số lượng 1, số dư 1,5 triệu — PASS trong kịch bản đã chạy |
+
+TC-ST-REC-006: số tiền TXN 300k, lịch gốc 500k, số dư 1,7 triệu, một TXN. TC-ST-REC-007: PARTIAL thiết kế, từ chối giữ PENDING, không TXN, 100k; chưa bổ sung tiền/xác nhận lại. Không suy diễn coverage condition ngoài assertion; chưa ánh xạ condition cụ thể cho 006/007. Các ca 009/011/015/019/021 chưa chạy. Chi tiết 11b.
