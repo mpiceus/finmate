@@ -164,40 +164,40 @@ REC: 10 luồng chọn V1, 14 ca giữ lịch sử không chạy riêng. Oracle 
 ### SAV
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
 |---|---|---|---|---|---|---|---|---|
-| TC-ST-SAV-001 | tạo mục tiêu 3 triệu | ACTIVE tích lũy 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-002 | tạo không khả thi | thành công và cảnh báo | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-003 | tăng mục tiêu | cập nhật thiếu và phân bổ | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-004 | giảm mục tiêu bằng tích lũy | thiếu 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-005 | giảm dưới tích lũy | từ chối | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-006 | bắt đầu tương lai | số ngày từ ngày bắt đầu đến hạn inclusive | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chờ rà soát phạm vi BL-02 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-007 | đóng góp 1 triệu | tích lũy 1 triệu, bank không đổi khả dụng giảm, tỷ lệ 33.33% | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-008 | đóng góp bằng khả dụng | khả dụng 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-009 | Mục tiêu thiếu 3 triệu, nguồn khả dụng 1 triệu; đóng góp 1000000.01 | Từ chối; tích lũy, dành riêng, khả dụng và lịch sử không đổi | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-010 | đóng góp đúng phần thiếu | 100% vẫn ACTIVE | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-011 | Mục tiêu thiếu 1 triệu, nguồn khả dụng 10 triệu; đóng góp 1000000.01 | Từ chối; không thêm đóng góp, số dư và dành riêng không đổi | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-012 | giải phóng một phần | tăng khả dụng không thu nhập, giữ gốc và liên kết | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-013 | giải phóng nhiều lần đến hết | tổng đúng gốc | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-014 | Đóng góp gốc 1 triệu, đã giải phóng 400k; thử giải phóng 600000.01 | Từ chối; tổng giải phóng vẫn 400k, còn dành riêng 600k | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-015 | hai mục tiêu cùng nguồn | tổng dành riêng đúng | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chờ rà soát phạm vi BL-02 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-016 | hoàn thành chưa đủ | từ chối | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-017 | hoàn thành chi đúng 3 triệu | COMPLETED, bank 7 triệu, dành riêng 0, tiến độ 100%, tích lũy 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-018 | hoàn thành chi 2.5 triệu | bank 7.5 triệu, dành riêng 0, BUD RPT chi 2.5 triệu | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-019 | hoàn thành nhiều khoản nhiều nguồn | đúng từng nguồn | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-020 | chi vượt dành riêng một nguồn | rollback toàn bộ | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-021 | xác nhận hoàn thành lại | không trùng | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-022 | hoàn thành chi tương lai | COMPLETED và giải phóng ngay, chi hiệu lực đúng ngày | P1 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — chờ rà soát phạm vi BL-02 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-023 | hủy mục tiêu nhiều nguồn | giải phóng hết, không thu nhập | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-024 | hủy lại | không trùng | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-025 | mục tiêu COMPLETED | không đóng góp sửa hủy | P1 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-026 | mục tiêu CANCELLED | không đóng góp sửa | P1 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-027 | sửa hủy TXN hoàn thành | không cho phép | P1 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-028 | quá hạn chưa đủ | OVERDUE cảnh báo | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-029 | khả dụng ngân sách âm | AT_RISK nếu không NOT_FEASIBLE | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-030 | phân bổ bằng hạn mức còn 0 | không cảnh báo chỉ vì 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-031 | sửa thành không khả thi | vẫn thành công nếu hợp lệ | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-032 | hạn hôm nay | một ngày | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-033 | xem đề xuất | đúng trạng thái, WANT trước ESSENTIAL | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-034 | hai user xem danh sách chi tiết lịch sử | đúng chủ | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chờ rà soát phạm vi BL-02 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-001 | tạo mục tiêu 3 triệu | IN_PROGRESS (wire status), tích lũy 0 | P2 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký SAV | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-002 | tạo không khả thi | thành công và cảnh báo | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-003 | tăng mục tiêu | cập nhật thiếu và phân bổ | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-004 | giảm mục tiêu bằng tích lũy | thiếu 0 | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-005 | giảm dưới tích lũy | từ chối | P1 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký SAV | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-006 | bắt đầu tương lai | số ngày từ ngày bắt đầu đến hạn inclusive | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-007 | đóng góp 1 triệu | tích lũy 1 triệu, bank không đổi khả dụng giảm, tỷ lệ 33.33% | P1 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký SAV | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-008 | đóng góp bằng khả dụng | khả dụng 0 | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-009 | Mục tiêu thiếu 3 triệu, nguồn khả dụng 1 triệu; đóng góp 1000000.01 | Từ chối; tích lũy, dành riêng, khả dụng và lịch sử không đổi | P1 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký SAV | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-010 | đóng góp đúng phần thiếu | 100% vẫn ACTIVE | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-011 | Mục tiêu thiếu 1 triệu, nguồn khả dụng 10 triệu; đóng góp 1000000.01 | Từ chối; không thêm đóng góp, số dư và dành riêng không đổi | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-012 | giải phóng một phần | tăng khả dụng không thu nhập, giữ gốc và liên kết | P1 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký SAV | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-013 | giải phóng nhiều lần đến hết | tổng đúng gốc | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-014 | Đóng góp gốc 1 triệu, đã giải phóng 400k; thử giải phóng 600000.01 | Từ chối; tổng giải phóng vẫn 400k, còn dành riêng 600k | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-015 | hai mục tiêu cùng nguồn | tổng dành riêng đúng | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-016 | hoàn thành chưa đủ | từ chối | P1 | Hybrid/Auto | Đã chọn V1 | FAIL — DEF-SAV-003 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-017 | hoàn thành chi đúng 3 triệu | COMPLETED, bank 7 triệu, dành riêng 0, tiến độ 100%, tích lũy 0 | P1 | Hybrid/Auto | Đã chọn V1 | FAIL — DEF-SAV-003 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-018 | hoàn thành chi 2.5 triệu | bank 7.5 triệu, dành riêng 0, BUD RPT chi 2.5 triệu | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-019 | hoàn thành nhiều khoản nhiều nguồn | đúng từng nguồn | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-020 | chi vượt dành riêng một nguồn | rollback toàn bộ | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-021 | xác nhận hoàn thành lại | không trùng | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-022 | hoàn thành chi tương lai | COMPLETED và giải phóng ngay, chi hiệu lực đúng ngày | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-023 | hủy mục tiêu nhiều nguồn | giải phóng hết, không thu nhập | P1 | Hybrid/Auto | Đã chọn V1 | ERROR — chưa kết luận nghiệp vụ | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-024 | hủy lại | không trùng | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-025 | mục tiêu COMPLETED | không đóng góp sửa hủy | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-026 | mục tiêu CANCELLED | không đóng góp sửa | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-027 | sửa hủy TXN hoàn thành | không cho phép | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-028 | quá hạn chưa đủ | OVERDUE cảnh báo | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-029 | khả dụng ngân sách âm | AT_RISK nếu không NOT_FEASIBLE | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-030 | phân bổ bằng hạn mức còn 0 | không cảnh báo chỉ vì 0 | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-031 | sửa thành không khả thi | vẫn thành công nếu hợp lệ | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-032 | hạn hôm nay | một ngày | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-033 | xem đề xuất | đúng trạng thái, WANT trước ESSENTIAL | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-034 | hai user xem danh sách chi tiết lịch sử | đúng chủ | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 
 ### RPT
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
@@ -948,3 +948,20 @@ Lịch sử: lượt đầu 8 tests, 6 ERROR (001 UnmountedRefException; 002/003
 Giới hạn: 003 fixture tương lai nằm ngoài kỳ ngày nên chưa chứng minh độc lập COND-RPT-011 (tương lai trong kỳ); 009 không kiểm tra tỷ trọng từng danh mục khi tổng 0 (031); 012 không lọc báo cáo riêng theo nguồn (100); 002 không kiểm tra báo cáo riêng nguồn hoặc số kỳ REC/dự báo khi đổi kỳ (101/103/104); 015 không kiểm tra biểu đồ tích lũy (064); 018 không kiểm tra giá trị forecast đầy đủ (083). PASS là verdict script, không đồng nghĩa toàn bộ condition thiết kế đạt. 17 ca không chọn: 005/007/008/013/022/024 giảm lặp hoặc ưu tiên thấp hơn; 006/010/016/017/021 cần tách fixture; 011/014/019/020 phạm vi mở rộng; 023/025 cần môi trường concurrency/clock. Giữ rủi ro và thiết kế, V2 NOT RUN. Chốt thực thi phạm vi đã chọn.
 
 **Đối soát cuối:** 8/8 script PASS; ở cấp TC thiết kế, 003 và 009 là PARTIAL do chưa kiểm chứng độc lập tương lai trong kỳ và tỷ trọng khi tổng 0. Sáu ca còn lại PASS theo expected tóm tắt của TC, không suy rộng sang mọi condition liên kết. 17 Not Selected. Không chạy bổ sung trong đợt này; giữ các khoảng trống cho hồi quy/mở rộng V2. Không có defect mới.
+
+
+### SAV ST V1 — chốt 27/12/2026
+34 thiết kế, 8 chọn: 5 PASS, 2 FAIL (cùng DEF-SAV-003), 1 ERROR chưa kết luận, 26 Not Selected. V2 NOT RUN. Không sửa sản phẩm. Fixture API thật và UI; không kiểm tra trực tiếp DB. BL-01 theo cấu hình, SHA local không có trong XML.
+
+| TC | Actual | Evidence |
+|---|---|---|
+| 001 | Tạo mục tiêu 3 triệu, IN_PROGRESS, tích lũy/dành riêng 0 | CI 52101636624, artifact 17973661185 |
+| 005 | Từ chối giảm target dưới tích lũy, giữ target và số dư | CI 52108064779, artifact 17976083217 |
+| 007 | Tích lũy 1 triệu, tiến độ 33.33%, current 10 triệu, available 9 triệu | CI 52102914520, artifact 17973876820 |
+| 009 | Từ chối vượt khả dụng, không đóng góp/TXN | CI 52108064779, artifact 17976083217 |
+| 012 | Giải phóng 400k từ 1 triệu, còn 600k, liên kết gốc, không TXN | CI 52108064779, artifact 17976083217 |
+| 016 | Complete không hiện khi chưa đủ; route trực tiếp lỗi layout, chưa kiểm chứng guard cuối | CI 52108064779, DEF-SAV-003 |
+| 017 | Đủ tiền, mở Complete qua UI thật, lỗi layout, chưa tạo expense | SAV-V1-20261227-201904-017.xml, 153.238s, DEF-SAV-003 |
+| 023 | API và dropdown có CASH, finder không chọn được; lần cuối đăng ký không tới HomeScreen; chưa hủy | SAV-V1-20261227-202411-666.xml; SAV-V1-20261227-202858-776.xml; SAV-V1-20261227-203556-403.xml (404.545s) |
+
+CI 52110196608: 016/017 ERROR khởi tạo API, 023 ERROR finder; không thay thế minh chứng defect trước/sau. 023 local 174.596s và 297.166s lỗi finder; lần 297.166s API CASH 2 triệu, bank 9 triệu, dropdown chứa CASH; chưa xác định nguyên nhân gốc. Dừng retest tự động do chi phí thời gian; không lập defect mới, không coi ERROR là PASS. 26 không chọn: 002/003/004/008/010/011/013/014/015/018/019/020/021/024 giảm lặp hoặc mở rộng fixture; 006/022/028/032 cần thời gian; 025/026/027/034 cần fixture trạng thái/quyền; 029/030/031/033 mở rộng forecast/budget. Các rủi ro chưa kiểm chứng giữ nguyên. XML local ngoài Git, artifact CI retention 30 ngày, backup chưa xác minh. Chốt đợt thực thi, không tuyên bố toàn bộ SAV đạt.
