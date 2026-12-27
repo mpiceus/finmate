@@ -237,7 +237,13 @@ void main() {
     expect(s.remainingBudgetDays,10);
     expect(num.parse(s.dailySpendingCapacity!),-100000);
     expect(s.planningWarnings,isNotEmpty);
-    expect(find.text('Planning Warnings'),findsOneWidget);
+    final warnings = find.text('Planning Warnings');
+    final detailScroll = find.descendant(
+      of: find.byType(ListView).first, matching: find.byType(Scrollable)).first;
+    await t.scrollUntilVisible(warnings, 200, scrollable: detailScroll,
+      maxScrolls: 12, duration: const Duration(milliseconds: 100));
+    await t.pumpAndSettle();
+    expect(warnings.hitTestable(), findsOneWidget);
   });
 }
 String txnDate(DateTime d) => serializeBudgetDate(d);
