@@ -28,3 +28,6 @@ Trạng thái: bộ đặc tả v0.06, rà soát ngày 22/12/2026; chưa xác nh
 ID ổn định theo nhóm-phân hệ-số thứ tự. Phân biệt yêu cầu đã phê duyệt, đề xuất và hành vi quan sát từ code. Mỗi yêu cầu có ưu tiên, tiêu chí chấp nhận, căn cứ. Không coi code là chuẩn nghiệp vụ khi có mâu thuẫn. Một TC có thể có nhiều lần chạy theo ENV và phiên bản. Không ghi PASS khi chưa chạy.
 
 Tài liệu hiện có: [API contracts](../api-contracts.md), [screen inventory](../screen-inventory.md), [handover](../project-handover.md), [design system](../design-system.md).
+
+## Kiểm thử HTTP Postman
+[Kế hoạch, kết quả và run](10e-postman-testing.md) · [Đối soát TC/RTM](12a-postman-v1-traceability.md). V1 đã thực thi 8/8 nhóm đã chọn; V2 chưa thực thi trong collection này.
