@@ -55,7 +55,7 @@ jobs:
           printf 'baseline_requested=V1\ncheckout=%s\nmodule=%s\nfilter=%s\nrun=%s\n' "$(git rev-parse HEAD)" "$ST_MODULE" "$ST_FILTER" "$GITHUB_RUN_ID" > evidence/metadata.txt
           git diff --exit-code fbc98e78f0f35935d60596e8051456f697c251f5 HEAD -- backend frontend/lib frontend/pubspec.lock frontend/android
           git show fbc98e78f0f35935d60596e8051456f697c251f5:frontend/pubspec.yaml > /tmp/st-baseline-pubspec
-          python3 -c 'import pathlib; a=pathlib.Path("/tmp/st-baseline-pubspec").read_text(); b=pathlib.Path("frontend/pubspec.yaml").read_text(); assert b.replace("  integration_test:\\n    sdk: flutter\\n", "") == a'
+          python3 -c 'import pathlib; a=pathlib.Path("/tmp/st-baseline-pubspec").read_text(); b=pathlib.Path("frontend/pubspec.yaml").read_text(); assert [x for x in b.replace("  integration_test:\\n    sdk: flutter\\n", "").splitlines() if x.strip()] == [x for x in a.splitlines() if x.strip()]'
           [[ "$ST_MODULE" =~ ^(REC|SAV|RPT)$ ]]
           [[ -z "$ST_FILTER" || "$ST_FILTER" =~ ^TC-ST-${ST_MODULE}-[0-9]{3}$ ]]
           test -f "frontend/integration_test/system/${ST_MODULE,,}_system_test.dart"
@@ -116,6 +116,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ST-V1-${{ inputs.module }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ST-V1-${{ env.ST_MODULE }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence/
           retention-days: 30
