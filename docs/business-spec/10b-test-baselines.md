@@ -61,3 +61,6 @@ Thực thi ST V1 trước, sau gate môi trường và fixture; Google FE và AI
 
 ### Quy tắc lưu kết quả thực thi và minh chứng chung
 Áp dụng [10d-execution-log-rules.md](10d-execution-log-rules.md): XML gốc theo Run ID là minh chứng tự động chính; bảng TC lưu verdict chính thức, metadata dùng chung theo run. Không bắt buộc bảng Execution Log riêng; giữ lịch sử cũ, không ghi đè minh chứng, không suy PASS từ thiếu đối chứng.
+
+### ST V1 — thiết bị Android thật (27/12/2026)
+TXN chạy Samsung Galaxy S7 Edge SM-G935F, Android 8.0 API26 ARM64 qua USB; adb reverse tcp:8000 tcp:8000; API http://127.0.0.1:8000/api/v1. Emulator vẫn dùng 10.0.2.2. Runner testing/system tham chiếu a36061a; metadata SHA thực tế chưa cung cấp. 10 ca chọn, 9 PASS/1 FAIL DEF-TXN-002; xem 11b. Không reset DB; DB finmate_test dự kiến, chưa xác minh metadata. Lỗi kết nối setup đã vượt qua khi retest; nguyên nhân chưa xác minh. V2 chưa chạy.
