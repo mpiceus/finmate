@@ -37,8 +37,19 @@ function Run($plan,$users,$hold) {
     Log "DONE $($new[0].Name)"
 }
 try {
-    foreach($u in @(1,5,10)){Run 'CASH' $u 150}
+    # CASH is being executed separately; never repeat it in this batch.
+    foreach($u in @(1,5,10)){
+        $completed=@(Get-ChildItem $root -Directory -Filter "CASH-$u-*" | Where-Object {
+            (Test-Path (Join-Path $_.FullName 'summary.csv')) -and
+            (Test-Path (Join-Path $_.FullName 'window.json')) -and
+            (Test-Path (Join-Path $_.FullName 'dashboard/index.html'))
+        })
+        if(!$completed.Count){throw "CASH users=$u has no complete evidence; finish the existing CASH loop first"}
+        Log "SKIP CASH users=$u (existing completed evidence)"
+    }
+    Log 'SKIP TXN and RPT (already executed)'
     Run 'AUT' 1 300
+    Log 'SKIP STRESS, COLD, AI (separate approval or environment prerequisites)'
     if($IncludeWrites){
         Verify (Join-Path $batch 'fixture-before.json')
         foreach($u in @(1,5,10)){Run 'WRITE' $u 150}
