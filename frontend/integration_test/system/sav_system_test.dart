@@ -20,6 +20,9 @@ import 'txn_system_test.dart' as txn;
 
 Future<txn.Fixture> setupSav(WidgetTester t, String id,
     {int bankBalance = 10000000, int cashBalance = 0}) async {
+  if (const bool.fromEnvironment('ST_SAV_LOCAL')) {
+    return txn.setup(t, id, bankBalance: bankBalance, cashBalance: cashBalance);
+  }
   final c = await startStApp(t);
   final stamp = DateTime.now().microsecondsSinceEpoch;
   final tag = 'ST-SAV-$id-$stamp';
@@ -98,8 +101,15 @@ Future<void> select(WidgetTester t, Finder field, int id) async {
   await tapVisible(t,field);
   await t.pumpAndSettle();
   final item = find.byWidgetPredicate((w)=>w is DropdownMenuItem<int> && w.value==id).hitTestable();
-  await tapVisible(t,item.last);
-  await t.pumpAndSettle();
+  for (var i = 0; i < 100; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+    if (item.evaluate().isNotEmpty) {
+      await t.tap(item.last);
+      await t.pumpAndSettle();
+      return;
+    }
+  }
+  fail('SAV dropdown option not visible: id=$id');
 }
 Future<SavingGoal> create(WidgetTester t, txn.Fixture f) async {
   f.c.read(routerProvider).go('/goals');
@@ -275,7 +285,8 @@ void main(){
     await waitFor(t,txn.key('new-goal-action'));
     expect((await repo(f).getGoal(g.id)).status.wireValue,'CANCELLED');
     final accounts=await repo(f).getReservations();
-    for(final a in accounts.where((a)=>a.accountId==f.bank.id||a.accountId==f.cash.id)){
+    for(final id in [f.bank.id,f.cash.id]){
+      final a=accounts.singleWhere((a)=>a.accountId==id);
       expect(num.parse(a.reservedBalance),0);
       expect(num.parse(a.availableBalance),num.parse(a.currentBalance));
     }
