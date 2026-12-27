@@ -10,5 +10,5 @@ namespace Google {
     }
 }
 namespace {
-    require getcwd().'/vendor/autoload.php';
+    // Composer is loaded by PHPUnit after this prepend file.
 }
