@@ -49,7 +49,7 @@ try {
     }
     Log 'SKIP TXN and RPT (already executed)'
     Run 'AUT' 1 300
-    Log 'SKIP STRESS, COLD, AI (separate approval or environment prerequisites)'
+    Log 'SKIP STRESS, AI (separate approval or environment prerequisites)'
     if($IncludeWrites){
         Verify (Join-Path $batch 'fixture-before.json')
         foreach($u in @(1,5,10)){Run 'WRITE' $u 150}
