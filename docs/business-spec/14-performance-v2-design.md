@@ -173,3 +173,23 @@ Bước 25 người dùng, runner 60ea3a6, ramp 30s, hold 180s theo cấu hình 
 - So với MIX 10 user: p95 danh sách 915→3278, dòng tiền 1021→3583, tổng quan 1734→6643, tạo giao dịch 1557→4178 ms. So sánh mô tả, chưa chứng minh nguyên nhân hay giới hạn tối đa; cần đối chiếu cấu hình workload và tài nguyên.
 - Runner báo COMPLETE và REVIEW REQUIRED, theo luồng runner cho thấy bước reset/verify đã qua; trích log cung cấp chưa chứa số giao dịch reset hay JSON hậu kiểm đầy đủ, cần giữ bằng chứng gốc.
 - Tạm dừng tăng tải tại 25 users theo gate. Mức 50/100/200 chưa thực thi, không ghi PASS/FAIL. Đề xuất chốt stress ở 25 nếu phạm vi mục tiêu chỉ là quan sát suy giảm trên môi trường free; nếu bắt buộc tìm điểm gãy, cần xem metrics Render/Neon và phê duyệt bước tiếp theo. Chưa xác nhận bottleneck hoặc defect sản phẩm.
+
+
+## Chốt tạm thời Performance V2 — 27/12/2026
+Người thực thi xác nhận AI chưa có bộ dữ liệu cụ thể, thành viên khác đang chuẩn bị; tạm hoãn AI để ưu tiên Security Testing. Đây là chốt tạm thời, không phải xác nhận đạt toàn bộ NFR.
+
+| TC | Trạng thái thực thi | Đánh giá |
+|---|---|---|
+| TC-PER-AUT-001 | Executed | PASS tiêu chí latency đo được |
+| TC-PER-TXN-001 | Executed | PASS ngưỡng 2000ms đã điều chỉnh; giữ lịch sử ngưỡng 500ms |
+| TC-PER-TXN-002 | Executed | PASS tiêu chí latency; reset đối soát số lượng |
+| TC-PER-RPT-001 | Executed | 2/3 mức độc lập đạt; 10 user 2184ms không đạt; MIX 10 user 1734ms đạt, không phải retest tương đương |
+| TC-PER-RPT-002 | Executed | PASS tiêu chí latency |
+| TC-PER-SYS-001 | Executed | Các label đạt p95; WRITE 5 users 22 mẫu, dưới tối thiểu 30; kết luận giới hạn |
+| TC-PER-SYS-002 | Executed, partial scope | 25 user, 0 lỗi raw, 4/4 label vượt ngưỡng tải thường. Đề xuất dừng 50/100/200 do gate, chưa xác định điểm gãy |
+| TC-PER-SYS-003 | BLOCKED | Môi trường không ổn định, chưa đo cold chính thức |
+| TC-PER-AIQ-001 | DEFERRED / NOT RUN | Chờ bộ dữ liệu AI do thành viên khác chuẩn bị |
+
+7/9 TC đã thực thi ít nhất một kịch bản; 6716 mẫu chính thức (6034 + 682 stress), 0 lỗi trong mẫu chính thức; không tính smoke hoặc warm-up. Không đồng nhất tỷ lệ thực thi với tỷ lệ PASS. NFR end-to-end trên Flutter chưa được chứng minh bằng JMeter. Các phép kiểm schema/nghiệp vụ và đối soát số dư đầy đủ ngoài phạm vi bằng chứng hiện có.
+
+Trước khi dùng chung môi trường cho Security: kết thúc mọi JMeter run; lưu bằng chứng local (summary, metadata, window, reset, fixture, log đã loại secrets); kiểm tra fixture 200 users lần cuối. Không commit tokens.csv, mật khẩu, .env, response chứa thông tin xác thực. JTL/log gốc chỉ đưa lên Git sau kiểm tra nội dung; giữ bản gốc local. Không seed lại hoặc chạy song song security và performance. Dùng tài khoản riêng cho security nếu có thay đổi dữ liệu, ưu tiên cách ly dữ liệu; đối soát trước khi quay lại AI. Chưa xác nhận token AUT đã thu hồi hoặc snapshot số dư từng tài khoản. Việc lưu bằng chứng local lên Git còn phụ thuộc thao tác của người thực thi.
