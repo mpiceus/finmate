@@ -111,6 +111,7 @@ jobs:
           echo "ST_PASSWORD_A=$pw" >> "$GITHUB_ENV"
           export ST_PASSWORD_A="$pw"
           php artisan tinker --execute='foreach (["a","b"] as $suffix) { \App\Models\User::create(["full_name"=>"ST CI User","email"=>"finmate.st.".$suffix."@example.com","password_hash"=>getenv("ST_PASSWORD_A")]); } echo \App\Models\User::whereIn("email",["finmate.st.a@example.com","finmate.st.b@example.com"])->count();'
+          php artisan tinker --execute='foreach (\App\Models\User::whereIn("email",["finmate.st.a@example.com","finmate.st.b@example.com"])->get() as $user) { \App\Models\Account::firstOrCreate(["user_id"=>$user->user_id,"account_type"=>"CASH"],["account_name"=>"Cash","initial_balance"=>0,"status"=>"ACTIVE"]); if (\App\Models\Account::where("user_id",$user->user_id)->where("account_type","CASH")->count() !== 1) { throw new \RuntimeException("Invalid CASH fixture"); } } echo "CASH fixtures verified";'
           echo "Fixture creation completed"
           jq -nc --arg pw "$pw" '{email:"finmate.st.a@example.com",password:$pw}' | curl -fsS --max-time 20 -o /dev/null -H 'Content-Type: application/json' -H 'Accept: application/json' --data-binary @- http://127.0.0.1:8000/api/v1/auth/login || { tail -n 60 ../evidence/backend.log; exit 1; }
           echo "Fixture login passed"
