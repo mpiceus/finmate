@@ -60,8 +60,20 @@ Future<void> reveal(WidgetTester t, Finder target) async {
   await t.pump();
 }
 Future<void> press(WidgetTester t, Finder target) async {
-  await reveal(t,target);
-  await tapVisible(t,target);
+  // Re-resolve after layout changes; lazy ListView children may be rebuilt.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await t.pumpAndSettle();
+  for (var attempt = 0; attempt < 4; attempt++) {
+    await reveal(t,target);
+    await t.pumpAndSettle();
+    final visible = target.hitTestable();
+    if (visible.evaluate().length == 1) {
+      await t.tap(visible);
+      await t.pump();
+      return;
+    }
+  }
+  fail('SAV action not hit-testable after scrolling: $target');
 }
 Future<void> fill(WidgetTester t, Finder target, String value) async {
   await reveal(t,target);
@@ -103,7 +115,7 @@ Future<void> contribute(WidgetTester t, txn.Fixture f, String amount) async {
   await waitFor(t,field);
   await select(t,field,f.bank.id);
   await fill(t,find.byType(TextFormField).first,amount);
-  await press(t,find.text('Reserve for Goal'));
+  await press(t,find.widgetWithText(FilledButton,'Reserve for Goal'));
 }
 Future<void> check(txn.Fixture f, SavingGoal g, num saved, num reserved, num current) async {
   final s=await repo(f).getSummary(g.id);
@@ -242,7 +254,7 @@ void main(){
     await waitFor(t,field);
     await select(t,field,f.cash.id);
     await fill(t,find.byType(TextFormField).first,'500000');
-    await press(t,find.text('Reserve for Goal'));
+    await press(t,find.widgetWithText(FilledButton,'Reserve for Goal'));
     await waitFor(t,find.text('Goal Details'));
     await check(f,g,1500000,1000000,10000000);
     await press(t,find.text('Cancel Goal'));
