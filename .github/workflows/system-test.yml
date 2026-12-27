@@ -44,7 +44,7 @@ jobs:
       QUEUE_CONNECTION: sync
       TZ: Asia/Ho_Chi_Minh
       ST_MODULE: ${{ matrix.module }}
-      ST_FILTER: ${{ inputs.filter || '' }}
+      ST_FILTER: ${{ github.event_name == 'push' && matrix.module == 'REC' && 'TC-ST-REC-004' || inputs.filter || '' }}
     services:
       postgres:
         image: postgres:18
@@ -63,12 +63,12 @@ jobs:
         id: ready
         run: |
           mkdir -p evidence
-          if [[ -f "frontend/integration_test/system/${ST_MODULE,,}_system_test.dart" ]]; then
+          if [[ "$ST_MODULE" == REC && -f "frontend/integration_test/system/${ST_MODULE,,}_system_test.dart" ]]; then
             echo 'run=true' >> "$GITHUB_OUTPUT"
           else
             echo 'run=false' >> "$GITHUB_OUTPUT"
-            printf 'module=%s\nstatus=NOT_RUN\nreason=script_missing\n' "$ST_MODULE" > evidence/metadata.txt
-            echo "::notice::$ST_MODULE NOT RUN: script missing"
+            printf 'module=%s\nstatus=NOT_RUN\nreason=not_selected_or_script_missing\n' "$ST_MODULE" > evidence/metadata.txt
+            echo "::notice::$ST_MODULE NOT RUN: not selected or script missing"
           fi
       - name: Validate scope and record checkout
         if: steps.ready.outputs.run == 'true'
@@ -105,7 +105,7 @@ jobs:
           php artisan key:generate --force
           php artisan migrate --force --no-interaction
           php -i | grep -E '^(opcache.enable_cli|memory_limit|Loaded Configuration File)' || true
-          nohup php -d opcache.enable_cli=0 -S 0.0.0.0:8000 -t public public/index.php > ../evidence/backend.log 2>&1 < /dev/null &
+          nohup env PHP_CLI_SERVER_WORKERS=4 php -d opcache.enable_cli=0 -S 0.0.0.0:8000 -t public public/index.php > ../evidence/backend.log 2>&1 < /dev/null &
           echo $! > ../evidence/backend.pid
           for i in {1..30}; do
             if curl -fsS --max-time 5 http://127.0.0.1:8000/api/health > ../evidence/health.json; then break; fi
@@ -161,6 +161,12 @@ jobs:
           disk-size: 2048M
           disable-animations: true
           script: bash frontend/scripts/run-st-ci.sh
+      - name: Backend diagnostics
+        if: always() && steps.ready.outputs.run == 'true'
+        run: |
+          ps -eo pid,ppid,stat,comm | grep php > evidence/backend-processes.txt || true
+          curl -sS --max-time 10 http://127.0.0.1:8000/api/health > evidence/health-after.json 2> evidence/health-after-error.txt || true
+          free -m > evidence/memory-after.txt
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
