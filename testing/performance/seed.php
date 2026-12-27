@@ -30,6 +30,10 @@ try {
         $cat->execute([$uid,'PER Food','EXPENSE','ESSENTIAL']); $expense=$cat->fetchColumn();
         for($j=1;$j<=8;$j++) $cat->execute([$uid,"PER Expense $j",'EXPENSE','WANT']);
         $txn->execute([$cash,$bank,$income,$expense]);
+        $db->prepare("INSERT INTO budgets(user_id,name,limit_amount,start_date,end_date) VALUES (?, 'PER Monthly', 20000000, date_trunc('month',CURRENT_DATE)::date, (date_trunc('month',CURRENT_DATE)+interval '1 month - 1 day')::date)")->execute([$uid]);
+        $db->prepare("INSERT INTO saving_goals(user_id,name,target_amount,start_date,deadline) VALUES (?, 'PER Goal', 50000000, CURRENT_DATE, CURRENT_DATE+180)")->execute([$uid]);
+        $db->prepare("INSERT INTO recurring_schedules(account_id,category_id,name,transaction_type,amount,frequency,start_date,next_occurrence) VALUES (?,?,'PER Monthly Bill','EXPENSE',100000,'MONTHLY',CURRENT_DATE+1,CURRENT_DATE+1)")->execute([$cash,$expense]);
+        $db->prepare("UPDATE transactions t SET category_id=(SELECT c.category_id FROM categories c WHERE c.user_id=? AND c.category_type='EXPENSE' ORDER BY c.category_id OFFSET (t.transaction_id % 9) LIMIT 1), amount=5000+(t.transaction_id % 20)*1000 WHERE t.account_id IN (?,?) AND t.transaction_type='EXPENSE'")->execute([$uid,$cash,$bank]);
     }
     $check=$db->query("SELECT count(*) FROM (SELECT u.user_id FROM users u JOIN accounts a USING(user_id) JOIN transactions t USING(account_id) WHERE u.email LIKE 'per-v2-%@example.com' GROUP BY u.user_id HAVING count(*)=1000) q")->fetchColumn();
     if ((int)$check !== $n) throw new RuntimeException('Fixture count mismatch');
