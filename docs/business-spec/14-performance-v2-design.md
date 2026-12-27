@@ -112,3 +112,18 @@ Baseline sản phẩm fbc98e7, script c53773d theo phiên chạy; môi trường
 ## Giới hạn môi trường và trạng thái COLD — 27/12/2026
 - TC-PER-SYS-003: BLOCKED – Environment; loại khỏi phạm vi thực thi hiện tại, giữ mã TC và liên kết RTM. Người thực thi báo cáo Render không tự phục hồi ổn định sau khi ngủ, phải deploy thủ công. Không coi redeploy là phép đo cold start tự nhiên.
 - Lần chuẩn bị đo lúc 12:59:42 ICT: TXN warm-up 1 request, elapsed 32.270 ms, 1 lỗi (100%); runner dừng trước giai đoạn tải chính thức. Không gộp mẫu vào thống kê warm API hoặc kết luận lỗi sản phẩm. Chưa có responseCode/responseMessage hoặc log Render để xác minh nguyên nhân. Giữ bằng chứng local, kiểm tra service và baseline sau khi deploy lại trước khi tiếp tục.
+
+
+## RPT-001 — kết quả ngày 27/12/2026
+Thực thi rút gọn 30s ramp + 150s steady, một lần mỗi mức; thay đổi phương pháp vì giới hạn thời gian. Không tương đương 3 lần/300s của thiết kế gốc. Nguồn: summary.csv và console người thực thi cung cấp; chưa có JTL gốc trên Git.
+
+| Run | Users | n | p50 ms | p95 ms | p99 ms | Mean ms | Max ms | Error % | req/s | Latency |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| RPT-1-20261227-130226-906 | 1 | 34 | 701 | 1243 | 1273 | 770.71 | 1273 | 0 | 0.23343 | PASS |
+| RPT-5-20261227-130554-284 | 5 | 173 | 832 | 1481 | 2077 | 917.32 | 3468 | 0 | 1.16554 | PASS |
+| RPT-10-20261227-130919-626 | 10 | 318 | 1044 | 2184 | 2565 | 1196.08 | 11246 | 0 | 2.12161 | FAIL |
+
+525 mẫu steady; 0 lỗi; p95 mức 10 user vượt 9,2% ngưỡng 2.000 ms. TC không đạt tiêu chí latency ở toàn bộ tải cơ sở; chưa xác minh nguyên nhân, không tự thay đổi ngưỡng. Chưa đo end-to-end hoặc đối soát nội dung tổng hợp fixture đầy đủ. Cold start BLOCKED như trên.
+
+## Chạy tuần tự rút gọn
+Runner run-remaining.ps1 trên testing/performance-v2 (f45d941) chạy CASH 1/5/10 user, 150s steady mỗi lượt; AUT 30 request tuần tự. Có tùy chọn IncludeWrites cho WRITE/MIX, nhưng chưa xác minh runtime batch hay đối soát số dư đầy đủ, cần giám sát lần đầu và xác minh reset; không mặc định bật. Stress, Cold, AI không tự chạy. Ghi log tiến độ, dừng khi lỗi thực thi hoặc lỗi request trong summary; p95 vượt ngưỡng vẫn ghi nhận, không sửa kết quả. Kết quả không đủ 30 mẫu từng API chỉ mang tính khảo sát, đặc biệt MIX; không đánh đồng với 3 lần/300s ban đầu.
