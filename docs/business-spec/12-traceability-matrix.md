@@ -1463,3 +1463,6 @@ Chi tiết tại [thiết kế PER V2](14-performance-v2-design.md), baseline fb
 | COND-BUD-086, COND-BUD-087, COND-BUD-089, COND-BUD-104 | TC-ST-BUD-015 | API PASS; cảnh báo UI chưa xác minh, TC PARTIAL |
 
 DEF-BUD-005 là rủi ro responsive, không đánh đồng với COND-BUD-007 (giới hạn số tiền). Không gán PASS cho condition chưa có assertion. Run IDs xem 11b-system-test-cases.md.
+
+## Postman V1 — truy vết bổ sung
+[Đối soát 80 TC HTTP](12a-postman-v1-traceability.md): 80/80 ID có TC gốc, 61 có chuỗi ID trực tiếp trong RTM trung tâm trước bổ sung, 19 nối qua bảng phụ. Không đổi verdict UT/IT gốc, không cộng trùng TC hoặc suy coverage condition từ PARTIAL.
