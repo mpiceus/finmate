@@ -80,19 +80,22 @@ jobs:
           cp .env.example .env
           php artisan key:generate --force
           php artisan migrate --force --no-interaction
-          nohup php -S 0.0.0.0:8000 -t public public/index.php > ../evidence/backend.log 2>&1 < /dev/null &
+          php -i | grep -E '^(opcache.enable_cli|memory_limit|Loaded Configuration File)' || true
+          nohup php -d opcache.enable_cli=0 -S 0.0.0.0:8000 -t public public/index.php > ../evidence/backend.log 2>&1 < /dev/null &
           echo $! > ../evidence/backend.pid
           for i in {1..30}; do
             if curl -fsS --max-time 5 http://127.0.0.1:8000/api/health > ../evidence/health.json; then break; fi
             sleep 2
           done
           curl -fsS --retry 5 --retry-all-errors --max-time 10 http://127.0.0.1:8000/api/health > ../evidence/health.json || { cat ../evidence/backend.log; exit 1; }
+          echo "Health endpoint passed"
           pw="St!$(openssl rand -hex 16)"
           echo "::add-mask::$pw"
           echo "ST_PASSWORD_A=$pw" >> "$GITHUB_ENV"
           for user in a b; do
+            echo "Register fixture $user"
             jq -nc --arg email "finmate.st.$user@example.com" --arg pw "$pw" '{full_name:"ST CI User",email:$email,password:$pw,password_confirmation:$pw}' |
-              curl -fsS --max-time 20 -o /dev/null -H 'Content-Type: application/json' -H 'Accept: application/json' --data-binary @- http://127.0.0.1:8000/api/v1/auth/register
+              curl -fsS --max-time 20 -o /dev/null -H 'Content-Type: application/json' -H 'Accept: application/json' -H 'Expect:' --data-binary @- http://127.0.0.1:8000/api/v1/auth/register || { tail -n 60 ../evidence/backend.log; exit 1; }
           done
       - uses: actions/setup-java@v4
         with:
