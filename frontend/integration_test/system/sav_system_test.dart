@@ -1,3 +1,13 @@
+import 'package:finmate_app/core/auth/app_session.dart';
+import 'package:finmate_app/features/accounts/data/accounts_repository.dart';
+import 'package:finmate_app/features/accounts/presentation/providers/accounts_controller.dart';
+import 'package:finmate_app/features/categories/data/categories_repository.dart';
+import 'package:finmate_app/features/home/presentation/screens/home_screen.dart';
+import 'package:finmate_app/features/transactions/presentation/providers/transactions_controller.dart';
+import 'helpers/st_app.dart';
+import 'helpers/st_config.dart';
+import 'helpers/st_api.dart';
+import 'package:finmate_app/features/auth/presentation/auth_controller.dart';
 import 'package:finmate_app/app/router.dart';
 import 'package:finmate_app/features/saving_goals/data/models/saving_goal.dart';
 import 'package:finmate_app/features/saving_goals/data/saving_goals_repository.dart';
@@ -7,6 +17,48 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'helpers/st_ui.dart';
 import 'txn_system_test.dart' as txn;
+
+Future<txn.Fixture> setupSav(WidgetTester t, String id,
+    {int bankBalance = 10000000, int cashBalance = 0}) async {
+  final c = await startStApp(t);
+  final stamp = DateTime.now().microsecondsSinceEpoch;
+  final tag = 'ST-SAV-$id-$stamp';
+  final email = 'st.sav$id.$stamp@example.com';
+  // Authentication is fixture preparation, not the SAV behavior under test.
+  final ok = await c.read(authControllerProvider.notifier).register(
+    fullName: 'ST Temporary User', email: email,
+    password: StConfig.passwordA, passwordConfirmation: StConfig.passwordA,
+  );
+  expect(ok, isTrue, reason: c.read(authControllerProvider).message);
+  expect(c.read(appSessionProvider).isAuthenticated, isTrue);
+  c.read(routerProvider).go('/home');
+  await waitFor(t, find.byType(HomeScreen));
+  final token = c.read(appSessionProvider).token!;
+  final response = await stGet('/accounts?type=CASH', token);
+  expect(response.statusCode, 200);
+  final list = response.data['data']['accounts'] as List;
+  expect(list, hasLength(1));
+  final accounts = c.read(accountsRepositoryProvider);
+  final cash = await accounts.updateAccount(list.single['account_id'] as int,
+      {'initial_balance': cashBalance.toString()});
+  final bank = await accounts.createAccount({
+    'account_name': '$tag Bank', 'account_type': 'REGULAR',
+    'bank_name': 'ST Bank', 'bank_account_number': stamp.toString(),
+    'initial_balance': bankBalance.toString(),
+  });
+  final categories = c.read(categoriesRepositoryProvider);
+  final income = await categories.createCategory({
+    'category_name': '$tag income', 'category_type': 'INCOME',
+  });
+  final expense = await categories.createCategory({
+    'category_name': '$tag expense', 'category_type': 'EXPENSE',
+  });
+  c.invalidate(accountLookupProvider);
+  c.invalidate(transactionLookupsProvider);
+  // ignore: avoid_print
+  print('ST SAV fixture: $email; bank=${bank.id}; cash=${cash.id}');
+  return txn.Fixture(c, tag, bank, cash, income, expense);
+}
 
 SavingGoalsRepository repo(txn.Fixture f) => f.c.read(savingGoalsRepositoryProvider);
 Future<void> reveal(WidgetTester t, Finder target) async {
@@ -45,7 +97,7 @@ Future<SavingGoal> create(WidgetTester t, txn.Fixture f) async {
   await waitFor(t,txn.key('new-goal-action'));
   final g=(await repo(f).getGoals()).items.singleWhere((g)=>g.name==f.tag);
   expect(num.parse(g.targetAmount),3000000);
-  expect(g.status.wireValue,'ACTIVE');
+  expect(g.status,SavingGoalStatus.inProgress);
   await detail(t,f,g);
   return g;
 }
@@ -86,13 +138,13 @@ Future<void> rejected(WidgetTester t, txn.Fixture f) async {
 void main(){
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('TC-ST-SAV-001 create goal',(t) async {
-    final f=await txn.setup(t,'SAV001');
+    final f=await setupSav(t,'SAV001');
     final g=await create(t,f);
     await check(f,g,0,0,10000000);
     expect(await f.rows(),isEmpty);
   });
   testWidgets('TC-ST-SAV-005 reject target below saved',(t) async {
-    final f=await txn.setup(t,'SAV005');
+    final f=await setupSav(t,'SAV005');
     final g=await create(t,f);
     await contribute(t,f,'1000000');
     await waitFor(t,find.text('Goal Details'));
@@ -108,7 +160,7 @@ void main(){
     expect(await f.rows(),isEmpty);
   });
   testWidgets('TC-ST-SAV-007 reserve funds',(t) async {
-    final f=await txn.setup(t,'SAV007');
+    final f=await setupSav(t,'SAV007');
     final g=await create(t,f);
     await contribute(t,f,'1000000');
     await waitFor(t,find.text('Goal Details'));
@@ -120,7 +172,7 @@ void main(){
     expect(await f.rows(),isEmpty);
   });
   testWidgets('TC-ST-SAV-009 reject insufficient available funds',(t) async {
-    final f=await txn.setup(t,'SAV009',bankBalance:1000000);
+    final f=await setupSav(t,'SAV009',bankBalance:1000000);
     final g=await create(t,f);
     await contribute(t,f,'1000000.01');
     await rejected(t,f);
@@ -129,7 +181,7 @@ void main(){
     expect(await f.rows(),isEmpty);
   });
   testWidgets('TC-ST-SAV-012 partial release',(t) async {
-    final f=await txn.setup(t,'SAV012');
+    final f=await setupSav(t,'SAV012');
     final g=await create(t,f);
     await contribute(t,f,'1000000');
     await waitFor(t,find.text('Goal Details'));
@@ -150,7 +202,7 @@ void main(){
     expect(await f.rows(),isEmpty);
   });
   testWidgets('TC-ST-SAV-016 block premature completion',(t) async {
-    final f=await txn.setup(t,'SAV016');
+    final f=await setupSav(t,'SAV016');
     final g=await create(t,f);
     await contribute(t,f,'1000000');
     await waitFor(t,find.text('Goal Details'));
@@ -161,12 +213,12 @@ void main(){
     await waitFor(t,find.text('Review & Complete'));
     await press(t,find.text('Review & Complete'));
     await waitFor(t,find.text('The goal must reach its target before completion.'));
-    expect((await repo(f).getGoal(g.id)).status.wireValue,'ACTIVE');
+    expect((await repo(f).getGoal(g.id)).status,SavingGoalStatus.inProgress);
     await check(f,g,1000000,1000000,10000000);
     expect(await f.rows(),isEmpty);
   });
   testWidgets('TC-ST-SAV-017 complete and create expense',(t) async {
-    final f=await txn.setup(t,'SAV017');
+    final f=await setupSav(t,'SAV017');
     final g=await create(t,f);
     await contribute(t,f,'3000000');
     await waitFor(t,find.text('Complete'));
@@ -190,7 +242,7 @@ void main(){
     expect(x.categoryId,f.expense.id);
   });
   testWidgets('TC-ST-SAV-023 cancel and release funds',(t) async {
-    final f=await txn.setup(t,'SAV023',cashBalance:2000000);
+    final f=await setupSav(t,'SAV023',cashBalance:2000000);
     final g=await create(t,f);
     await contribute(t,f,'1000000');
     await waitFor(t,find.text('Goal Details'));
