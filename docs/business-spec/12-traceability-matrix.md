@@ -1445,3 +1445,21 @@ Chi tiết tại [thiết kế PER V2](14-performance-v2-design.md), baseline fb
 | NFR-PER-03 | TC-PER-RPT-001 | Một phần | Chỉ đo API tổng quan; chưa đo đầy đủ luồng giao diện |
 | NFR-PER-06 | TC-PER-AIQ-001 | Một phần | Đo API AI, phụ thuộc quota và môi trường |
 | Khảo sát cold start | TC-PER-SYS-003 | Thiết kế khảo sát | Tách khỏi p95 warm, không đặt SLA mới |
+
+
+### Đối chiếu thực thi ST-BUD V1 — 27/12/2026
+Ánh xạ bổ sung theo oracle thực tế, không thay đổi trạng thái UT/IT hoặc tự tính lại tỷ lệ bao phủ tổng thể.
+| Condition | ST | Kết quả oracle |
+|---|---|---|
+| COND-BUD-021 | TC-ST-BUD-002 | PASS |
+| COND-BUD-039, COND-BUD-055 | TC-ST-BUD-001 | PASS nghiệp vụ; TC FAIL layout |
+| COND-BUD-056, COND-BUD-060, COND-BUD-068 | TC-ST-BUD-004 | API PASS; cache FAIL DEF-BUD-006, UI cuối chưa tới |
+| COND-BUD-056, COND-BUD-060, COND-BUD-069 | TC-ST-BUD-005 | PASS |
+| COND-BUD-057, COND-BUD-060, COND-BUD-071 | TC-ST-BUD-007 | PASS |
+| COND-BUD-058, COND-BUD-060, COND-BUD-072 | TC-ST-BUD-008 | PASS |
+| COND-BUD-112, COND-BUD-113 | TC-ST-BUD-009 | PASS |
+| COND-BUD-114 | TC-ST-BUD-010 | PASS |
+| COND-BUD-115, COND-BUD-117, COND-BUD-118 | TC-ST-BUD-011 | PASS |
+| COND-BUD-086, COND-BUD-087, COND-BUD-089, COND-BUD-104 | TC-ST-BUD-015 | API PASS; cảnh báo UI chưa xác minh, TC PARTIAL |
+
+DEF-BUD-005 là rủi ro responsive, không đánh đồng với COND-BUD-007 (giới hạn số tiền). Không gán PASS cho condition chưa có assertion. Run IDs xem 11b-system-test-cases.md.
