@@ -28,3 +28,23 @@ Mỗi run lưu XML gốc, metadata Run ID, baseline, source SHA, test SHA, revis
 Run ID: AUT-V1-20261227-091959-960-1574e382. Local Newman 6.2.3; 09:19:59–09:20:27 UTC+7; API 127.0.0.1:8000. Source checkout a36061a; test c039936. Hai checkout sạch; chưa xác minh tiến trình server thuộc checkout này.
 
 12 request gồm setup/teardown; 20 assertion, 18 đạt, 2 fail cùng TC-IT-AUT-006 (201 thay vì 422). Tái hiện DEF-AUT-001, không tạo bug mới. Hai TC PASS đầy đủ phạm vi HTTP, ba TC PARTIAL do chưa đối chứng DB, một TC FAIL. Không cộng trùng TC IT. Exit code 1. XML và metadata lưu local tại D:/finmate-evidence/V1/API/AUT/AUT-V1-20261227-091959-960-1574e382/. Chưa xác nhận ảnh minh chứng hoặc bản XML trên Git. Chỉ thực thi local, không dùng GitHub Actions. Không cần chạy lại chỉ để cập nhật tài liệu.
+
+## ACC – thiết kế và kết quả 27/12/2026
+
+Run ID ACC-V1-20261227-092732-446-01bb328d; BL-01; Newman 6.2.3 local; source a36061ab915dfc01edc7b09d64243c3a583027ae; test 4847cb6446585b855b7ed75e8bff282b24dfd6e6; spec bc9aa4d9f328f79e600c9dcfadc81aca606fe6ad; 09:27:32–09:28:07 UTC+7. Checkout sạch, server checkout chưa xác minh. Fixture A/B riêng, không reset DB.
+
+| TC-IT-ACC | Expected | Actual | Phạm vi |
+|---|---|---|---|
+| 003 | 201 REGULAR | 201, đúng loại và số dư 1000 | PARTIAL |
+| 004 | 201 SAVINGS | 201, đúng loại | PARTIAL |
+| 012 | 422 tên kiểu số | 422 | PARTIAL |
+| 025 | 201, giữ số 0 đầu | POST 201, GET giữ 001234 | PARTIAL |
+| 026 | 409 trùng cặp | 409 | PARTIAL |
+| 038 | 422 số dư âm | 422 | PARTIAL |
+| 043 | 422 current_balance | 422 | PARTIAL |
+| 061 | 200, lưu tên | 200, response đúng tên | PARTIAL |
+| 062 | 200, current=1500 | 200, current=1500 | PARTIAL |
+| 146 | 404 đọc ID B | 404 | PASS HTTP |
+| 147 | 404, B không đổi | 404, GET B tên không đổi | PARTIAL |
+
+17 request, 26 assertion đạt, 0 fail; exit 0. PARTIAL không phải lỗi: chưa đối chứng đầy đủ DB hoặc toàn bộ trạng thái B. Không tạo bug mới. Không chọn ACC-001 vì ưu tiên phân quyền 146/147; các biến thể biên và giao dịch còn lại giữ trong IT, không cộng trùng. XML và metadata đối chiếu từ local D:/finmate-evidence/V1/API/ACC/ACC-V1-20261227-092732-446-01bb328d/. Chưa xác nhận ảnh hoặc đồng bộ XML lên Git.
