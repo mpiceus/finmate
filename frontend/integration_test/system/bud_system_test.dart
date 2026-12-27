@@ -52,9 +52,13 @@ Future<void> createForm(WidgetTester t, txn.Fixture f, String name, {String limi
   await field(t, 'budget-limit', limit);
   await date(t, 'Start Date', f.today);
   await date(t, 'End Date', f.today.add(const Duration(days: 9)));
-  await show(t, find.widgetWithText(FilledButton, 'Create Budget').evaluate().isNotEmpty
-      ? find.widgetWithText(FilledButton, 'Create Budget')
-      : find.text('Create Budget').last);
+  final submit = find.widgetWithText(FilledButton, 'Create Budget');
+  await t.scrollUntilVisible(submit, 150,
+      scrollable: find.descendant(of: txn.key('budget-form-scroll'), matching: find.byType(Scrollable)), maxScrolls: 30);
+  await t.pumpAndSettle();
+  expect(submit.hitTestable(), findsOneWidget);
+  expect(t.widget<FilledButton>(submit).onPressed, isNotNull);
+  await tapVisible(t, submit.hitTestable());
 }
 Future<Budget> create(WidgetTester t, txn.Fixture f) async {
   await createForm(t, f, f.tag);
@@ -127,7 +131,10 @@ void main() {
     final f = await txn.setup(t,'BUD002');
     final b = await create(t,f);
     await createForm(t,f,'${f.tag} overlap');
-    await waitFor(t,txn.key('budget-form-error'));
+    await t.pumpAndSettle();
+    final error = txn.key('budget-form-error');
+    await t.scrollUntilVisible(error, -150, scrollable: find.descendant(of: txn.key('budget-form-scroll'), matching: find.byType(Scrollable)), maxScrolls: 30);
+    await waitFor(t,error);
     expect(find.textContaining('conflicts with an existing active budget'), findsOneWidget);
     final page = await repo(f).getBudgets();
     expect(page.pagination.total,1);
@@ -212,10 +219,16 @@ void main() {
   testWidgets('TC-ST-BUD-015 allocation shortfall', (t) async {
     final f = await txn.setup(t,'BUD015');
     final b = await create(t,f);
-    await f.c.read(savingGoalsRepositoryProvider).createGoal({
+    final goal = await f.c.read(savingGoalsRepositoryProvider).createGoal({
       'name':f.tag,'target_amount':'2000000','start_date':f.date,
-      'target_date':txnDate(f.today.add(const Duration(days:9))),
+      'deadline':txnDate(f.today.add(const Duration(days:9))),
     });
+    expect(goal.deadline, isNotNull, reason: 'Fixture must have a deadline');
+    expect(txnDate(goal.deadline!), txnDate(f.today.add(const Duration(days:9))));
+    expect(txnDate(goal.startDate), txnDate(f.today));
+    final initial = await repo(f).getSummary(b.id);
+    expect(num.parse(initial.totalGoalAllocation), 2000000,
+        reason: 'Allocation before expense');
     await expense(t,f,4000000);
     final s = await check(t,f,b,4000000,5000000,80,BudgetWarningStatus.warning);
     expect(num.parse(s.totalGoalAllocation),2000000);
