@@ -37,7 +37,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-ACC-001 | ACC | Tràn kiểu dữ liệu khi tổng hợp số dư | TC-IT-ACC-157 | S3 Minor | P3 Medium | Open | Tổng số dư lớn có thể không hiển thị, cản trở theo dõi tài sản. |
 | DEF-ACC-002 | ACC | Treo trạng thái tải khi đổi bộ lọc | TC-UT-ACC-013, TC-UT-ACC-014 | S2 Major | P2 High | Open | Người dùng bị kẹt ở trạng thái tải, không xem được dữ liệu theo bộ lọc. |
 | DEF-ACC-003 | ACC | Bắt buộc nhập số dư ban đầu | TC-IT-ACC-158, TC-ST-ACC-010 | S3 Minor | P3 Medium | Open | Không thể tạo nguồn tiền khi bỏ trống số dư ban đầu theo quy tắc cho phép. |
-| DEF-ACC-004 | ACC | Nguồn tiền mới không xuất hiện trong danh sách chọn giao dịch | TC-ST-ACC-006 (phát hiện tại tiền điều kiện) | S2 Major | P2 High | Open | Người dùng tạo nguồn tiền thành công nhưng không thể chọn để giao dịch trong phiên hiện tại. |
+| DEF-ACC-004 | ACC | Danh sách chọn nguồn tiền không đồng bộ sau tạo hoặc đổi trạng thái | TC-ST-ACC-005, TC-ST-ACC-006 | S2 Major | P2 High | Open | Nguồn đã ngừng vẫn được hiển thị; nguồn mới hoặc đã kích hoạt lại không chọn được trong phiên hiện tại. |
 | DEF-CAT-001 | CAT | Không có thao tác đổi icon khi sửa danh mục | TC-IT-CAT-188, TC-ST-CAT-004 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Không thể cập nhật icon theo FR-CAT-04. |
 | DEF-CAT-002 | CAT | Hiển thị No parent khi tải cây lỗi | TC-IT-CAT-199 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Người dùng hiểu nhầm danh mục con là danh mục gốc. |
 | DEF-CAT-003 | CAT | Ô chọn danh mục cha tràn ngang | TC-ST-CAT-001, TC-ST-CAT-002, TC-ST-CAT-005 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Nội dung ô chọn cha bị tràn, có thể che khuất thông tin khi tạo/sửa danh mục. |
@@ -401,7 +401,7 @@ Bổ sung đối soát script TC-ST-TXN-011: trước assertion cache BANK dòng
 Newman local BL-01, run TXN-V1-20261227-094908-729-5ea10ff5, source checkout 95968d8, test 4d5ac2c, server checkout chưa xác minh. DEF-TXN-001: PATCH note/location null trả 200, GET xác nhận cả hai null. DEF-TXN-002: PATCH đổi nguồn chi trả 200, GET nguồn cũ 1000000 và nguồn mới 300000 đúng expected. Kết quả củng cố phân loại FE, không chứng minh mọi tình huống backend đúng; giữ Open cả hai, không tạo DEF mới. Minh chứng XML local, xem 10e-postman-testing.md.
 
 
-### DEF-ACC-004 — Danh sách chọn nguồn tiền không cập nhật sau khi tạo
+### DEF-ACC-004 — Danh sách chọn nguồn tiền không đồng bộ sau tạo hoặc đổi trạng thái
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -410,7 +410,7 @@ Newman local BL-01, run TXN-V1-20261227-094908-729-5ea10ff5, source checkout 959
 | Expected | Nguồn tiền đối chứng ACTIVE 131 xuất hiện trong danh sách nguồn chuyển. |
 | Actual | Danh sách [130,129,96,94,93,92,91,90,89,88,13,12,11,4] thiếu 131; assertion tiền điều kiện thất bại. |
 | Nguyên nhân | AccountMutationController làm mới chi tiết, danh sách ACC và Home nhưng không invalidate accountLookupProvider; transactionLookupsProvider đọc cache này. Phù hợp evidence; chưa thử bản sửa. |
-| Evidence | ACC-V1-20261227-103147-731.xml, TC-ST-ACC-006, 230.47s, ERROR, _primePicker dòng 487. XML gốc lưu local. |
+| Evidence | XML ACC-006 timestamp 03:37:11 UTC (tên file chưa xác minh), TC-ST-ACC-006, 230.47s, ERROR, _primePicker dòng 487. XML gốc lưu local. |
 | Trạng thái | Open; S2 Major/P2 High. Chưa sửa sản phẩm. Chưa xác nhận riêng lỗi kích hoạt lại hoặc ảnh hưởng REC/SAV. |
 | Retest | Xác minh nguồn mới xuất hiện trong picker cùng phiên; tách kiểm thử kích hoạt lại bằng fixture đã có trước phiên, không xóa cache giữa các bước nghiệp vụ. |
 
@@ -430,3 +430,13 @@ DEF-BUD-001: run BUD-V1-20261227-105924-346-67f2bf6d, TC-IT-BUD-053 POST spent_a
 
 ### Bổ sung minh chứng DEF-SAV-001 – Postman V1
 Run SAV-V1-20261227-130149-374-c2e8630d, TC-IT-SAV-001, GET summary HTTP 200, expected 10 ngày, actual 20 ngày (XML assertion failure). Daily saving chưa xác nhận độc lập do assertion dừng. Source b25e293bff04d6b14d70e6dcfa0074bb1b7a2fda, test 96ca2626cd6bf1dcbbe7440d195bde52e923f900; XML local, server checkout chưa xác minh độc lập. Giữ Open, severity/priority hiện có; không tạo defect trùng.
+
+
+#### DEF-ACC-004 — Xác nhận ST V1 sau đổi trạng thái (27/12/2026)
+
+| TC | Expected | Actual | Evidence |
+|---|---|---|---|
+| TC-ST-ACC-005 | Nguồn INACTIVE không được chọn | Nguồn 145 vẫn có trong picker nguồn chuyển; đối chứng 144 có mặt. API từ chối giao dịch, lịch sử giữ nguyên. | ACC-V1-20261227-111220-473.xml; 268.396s; script b25e293; FAIL nghiệp vụ, XML ERROR |
+| TC-ST-ACC-006 | Nguồn ACTIVE chọn được trở lại | API ACTIVE và số dư đúng; picker thiếu nguồn 162, đối chứng 156 có mặt. Chưa chuyển khoản. | ACC-V1-20261227-131859-450.xml; 429.112s; script 17563b8; FAIL nghiệp vụ, XML ERROR |
+
+Cùng defect hiện có; không tạo trùng. Phù hợp nguyên nhân cache accountLookupProvider không được invalidate sau mutation. S2 Major/P2 High/Open. Phạm vi xác nhận TXN nguồn chuyển; REC/SAV và picker nguồn nhận chưa xác minh. Retest V2 sau sửa. Android SM-G935F API 26; SHA sản phẩm thực tế chưa xác minh metadata.
