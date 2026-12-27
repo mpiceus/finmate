@@ -72,3 +72,6 @@ Sao lưu Drive tập trung cuối mỗi đợt V1/V2 theo quyết định ngư�
 
 ### ST-BUD V1 — kết thúc 27/12/2026
 ENV-ST-V1-USB; viewport 360x640 xác nhận trong XML. 10/16 thực thi: 7 PASS, 2 FAIL, 1 PARTIAL; 6 Not Selected. DEF-BUD-005/006 Open. 015 API PASS, UI chưa xác minh; không chạy lại V1. Metadata SHA/DB và backup Drive chưa xác minh; sao lưu cuối baseline. Run IDs tại 11b; V2 chưa chạy.
+
+### ST REC V1 — thực thi kết hợp CI và USB 27/12/2026
+CI #10/#11: runner Ubuntu, PostgreSQL 18 riêng từng job, PHP 8.2 development server 4 workers, Android API35 x86_64 Pixel 6 profile, API 10.0.2.2:8000/api/v1; ST_DEMO=false. 004/006/007/008 script PASS; 003/005 ERROR CI, retest USB PASS. USB XML và run IDs tại 11b; SHA local, DB metadata và backup chưa xác minh. CI artifacts retention 30 ngày. Không xác nhận nguyên nhân gốc lỗi CI. 5 PASS đầy đủ, 1 PARTIAL thiết kế, 5 selected chưa chạy; chưa đóng toàn nhóm.
