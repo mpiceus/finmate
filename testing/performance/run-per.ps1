@@ -1,5 +1,5 @@
 param(
-[ValidateSet('AUT','RPT','TXN','WRITE','CASH','MIX','STRESS','COLD','AI')][string]$Plan='TXN',
+[ValidateSet('AUT','RPT','TXN','WRITE','CASH','MIX','STRESS','AI')][string]$Plan='TXN',
 [ValidateRange(1,200)][int]$Users=1,
 [ValidateRange(1,120)][int]$Ramp=30,
 [ValidateRange(1,1800)][int]$Hold=300,
@@ -15,11 +15,10 @@ if(!(Test-Path $jmeter)){throw "JMeter not found at $jmeter"}
 if($Plan -eq 'STRESS' -and !$AllowStress){throw 'Explicit -AllowStress required'}
 if($Users -gt 10 -and ($Plan -ne 'STRESS' -or !$AllowStress)){throw 'Use approved stress plan for >10 users'}
 if($Plan -eq 'AI' -and (!$AllowAI -or !(Test-Path $Image))){throw 'Explicit AI approval and image required'}
-if($Plan -eq 'COLD' -and !$env:PER_COLD_CONFIRMED){throw 'Set PER_COLD_CONFIRMED only after confirming Render service is sleeping.'}
 $csv=Join-Path $PSScriptRoot 'tokens.csv'
 if(!(Test-Path $csv)){throw 'Prepare tokens first'}
 if(@(Import-Csv $csv).Count -lt $Users){throw 'Insufficient tokens'}
-if($Plan -in @('AUT','COLD','AI') -and $Users -ne 1){throw 'This plan requires one user'}
+if($Plan -in @('AUT','AI') -and $Users -ne 1){throw 'This plan requires one user'}
 if($Plan -eq 'AUT' -and !$env:PER_USER_PASSWORD){throw 'Set PER_USER_PASSWORD'}
 if($Smoke -and $Plan -notin @('RPT','TXN','CASH')){throw 'Smoke is restricted to read plans'}
 if($Smoke){$Ramp=1;$Hold=15}
