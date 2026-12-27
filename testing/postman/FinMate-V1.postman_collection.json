@@ -536,6 +536,790 @@
           }
         }
       ]
+    },
+    {
+      "name": "ACC",
+      "item": [
+        {
+          "name": "SETUP | register A",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const run=pm.variables.replaceIn('{{$guid}}');",
+                  "['tokenA','tokenB','idA','idB','registeredToken','loginVerified','logoutVerified'].forEach(k=>pm.collectionVariables.unset(k));",
+                  "pm.collectionVariables.set('emailA','api-a-'+run+'@example.com');",
+                  "pm.collectionVariables.set('emailB','api-b-'+run+'@example.com');",
+                  "pm.collectionVariables.set('emailInvalid','api-invalid-'+run+'@example.com');",
+                  "['accA','accB'].forEach(k=>pm.collectionVariables.unset(k));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 201\", function(){ pm.expect(pm.response.code).to.eql(201); });",
+                  "pm.test(\"User and bearer token\", function(){ pm.expect(pm.response.code).to.eql(201); const j=pm.response.json(); pm.expect(j.success).to.eql(true); const d=j.data; pm.expect(d.user.email).to.eql(pm.collectionVariables.get('emailA')); pm.expect(d.user.user_id).to.exist; pm.expect(d.token).to.be.a('string').and.not.empty; pm.expect(d.token_type).to.eql('Bearer'); pm.collectionVariables.set('registeredToken',d.token); pm.collectionVariables.set('idA',String(d.user.user_id)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"API User A\",\n  \"email\": \"{{emailA}}\",\n  \"password\": \"FinMate123!\",\n  \"password_confirmation\": \"FinMate123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | register B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 201\", function(){ pm.expect(pm.response.code).to.eql(201); });",
+                  "pm.test(\"User and bearer token\", function(){ pm.expect(pm.response.code).to.eql(201); const j=pm.response.json(); pm.expect(j.success).to.eql(true); const d=j.data; pm.expect(d.user.email).to.eql(pm.collectionVariables.get('emailB')); pm.expect(d.user.user_id).to.exist; pm.expect(d.token).to.be.a('string').and.not.empty; pm.expect(d.token_type).to.eql('Bearer'); pm.collectionVariables.set('tokenB',d.token); pm.collectionVariables.set('idB',String(d.user.user_id)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"API User B\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"FinMate123!\",\n  \"password_confirmation\": \"FinMate123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-ACC-003 | create regular",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.account.account_type).to.eql('REGULAR'); pm.expect(Number(d.account.current_balance)).to.eql(1000); pm.expect(d.account.account_id).to.exist; pm.collectionVariables.set('accA',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"API Regular\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"001234\",\"initial_balance\":1000}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-ACC-025 | leading zero",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"accA\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.account.bank_account_number).to.eql('001234');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{accA}}"
+          }
+        },
+        {
+          "name": "TC-IT-ACC-004 | create savings",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.account.account_type).to.eql('SAVINGS');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"API Savings\",\"account_type\":\"SAVINGS\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"001235\",\"initial_balance\":1000}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-ACC-012 | numeric name",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":123,\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"001236\",\"initial_balance\":1000}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-ACC-026 | duplicate",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"accA\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',()=>pm.expect(pm.response.code).to.eql(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"API Regular\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"001234\",\"initial_balance\":1000}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-ACC-038 | negative balance",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"API Regular\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"001237\",\"initial_balance\":-0.01}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-ACC-043 | injected balance",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"API Regular\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"001238\",\"initial_balance\":1000,\"current_balance\":999999}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-ACC-061 | rename",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"accA\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.account.account_name).to.eql('New Name');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{accA}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"New Name\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-ACC-062 | update initial balance",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"accA\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(1500);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{accA}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"initial_balance\":1500}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | B account",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.account.account_id).to.exist; pm.collectionVariables.set('accB',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"API Regular\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"001234\",\"initial_balance\":1000}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-ACC-146 | A reads B",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"accB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',()=>pm.expect(pm.response.code).to.eql(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{accB}}"
+          }
+        },
+        {
+          "name": "TC-IT-ACC-147 | A patches B",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"accB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',()=>pm.expect(pm.response.code).to.eql(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{accB}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"Unauthorized\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-ACC-147 | B verifies unchanged",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"accB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.account.account_name).to.eql('API Regular');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{accB}}"
+          }
+        },
+        {
+          "name": "TEARDOWN | logout B",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 204\", function(){ pm.expect(pm.response.code).to.eql(204); });",
+                  "pm.collectionVariables.unset('tokenB');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        },
+        {
+          "name": "TEARDOWN | logout registration token A",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 204\", function(){ pm.expect(pm.response.code).to.eql(204); });",
+                  "pm.collectionVariables.unset('registeredToken');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        }
+      ]
     }
   ]
 }
