@@ -35,7 +35,11 @@ jobs:
           for baseline,run,artifact in sources:
               url=f'https://api.github.com/repos/{os.environ["GITHUB_REPOSITORY"]}/actions/artifacts/{artifact}/zip'
               req=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
-              with urllib.request.urlopen(req,timeout=60) as response: raw=response.read(10_000_001)
+              class SafeRedirect(urllib.request.HTTPRedirectHandler):
+                  def redirect_request(self, req, fp, code, msg, headers, newurl):
+                      if not newurl.startswith('https://'): raise RuntimeError('Unsafe redirect')
+                      return urllib.request.Request(newurl)
+              with urllib.request.build_opener(SafeRedirect()).open(req,timeout=60) as response: raw=response.read(10_000_001)
               assert len(raw)<=10_000_000
               with zipfile.ZipFile(io.BytesIO(raw)) as z:
                   for item in z.infolist():
