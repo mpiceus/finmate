@@ -64,3 +64,10 @@ Core + Risk-based + Extended. Không sửa expected để PASS. Phân biệt l�
 
 ## Dữ liệu và bằng chứng dự kiến
 CSV local: user_key,email,password,token,account_id,income_category_id; không commit giá trị thật. Fixture 1.000 giao dịch/user, ngày cố định theo manifest, tổng thu/chi và số dư kỳ vọng; nhóm đọc riêng nhóm ghi. Mỗi lần chạy lưu JTL, HTML, log, manifest không chứa bí mật, bảng đối soát trước/sau. JMX dùng biến base URL, users, ramp, hold, run ID và đường dẫn CSV/ảnh; mặc định không chạy tải mở rộng. Cần xác minh URL triển khai, môi trường riêng, cấu hình AI và quyền tạo fixture trước thực thi. RTM chung liên kết các mã TC tại mục hiệu năng V2; kết quả thực thi chưa có.
+
+
+## Môi trường thực thi cô lập
+- Production: APK hiện tại → Render hiện tại → Neon main; không đổi cấu hình, không sinh dữ liệu hoặc chạy tải tại đây.
+- Performance: JMeter local → Render service riêng, cùng baseline fbc98e7 → Neon branch testing-per từ main, ưu tiên schema-only hoặc làm sạch dữ liệu thật trước khi cấp quyền truy cập. Không sao chép bí mật vào Git.
+- Tạo endpoint và credentials riêng cho branch; kiểm tra hostname/database trước mọi thao tác ghi. Backend test chỉ thay biến môi trường kết nối DB, không sửa nghiệp vụ. Tắt tác vụ nền và tích hợp gửi thông báo thật nếu không thuộc phạm vi đo; ghi lại khác biệt cấu hình. Tài nguyên Render/Neon tương đương production nếu khả thi, ghi rõ sai khác và chi phí.
+- Script local sinh fixture trên DB test, lấy token qua API test, xuất CSV local; JMeter local lưu JTL/HTML. Bắt đầu 1/5/10 user, chỉ mở rộng khi có quyền và đủ tài nguyên. Chưa tạo branch/service, chưa thực thi.
