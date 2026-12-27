@@ -157,3 +157,19 @@ Nguồn: bảng summary.csv đầy đủ và console do người thực thi cung
 - CASH 10 user lần đầu warm-up thất bại 19176 ms, NoHttpResponseException; lần sau hoàn thành. Không coi lỗi kết nối là lỗi nghiệp vụ hoặc bỏ mất bằng chứng.
 - Các giá trị max đột biến đến 16090 ms ở WRITE, 13684 ms CASH; ghi nhận rủi ro trải nghiệm. Chưa có phân tích nguyên nhân.
 - STRESS chưa chạy; COLD BLOCKED; AI chưa chạy. Không yêu cầu chạy lại toàn bộ batch.
+
+
+## Stress Test — TC-PER-SYS-002 — 27/12/2026
+Bước 25 người dùng, runner 60ea3a6, ramp 30s, hold 180s theo cấu hình mặc định. Nguồn: output PowerShell người thực thi cung cấp, COMPLETE lúc 15:37:47 ICT. Chưa có run ID, JTL gốc hoặc dashboard tài nguyên để kiểm chứng trực tiếp.
+
+| API/TC | n steady | p95 (ms) | p99 (ms) | Max (ms) | Errors | Throughput (req/s, theo span của label) |
+|---|---:|---:|---:|---:|---:|---:|
+| TXN-001 | 270 | 3278 | 3768 | 7936 | 0 | 1.52740 |
+| RPT-002 | 143 | 3583 | 4184 | 4838 | 0 | 0.80941 |
+| RPT-001 | 205 | 6643 | 6863 | 7366 | 0 | 1.15143 |
+| TXN-002 | 64 | 4178 | 5165 | 5165 | 0 | 0.40649 |
+
+- 682 mẫu steady / 776 mẫu raw; 0 lỗi raw; mọi label đủ tối thiểu 30 mẫu. Cả 4 label vượt mục tiêu p95 2000 ms của tải thông thường. Stress có mục đích khám phá giới hạn, không đồng nhất việc vượt ngưỡng tải thông thường với lỗi chức năng hoặc sập hệ thống.
+- So với MIX 10 user: p95 danh sách 915→3278, dòng tiền 1021→3583, tổng quan 1734→6643, tạo giao dịch 1557→4178 ms. So sánh mô tả, chưa chứng minh nguyên nhân hay giới hạn tối đa; cần đối chiếu cấu hình workload và tài nguyên.
+- Runner báo COMPLETE và REVIEW REQUIRED, theo luồng runner cho thấy bước reset/verify đã qua; trích log cung cấp chưa chứa số giao dịch reset hay JSON hậu kiểm đầy đủ, cần giữ bằng chứng gốc.
+- Tạm dừng tăng tải tại 25 users theo gate. Mức 50/100/200 chưa thực thi, không ghi PASS/FAIL. Đề xuất chốt stress ở 25 nếu phạm vi mục tiêu chỉ là quan sát suy giảm trên môi trường free; nếu bắt buộc tìm điểm gãy, cần xem metrics Render/Neon và phê duyệt bước tiếp theo. Chưa xác nhận bottleneck hoặc defect sản phẩm.
