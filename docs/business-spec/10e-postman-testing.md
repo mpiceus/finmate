@@ -72,3 +72,7 @@ Run CAT-V1-20261227-093622-868-e6834df4; BL-01; Newman 6.2.3 local; source 95968
 | 093 | 204, GET 200 cùng ID INACTIVE | PASS HTTP |
 
 Không có lỗi chức năng mới trong assertion. Các ca PARTIAL chưa đối chứng đầy đủ DB/trạng thái sau từ chối. Quan sát thời gian CAT-042 6.040s, CAT-086 4.115s; chưa đủ căn cứ kết luận defect hiệu năng, không tạo DEF. XML và metadata đã đối chiếu từ local D:/finmate-evidence/V1/API/CAT/CAT-V1-20261227-093622-868-e6834df4/. Chưa xác nhận ảnh hoặc đồng bộ XML lên Git.
+
+## TXN – thiết kế Postman V1
+
+11 TC gốc: TC-IT-TXN-001,002,003,007,008,016,037,051,055,078,144; NOT RUN. Hai luồng đối chứng DEF-TXN-001 (PATCH null note/location rồi GET), DEF-TXN-002 (đổi nguồn chi rồi GET số dư nguồn cũ/mới), không cộng thành TC mới hoặc đóng defect FE. 39 HTTP request gồm setup/teardown. Fixture riêng thu/chi/chuyển, số dư ban đầu 1 triệu và đích 500 nghìn. GET đối chứng số dư; sau sửa chuyển 300 nghìn khôi phục 200 nghìn trước TC-051 để giữ expected gốc. Ngày giao dịch lấy giờ local runner trừ 60 giây (ISO UTC), không đổi đồng hồ. Không kiểm thử concurrency hoặc đến hạn trong bộ này; không reset DB. Negative status chưa đủ chứng minh không đổi DB; đánh dấu PARTIAL khi cần. TC-003 expected tổng 1700000 trong bảng TC không nhất quán với A=800000 B=700000; script kiểm hai số dư riêng, không tự sửa đặc tả hoặc kết luận PASS toàn TC. Collection 2081210, runner 4d5ac2c. Chạy local -Module TXN.
