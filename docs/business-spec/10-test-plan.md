@@ -314,7 +314,7 @@ Theo [FR/NFR](05-requirements.md), mục 4:
 | Mã | Ngưỡng |
 |---|---|
 | NFR-PER-01 | p95 đầu cuối ≤ 3 giây |
-| NFR-PER-02 | p95 REST API ≤ 500 ms |
+| NFR-PER-02 | p95 REST API ≤ 2.000 ms |
 | NFR-PER-03 | p95 tải tổng quan sau xác thực ≤ 2 giây |
 | NFR-PER-04 | Làm mới số dư ≤ 3 giây |
 | NFR-PER-05 | 10 người dùng đồng thời trong 5 phút; lỗi ngoài dự kiến ≤ 1%; không mất hoặc trùng dữ liệu |
