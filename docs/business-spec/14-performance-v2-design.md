@@ -107,3 +107,8 @@ Baseline sản phẩm fbc98e7, script c53773d theo phiên chạy; môi trường
 | TXN-10-20261227-111415-711 | 10 | 755 | 316 | 859 | 1881 | 439.41 | 7591 | 0 | 2.52503 | PASS |
 
 3.682 mẫu steady, 0 lỗi, 9/9 lượt đạt p95 theo ngưỡng sửa đổi. Cả 9 lượt không đạt ngưỡng ban đầu 500 ms. Có độ trễ đột biến tối đa 7.591 ms; chưa quy kết nguyên nhân. Không tính p95 gộp bằng trung bình percentile. Phạm vi thực thi: GET transactions per_page=15, HTTP 200 và success=true; chưa có bằng chứng assertion pagination.total, kích thước trang hoặc biến thể page=10/per_page=100, do đó chỉ chốt PASS tiêu chí latency và assertion đã chạy, không khẳng định toàn bộ thiết kế hoặc NFR đạt. Biến thể bổ sung chưa chạy, cần ghi nhận giới hạn. Không chạy lại 9 lượt chính đã hoàn thành.
+
+
+## Giới hạn môi trường và trạng thái COLD — 27/12/2026
+- TC-PER-SYS-003: BLOCKED – Environment; loại khỏi phạm vi thực thi hiện tại, giữ mã TC và liên kết RTM. Người thực thi báo cáo Render không tự phục hồi ổn định sau khi ngủ, phải deploy thủ công. Không coi redeploy là phép đo cold start tự nhiên.
+- Lần chuẩn bị đo lúc 12:59:42 ICT: TXN warm-up 1 request, elapsed 32.270 ms, 1 lỗi (100%); runner dừng trước giai đoạn tải chính thức. Không gộp mẫu vào thống kê warm API hoặc kết luận lỗi sản phẩm. Chưa có responseCode/responseMessage hoặc log Render để xác minh nguyên nhân. Giữ bằng chứng local, kiểm tra service và baseline sau khi deploy lại trước khi tiếp tục.
