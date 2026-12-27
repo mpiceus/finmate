@@ -14,6 +14,10 @@ OUT.mkdir(exist_ok=True)
 report = {"run_id": RUN, "status": "BLOCKED", "render_db_binding": "UNVERIFIED"}
 stage = "configuration"
 try:
+    shared = os.environ["SEC_FIXTURE_PASSWORD"]
+    new_password = os.environ["SEC_FIXTURE_NEW_PASSWORD"]
+    if not (8 <= len(shared.encode()) <= 72 and 8 <= len(new_password.encode()) <= 72) or shared == new_password:
+        raise RuntimeError("invalid fixture secrets")
     url = os.environ["SEC_DB_URL"]
     host = os.environ["SEC_DB_HOST"]
     parsed = urllib.parse.urlsplit(url)
@@ -38,7 +42,7 @@ try:
             raise RuntimeError("health")
         stage = "binding_probe"
         email = f"sec-v1-a-{RUN}@example.com"
-        password = secrets.token_urlsafe(32)
+        password = shared
         uid = insert("users","user_id",dict(full_name="SEC-A "+RUN,email=email,password_hash=bcrypt.hashpw(password.encode(),bcrypt.gensalt(rounds=12,prefix=b"2b")).decode().replace("$2b$","$2y$",1)))
         db.commit()
         # Only a synthetic credential is sent. No existing account is queried.
@@ -63,7 +67,7 @@ try:
         historical = today - dt.timedelta(days=7)
         manifest = {"A":{"user_id":uid},"D":{"email":f"sec-v1-d-{RUN}@example.com"},"report_date":str(historical)}
         for role in ("B","C"):
-            pwd = secrets.token_urlsafe(32)
+            pwd = shared
             manifest[role] = {"user_id":insert("users","user_id",dict(full_name="SEC-"+role+" "+RUN,email=f"sec-v1-{role.lower()}-{RUN}@example.com",password_hash=bcrypt.hashpw(pwd.encode(),bcrypt.gensalt(rounds=12)).decode().replace("$2b$","$2y$",1)))}
         for role in ("A","B","C"):
             m = manifest[role]
