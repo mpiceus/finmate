@@ -10128,6 +10128,2913 @@
           }
         }
       ]
+    },
+    {
+      "name": "RPT",
+      "item": [
+        {
+          "name": "SETUP | register A",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const run=pm.variables.replaceIn('{{$guid}}');",
+                  "['tokenA','tokenB','idA','idB','registeredToken','loginVerified','logoutVerified'].forEach(k=>pm.collectionVariables.unset(k));",
+                  "pm.collectionVariables.set('emailA','api-a-'+run+'@example.com');",
+                  "pm.collectionVariables.set('emailB','api-b-'+run+'@example.com');",
+                  "pm.collectionVariables.set('emailInvalid','api-invalid-'+run+'@example.com');",
+                  "['accA','accB'].forEach(k=>pm.collectionVariables.unset(k));",
+                  "['recA','recB','recCat','recSchedule','recOcc','recTxn'].forEach(k=>pm.collectionVariables.unset(k)); pm.collectionVariables.set('recToday',new Date(Date.now()+7*3600000).toISOString().slice(0,10));",
+                  "[\"rpA\",\"rpDest\",\"rpB\",\"rpI\",\"rpE\",\"rpChild\",\"rpBI\",\"rpBE\",\"rpCancelled\",\"rp39\",\"rp39Dest\",\"rpGoal39\",\"rpGoal47\",\"rpCon47\",\"rpBud45\",\"rpBud05\",\"rpRec1\",\"rpOcc\",\"rpRec2\",\"rpBig1\",\"rpBig2\"].forEach(k=>pm.collectionVariables.unset(k));for(const [k,n] of [['rpToday',0],['rpEnd',9]])pm.collectionVariables.set(k,new Date(Date.now()+7*3600000+n*86400000).toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 201\", function(){ pm.expect(pm.response.code).to.eql(201); });",
+                  "pm.test(\"User and bearer token\", function(){ pm.expect(pm.response.code).to.eql(201); const j=pm.response.json(); pm.expect(j.success).to.eql(true); const d=j.data; pm.expect(d.user.email).to.eql(pm.collectionVariables.get('emailA')); pm.expect(d.user.user_id).to.exist; pm.expect(d.token).to.be.a('string').and.not.empty; pm.expect(d.token_type).to.eql('Bearer'); pm.collectionVariables.set('registeredToken',d.token); pm.collectionVariables.set('idA',String(d.user.user_id)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"API User A\",\n  \"email\": \"{{emailA}}\",\n  \"password\": \"FinMate123!\",\n  \"password_confirmation\": \"FinMate123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | register B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 201\", function(){ pm.expect(pm.response.code).to.eql(201); });",
+                  "pm.test(\"User and bearer token\", function(){ pm.expect(pm.response.code).to.eql(201); const j=pm.response.json(); pm.expect(j.success).to.eql(true); const d=j.data; pm.expect(d.user.email).to.eql(pm.collectionVariables.get('emailB')); pm.expect(d.user.user_id).to.exist; pm.expect(d.token).to.be.a('string').and.not.empty; pm.expect(d.token_type).to.eql('Bearer'); pm.collectionVariables.set('tokenB',d.token); pm.collectionVariables.set('idB',String(d.user.user_id)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"API User B\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"FinMate123!\",\n  \"password_confirmation\": \"FinMate123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-RPT-001 | missing end",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/cash-flow?date_from=2010-01-01&group_by=year"
+          }
+        },
+        {
+          "name": "SETUP | rpA",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(5000);pm.expect(d.account.account_id).to.exist;pm.collectionVariables.set('rpA',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"rpA\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"303\",\"initial_balance\":5000}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | rpDest",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(0);pm.expect(d.account.account_id).to.exist;pm.collectionVariables.set('rpDest',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"rpDest\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"304\",\"initial_balance\":0}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | rpB",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(10000000);pm.expect(d.account.account_id).to.exist;pm.collectionVariables.set('rpB',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"rpB\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"305\",\"initial_balance\":10000000}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | rpI",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.category.category_id).to.exist;pm.collectionVariables.set('rpI',String(d.category.category_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"rpI\",\"category_type\":\"INCOME\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | rpE",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.category.category_id).to.exist;pm.collectionVariables.set('rpE',String(d.category.category_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"rpE\",\"category_type\":\"EXPENSE\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | rpChild",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpE\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.category.category_id).to.exist;pm.collectionVariables.set('rpChild',String(d.category.category_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"rpChild\",\"category_type\":\"EXPENSE\",\"parent_category_id\":\"{{rpE}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | rpBI",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.category.category_id).to.exist;pm.collectionVariables.set('rpBI',String(d.category.category_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"rpBI\",\"category_type\":\"INCOME\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | rpBE",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.category.category_id).to.exist;pm.collectionVariables.set('rpBE',String(d.category.category_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"rpBE\",\"category_type\":\"EXPENSE\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | flow income",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpA\",\"rpI\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(2000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpA}}\",\"transaction_type\":\"INCOME\",\"amount\":2000,\"transaction_date\":\"2026-11-01\",\"category_id\":\"{{rpI}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | flow expense",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpA\",\"rpE\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(500);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpA}}\",\"transaction_type\":\"EXPENSE\",\"amount\":500,\"transaction_date\":\"2026-11-03\",\"category_id\":\"{{rpE}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | flow transfer",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpA\",\"rpDest\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(100);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpA}}\",\"transaction_type\":\"TRANSFER\",\"amount\":100,\"transaction_date\":\"2026-11-03\",\"destination_account_id\":\"{{rpDest}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | cancelled",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpA\",\"rpE\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(100);pm.expect(d.transaction.transaction_id).to.exist;pm.collectionVariables.set('rpCancelled',String(d.transaction.transaction_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpA}}\",\"transaction_type\":\"EXPENSE\",\"amount\":100,\"transaction_date\":\"2026-11-03\",\"category_id\":\"{{rpE}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | cancel",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpCancelled\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.expect(pm.response.code).to.eql(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{rpCancelled}}"
+          }
+        },
+        {
+          "name": "SETUP | foreign income",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpB\",\"rpBI\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(999);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpB}}\",\"transaction_type\":\"INCOME\",\"amount\":999,\"transaction_date\":\"2026-11-01\",\"category_id\":\"{{rpBI}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-RPT-009 | historical flow",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.total_income)).to.eql(2000);pm.expect(Number(d.total_expense)).to.eql(500);pm.expect(Number(d.net_cash_flow)).to.eql(1500);pm.expect(d.time_series.map(x=>Number(x.income))).to.eql([2000,0,0,0]);pm.expect(d.time_series.map(x=>Number(x.expense))).to.eql([0,0,500,0]);pm.expect(Number(d.future_dated_transactions)).to.eql(0);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/cash-flow?date_from=2026-11-01&date_to=2026-11-04&group_by=day"
+          }
+        },
+        {
+          "name": "SETUP | parent expense",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpA\",\"rpE\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(200);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpA}}\",\"transaction_type\":\"EXPENSE\",\"amount\":200,\"transaction_date\":\"2026-11-05\",\"category_id\":\"{{rpE}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | child expense",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpA\",\"rpChild\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(1000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpA}}\",\"transaction_type\":\"EXPENSE\",\"amount\":1000,\"transaction_date\":\"2026-11-05\",\"category_id\":\"{{rpChild}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-RPT-015 | category hierarchy",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpE\",\"rpChild\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.total_amount)).to.eql(1200);const p=d.hierarchy.find(x=>Number(x.category_id)===Number(pm.collectionVariables.get('rpE')));const c=p.children.find(x=>Number(x.category_id)===Number(pm.collectionVariables.get('rpChild')));pm.expect(Number(p.direct_amount)).to.eql(200);pm.expect(Number(p.aggregate_amount)).to.eql(1200);pm.expect(Number(p.percentage)).to.eql(100);pm.expect(Number(c.direct_amount)).to.eql(1000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/categories?date_from=2026-11-05&date_to=2026-11-05&group_by=day&type=EXPENSE"
+          }
+        },
+        {
+          "name": "SETUP | timezone 10",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpA\",\"rpI\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(10);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpA}}\",\"transaction_type\":\"INCOME\",\"amount\":10,\"transaction_date\":\"2026-10-31T17:00:00Z\",\"category_id\":\"{{rpI}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | timezone 20",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpA\",\"rpI\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(20);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpA}}\",\"transaction_type\":\"INCOME\",\"amount\":20,\"transaction_date\":\"2026-11-02T16:59:59Z\",\"category_id\":\"{{rpI}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | timezone 40",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpA\",\"rpI\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(40);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpA}}\",\"transaction_type\":\"INCOME\",\"amount\":40,\"transaction_date\":\"2026-11-02T17:00:00Z\",\"category_id\":\"{{rpI}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | isolated timezone 10",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpB\",\"rpBI\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(10);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpB}}\",\"transaction_type\":\"INCOME\",\"amount\":10,\"transaction_date\":\"2026-09-30T17:00:00Z\",\"category_id\":\"{{rpBI}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | isolated timezone 20",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpB\",\"rpBI\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(20);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpB}}\",\"transaction_type\":\"INCOME\",\"amount\":20,\"transaction_date\":\"2026-10-02T16:59:59Z\",\"category_id\":\"{{rpBI}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | isolated timezone 40",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpB\",\"rpBI\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(40);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpB}}\",\"transaction_type\":\"INCOME\",\"amount\":40,\"transaction_date\":\"2026-10-02T17:00:00Z\",\"category_id\":\"{{rpBI}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-RPT-022 | UTC boundaries",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.total_income)).to.eql(30);pm.expect(d.time_series.map(x=>Number(x.income))).to.eql([10,20]);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/cash-flow?date_from=2026-10-01&date_to=2026-10-02&group_by=day"
+          }
+        },
+        {
+          "name": "SETUP | rp39",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(5000);pm.expect(d.account.account_id).to.exist;pm.collectionVariables.set('rp39',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"rp39\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"328\",\"initial_balance\":5000}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | rp39Dest",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(0);pm.expect(d.account.account_id).to.exist;pm.collectionVariables.set('rp39Dest',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"rp39Dest\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"329\",\"initial_balance\":0}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | account income",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rp39\",\"rpI\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(1000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rp39}}\",\"transaction_type\":\"INCOME\",\"amount\":1000,\"transaction_date\":\"2026-11-10\",\"category_id\":\"{{rpI}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | account expense",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rp39\",\"rpE\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(500);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rp39}}\",\"transaction_type\":\"EXPENSE\",\"amount\":500,\"transaction_date\":\"2026-11-10\",\"category_id\":\"{{rpE}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | account transfer",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rp39\",\"rp39Dest\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(2000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rp39}}\",\"transaction_type\":\"TRANSFER\",\"amount\":2000,\"transaction_date\":\"2026-11-10\",\"destination_account_id\":\"{{rp39Dest}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | rpGoal39",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.goal.goal_id).to.exist;pm.collectionVariables.set('rpGoal39',String(d.goal.goal_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/saving-goals",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"rpGoal39\",\"target_amount\":2000,\"start_date\":\"2026-11-01\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | contribution 1000",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpGoal39\",\"rp39\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.contribution.amount)).to.eql(1000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/saving-goals/{{rpGoal39}}/contributions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rp39}}\",\"amount\":1000,\"contribution_date\":\"2026-11-10\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-RPT-039 | account report",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rp39\",\"rp39Dest\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; const a=d.accounts.find(x=>Number(x.account_id)===Number(pm.collectionVariables.get('rp39')));const b=d.accounts.find(x=>Number(x.account_id)===Number(pm.collectionVariables.get('rp39Dest')));pm.expect(Number(a.income)).to.eql(1000);pm.expect(Number(a.expense)).to.eql(500);pm.expect(Number(a.net_cash_flow)).to.eql(500);pm.expect(Number(a.transfer_out)).to.eql(2000);pm.expect(Number(a.current_balance)).to.eql(3500);pm.expect(Number(a.reserved_balance)).to.eql(1000);pm.expect(Number(a.available_balance)).to.eql(2500);pm.expect(Number(b.transfer_in)).to.eql(2000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/accounts?date_from=2026-11-10&date_to=2026-11-10&group_by=day"
+          }
+        },
+        {
+          "name": "SETUP | rpGoal47",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.goal.goal_id).to.exist;pm.collectionVariables.set('rpGoal47',String(d.goal.goal_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/saving-goals",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"rpGoal47\",\"target_amount\":2000,\"start_date\":\"2026-11-01\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | contribution 1000",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpGoal47\",\"rpA\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.contribution.amount)).to.eql(1000);pm.expect(d.contribution.contribution_id).to.exist;pm.collectionVariables.set('rpCon47',String(d.contribution.contribution_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/saving-goals/{{rpGoal47}}/contributions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpA}}\",\"amount\":1000,\"contribution_date\":\"2026-11-02\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | contribution 300",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpGoal47\",\"rpA\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.contribution.amount)).to.eql(300);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/saving-goals/{{rpGoal47}}/contributions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpA}}\",\"amount\":300,\"contribution_date\":\"2026-11-06\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | release 200",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpGoal47\",\"rpCon47\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.release.amount)).to.eql(200);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/saving-goals/{{rpGoal47}}/contributions/{{rpCon47}}/releases",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":200,\"contribution_date\":\"2026-11-08\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-RPT-047 | saving series",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpGoal47\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; const g=d.goals.find(x=>Number(x.goal_id)===Number(pm.collectionVariables.get('rpGoal47')));pm.expect(g.progress_time_series.map(x=>Number(x.actual_saved))).to.eql([1000,1300,1300,1100,1100,1100]);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/saving-goals?date_from=2026-11-05&date_to=2026-11-10&group_by=day"
+          }
+        },
+        {
+          "name": "SETUP | rpBud45",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.budget.budget_id).to.exist;pm.collectionVariables.set('rpBud45',String(d.budget.budget_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"rpBud45\",\"limit_amount\":5000,\"start_date\":\"2026-11-01\",\"end_date\":\"2026-11-30\",\"alert_threshold\":80}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | budget early",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpB\",\"rpBE\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(500);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpB}}\",\"transaction_type\":\"EXPENSE\",\"amount\":500,\"transaction_date\":\"2026-11-02\",\"category_id\":\"{{rpBE}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | budget inside",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpB\",\"rpBE\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(200);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpB}}\",\"transaction_type\":\"EXPENSE\",\"amount\":200,\"transaction_date\":\"2026-11-06\",\"category_id\":\"{{rpBE}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-RPT-045 | budget overlap",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpBud45\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; const b=d.budgets.find(x=>Number(x.budget_id)===Number(pm.collectionVariables.get('rpBud45')));pm.expect(Number(b.summary.spent_amount)).to.eql(700);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/budgets?date_from=2026-11-05&date_to=2026-11-10&group_by=day"
+          }
+        },
+        {
+          "name": "TC-IT-RPT-045 | detail comparison",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpBud45\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.summary.spent_amount)).to.eql(700);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{rpBud45}}/summary"
+          }
+        },
+        {
+          "name": "SETUP | rpBud05",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.budget.budget_id).to.exist;pm.collectionVariables.set('rpBud05',String(d.budget.budget_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"rpBud05\",\"limit_amount\":5000000,\"start_date\":\"{{rpToday}}\",\"end_date\":\"{{rpEnd}}\",\"alert_threshold\":80}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | warning expense",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpB\",\"rpBE\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(4250000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpB}}\",\"transaction_type\":\"EXPENSE\",\"amount\":4250000,\"transaction_date\":\"{{rpToday}}T00:00:00+07:00\",\"category_id\":\"{{rpBE}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | verify warning",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpBud05\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.summary.spent_amount)).to.eql(4250000);pm.expect(d.summary.warning_status).to.eql('WARNING');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{rpBud05}}/summary"
+          }
+        },
+        {
+          "name": "TC-IT-RPT-005 | overview warning",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpBud05\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.warning_summary.budget_warnings)).to.eql(1);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/overview?date_from={{rpToday}}&date_to={{rpToday}}&group_by=day"
+          }
+        },
+        {
+          "name": "SETUP | rpRec1",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpB\",\"rpBE\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.schedule.schedule_id).to.exist;pm.collectionVariables.set('rpRec1',String(d.schedule.schedule_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/recurring-schedules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"rpRec1\",\"account_id\":\"{{rpB}}\",\"category_id\":\"{{rpBE}}\",\"transaction_type\":\"EXPENSE\",\"amount\":500,\"frequency\":\"MONTHLY\",\"start_date\":\"{{rpToday}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | due occurrence",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpRec1\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.occurrences[0].occurrence_id).to.exist;pm.collectionVariables.set('rpOcc',String(d.occurrences[0].occurrence_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/recurring-occurrences?schedule_id={{rpRec1}}&state=DUE"
+          }
+        },
+        {
+          "name": "SETUP | confirm recurring",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpOcc\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.occurrence.status).to.eql('CONFIRMED');pm.expect(Number(d.transaction.amount)).to.eql(500);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/recurring-occurrences/{{rpOcc}}/confirmation",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | rpRec2",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpB\",\"rpBE\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.schedule.schedule_id).to.exist;pm.collectionVariables.set('rpRec2',String(d.schedule.schedule_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/recurring-schedules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"rpRec2\",\"account_id\":\"{{rpB}}\",\"category_id\":\"{{rpBE}}\",\"transaction_type\":\"EXPENSE\",\"amount\":500,\"frequency\":\"MONTHLY\",\"start_date\":\"{{rpToday}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-RPT-050 | actual vs pending",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"rpRec2\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.actual.confirmed_expense)).to.eql(500);pm.expect(Number(d.actual.transaction_count)).to.eql(1);pm.expect(Number(d.occurrences.due_count)).to.eql(1);pm.expect(d.forecast).to.exist;});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/recurring?date_from={{rpToday}}&date_to={{rpToday}}&group_by=day"
+          }
+        },
+        {
+          "name": "SETUP | rpBig1",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(0);pm.expect(d.account.account_id).to.exist;pm.collectionVariables.set('rpBig1',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"rpBig1\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"355\",\"initial_balance\":0}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | rpBig2",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(0);pm.expect(d.account.account_id).to.exist;pm.collectionVariables.set('rpBig2',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"rpBig2\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"356\",\"initial_balance\":0}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | large income 1",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpBig1\",\"rpI\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(6000000000000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpBig1}}\",\"transaction_type\":\"INCOME\",\"amount\":6000000000000,\"transaction_date\":\"2026-11-20\",\"category_id\":\"{{rpI}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | large income 2",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpBig2\",\"rpI\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(6000000000000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{rpBig2}}\",\"transaction_type\":\"INCOME\",\"amount\":6000000000000,\"transaction_date\":\"2026-11-20\",\"category_id\":\"{{rpI}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-RPT-003 | large total",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"rpBig1\",\"rpBig2\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.total_income).to.eql('12000000000000.00');pm.expect(d.net_cash_flow).to.eql('12000000000000.00');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/cash-flow?date_from=2026-11-20&date_to=2026-11-20&group_by=day"
+          }
+        },
+        {
+          "name": "TEARDOWN | logout B",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 204\", function(){ pm.expect(pm.response.code).to.eql(204); });",
+                  "pm.collectionVariables.unset('tokenB');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        },
+        {
+          "name": "TEARDOWN | logout registration token A",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 204\", function(){ pm.expect(pm.response.code).to.eql(204); });",
+                  "pm.collectionVariables.unset('registeredToken');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        }
+      ]
     }
   ]
 }
