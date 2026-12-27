@@ -52,3 +52,23 @@ Run ID ACC-V1-20261227-092732-446-01bb328d; BL-01; Newman 6.2.3 local; source a3
 ## CAT – thiết kế Postman V1
 
 TC-IT-CAT-002, 009, 012, 013, 029, 032, 033, 042, 086, 092, 093: NOT RUN. Kiểm tra bộ mặc định A/B, kiểu tên, tạo thu/chi, need của thu, quan hệ cha con và khác chủ, chu trình, đổi loại, sửa tên/icon và DELETE rồi GET INACTIVE. 19 request gồm fixture và teardown. Không chọn các ca nghi vấn CAT-01/02 chưa thống nhất quy tắc, các biến thể khác giữ trong IT. Chỉ kết luận phạm vi HTTP, không suy ra DB. Collection bc4eeeb, runner 0022f5f; chạy local -Module CAT.
+
+### CAT – kết quả 27/12/2026
+
+Run CAT-V1-20261227-093622-868-e6834df4; BL-01; Newman 6.2.3 local; source 95968d86a67ec4efbc5a8e410f40cc35454a7c73; test 0022f5f00369cf82a7a8baaedd1140c0283bee1e; metadata spec bc9aa4d9f328f79e600c9dcfadc81aca606fe6ad (runner chưa cập nhật revision CAT); checkout sạch, preflight backend V1 đạt, server checkout chưa xác minh. 09:36:22–09:37:11 UTC+7. 19 request, 30 assertion đạt, 0 fail, exit 0, tổng thời gian request XML 24.482s.
+
+| TC-IT-CAT | Actual | Phạm vi |
+|---|---|---|
+| 002 | Hai bộ 57 danh mục, đủ thu chi, ID không giao nhau | PARTIAL (không kiểm tra trực tiếp chủ sở hữu DB) |
+| 009 | 422 | PARTIAL |
+| 012 | 201, INCOME, need null | PARTIAL |
+| 013 | 201, EXPENSE, parent null | PARTIAL |
+| 029 | 422 | PARTIAL |
+| 032 | 201, đúng ID cha | PARTIAL |
+| 033 | 422 | PARTIAL |
+| 042 | 422 | PARTIAL |
+| 086 | 422 | PARTIAL |
+| 092 | 200, GET xác nhận tên và icon | PASS HTTP |
+| 093 | 204, GET 200 cùng ID INACTIVE | PASS HTTP |
+
+Không có lỗi chức năng mới trong assertion. Các ca PARTIAL chưa đối chứng đầy đủ DB/trạng thái sau từ chối. Quan sát thời gian CAT-042 6.040s, CAT-086 4.115s; chưa đủ căn cứ kết luận defect hiệu năng, không tạo DEF. XML và metadata đã đối chiếu từ local D:/finmate-evidence/V1/API/CAT/CAT-V1-20261227-093622-868-e6834df4/. Chưa xác nhận ảnh hoặc đồng bộ XML lên Git.
