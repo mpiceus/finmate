@@ -34,3 +34,22 @@ Tạo manual-review.json trong thư mục run, ví dụ (dữ liệu minh họa)
 
 ## Kiểm thử công cụ offline
 Từ testing/ai chạy `python -m unittest test_evaluator -v`. Đây là kiểm thử dữ liệu giả lập, không phải kết quả AI thật.
+
+
+## Tài khoản fixture local và kết quả seed
+
+Chỉ dùng cho database kiểm thử riêng `finmate_ai_v2`, không dùng cho production hoặc tài khoản thật.
+
+| Fixture | Email | Danh mục | Nguồn tiền |
+|---|---|---:|---:|
+| A | ai.test.a@example.com | 65 | 3 |
+| B | ai.test.b@example.com | 59 | 1 |
+
+Mật khẩu mẫu chung của fixture: `FinMateAI@Test2026`.
+
+```powershell
+$env:FINMATE_AI_TEST_PASSWORD = 'FinMateAI@Test2026'
+php artisan db:seed --class=AiEvaluationSeeder
+```
+
+Kết quả local do người kiểm thử cung cấp ngày 27/12/2026: 8 migration Ran, 2 users, 124 categories, 4 accounts; 65 và 59 danh mục khả dụng tương ứng. Đây là bằng chứng chuẩn bị dữ liệu, không phải kết quả AI thật. Không commit mật khẩu PostgreSQL, API key, token nội bộ, Sanctum token hoặc `.env`.
