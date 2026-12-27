@@ -48,8 +48,8 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-BUD-002 | BUD | FE chấp nhận ngày không tồn tại | TC-UT-BUD-020 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Ngày sai có thể bị chuẩn hóa thành ngày khác; BE validate ngày, chỉ mock response. |
 | DEF-BUD-003 | BUD | FE mất khóa gửi khi sửa draft | TC-IT-BUD-148 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Hai request; BE khóa và chặn trùng kỳ, chưa chứng minh ghi trùng. |
 | DEF-BUD-004 | BUD | FE không đối chiếu ID summary | TC-IT-BUD-174 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Có thể hiển thị nhầm số liệu nếu response sai; BE truy vấn đúng ID. |
-| DEF-BUD-005 | BUD | Chi tiết ngân sách tràn màn hình nhỏ | TC-IT-BUD-175 | S2 Major (đề xuất) | P2 (đề xuất) | Open | Chỉ số bị che, overflow 43–81 px ở 360x800. |
-| DEF-BUD-006 | BUD | Cache ngân sách ngoài danh sách không cập nhật | TC-IT-BUD-179 | S2 Major (đề xuất) | P2 (đề xuất) | Open | Chi hiển thị 1250 thay vì 1350; không chứng minh DB sai. |
+| DEF-BUD-005 | BUD | Chi tiết ngân sách tràn màn hình nhỏ | TC-IT-BUD-175, TC-ST-BUD-001 | S2 Major (đề xuất) | P2 (đề xuất) | Open | Chỉ số bị che, overflow 43–81 px ở 360x800. |
+| DEF-BUD-006 | BUD | Cache ngân sách ngoài danh sách không cập nhật | TC-IT-BUD-179, TC-ST-BUD-004 | S2 Major (đề xuất) | P2 (đề xuất) | Open | Chi hiển thị 1250 thay vì 1350; không chứng minh DB sai. |
 | DEF-BUD-007 | BUD | HOME bỏ sót ngân sách trang sau | TC-IT-BUD-184 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Chỉ tải 100 ACTIVE, ngân sách hiện tại có thể không hiện; hiếm. |
 
 | DEF-RPT-001 | RPT | Bỏ qua kiểm tra kỳ khi thiếu ngày kết thúc | TC-IT-RPT-001, TC-IT-RPT-002 | S3 Minor | P3 Medium | Open | Kỳ không hợp lệ có thể làm sai phạm vi phân tích hoặc tăng tải truy vấn. |
@@ -421,3 +421,9 @@ TC-ST-ACC-010: FAIL nghiệp vụ (XML ERROR do assertion Flutter), 48.541 giây
 
 ### Bổ sung minh chứng Postman BUD V1 – 27/12/2026
 DEF-BUD-001: run BUD-V1-20261227-105924-346-67f2bf6d, TC-IT-BUD-053 POST spent_amount=null actual 201, TC-IT-BUD-054 PATCH spent_amount=null actual 200, expected 422. Tái hiện qua HTTP local Newman, không tạo defect trùng. Giữ Open, severity/priority hiện có; chưa chứng minh tổng chi sai. DEF-BUD-002: diagnostic ngày sai 422; DEF-BUD-003: overlap tuần tự 409, không kiểm concurrency; DEF-BUD-004/006: summary đúng ID và cập nhật sau TXN trong fixture này. Không đóng defect FE. Minh chứng XML local, xem 10e-postman-testing.md.
+
+
+### Minh chứng ST-BUD V1 (27/12/2026)
+- DEF-BUD-005: TC-ST-BUD-001, BUD-V1-20261227-095348-681.xml, viewport logic 360x640, BudgetMetric Column budget_widgets.dart:272, overflow 1.9 px (3 lần), 21 px (1 lần). Nguy cơ che chỉ số. Giữ Open; không tạo defect mới.
+- DEF-BUD-006: TC-ST-BUD-004, cùng XML, API spent=3000000, cache=0. Script giữ summary provider bằng listener và lọc danh sách INACTIVE qua controller; đây là minh chứng hybrid về invalidation, không chứng minh người dùng có thể tái hiện đúng chuỗi UI thuần. Không chứng minh DB sai. Giữ Open.
+- 002 lỗi script đã PASS; 015 lỗi fixture đã sửa, API PASS, UI chưa xác minh do locator không cuộn. Không ghi bug mới; V2 chưa chạy.
