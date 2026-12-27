@@ -1,0 +1,169 @@
+name: SAV Single Case CI
+on:
+  push:
+    branches: [testing/system]
+    paths:
+      - '.github/workflows/sav-single-test.yml'
+      - 'frontend/integration_test/system/sav_system_test.dart'
+  workflow_dispatch:
+    inputs:
+      filter:
+        description: Optional single TC ID (e.g. TC-ST-SAV-001)
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  system-test:
+    name: ST V1 SAV - ${{ matrix.tc }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        tc: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.filter != '' && format('["{0}"]', inputs.filter) || '["TC-ST-SAV-001"]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 55432
+      DB_DATABASE: finmate_st_ci
+      DB_USERNAME: finmate_test
+      DB_PASSWORD: ''
+      DB_SSLMODE: disable
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      TZ: Asia/Ho_Chi_Minh
+      ST_MODULE: SAV
+      ST_FILTER: ${{ matrix.tc }}
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: finmate_st_ci
+          POSTGRES_USER: finmate_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 55432:5432
+        options: --health-cmd "pg_isready -U finmate_test -d finmate_st_ci" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check module readiness
+        id: ready
+        run: |
+          mkdir -p evidence
+          if [[ "$ST_MODULE" == SAV && -f "frontend/integration_test/system/${ST_MODULE,,}_system_test.dart" ]]; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+            printf 'module=%s\nstatus=NOT_RUN\nreason=not_selected_or_script_missing\n' "$ST_MODULE" > evidence/metadata.txt
+            echo "::notice::$ST_MODULE NOT RUN: not selected or script missing"
+          fi
+      - name: Validate scope and record checkout
+        if: steps.ready.outputs.run == 'true'
+        run: |
+          mkdir -p evidence
+          printf 'baseline_requested=V1\ncheckout=%s\nmodule=%s\nfilter=%s\nrun=%s\n' "$(git rev-parse HEAD)" "$ST_MODULE" "$ST_FILTER" "$GITHUB_RUN_ID" > evidence/metadata.txt
+          git diff --exit-code fbc98e78f0f35935d60596e8051456f697c251f5 HEAD -- backend frontend/lib frontend/pubspec.lock frontend/android
+          git show fbc98e78f0f35935d60596e8051456f697c251f5:frontend/pubspec.yaml > /tmp/st-baseline-pubspec
+          git diff fbc98e78f0f35935d60596e8051456f697c251f5 HEAD -- frontend/pubspec.yaml | tee evidence/pubspec-diff.txt
+          python3 - <<'PY'
+          import pathlib, difflib
+          a = pathlib.Path('/tmp/st-baseline-pubspec').read_text().splitlines()
+          b = pathlib.Path('frontend/pubspec.yaml').read_text().splitlines()
+          changes = [(tag, a[i:j], b[k:l]) for tag,i,j,k,l in difflib.SequenceMatcher(None,a,b).get_opcodes() if tag != 'equal']
+          print(changes)
+          assert all(tag == 'insert' and lines == ['  integration_test:', '    sdk: flutter'] for tag,old,lines in changes), changes
+          PY
+          [[ "$ST_MODULE" =~ ^(REC|SAV|RPT)$ ]]
+          [[ -z "$ST_FILTER" || "$ST_FILTER" =~ ^TC-ST-${ST_MODULE}-[0-9]{3}$ ]]
+          test -f "frontend/integration_test/system/${ST_MODULE,,}_system_test.dart"
+      - uses: shivammathur/setup-php@v2
+        if: steps.ready.outputs.run == 'true'
+        with:
+          php-version: '8.2'
+          extensions: bcmath, curl, fileinfo, intl, mbstring, openssl, pdo_pgsql, pgsql, zip
+          coverage: none
+          tools: composer:v2
+      - name: Prepare isolated backend
+        if: steps.ready.outputs.run == 'true'
+        working-directory: backend
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan migrate --force --no-interaction
+          php -i | grep -E '^(opcache.enable_cli|memory_limit|Loaded Configuration File)' || true
+          nohup env PHP_CLI_SERVER_WORKERS=4 php -d opcache.enable_cli=0 -S 0.0.0.0:8000 -t public public/index.php > ../evidence/backend.log 2>&1 < /dev/null &
+          echo $! > ../evidence/backend.pid
+          for i in {1..30}; do
+            if curl -fsS --max-time 5 http://127.0.0.1:8000/api/health > ../evidence/health.json; then break; fi
+            sleep 2
+          done
+          curl -fsS --retry 5 --retry-all-errors --max-time 10 http://127.0.0.1:8000/api/health > ../evidence/health.json || { cat ../evidence/backend.log; exit 1; }
+          echo "Health endpoint passed"
+          pw="St!$(openssl rand -hex 16)"
+          echo "::add-mask::$pw"
+          echo "ST_PASSWORD_A=$pw" >> "$GITHUB_ENV"
+          export ST_PASSWORD_A="$pw"
+          php artisan tinker --execute='foreach (["a","b"] as $suffix) { \App\Models\User::create(["full_name"=>"ST CI User","email"=>"finmate.st.".$suffix."@example.com","password_hash"=>getenv("ST_PASSWORD_A")]); } echo \App\Models\User::whereIn("email",["finmate.st.a@example.com","finmate.st.b@example.com"])->count();'
+          echo "Fixture creation completed"
+          jq -nc --arg pw "$pw" '{email:"finmate.st.a@example.com",password:$pw}' | curl -fsS --max-time 20 -o /dev/null -H 'Content-Type: application/json' -H 'Accept: application/json' --data-binary @- http://127.0.0.1:8000/api/v1/auth/login || { tail -n 60 ../evidence/backend.log; exit 1; }
+          echo "Fixture login passed"
+      - uses: actions/setup-java@v4
+        if: steps.ready.outputs.run == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        if: steps.ready.outputs.run == 'true'
+        with:
+          channel: stable
+          cache: true
+      - name: Prepare Flutter
+        if: steps.ready.outputs.run == 'true'
+        working-directory: frontend
+        run: |
+          flutter --version >> ../evidence/metadata.txt
+          flutter pub get
+          git diff -- pubspec.lock > ../evidence/pubspec-lock-diff.txt
+          dart pub global activate junitreport
+      - name: Enable KVM
+        if: steps.ready.outputs.run == 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Free runner disk space
+        if: steps.ready.outputs.run == 'true'
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost
+          df -h | tee evidence/disk-space.txt
+      - name: Execute system test
+        if: steps.ready.outputs.run == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 2048M
+          disable-animations: true
+          script: bash frontend/scripts/run-st-ci.sh
+      - name: Backend diagnostics
+        if: always() && steps.ready.outputs.run == 'true'
+        run: |
+          ps -eo pid,ppid,stat,comm | grep php > evidence/backend-processes.txt || true
+          curl -sS --max-time 10 http://127.0.0.1:8000/api/health > evidence/health-after.json 2> evidence/health-after-error.txt || true
+          free -m > evidence/memory-after.txt
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ST-V1-${{ matrix.tc }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 30
