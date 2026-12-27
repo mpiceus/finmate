@@ -59,7 +59,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 
 | DEF-SAV-001 | SAV | Tính ngày tiết kiệm trước ngày bắt đầu mục tiêu | TC-IT-SAV-001 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Tính ngày ngoài thời gian mục tiêu có thể làm sai đánh giá tiến độ. |
 | DEF-SAV-002 | SAV | Sửa số tiền khi đang gửi làm mở khóa nút đóng góp | TC-IT-SAV-147 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Có thể gửi hai yêu cầu khi yêu cầu đầu chưa hoàn tất; tiền dành riêng có thể tăng ngoài ý muốn nếu cả hai được backend chấp nhận. |
-| DEF-SAV-003 | SAV | Màn hình hoàn thành mục tiêu lỗi bố cục dropdown nguồn tiền | TC-ST-SAV-016, TC-ST-SAV-017 | S2 Major (đề xuất) | P2 (đề xuất) | Open | Có thể không hiển thị hoặc thao tác được màn hình hoàn thành; luồng thông thường cần xác minh riêng. |
+| DEF-SAV-003 | SAV | Màn hình hoàn thành mục tiêu lỗi bố cục dropdown nguồn tiền | TC-ST-SAV-016, TC-ST-SAV-017 | S2 Major (đề xuất) | P2 (đề xuất) | Open | Có thể không hiển thị hoặc thao tác được màn hình hoàn thành; đã tái hiện qua luồng thông thường TC-ST-SAV-017. |
 
 | DEF-TXN-001 | TXN | Không xóa được ghi chú và địa điểm khi sửa giao dịch | TC-UT-TXN-002, TC-UT-TXN-003 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Thông tin cũ có thể tiếp tục tồn tại dù người dùng đã xóa. |
 | DEF-TXN-002 | TXN | Không làm mới số dư nguồn tiền cũ khi đổi nguồn giao dịch | TC-IT-TXN-271, TC-ST-TXN-011 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Hiển thị số dư cũ, có thể dẫn đến quyết định chi tiêu sai; chưa chứng minh DB sai. |
@@ -465,3 +465,23 @@ Giữ nguyên Open và severity/priority hiện có của DEF-RPT-001/002/004. D
 
 
 DEF-SAV-003 — tái hiện local 27/12/2026: TC-ST-SAV-017, `SAV-V1-20261227-201904-017.xml`, 153.238s, 1 ERROR runner. Fixture bank 204, CASH 203; đạt bước mở màn hình hoàn thành qua nút Complete sau tích lũy đủ. RenderFlex unbounded width tại account_identity.dart:50, DropdownMenuItem tại goal_completion_screen.dart:192. Lỗi guarded pump/pumpWidget và expectingFrame xuất hiện sau lỗi render; không lập defect riêng. Verdict nghiệp vụ ST FAIL do lỗi UI đã xác nhận; chưa kiểm chứng tạo expense và số dư cuối. Giữ Open, retest V2; không sửa sản phẩm V1. XML local ngoài Git; SHA thực tế không có trong XML.
+
+
+## Tổng kết ST chức năng V1 — 27/12/2026
+Đóng đợt thực thi chức năng BL-01, không đồng nghĩa nghiệm thu sản phẩm hoặc hoàn tất V2. Đếm TC duy nhất theo bảng thiết kế và kết quả cuối, không đếm retest. PARTIAL gồm script PASS nhưng thiếu oracle thiết kế.
+
+| Nhóm | Thiết kế | Thực thi | PASS | FAIL | PARTIAL | NOT RUN |
+|---|---:|---:|---:|---:|---:|---:|
+| AUT | 12 | 8 | 5 | 0 | 3 | 4 |
+| ACC | 10 | 8 | 5 | 3 | 0 | 2 |
+| CAT | 7 | 7 | 2 | 5 | 0 | 0 |
+| TXN | 39 | 10 | 9 | 1 | 0 | 29 |
+| REC | 24 | 6 | 5 | 0 | 1 | 18 |
+| BUD | 16 | 10 | 7 | 2 | 1 | 6 |
+| SAV | 34 | 8 | 6 | 2 | 0 | 26 |
+| RPT | 25 | 8 | 6 | 0 | 2 | 17 |
+| Tổng chức năng | 167 | 65 | 45 | 13 | 7 | 102 |
+| REL/USA/COM | 27 | 0 | 0 | 0 | 0 | 27 |
+| Tổng danh mục ST | 194 | 65 | 45 | 13 | 7 | 129 |
+
+PASS đầy đủ 45/65 = 69.23%; FAIL 13/65 = 20%; PARTIAL 7/65 = 10.77%; không còn ERROR/BLOCKED cuối trong 65 TC. Phạm vi thực thi 65/167 = 38.92% thiết kế chức năng; 65/194 = 33.51% toàn danh mục. NOT RUN gồm không chọn và hoãn V2, không phải FAIL. PARTIAL: AUT-001/002/008 thiếu DB, REC-007 thiếu bổ sung tiền và xác nhận lại, BUD-015 thiếu UI, RPT-003/009 thiếu oracle tương lai trong kỳ/tỷ trọng tổng 0. REL/USA/COM chưa thực thi theo bảng ST; AI V2 và kiểm thử phi chức năng riêng không cộng vào đây. 13 FAIL liên kết 9 defect duy nhất: DEF-ACC-003/004, DEF-CAT-001/003/004, DEF-TXN-002, DEF-BUD-005/006, DEF-SAV-003. Giữ Open, không tạo trùng. SAV-023 PASS cuối XML 205719-892. Không sửa sản phẩm. Minh chứng theo nhật ký từng nhóm; XML local và artifact CI có giới hạn lưu trữ, chưa xác minh backup toàn bộ. V2 cần phân tích ảnh hưởng và retest defect; không tuyên bố đạt tiêu chí nghiệm thu khi còn lỗi mở.
