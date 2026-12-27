@@ -54,7 +54,7 @@ Future<void> createForm(WidgetTester t, txn.Fixture f, String name, {String limi
   await date(t, 'End Date', f.today.add(const Duration(days: 9)));
   final submit = find.widgetWithText(FilledButton, 'Create Budget');
   await t.scrollUntilVisible(submit, 150,
-      scrollable: find.descendant(of: txn.key('budget-form-scroll'), matching: find.byType(Scrollable)), maxScrolls: 30);
+      scrollable: find.descendant(of: txn.key('budget-form-scroll'), matching: find.byType(Scrollable)).first, maxScrolls: 30);
   await t.pumpAndSettle();
   expect(submit.hitTestable(), findsOneWidget);
   expect(t.widget<FilledButton>(submit).onPressed, isNotNull);
@@ -133,7 +133,7 @@ void main() {
     await createForm(t,f,'${f.tag} overlap');
     await t.pumpAndSettle();
     final error = txn.key('budget-form-error');
-    await t.scrollUntilVisible(error, -150, scrollable: find.descendant(of: txn.key('budget-form-scroll'), matching: find.byType(Scrollable)), maxScrolls: 30);
+    await t.scrollUntilVisible(error, -150, scrollable: find.descendant(of: txn.key('budget-form-scroll'), matching: find.byType(Scrollable)).first, maxScrolls: 30);
     await waitFor(t,error);
     expect(find.textContaining('conflicts with an existing active budget'), findsOneWidget);
     final page = await repo(f).getBudgets();
