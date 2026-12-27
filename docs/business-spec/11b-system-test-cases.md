@@ -1,6 +1,6 @@
 # System Test — FinMate
 
-Trạng thái: đã rà soát bàn giao theo đợt; tất cả NOT RUN. Chưa xác nhận môi trường chạy ST. Không thay thế UT/IT. Phạm vi Android Flutter + Laravel + PostgreSQL, scheduler và AI khi có cấu hình. SEC/PER riêng. Core + Risk-based + Extended. Fixture độc lập, reset dữ liệu; không chạy production. Bank 10 triệu, CASH 2 triệu, ngân sách 5 triệu ngưỡng 80%, mục tiêu 3 triệu mặc định; thay đổi theo ca. Hai user A/B, danh mục thu lương, chi ăn uống. Mỗi ca: chuẩn bị fixture, mở app thật, thực hiện thao tác nêu, kiểm tra UI và đọc lại API/DB được phép, lưu evidence. Ca từ chối kiểm tra không đổi dữ liệu. Dữ liệu độc lập trong ca tổng hợp cần tách ID trước bàn giao nếu không thể chạy như một kịch bản liên tục. Không sửa expected để PASS.
+Trạng thái: thiết kế và thực thi theo từng nhóm; xem verdict V1/V2 và nhật ký bên dưới. Đã có môi trường ST emulator và Android thật. Không thay thế UT/IT. Phạm vi Android Flutter + Laravel + PostgreSQL, scheduler và AI khi có cấu hình. SEC/PER riêng. Core + Risk-based + Extended. Fixture độc lập, không reset/xóa DB chung; không chạy production. Bank 10 triệu, CASH 2 triệu, ngân sách 5 triệu ngưỡng 80%, mục tiêu 3 triệu mặc định; thay đổi theo ca. Hai user A/B, danh mục thu lương, chi ăn uống. Mỗi ca: chuẩn bị fixture, mở app thật, thực hiện thao tác nêu, kiểm tra UI và đọc lại API/DB được phép, lưu evidence. Ca từ chối kiểm tra không đổi dữ liệu. Dữ liệu độc lập trong ca tổng hợp cần tách ID trước bàn giao nếu không thể chạy như một kịch bản liên tục. Không sửa expected để PASS.
 
 ## Baseline thực thi ST
 
@@ -799,3 +799,6 @@ Run 084814-361: 5 PASS, 5 ERROR NetworkApiException tại setup updateAccount d�
 Lý do không chọn: 004/005/008 biên số tiền, 010/012/013 biến thể sửa, 014/016/018/019 biến thể hủy, 020–026 ngày hiệu lực (cần thêm kiểm soát thời gian), 028 phân quyền, 029–033 truy vấn/lọc: ưu tiên luồng chính và rủi ro cache, chấp nhận khoảng trống ST V1; không khẳng định đã bao phủ ở cấp khác. 034–039 AI hoãn V2.
 
 RTM: giữ mapping condition hiện có; COND-TXN-070 có bằng chứng FAIL cache nguồn cũ (011); các mapping còn lại chưa xác nhận từng assertion, không nâng coverage chỉ từ verdict TC. 
+
+### TXN V1 — trạng thái hồ sơ và lưu trữ
+Thực thi 10/10 ca chọn đã hoàn thành; 9 PASS/1 FAIL. ENV-ST-V1-USB, ngày 27/12/2026. XML gốc lưu local theo Run ID, không bắt buộc commit Git theo 10d; sao lưu Drive và metadata thực tế chưa xác nhận. RTM giữ mapping hiện có, COND-TXN-070 liên kết DEF-TXN-002; rà từng assertion và cảnh báo widget còn mở, không tuyên bố đóng toàn bộ hồ sơ. Không cần chạy lại toàn bộ suite chỉ vì thay đổi quy tắc lưu trữ.
