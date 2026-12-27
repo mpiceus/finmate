@@ -89,3 +89,21 @@ Nhóm chấp thuận sửa NFR-PER-02 từ 500 ms thành 2.000 ms cho tải cơ 
 - Fixture đã verify (operator cung cấp): 200 users, 400 accounts, 2.000 categories, 200.000 transactions, 200 budgets, 200 goals, 200 recurring; 0 vi phạm ownership/type, 0 số dư âm theo timeline, ok=true.
 - Smoke TXN CLI: 4 request, 0 lỗi, avg 586 ms; GUI 3 request thành công theo operator. Không gộp vào đo chính thức.
 - Run TXN-1-20261227-102205-427, script commit c53773d: warm-up 3 request; 84 request chính, 77 mẫu ổn định, 7 ngoài cửa sổ; lỗi toàn lượt 0. p50=254 ms, p95=779 ms, p99=max=1511 ms, mean=336,09 ms, throughput=0,25976 req/s (theo khoảng mẫu), 0 lỗi/429/timeout/assertion. FAIL theo ngưỡng 500 ms tại lúc đo; đáp ứng ngưỡng sửa đổi 2.000 ms khi đánh giá lại, chưa xác nhận cả 3 lần. Nguồn: console và summary.csv do operator cung cấp; JTL gốc chưa đưa lên Git. Không suy ra lỗi sản phẩm hoặc đạt NFR đầu cuối.
+
+
+## Kết quả thực thi TXN-001 — 27/12/2026
+Baseline sản phẩm fbc98e7, script c53773d theo phiên chạy; môi trường Render/Neon riêng. Nguồn số liệu: summary.csv do người thực thi cung cấp trong hội thoại; JTL gốc, log và manifest còn trên local, chưa đối soát trực tiếp. 30s ramp, 300s steady, warm-up riêng; 3 lần mỗi mức. Smoke TXN-1-20261227-101609-599 (4 mẫu) không tính.
+
+| Run ID | Users | n | p50 ms | p95 ms | p99 ms | Mean ms | Max ms | Error % | req/s | Kết quả latency (2.000 ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| TXN-1-20261227-102205-427 | 1 | 77 | 254 | 779 | 1511 | 336.09 | 1511 | 0 | 0.25976 | PASS |
+| TXN-1-20261227-103234-013 | 1 | 77 | 264 | 694 | 1561 | 350.90 | 1561 | 0 | 0.26115 | PASS |
+| TXN-1-20261227-103826-392 | 1 | 75 | 258 | 550 | 1378 | 320.33 | 1378 | 0 | 0.25707 | PASS |
+| TXN-5-20261227-104437-631 | 5 | 386 | 262 | 619 | 853 | 323.97 | 1310 | 0 | 1.29535 | PASS |
+| TXN-5-20261227-105030-662 | 5 | 389 | 257 | 517 | 913 | 303.79 | 1580 | 0 | 1.29885 | PASS |
+| TXN-5-20261227-105625-840 | 5 | 386 | 265 | 777 | 3353 | 400.49 | 7054 | 0 | 1.28839 | PASS |
+| TXN-10-20261227-110220-655 | 10 | 766 | 282 | 779 | 1406 | 380.07 | 7476 | 0 | 2.56232 | PASS |
+| TXN-10-20261227-110818-747 | 10 | 771 | 295 | 843 | 1406 | 389.05 | 3690 | 0 | 2.57522 | PASS |
+| TXN-10-20261227-111415-711 | 10 | 755 | 316 | 859 | 1881 | 439.41 | 7591 | 0 | 2.52503 | PASS |
+
+3.682 mẫu steady, 0 lỗi, 9/9 lượt đạt p95 theo ngưỡng sửa đổi. Cả 9 lượt không đạt ngưỡng ban đầu 500 ms. Có độ trễ đột biến tối đa 7.591 ms; chưa quy kết nguyên nhân. Không tính p95 gộp bằng trung bình percentile. Phạm vi thực thi: GET transactions per_page=15, HTTP 200 và success=true; chưa có bằng chứng assertion pagination.total, kích thước trang hoặc biến thể page=10/per_page=100, do đó chỉ chốt PASS tiêu chí latency và assertion đã chạy, không khẳng định toàn bộ thiết kế hoặc NFR đạt. Biến thể bổ sung chưa chạy, cần ghi nhận giới hạn. Không chạy lại 9 lượt chính đã hoàn thành.
