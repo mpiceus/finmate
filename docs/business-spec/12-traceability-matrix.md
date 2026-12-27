@@ -1443,7 +1443,7 @@ Chi tiết tại [thiết kế PER V2](14-performance-v2-design.md), baseline fb
 | NFR-PER-02 | TC-PER-AUT-001, TC-PER-RPT-001, TC-PER-TXN-001, TC-PER-TXN-002, TC-PER-RPT-002, TC-PER-SYS-001, TC-PER-SYS-002 | Một phần | API đại diện; p95 ≤ 2.000 ms ở tải cơ sở; tải mở rộng chỉ khảo sát |
 | NFR-PER-01 | — | Chưa bao phủ | JMeter không đo hiển thị đầu cuối Flutter |
 | NFR-PER-03 | TC-PER-RPT-001 | Một phần | Chỉ đo API tổng quan; chưa đo đầy đủ luồng giao diện |
-| NFR-PER-06 | TC-PER-AIQ-001 | Một phần | Đo API AI, phụ thuộc quota và môi trường |
+| NFR-PER-06 | TC-PER-AIQ-001 | Một phần | Executed V2: 33 mẫu, p95 35075 ms đạt ngưỡng API; TC FAIL 1 HTTP 504 OCR timeout; chưa đo UI |
 
 
 ### Đối chiếu thực thi ST-BUD V1 — 27/12/2026
