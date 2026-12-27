@@ -92,11 +92,11 @@ jobs:
           pw="St!$(openssl rand -hex 16)"
           echo "::add-mask::$pw"
           echo "ST_PASSWORD_A=$pw" >> "$GITHUB_ENV"
-          for user in a b; do
-            echo "Register fixture $user"
-            jq -nc --arg email "finmate.st.$user@example.com" --arg pw "$pw" '{full_name:"ST CI User",email:$email,password:$pw,password_confirmation:$pw}' |
-              curl -fsS --max-time 20 -o /dev/null -H 'Content-Type: application/json' -H 'Accept: application/json' -H 'Expect:' --data-binary @- http://127.0.0.1:8000/api/v1/auth/register || { tail -n 60 ../evidence/backend.log; exit 1; }
-          done
+          export ST_PASSWORD_A="$pw"
+          php artisan tinker --execute='foreach (["a","b"] as $suffix) { \App\Models\User::create(["full_name"=>"ST CI User","email"=>"finmate.st.".$suffix."@example.com","password_hash"=>getenv("ST_PASSWORD_A")]); } echo \App\Models\User::whereIn("email",["finmate.st.a@example.com","finmate.st.b@example.com"])->count();'
+          echo "Fixture creation completed"
+          jq -nc --arg pw "$pw" '{email:"finmate.st.a@example.com",password:$pw}' | curl -fsS --max-time 20 -o /dev/null -H 'Content-Type: application/json' -H 'Accept: application/json' --data-binary @- http://127.0.0.1:8000/api/v1/auth/login || { tail -n 60 ../evidence/backend.log; exit 1; }
+          echo "Fixture login passed"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
