@@ -9,6 +9,7 @@ param(
 [switch]$Smoke
 )
 $ErrorActionPreference='Stop'
+if(!$env:HEAP){$env:HEAP='-Xms128m -Xmx512m -XX:MaxMetaspaceSize=256m'}
 $jmeter='D:\Tools\apache-jmeter-5.6.3\bin\jmeter.bat'
 if(!(Test-Path $jmeter)){throw "JMeter not found at $jmeter"}
 if($Plan -eq 'STRESS' -and !$AllowStress){throw 'Explicit -AllowStress required'}
@@ -28,11 +29,27 @@ $out=Join-Path $PSScriptRoot "results/$Plan-$Users-$id"
 New-Item -ItemType Directory -Path $out | Out-Null
 $date=Get-Date -Format yyyy-MM-dd
 $from=(Get-Date).AddDays(-89).ToString('yyyy-MM-dd')
-$meta=[ordered]@{run_id=$id;started_utc=[DateTime]::UtcNow.ToString('o');plan=$Plan;users=$Users;ramp_seconds=$Ramp;hold_seconds=$Hold;duration_seconds=($Ramp+$Hold);base_url='https://finmate-backend-per.onrender.com/api/v1';git_commit=(git -C (Join-Path $PSScriptRoot '..\..') rev-parse HEAD);machine=$env:COMPUTERNAME;warmup_separate=$false;smoke=[bool]$Smoke}
+$steady=(!$Smoke -and $Plan -in @('RPT','TXN','WRITE','CASH','MIX','STRESS'))
+$meta=[ordered]@{run_id=$id;started_utc=[DateTime]::UtcNow.ToString('o');plan=$Plan;users=$Users;ramp_seconds=$Ramp;hold_seconds=$Hold;duration_seconds=($Ramp+$Hold);base_url='https://finmate-backend-per.onrender.com/api/v1';git_commit=(git -C (Join-Path $PSScriptRoot '..\..') rev-parse HEAD);machine=$env:COMPUTERNAME;warmup_separate=$steady;steady_window_seconds=$(if($steady){$Hold}else{0});smoke=[bool]$Smoke}
 $meta | ConvertTo-Json | Set-Content (Join-Path $out 'run-metadata.json') -Encoding utf8
-$jmArgs=@('-n','-t',(Join-Path $PSScriptRoot "$Plan.jmx"),"-Jcsv=$csv","-Jusers=$Users","-Jramp=$Ramp","-Jduration=$($Ramp+$Hold)","-Jrun=$id","-Jdate=$date","-Jfrom=$from","-Jimage=$Image",'-Jhost=finmate-backend-per.onrender.com','-Jprotocol=https','-Jwarmup=false','-Jjmeter.save.saveservice.output_format=csv','-Jjmeter.save.saveservice.print_field_names=true','-Jjmeter.save.saveservice.timestamp_format=ms','-Jjmeter.save.saveservice.response_data=false','-Jjmeter.save.saveservice.samplerData=false','-Jjmeter.save.saveservice.requestHeaders=false','-Jjmeter.save.saveservice.responseHeaders=false','-l',(Join-Path $out 'results.jtl'),'-j',(Join-Path $out 'jmeter.log'),'-e','-o',(Join-Path $out 'dashboard'))
+$jmArgs=@('-n','-t',(Join-Path $PSScriptRoot "$Plan.jmx"),"-Jcsv=$csv","-Jusers=$Users","-Jramp=$Ramp","-Jduration=$($Ramp+$Hold)","-Jrun=$id","-Jdate=$date","-Jfrom=$from","-Jimage=$Image",'-Jhost=finmate-backend-per.onrender.com','-Jprotocol=https','-Jwarmup=false','-Jjmeter.save.saveservice.output_format=csv','-Jjmeter.save.saveservice.print_field_names=true','-Jjmeter.save.saveservice.timestamp_format=ms','-Jjmeter.save.saveservice.response_data=false','-Jjmeter.save.saveservice.samplerData=false','-Jjmeter.save.saveservice.requestHeaders=false','-Jjmeter.save.saveservice.responseHeaders=false','-l',(Join-Path $out 'results.jtl'),'-j',(Join-Path $out 'jmeter.log'))
+if($steady){
+    $warmArgs=@('-n','-t',(Join-Path $PSScriptRoot 'TXN.jmx'),"-Jcsv=$csv",'-Jusers=1','-Jramp=1','-Jduration=16','-Jjmeter.save.saveservice.output_format=csv','-Jjmeter.save.saveservice.print_field_names=true','-Jjmeter.save.saveservice.timestamp_format=ms','-l',(Join-Path $out 'warmup.jtl'),'-j',(Join-Path $out 'warmup.log'))
+    & $jmeter @warmArgs
+    if($LASTEXITCODE -ne 0){throw 'Warm-up execution failed'}
+    $warm=@(Import-Csv (Join-Path $out 'warmup.jtl'))
+    if(!$warm.Count -or @($warm | Where-Object {$_.success -ne 'true'}).Count){throw 'Warm-up failed; inspect warmup.jtl'}
+}
 & $jmeter @jmArgs
 if($LASTEXITCODE -ne 0){throw 'JMeter failed; inspect log'}
-& python (Join-Path $PSScriptRoot 'summarize-results.py') (Join-Path $out 'results.jtl') --json (Join-Path $out 'summary.json') --csv (Join-Path $out 'summary.csv')
+$analysis=Join-Path $out 'results.jtl'
+if($steady){
+    $analysis=Join-Path $out 'steady.jtl'
+    & python (Join-Path $PSScriptRoot 'split-steady.py') (Join-Path $out 'results.jtl') (Join-Path $out 'jmeter.log') $Ramp $Hold $analysis (Join-Path $out 'window.json')
+    if($LASTEXITCODE -ne 0){throw 'Steady window extraction failed'}
+}
+& python (Join-Path $PSScriptRoot 'summarize-results.py') $analysis --json (Join-Path $out 'summary.json') --csv (Join-Path $out 'summary.csv')
 if($LASTEXITCODE -ne 0){throw 'Summary failed'}
+& $jmeter -g $analysis -o (Join-Path $out 'dashboard') -j (Join-Path $out 'dashboard.log')
+if($LASTEXITCODE -ne 0){throw 'Dashboard generation failed'}
 Write-Host "Evidence: $out"
