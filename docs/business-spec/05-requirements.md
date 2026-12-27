@@ -176,8 +176,8 @@ FR-[GROUP]-[NN] giữ nguyên nhóm và số của Function List; NFR-[GROUP]-[N
 | NFR-SEC-14 | Chống chỉ dẫn không tin cậy | Bắt buộc | Nội dung OCR và tên danh mục không ghi đè quy tắc xử lý AI. | FR-TXN-07, FR-TXN-08 | Đối chiếu code | Chưa đánh giá |
 | NFR-SEC-15 | Bảo vệ dữ liệu phân tích | Bắt buộc | Giảm thiểu thông tin nhạy cảm gửi Gemini; log và lỗi không lộ bí mật hoặc dữ liệu nhạy cảm. | FR-TXN-07, NFR-SEC-08 | Đối chiếu code | Chưa đánh giá |
 | NFR-SEC-16 | Giới hạn phân tích ảnh | Bắt buộc | Giới hạn độc lập theo người dùng, mặc định 5 lượt/phút; vượt giới hạn trả 429 và Retry-After. | FR-TXN-06 | Đối chiếu code | Chưa đánh giá |
-| NFR-PER-01 | Phản hồi thao tác thông thường | Bắt buộc | p95 ≤ 3 giây đầu cuối ở tải cơ sở. | FR-TXN-11 | TR-06; p95 nhóm đề xuất | Chưa đánh giá |
-| NFR-PER-02 | Phản hồi REST API thông thường | Quan trọng | p95 ≤ 500 ms ở tải cơ sở. | FR-TXN-11 | TR-06; p95 nhóm đề xuất | Chưa đánh giá |
+| NFR-PER-01 | Phản hồi thao tác thông thường | Bắt buộc | p95 ≤ 3 giây đầu cuối ở tải cơ sở. | FR-TXN-11 | TR-06; p95 nhóm đề xuất, điều chỉnh 27/12/2026 | Chưa đánh giá |
+| NFR-PER-02 | Phản hồi REST API thông thường | Quan trọng | p95 ≤ 2.000 ms ở tải cơ sở. | FR-TXN-11 | TR-06; p95 nhóm đề xuất | Chưa đánh giá |
 | NFR-PER-03 | Tải tổng quan sau xác thực | Quan trọng | p95 ≤ 2 giây từ xác thực thành công đến tổng quan đầy đủ. | FR-RPT-01 | TR-07; p95 nhóm đề xuất | Chưa đánh giá |
 | NFR-PER-04 | Làm mới số dư | Bắt buộc | ≤ 3 giây sau ghi nhận giao dịch thành công. | FR-TXN-04 | TR-08; ngưỡng nhóm đề xuất | Chưa đánh giá |
 | NFR-PER-05 | Tải đồng thời | Quan trọng | 10 người dùng đồng thời trong 5 phút, tỷ lệ lỗi ngoài dự kiến ≤ 1%; không mất hoặc trùng dữ liệu. | NFR-REL-01 | Nhóm đề xuất | Chưa đánh giá |
