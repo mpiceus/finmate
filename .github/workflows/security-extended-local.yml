@@ -1,0 +1,49 @@
+name: Security Extended Local
+on:
+  workflow_dispatch:
+  push:
+    branches: [testing/security]
+    paths: ['.github/workflows/security-extended-local.yml']
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: finmate_test
+          POSTGRES_DB: finmate_auth_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U finmate_test -d finmate_auth_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify baseline
+        run: |
+          git fetch --no-tags --depth=1 origin fbc98e78f0f35935d60596e8051456f697c251f5
+          git diff --exit-code FETCH_HEAD HEAD -- backend frontend ai-service
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, pgsql, bcmath, mbstring, dom
+          coverage: none
+      - name: Install and run
+        working-directory: backend
+        run: |
+          composer install --no-interaction --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+          cp ../testing/security/ExtendedSecurityTest.php tests/Feature/ExtendedSecurityTest.php
+          mkdir -p ../security-evidence
+          vendor/bin/phpunit tests/Feature/ExtendedSecurityTest.php --log-junit ../security-evidence/extended-local.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-extended-local
+          path: security-evidence/
