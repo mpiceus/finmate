@@ -108,18 +108,27 @@ void main() {
   });
 
   testWidgets('TC-ST-ACC-006 reactivate account', (t) async {
-    final c = await startStApp(t);
+    var c = await startStApp(t);
     await login(t, StConfig.emailA, StConfig.passwordA);
-    final token = c.read(appSessionProvider).token!;
+    var token = c.read(appSessionProvider).token!;
     final suffix = DateTime.now().microsecondsSinceEpoch.toString();
     final destination = await _createRegular(t, 'ST destination $suffix', 'D$suffix', balance: '0');
-    final router = GoRouter.of(t.element(find.byType(AccountsHeader)));
+    var router = GoRouter.of(t.element(find.byType(AccountsHeader)));
     router.go('/accounts/new');
     final id = await _createRegular(t, 'ST ACC006 $suffix', suffix, alreadyOnForm: true);
     await _detailAction(t, 'Deactivate Account');
     await tapVisible(t, find.widgetWithText(FilledButton, 'Deactivate'));
     await waitFor(t, find.widgetWithText(FinMateActionButton, 'Reactivate Account'));
     expect((await _readAccount(id, token))['status'], 'INACTIVE');
+    // Fixture setup ends here. Start a fresh UI session before the oracle.
+    // No cache reset or session restart between the before/after status checks.
+    await t.pumpWidget(const SizedBox.shrink());
+    c = await startStApp(t);
+    await login(t, StConfig.emailA, StConfig.passwordA);
+    token = c.read(appSessionProvider).token!;
+    await tapVisible(t, find.text('Accounts').hitTestable());
+    await waitFor(t, find.byType(AccountsHeader));
+    router = GoRouter.of(t.element(find.byType(AccountsHeader)));
     await _primePicker(t, router, id, destination, active: false);
     router.go('/accounts/$id');
     await waitFor(t, find.widgetWithText(FinMateActionButton, 'Reactivate Account'));
@@ -174,18 +183,27 @@ void main() {
   });
 
   testWidgets('TC-ST-ACC-005 deactivate and preserve transaction history', (t) async {
-    final c = await startStApp(t);
+    var c = await startStApp(t);
     await login(t, StConfig.emailA, StConfig.passwordA);
-    final token = c.read(appSessionProvider).token!;
+    var token = c.read(appSessionProvider).token!;
     final suffix = DateTime.now().microsecondsSinceEpoch.toString();
     final destination = await _createRegular(t, 'ST destination $suffix', 'D$suffix', balance: '0');
-    final router = GoRouter.of(t.element(find.byType(AccountsHeader)));
+    var router = GoRouter.of(t.element(find.byType(AccountsHeader)));
     router.go('/accounts/new');
     final id = await _createRegular(t, 'ST ACC005 $suffix', suffix, alreadyOnForm: true);
     final txn = await _seedTransfer(token, id, suffix, destination: destination);
     final before = await _readAccount(id, token);
     final historyBefore = await stGet('/transactions/$txn', token);
     expect(historyBefore.statusCode, 200);
+    // Fixture setup ends here. Start a fresh UI session before the oracle.
+    // No cache reset or session restart between the before/after status checks.
+    await t.pumpWidget(const SizedBox.shrink());
+    c = await startStApp(t);
+    await login(t, StConfig.emailA, StConfig.passwordA);
+    token = c.read(appSessionProvider).token!;
+    await tapVisible(t, find.text('Accounts').hitTestable());
+    await waitFor(t, find.byType(AccountsHeader));
+    router = GoRouter.of(t.element(find.byType(AccountsHeader)));
     await _primePicker(t, router, id, destination, active: true);
     router.go('/accounts/$id');
     await waitFor(t, find.widgetWithText(FinMateActionButton, 'Deactivate Account'));
@@ -484,6 +502,6 @@ Future<void> _primePicker(WidgetTester t, GoRouter router, int id, int control, 
   final dropdown = find.descendant(of: finder, matching: find.byType(DropdownButton<int>));
   final ids = t.widget<DropdownButton<int>>(dropdown).items!.map((item) => item.value).toList();
   debugPrint('ST ACC picker before status change: $ids');
-  expect(ids, contains(control), reason: 'Precondition: UI-created active control must be visible');
+  expect(ids, contains(control), reason: 'Precondition: active control must be visible in fresh session');
   expect(ids.contains(id), active, reason: 'Precondition: picker must reflect initial status');
 }
