@@ -1480,4 +1480,4 @@ DEF-BUD-005 là rủi ro responsive, không đánh đồng với COND-BUD-007 (g
 | COND-REC-051 | TC-ST-REC-004, TC-ST-REC-005 | CONFIRMED, số tiền, nguồn, danh mục, số lượng TXN và số dư — PASS |
 | COND-REC-052 | TC-ST-REC-008 | Replay API cùng ID TXN, số lượng 1, số dư 1,5 triệu — PASS trong kịch bản đã chạy |
 
-TC-ST-REC-006: số tiền TXN 300k, lịch gốc 500k, số dư 1,7 triệu, một TXN. TC-ST-REC-007: PARTIAL thiết kế, từ chối giữ PENDING, không TXN, 100k; chưa bổ sung tiền/xác nhận lại. Không suy diễn coverage condition ngoài assertion; chưa ánh xạ condition cụ thể cho 006/007. Các ca 009/011/015/019/021 chưa chạy. Chi tiết 11b.
+TC-ST-REC-006: số tiền TXN 300k, lịch gốc 500k, số dư 1,7 triệu, một TXN. TC-ST-REC-007: PARTIAL thiết kế, từ chối giữ PENDING, không TXN, 100k; chưa bổ sung tiền/xác nhận lại. Không suy diễn coverage condition ngoài assertion; chưa ánh xạ condition cụ thể cho 006/007. Các ca 009/011/015/019/021 chuyển Not Selected theo quyết định chốt V1; không xác nhận coverage. Chi tiết 11b.
