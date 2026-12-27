@@ -5,7 +5,6 @@ import 'package:finmate_app/features/categories/data/categories_repository.dart'
 import 'package:finmate_app/features/transactions/presentation/providers/transactions_controller.dart';
 import 'helpers/st_app.dart';
 import 'helpers/st_config.dart';
-import 'helpers/st_api.dart';
 import 'helpers/st_auth.dart';
 import 'package:finmate_app/app/router.dart';
 import 'package:finmate_app/features/saving_goals/data/models/saving_goal.dart';
@@ -26,16 +25,11 @@ Future<txn.Fixture> setupSav(WidgetTester t, String id,
   // CI provisions a fresh database and user for each single-case job.
   await login(t, email, StConfig.passwordA);
   expect(c.read(appSessionProvider).isAuthenticated, isTrue);
-  final token = c.read(appSessionProvider).token!;
-  final response = await stGet('/accounts?type=CASH', token);
-  expect(response.statusCode, 200);
-  final list = response.data['data']['accounts'] as List;
-  expect(list.length, lessThanOrEqualTo(1));
   final accounts = c.read(accountsRepositoryProvider);
-  final cash = list.isEmpty
-      ? await accounts.createAccount({'account_name': '$tag Cash', 'account_type': 'CASH', 'initial_balance': cashBalance.toString()})
-      : await accounts.updateAccount(list.single['account_id'] as int,
-          {'initial_balance': cashBalance.toString()});
+  final page = await accounts.getAccounts(filter: AccountsFilter.all, page: 1, perPage: 100);
+  final existing = page.accounts.where((a) => a.isCash).toList();
+  expect(existing, hasLength(1), reason: 'CI fixture must have exactly one automatic CASH account');
+  final cash = await accounts.updateAccount(existing.single.id, {'initial_balance': cashBalance.toString()});
   final bank = await accounts.createAccount({
     'account_name': '$tag Bank', 'account_type': 'REGULAR',
     'bank_name': 'ST Bank', 'bank_account_number': stamp.toString(),
