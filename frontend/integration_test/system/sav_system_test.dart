@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:finmate_app/core/network/api_client.dart';
 import 'package:finmate_app/core/auth/app_session.dart';
 import 'package:finmate_app/features/accounts/data/accounts_repository.dart';
 import 'package:finmate_app/features/accounts/presentation/providers/accounts_controller.dart';
@@ -27,6 +29,16 @@ Future<txn.Fixture> setupSav(WidgetTester t, String id,
   // CI provisions a fresh database and user for each single-case job.
   await login(t, email, StConfig.passwordA);
   expect(c.read(appSessionProvider).isAuthenticated, isTrue);
+  c.read(dioProvider).interceptors.add(InterceptorsWrapper(
+    onError: (error, handler) {
+      // ignore: avoid_print
+      print('ST SAV HTTP error: method=${error.requestOptions.method}; '
+          'path=${error.requestOptions.uri.path}; '
+          'status=${error.response?.statusCode}; type=${error.type}; '
+          'causeType=${error.error.runtimeType}');
+      handler.next(error);
+    },
+  ));
   final accounts = c.read(accountsRepositoryProvider);
   final page = await accounts.getAccounts(filter: AccountsFilter.all, page: 1, perPage: 100);
   final existing = page.accounts.where((a) => a.isCash).toList();
