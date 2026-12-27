@@ -440,3 +440,9 @@ Run SAV-V1-20261227-130149-374-c2e8630d, TC-IT-SAV-001, GET summary HTTP 200, ex
 | TC-ST-ACC-006 | Nguồn ACTIVE chọn được trở lại | API ACTIVE và số dư đúng; picker thiếu nguồn 162, đối chứng 156 có mặt. Chưa chuyển khoản. | ACC-V1-20261227-131859-450.xml; 429.112s; script 17563b8; FAIL nghiệp vụ, XML ERROR |
 
 Cùng defect hiện có; không tạo trùng. Phù hợp nguyên nhân cache accountLookupProvider không được invalidate sau mutation. S2 Major/P2 High/Open. Phạm vi xác nhận TXN nguồn chuyển; REC/SAV và picker nguồn nhận chưa xác minh. Retest V2 sau sửa. Android SM-G935F API 26; SHA sản phẩm thực tế chưa xác minh metadata.
+
+### Minh chứng Postman RPT V1 – defect hiện có
+
+### RPT – kết quả HTTP V1 ngày 27/12/2026
+Run RPT-V1-20261227-132511-353-e74295c7; 59 requests, 114 assertions, 110 đạt, 4 fail, 0 errors; XML 54.067s. Newman 6.2.3; source 17563b8174a212f7f9f4a7c84eca5368f33c6af0; test e895bf67a5f0046e5d398402b74f0bd292517aa7; clean; server_checkout_verified=false; spec_revision metadata cũ bc9aa4d9f328f79e600c9dcfadc81aca606fe6ad; exit 1. Setup/teardown đều đạt. 001 FAIL 200 vs 422 DEF-RPT-001; 003 FAIL 500 vs 200 (hai assertion cùng nguyên nhân) DEF-RPT-002, hai giao dịch 6e12 tạo thành công, nguyên nhân phù hợp cast numeric(15,2), chưa có server log; 005 FAIL warning 0 vs 1 DEF-RPT-004, setup WARNING đạt. 009/015/022/039/045/047/050 PARTIAL bảo thủ do chưa đối soát toàn bộ oracle gốc; mọi assertion đã chạy đạt. Không tạo defect mới. Tổng 8/8 nhóm, 80 TC, 73 đạt kiểm tra HTTP gồm PARTIAL, 7 FAIL, 284 requests, 502/511 assertions đạt, 6 defect cũ tái hiện, 0 mới. AI/Google external ngoài phạm vi HTTP đã chọn; không tuyên bố bao phủ toàn bộ RTM. XML/metadata local do người kiểm thử cung cấp.
+Giữ nguyên Open và severity/priority hiện có của DEF-RPT-001/002/004. DEF-RPT-003 không chạy Postman do cần clock cố định.
