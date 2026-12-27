@@ -98,7 +98,11 @@ Future<void> fill(WidgetTester t, Finder target, String value) async {
 }
 Future<void> select(WidgetTester t, Finder field, int id) async {
   await reveal(t,field);
-  await tapVisible(t,field);
+  final button = find.descendant(of: field, matching: find.byType(DropdownButton<int>));
+  await waitFor(t,button);
+  final ids = t.widget<DropdownButton<int>>(button).items!.map((e)=>e.value).toList();
+  expect(ids,contains(id),reason:'SAV picker options: $ids');
+  await tapVisible(t,button);
   await t.pumpAndSettle();
   final item = find.byWidgetPredicate((w)=>w is DropdownMenuItem<int> && w.value==id).hitTestable();
   for (var i = 0; i < 100; i++) {
@@ -274,6 +278,9 @@ void main(){
     await press(t,find.text('Add Savings'));
     final field=txn.key('goal-contribution-account-selector');
     await waitFor(t,field);
+    final reservations = await repo(f).getReservations();
+    print('SAV reservations before second contribution: ${reservations.map((a)=>'${a.accountId}:${a.availableBalance}').join(",")}');
+    expect(reservations.map((a)=>a.accountId),contains(f.cash.id),reason:'CASH missing from reservation API');
     await select(t,field,f.cash.id);
     await fill(t,find.byType(TextFormField).first,'500000');
     await press(t,find.widgetWithText(FilledButton,'Reserve for Goal'));
