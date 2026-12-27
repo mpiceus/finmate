@@ -1,6 +1,6 @@
 # Quy tắc lưu kết quả thực thi và minh chứng FinMate
 
-Áp dụng UT, IT, ST, bảo mật, hiệu năng, tự động và hồi quy; BL-01/V1 và BL-02/V2. Căn cứ Mau_BaoCao_Testing.pdf trang 2–4, mục 1.4, 2.7, 3.1–3.4. Đây là quy tắc triển khai nội bộ bổ sung, không phải yêu cầu nguyên văn về định dạng log của giảng viên.
+Áp dụng UT, IT, ST, API Test (Postman/Newman), bảo mật, hiệu năng, tự động và hồi quy; BL-01/V1 và BL-02/V2. Căn cứ Mau_BaoCao_Testing.pdf trang 2–4, mục 1.4, 2.7, 3.1–3.4. Đây là quy tắc triển khai nội bộ bổ sung, không phải yêu cầu nguyên văn về định dạng log của giảng viên.
 
 ## 1. Nguyên tắc áp dụng
 - JUnit XML là minh chứng chính cho kiểm thử tự động UT/IT/ST. Bảng TC là nơi quản lý verdict chính thức theo từng baseline. Không bắt buộc bảng Execution Log riêng; các nhật ký cũ giữ nguyên.
@@ -25,3 +25,9 @@
 - 3.1: metadata lần chạy và sai khác kế hoạch. 3.2: bộ ca chạy, actual/verdict, minh chứng tiêu biểu, lỗi và nhận xét theo từng mức/loại. 3.2.6: tự động/hồi quy là góc nhìn bổ sung, không cộng lại TC đã thống kê ở mức UT/IT/ST.
 - 3.3: defect, retest, regression, lỗi tồn tại. 3.4: số TC duy nhất theo baseline và verdict mới nhất có căn cứ, PASS/FAIL/BLOCKED/NOT RUN, độ bao phủ yêu cầu từ RTM, đối chiếu exit criteria và giới hạn. Số lượt chạy thống kê riêng; không cộng V1/V2 thành số TC duy nhất. Tỷ lệ PASS = PASS/(PASS+FAIL), công bố mẫu số và số BLOCKED/NOT RUN riêng; nếu chưa đối soát ghi tạm thời.
 - Hiệu năng lưu workload, p95, throughput, error rate và ngưỡng; bảo mật lưu vai trò, phạm vi được phép và evidence đã lọc. Không đánh đồng mức kiểm thử với loại kiểm thử.
+
+## 6. Lưu trữ ngoài Git và điều kiện đóng hồ sơ (27/12/2026)
+- Git quản lý kế hoạch, TC, RTM, defect, script, cấu hình không bí mật và chỉ mục minh chứng: Run ID, tên file, verdict, baseline, ngày, môi trường, vị trí lưu, DEF/QA nếu có. Không bắt buộc commit XML/JSON/log/metadata gốc, ảnh hoặc video.
+- Lưu gốc tại D:/finmate-evidence/<V1 hoặc V2>/<UT, IT, ST, API hoặc loại phù hợp>/<nhóm>/<Run ID>/; sao lưu thư mục tương ứng trong Google Drive dự án App quản lý chi tiêu, thư mục đề xuất Minh chứng kiểm thử. Giữ quyền truy cập giới hạn, lọc bí mật/dữ liệu cá nhân trước chia sẻ. Không ghi đè run cũ. CI artifact tải về trước hết hạn; Postman/Newman lưu report JSON/JUnit nếu có, không xuất token hoặc environment chứa secret.
+- Điều kiện đóng: verdict và RTM đối soát, defect liên kết, minh chứng truy xuất được và xác nhận sao lưu; ghi rõ thiếu metadata hoặc backup chưa xác minh. Không coi việc chưa commit XML là blocker. Không tuyên bố đã sao lưu nếu chưa kiểm tra.
+- ST Android thật: ghi model, OS/API, ABI, device ID trong metadata local, API URL, SHA, công cụ; phân biệt emulator và thiết bị thật. Không chạy hai bộ test trên cùng thiết bị/DB khi ảnh hưởng fixture; không xóa dữ liệu cá nhân hoặc reset DB.
