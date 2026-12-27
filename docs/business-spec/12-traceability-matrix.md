@@ -1440,7 +1440,7 @@ Chi tiết tại [thiết kế PER V2](14-performance-v2-design.md), baseline fb
 
 | Yêu cầu | TC | Bao phủ thiết kế | Giới hạn |
 |---|---|---|---|
-| NFR-PER-02 | TC-PER-AUT-001, TC-PER-RPT-001, TC-PER-TXN-001, TC-PER-TXN-002, TC-PER-RPT-002, TC-PER-SYS-001, TC-PER-SYS-002 | Một phần | API đại diện; tải mở rộng chỉ khảo sát |
+| NFR-PER-02 | TC-PER-AUT-001, TC-PER-RPT-001, TC-PER-TXN-001, TC-PER-TXN-002, TC-PER-RPT-002, TC-PER-SYS-001, TC-PER-SYS-002 | Một phần | API đại diện; p95 ≤ 2.000 ms ở tải cơ sở; tải mở rộng chỉ khảo sát |
 | NFR-PER-01 | — | Chưa bao phủ | JMeter không đo hiển thị đầu cuối Flutter |
 | NFR-PER-03 | TC-PER-RPT-001 | Một phần | Chỉ đo API tổng quan; chưa đo đầy đủ luồng giao diện |
 | NFR-PER-06 | TC-PER-AIQ-001 | Một phần | Đo API AI, phụ thuộc quota và môi trường |
