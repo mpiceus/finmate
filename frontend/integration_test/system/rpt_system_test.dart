@@ -34,15 +34,35 @@ Future<int> goal(txn.Fixture f) async {
 Future<void> reserve(txn.Fixture f, int id, int amount) async {
   await goals(f).contribute(id, {'account_id': f.bank.id, 'amount': '$amount', 'contribution_date': f.date});
 }
+Future<void> ready(WidgetTester t, txn.Fixture f) async {
+  for (var i = 0; i < 650; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+    final s = f.c.read(analyticsControllerProvider);
+    if (!s.overview.isLoading && !s.cashFlow.isLoading &&
+        !s.categories.isLoading && !s.goals.isLoading && !s.isRefreshing) {
+      expect(s.overview.hasError, isFalse, reason: '${s.overview}');
+      expect(s.cashFlow.hasError, isFalse, reason: '${s.cashFlow}');
+      expect(s.categories.hasError, isFalse, reason: '${s.categories}');
+      expect(s.goals.hasError, isFalse, reason: '${s.goals}');
+      return;
+    }
+  }
+  fail('Report sections did not finish loading');
+}
 Future<void> open(WidgetTester t, txn.Fixture f) async {
   f.c.read(routerProvider).go('/analytics');
   await waitFor(t, find.byType(FinancialOverviewCard));
+  await ready(t,f);
   await tapVisible(t, txn.key('period-daily'));
-  await waitFor(t, find.byType(FinancialOverviewCard));
+  await ready(t,f);
 }
 Future<void> reveal(WidgetTester t, Finder target) async {
+  final list = find.byKey(const PageStorageKey('analytics-scroll'));
+  await waitFor(t,list);
+  final scroll = find.descendant(of:list, matching:find.byWidgetPredicate((w)=>w is Scrollable && w.axisDirection==AxisDirection.down)).first;
+  await waitFor(t,scroll);
   if (target.evaluate().isEmpty) {
-    await t.scrollUntilVisible(target, 180, scrollable: find.descendant(of: find.byKey(const PageStorageKey('analytics-scroll')), matching: find.byType(Scrollable)).first, maxScrolls: 30);
+    await t.scrollUntilVisible(target, 180, scrollable:scroll, maxScrolls:30);
   }
   await t.ensureVisible(target);
   await t.pumpAndSettle();
@@ -81,10 +101,10 @@ void main() {
     final f = await txn.setup(t,'RPT002');
     await seed(f,'INCOME',1000000);
     await open(t,f); await snapshot(t,11000000,0,11000000);
-    await tapVisible(t,txn.key('previous-period'));
+    await tapVisible(t,txn.key('previous-period')); await ready(t,f);
     await snapshot(t,11000000,0,11000000);
     await flow(t,0,0);
-    await reveal(t,txn.key('next-period')); await tapVisible(t,txn.key('next-period'));
+    await reveal(t,txn.key('next-period')); await tapVisible(t,txn.key('next-period')); await ready(t,f);
     await snapshot(t,11000000,0,11000000); await flow(t,1000000,0);
   });
   testWidgets('TC-ST-RPT-003 exclude transfer cancelled outside and future', (t) async {
