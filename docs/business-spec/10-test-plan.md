@@ -583,3 +583,23 @@ Chi tiết thiết kế: [System Test](11b-system-test-cases.md).
 Windows PowerShell, Flutter integration_test, Laravel local cổng 8000, PostgreSQL finmate_test dự kiến (metadata DB chưa xác minh). Kiểm tra adb devices -l, flutter devices, health check và fixture trước chạy. Runner testing/system tự chọn URL theo -Device và thiết lập reverse; ví dụ .\\scripts\\run-st.ps1 -Module TXN -Device <device-id>. Không dùng production, không reset DB, không gỡ app cá nhân. Cài đặt công cụ API có thể song song; thực thi API/ST cần cô lập backend/DB hoặc chạy tuần tự. Lỗi kết nối TXN đã vượt qua retest, nguyên nhân chưa xác minh. Không suy tương thích mọi Android từ một model.
 
 Minh chứng UT/IT/ST/API lưu local và sao lưu Drive theo [10d](10d-execution-log-rules.md); Git chỉ lưu tài liệu/script/chỉ mục, không bắt buộc raw XML. Backup chưa xác nhận.
+
+
+## Tổng kết ST chức năng V1 — 27/12/2026
+Đóng đợt thực thi chức năng BL-01, không đồng nghĩa nghiệm thu sản phẩm hoặc hoàn tất V2. Đếm TC duy nhất theo bảng thiết kế và kết quả cuối, không đếm retest. PARTIAL gồm script PASS nhưng thiếu oracle thiết kế.
+
+| Nhóm | Thiết kế | Thực thi | PASS | FAIL | PARTIAL | NOT RUN |
+|---|---:|---:|---:|---:|---:|---:|
+| AUT | 12 | 8 | 5 | 0 | 3 | 4 |
+| ACC | 10 | 8 | 5 | 3 | 0 | 2 |
+| CAT | 7 | 7 | 2 | 5 | 0 | 0 |
+| TXN | 39 | 10 | 9 | 1 | 0 | 29 |
+| REC | 24 | 6 | 5 | 0 | 1 | 18 |
+| BUD | 16 | 10 | 7 | 2 | 1 | 6 |
+| SAV | 34 | 8 | 6 | 2 | 0 | 26 |
+| RPT | 25 | 8 | 6 | 0 | 2 | 17 |
+| Tổng chức năng | 167 | 65 | 45 | 13 | 7 | 102 |
+| REL/USA/COM | 27 | 0 | 0 | 0 | 0 | 27 |
+| Tổng danh mục ST | 194 | 65 | 45 | 13 | 7 | 129 |
+
+PASS đầy đủ 45/65 = 69.23%; FAIL 13/65 = 20%; PARTIAL 7/65 = 10.77%; không còn ERROR/BLOCKED cuối trong 65 TC. Phạm vi thực thi 65/167 = 38.92% thiết kế chức năng; 65/194 = 33.51% toàn danh mục. NOT RUN gồm không chọn và hoãn V2, không phải FAIL. PARTIAL: AUT-001/002/008 thiếu DB, REC-007 thiếu bổ sung tiền và xác nhận lại, BUD-015 thiếu UI, RPT-003/009 thiếu oracle tương lai trong kỳ/tỷ trọng tổng 0. REL/USA/COM chưa thực thi theo bảng ST; AI V2 và kiểm thử phi chức năng riêng không cộng vào đây. 13 FAIL liên kết 9 defect duy nhất: DEF-ACC-003/004, DEF-CAT-001/003/004, DEF-TXN-002, DEF-BUD-005/006, DEF-SAV-003. Giữ Open, không tạo trùng. SAV-023 PASS cuối XML 205719-892. Không sửa sản phẩm. Minh chứng theo nhật ký từng nhóm; XML local và artifact CI có giới hạn lưu trữ, chưa xác minh backup toàn bộ. V2 cần phân tích ảnh hưởng và retest defect; không tuyên bố đạt tiêu chí nghiệm thu khi còn lỗi mở.
