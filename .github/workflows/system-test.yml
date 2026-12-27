@@ -1,0 +1,114 @@
+name: System Test CI
+on:
+  workflow_dispatch:
+    inputs:
+      module:
+        description: Module still awaiting execution
+        type: choice
+        options: [REC, SAV, RPT]
+        default: REC
+      filter:
+        description: Optional single TC ID (e.g. TC-ST-REC-004)
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  system-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 55432
+      DB_DATABASE: finmate_st_ci
+      DB_USERNAME: finmate_test
+      DB_PASSWORD: ''
+      DB_SSLMODE: disable
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      TZ: Asia/Ho_Chi_Minh
+      ST_MODULE: ${{ inputs.module }}
+      ST_FILTER: ${{ inputs.filter }}
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: finmate_st_ci
+          POSTGRES_USER: finmate_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 55432:5432
+        options: --health-cmd "pg_isready -U finmate_test -d finmate_st_ci" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate scope and record checkout
+        run: |
+          mkdir -p evidence
+          printf 'baseline_requested=V1\ncheckout=%s\nmodule=%s\nfilter=%s\nrun=%s\n' "$(git rev-parse HEAD)" "$ST_MODULE" "$ST_FILTER" "$GITHUB_RUN_ID" > evidence/metadata.txt
+          git diff --exit-code fbc98e78f0f35935d60596e8051456f697c251f5 HEAD -- backend frontend/lib frontend/pubspec.yaml frontend/pubspec.lock frontend/android
+          [[ "$ST_MODULE" =~ ^(REC|SAV|RPT)$ ]]
+          [[ -z "$ST_FILTER" || "$ST_FILTER" =~ ^TC-ST-${ST_MODULE}-[0-9]{3}$ ]]
+          test -f "frontend/integration_test/system/${ST_MODULE,,}_system_test.dart"
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: bcmath, curl, fileinfo, intl, mbstring, openssl, pdo_pgsql, pgsql, zip
+          coverage: none
+          tools: composer:v2
+      - name: Prepare isolated backend
+        working-directory: backend
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan migrate --force --no-interaction
+          php artisan serve --host=0.0.0.0 --port=8000 > ../evidence/backend.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8000/api/health > /dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8000/api/health > ../evidence/health.json
+          pw="St!$(openssl rand -hex 16)"
+          echo "::add-mask::$pw"
+          echo "ST_PASSWORD_A=$pw" >> "$GITHUB_ENV"
+          for user in a b; do
+            jq -nc --arg email "finmate.st.$user@example.com" --arg pw "$pw" '{full_name:"ST CI User",email:$email,password:$pw,password_confirmation:$pw}' |
+              curl -fsS -o /dev/null -H 'Content-Type: application/json' -H 'Accept: application/json' --data-binary @- http://127.0.0.1:8000/api/v1/auth/register
+          done
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Prepare Flutter
+        working-directory: frontend
+        run: |
+          flutter --version >> ../evidence/metadata.txt
+          flutter pub get --enforce-lockfile
+          dart pub global activate junitreport
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Execute system test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: bash frontend/scripts/run-st-ci.sh
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ST-V1-${{ inputs.module }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 30
