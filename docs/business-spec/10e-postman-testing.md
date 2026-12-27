@@ -48,3 +48,7 @@ Run ID ACC-V1-20261227-092732-446-01bb328d; BL-01; Newman 6.2.3 local; source a3
 | 147 | 404, B không đổi | 404, GET B tên không đổi | PARTIAL |
 
 17 request, 26 assertion đạt, 0 fail; exit 0. PARTIAL không phải lỗi: chưa đối chứng đầy đủ DB hoặc toàn bộ trạng thái B. Không tạo bug mới. Không chọn ACC-001 vì ưu tiên phân quyền 146/147; các biến thể biên và giao dịch còn lại giữ trong IT, không cộng trùng. XML và metadata đối chiếu từ local D:/finmate-evidence/V1/API/ACC/ACC-V1-20261227-092732-446-01bb328d/. Chưa xác nhận ảnh hoặc đồng bộ XML lên Git.
+
+## CAT – thiết kế Postman V1
+
+TC-IT-CAT-002, 009, 012, 013, 029, 032, 033, 042, 086, 092, 093: NOT RUN. Kiểm tra bộ mặc định A/B, kiểu tên, tạo thu/chi, need của thu, quan hệ cha con và khác chủ, chu trình, đổi loại, sửa tên/icon và DELETE rồi GET INACTIVE. 19 request gồm fixture và teardown. Không chọn các ca nghi vấn CAT-01/02 chưa thống nhất quy tắc, các biến thể khác giữ trong IT. Chỉ kết luận phạm vi HTTP, không suy ra DB. Collection bc4eeeb, runner 0022f5f; chạy local -Module CAT.
