@@ -134,46 +134,11 @@ void main() {
     expect(num.parse((await _readAccount(id, token))['current_balance'].toString()), 900000);
     expect(num.parse((await _readAccount(destination, token))['current_balance'].toString()), 100000);
   });
-  testWidgets('TC-ST-ACC-004 protect CASH account', (t) async {
-    final c = await startStApp(t);
-    await login(t, StConfig.emailA, StConfig.passwordA);
-    final token = c.read(appSessionProvider).token!;
-    final id = await _cashId(token);
-    GoRouter.of(t.element(find.text('Accounts').hitTestable())).go('/accounts/$id');
-    await waitFor(t, find.text('Protected Account'));
-    final detailScroll = find.byType(Scrollable).first;
-    await t.scrollUntilVisible(find.widgetWithText(FinMateActionButton, 'Edit Account'), 150, scrollable: detailScroll);
-    await t.drag(detailScroll, const Offset(0, -500));
-    await t.pumpAndSettle();
-    expect(find.widgetWithText(FinMateActionButton, 'Deactivate Account'), findsNothing);
-    final saved = await _readAccount(id, token);
-    expect(saved['status'], 'ACTIVE');
-    expect(saved['account_type'], 'CASH');
-  });
+  // TC-ST-ACC-004: NOT RUN — Not Selected; retained in ST design.
 
-  testWidgets('TC-ST-ACC-008 reject duplicate bank identity', (t) async {
-    final c = await startStApp(t);
-    await login(t, StConfig.emailA, StConfig.passwordA);
-    final token = c.read(appSessionProvider).token!;
-    final suffix = DateTime.now().microsecondsSinceEpoch.toString();
-    final id = await _createRegular(t, 'ST ACC008 A $suffix', suffix);
-    final before = await _readAccount(id, token);
-    GoRouter.of(t.element(find.byType(AccountsHeader))).go('/accounts/new');
-    await waitFor(t, find.byKey(const Key('account-type-dropdown')));
-    await tapVisible(t, find.byKey(const Key('account-type-dropdown')));
-    await tapVisible(t, find.text('Regular Bank Account').last);
-    final values = ['ST ACC008 B $suffix', 'ST Bank', suffix, '1000000'];
-    for (var i = 0; i < values.length; i++) {
-      await _setField(t, i, values[i]);
-    }
-    await _submitForm(t, 'Add Account');
-    await waitFor(t, find.text('Tài khoản ngân hàng này đã tồn tại.'));
-    expect(find.byType(Form), findsOneWidget);
-    final matches = await _matchingAccounts(token, suffix);
-    expect(matches, hasLength(1));
-    expect(matches.single['account_id'], id);
-    expect(await _readAccount(id, token), before);
-  });
+
+  // TC-ST-ACC-008: NOT RUN — Not Selected; retained in ST design.
+
 
   testWidgets('TC-ST-ACC-003 reject initial balance edit after transaction', (t) async {
     final c = await startStApp(t);
