@@ -49,8 +49,8 @@ BP01 khởi tạo; BP02 hồ sơ phiên; BP03 thu; BP04 chi ngân sách; BP05 ch
 | TC-ST-ACC-002 | sửa tên và số dư đầu trước giao dịch | lưu đúng, loại không đổi | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng sửa tên và số dư đầu của nguồn chưa có giao dịch, kiểm tra dữ liệu lưu và loại nguồn giữ nguyên. |
 | TC-ST-ACC-003 | sửa số dư đầu sau giao dịch | không cho phép | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng có nguồn đã phát sinh giao dịch, thử sửa số dư đầu và kiểm tra hệ thống từ chối. |
 | TC-ST-ACC-004 | ngừng CASH | không cho phép | P2 | Hybrid/Auto | Không chọn V1 — trùng phạm vi UT/IT | NOT RUN — Not Selected (đã phủ UT/IT) | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng thử ngừng nguồn tiền mặt mặc định và kiểm tra nguồn vẫn hoạt động. |
-| TC-ST-ACC-005 | ngừng nguồn thường | giữ lịch sử, không dùng cho TXN REC SAV mới | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | ERROR — cần xác minh | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng ngừng nguồn thường đã có lịch sử, kiểm tra lịch sử còn nguyên và nguồn không dùng được cho nghiệp vụ mới. |
-| TC-ST-ACC-006 | kích hoạt lại | dùng được | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | ERROR — tiền điều kiện; DEF-ACC-004 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng kích hoạt lại nguồn đã ngừng và kiểm tra có thể sử dụng trở lại. |
+| TC-ST-ACC-005 | ngừng nguồn thường | giữ lịch sử, không dùng cho TXN REC SAV mới | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL — DEF-ACC-004 | Retest sau sửa DEF-ACC-004 | NOT RUN | Người dùng ngừng nguồn thường đã có lịch sử, kiểm tra lịch sử còn nguyên và nguồn không dùng được cho nghiệp vụ mới. |
+| TC-ST-ACC-006 | kích hoạt lại | dùng được | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL — DEF-ACC-004 | Retest sau sửa DEF-ACC-004 | NOT RUN | Người dùng kích hoạt lại nguồn đã ngừng và kiểm tra có thể sử dụng trở lại. |
 | TC-ST-ACC-007 | tạo SAVINGS số dư 5 triệu | số dư và khả dụng đúng | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng tạo nguồn tiết kiệm với số dư 5 triệu và kiểm tra số dư, khả dụng. |
 | TC-ST-ACC-008 | Tạo nguồn A ngân hàng X số tài khoản 123456789; tạo nguồn B cùng ngân hàng và số tài khoản | Từ chối nguồn B; chỉ một nguồn tồn tại | P2 | Hybrid/Auto | Không chọn V1 — trùng phạm vi UT/IT | NOT RUN — Not Selected (đã phủ UT/IT) | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng tạo hai nguồn trùng ngân hàng và số tài khoản; kiểm tra nguồn thứ hai bị từ chối. |
 | TC-ST-ACC-009 | Có nguồn ACTIVE và INACTIVE; trì hoãn response bộ lọc đầu, đổi sang bộ lọc cuối rồi trả response đầu | Loading kết thúc; chỉ hiển thị tập nguồn đúng bộ lọc cuối | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng đổi bộ lọc nguồn khi phản hồi trước chưa về; kiểm tra danh sách cuối đúng bộ lọc hiện hành. |
@@ -305,7 +305,7 @@ REC: 10 luồng chọn V1, 14 ca giữ lịch sử không chạy riêng. Oracle 
 | COND-ACC-055 | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | TC-ST-ACC-005 | Một phần; cần đối chiếu API |
 | COND-ACC-056 | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | TC-ST-ACC-005 | Một phần; cần đối chiếu API |
 | COND-ACC-057 | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | TC-ST-ACC-005 | Một phần; cần đối chiếu API |
-| COND-ACC-058 | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | TC-ST-ACC-006 | Dự kiến; cần xác nhận assertion |
+| COND-ACC-058 | FR-ACC-07, FR-ACC-08 | BR-ACC-09, BR-ACC-10, BR-ACC-11 | DC-ACC-09 | NFR-REL-04 | RSK-ACC-03 | P2 | TC-ST-ACC-006 | Đã thực thi V1; FAIL picker sau kích hoạt, DEF-ACC-004; chưa chuyển khoản |
 | COND-ACC-059 | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | TC-ST-ACC-001, TC-ST-ACC-007 | Dự kiến; cần xác nhận assertion |
 | COND-ACC-060 | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | TC-ST-SAV-007 | Dự kiến; cần xác nhận assertion |
 | COND-ACC-061 | FR-ACC-04 | BR-ACC-12 | — | — | RSK-ACC-01 | P1 | TC-ST-SAV-012 | Dự kiến; cần xác nhận assertion |
@@ -844,7 +844,7 @@ Mapping condition dùng tiền tố COND-BUD-. Chỉ là thiết kế, không n�
 
 | TC | Run / evidence local | Actual | Verdict / xử lý |
 |---|---|---|---|
-| TC-ST-ACC-006 | ACC-V1-20261227-103147-731.xml; script 905d2e4; SM-G935F API 26; 230.47s | Hai nguồn tạo qua UI ID 131/132; picker thiếu nguồn đối chứng ACTIVE 131; assertion _primePicker dòng 487 thất bại trước kích hoạt lại. | ERROR (XML); nghiệp vụ kích hoạt lại chưa đánh giá được; phát hiện DEF-ACC-004. |
+| TC-ST-ACC-006 | XML ACC-006 timestamp 03:37:11 UTC (tên file chưa xác minh); script 905d2e4; SM-G935F API 26; 230.47s | Hai nguồn tạo qua UI ID 131/132; picker thiếu nguồn đối chứng ACTIVE 131; assertion _primePicker dòng 487 thất bại trước kích hoạt lại. | ERROR (XML); nghiệp vụ kích hoạt lại chưa đánh giá được; phát hiện DEF-ACC-004. |
 
 Giữ expected gốc. Không tính ca 006 là PASS hoặc FAIL nghiệp vụ kích hoạt lại. Retest riêng bằng fixture tồn tại trước phiên; giữ nguyên cache trong luồng kiểm thử. Chưa có XML retest 005/010 trong lượt này. SHA sản phẩm thực tế chưa xác minh metadata.
 
@@ -857,14 +857,14 @@ Giữ expected gốc. Không tính ca 006 là PASS hoặc FAIL nghiệp vụ kí
 | TC-ST-ACC-002 | PASS | Sửa nguồn chưa phát sinh giao dịch; run trên. |
 | TC-ST-ACC-003 | PASS | Từ chối sửa số dư ban đầu sau giao dịch; run trên. |
 | TC-ST-ACC-004 | NOT RUN | Không chọn, đã phủ UT/IT. |
-| TC-ST-ACC-005 | ERROR — cần xác minh | Run trên: lịch sử và từ chối API đạt, picker thiếu đối chứng; chưa đủ oracle. |
-| TC-ST-ACC-006 | ERROR — cần xác minh | Retest ACC-V1-20261227-103147-731.xml; tiền điều kiện thất bại; DEF-ACC-004. |
+| TC-ST-ACC-005 | FAIL — DEF-ACC-004 | ACC-V1-20261227-111220-473.xml; 268.396s; nguồn INACTIVE 145 vẫn có trong picker nguồn chuyển; đối chứng 144 có mặt. Lịch sử và API từ chối đạt; picker nguồn nhận, REC, SAV chưa thực thi. |
+| TC-ST-ACC-006 | FAIL — DEF-ACC-004 | ACC-V1-20261227-131859-450.xml; 429.112s; API ACTIVE và số dư đúng (assertion trước điểm lỗi đã qua), picker thiếu nguồn 162; đối chứng 156 có mặt; chưa thực hiện chuyển khoản. |
 | TC-ST-ACC-007 | PASS | Tạo nguồn tiết kiệm, số dư và khả dụng đúng; run ban đầu. |
 | TC-ST-ACC-008 | NOT RUN | Không chọn, đã phủ UT/IT. |
 | TC-ST-ACC-009 | PASS | Kịch bản đảo thứ tự phản hồi bộ lọc đạt; không đóng DEF-ACC-002. |
 | TC-ST-ACC-010 | FAIL | ACC-V1-20261227-103909-007.xml; 48.541s; XML ERROR do assertion; UI chặn số dư trống, DEF-ACC-003. |
 
-8 ca chọn: 5 PASS, 1 FAIL nghiệp vụ, 2 ERROR chưa kết luận nghiệp vụ; tỷ lệ PASS 62.5% trên 8 ca chọn. 2 ca không chọn ngoài mẫu số. Android thật SM-G935F API 26, backend local; SHA sản phẩm thực tế chưa đối chiếu metadata. Giữ XML gốc và lịch sử từng run; không đóng ACC trước khi xác minh 005/006. Không đổi expected.
+8 ca chọn: 5 PASS, 3 FAIL nghiệp vụ, 0 ERROR chưa kết luận; tỷ lệ PASS 62.5%. 2 ca không chọn ngoài mẫu số. Kết thúc thực thi ST ACC V1, không đồng nghĩa nghiệm thu. Android thật SM-G935F API 26, backend local; SHA sản phẩm thực tế chưa đối chiếu metadata. Giữ XML gốc và lịch sử từng run; không đổi expected.
 
 
 ### ST-BUD V1 — kết thúc thực thi 27/12/2026
@@ -900,3 +900,10 @@ Lịch sử: run 095348-681 có 6 PASS/4 errors; 002 timeout locator, 015 fixtur
 | 015 | 5808.057 giây theo XML | Bất thường thời gian thực thi, nguyên nhân chưa xác định | Không quy kết lỗi thiết bị/mạng/sản phẩm; rà soát helper và metadata ở đợt sau |
 
 **Nhận xét dùng cho báo cáo:** Kết quả tự động không đồng nhất với kết luận lỗi sản phẩm. Nhóm đối chiếu oracle API, mã nguồn giao diện và fixture để phân loại sai lệch; bảo toàn XML gốc, liên kết defect đã tồn tại, ghi nhận lịch sử sửa script và chỉ công nhận PASS khi đủ minh chứng. Với TC-015, API xác nhận các phép tính ngân sách và có cảnh báo nhưng chưa chứng minh cảnh báo hiển thị; việc bổ sung cuộn là biện pháp sửa kịch bản chưa được kiểm chứng. Đợt V1 kết thúc có ngoại lệ, không đồng nghĩa mọi yêu cầu đã đạt. Không sửa sản phẩm hoặc expected để ép PASS. Tỷ lệ PASS 7/10 ca chọn, tỷ lệ thực thi 10/10, 6 ca không chọn không tính vào mẫu số PASS; không suy diễn độ bao phủ toàn hệ thống từ các tỷ lệ này.
+
+
+#### Đối chiếu RTM và lịch sử retest ACC
+
+- ACC-005: FR-ACC-07, BR-ACC-10/11, DC-ACC-09: trạng thái, lịch sử và API từ chối đạt; picker TXN nguồn chuyển FAIL. REC/SAV và nguồn nhận chưa kiểm chứng, không ghi phủ đầy đủ.
+- ACC-006: FR-ACC-08, BR-ACC-10, DC-ACC-09: trạng thái ACTIVE đạt, khả năng chọn lại nguồn FAIL; chưa chuyển khoản. Retest trung gian ACC-V1-20261227-130040-090.xml (873.603s) ERROR timeout nút Reactivate; không ghi đè lịch sử. Retest cuối script 17563b8; ACC-005 script b25e293.
+- V2: retest ACC-005/006/010 sau sửa; giữ DEF-ACC-002 mở, ACC-009 chỉ đạt kịch bản đã chạy.
