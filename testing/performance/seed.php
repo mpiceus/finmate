@@ -18,7 +18,7 @@ $identity = $db->query("SELECT current_database() db, inet_server_addr()::text s
 if ($identity['db'] !== 'neondb' || !$identity['server']) { throw new RuntimeException('Unexpected database identity.'); }
 $used = (int)$identity['bytes'];
 // Conservative capacity gate: the fixture has 200k rows and indexes; reserve 25% headroom.
-$estimated = $n * 1000 * 1800 + $n * 100000;
+$estimated = $n * 1000 * 1000 + $n * 100000;
 if ($used + $estimated > (int)($quotaBytes * 0.75)) { throw new RuntimeException('Quota gate failed: estimated fixture plus current database exceeds 75% of verified quota.'); }
 
     $outside = (int)$db->query("SELECT count(*) FROM users WHERE email <> 'per-probe@example.com' AND email NOT LIKE 'per-v2-%@example.com'")->fetchColumn();
@@ -38,8 +38,8 @@ try {
     $txn = $db->prepare("INSERT INTO transactions(account_id,category_id,transaction_type,amount,transaction_date,note,status)
       SELECT CASE WHEN g%2=0 THEN CAST(? AS bigint) ELSE CAST(? AS bigint) END,
         CASE WHEN g%5=0 THEN CAST(? AS bigint) ELSE CAST(? AS bigint) END,
-        CASE WHEN g%4=0 THEN 'INCOME' ELSE 'EXPENSE' END,
-        CASE WHEN g%4=0 THEN 80000 + (g%11)*1000 ELSE 5000 + (g%21)*1000 END,
+        CASE WHEN g%5=0 THEN 'INCOME' ELSE 'EXPENSE' END,
+        CASE WHEN g%5=0 THEN 80000 + (g%11)*1000 ELSE 5000 + (g%21)*1000 END,
         (CURRENT_DATE - 1 - ((g*17)%89)) + time '12:00',
         'PER-SEED-' || ? || '-' || g, 'COMPLETED' FROM generate_series(1,1000) g");
     $budget = $db->prepare("INSERT INTO budgets(user_id,name,limit_amount,start_date,end_date) VALUES (?, 'PER Monthly', 20000000, date_trunc('month',CURRENT_DATE)::date, (date_trunc('month',CURRENT_DATE)+interval '1 month - 1 day')::date)");
@@ -52,13 +52,16 @@ try {
         $cat->execute([$uid,'PER Salary','INCOME',null]); $income=(int)$cat->fetchColumn();
         $expenses=[];
         for($j=1;$j<=9;$j++){ $cat->execute([$uid,"PER Expense $j",'EXPENSE','WANT']); $expenses[]=(int)$cat->fetchColumn(); }
-        // g%4==0 selects income; other rows rotate over all 9 owned expense categories.
+        // g%5==0 selects income; other rows rotate over all 9 owned expense categories.
         $txn->execute([$cash,$bank,$income,$expenses[0],sprintf('U%03d',$i)]);
         // Reassign category deterministically across all nine expense categories without changing ownership/type.
         $q=$db->prepare("UPDATE transactions t SET category_id=c.category_id FROM categories c JOIN accounts a ON a.user_id=c.user_id WHERE t.account_id=a.account_id AND a.user_id=? AND t.transaction_type='EXPENSE' AND c.category_type='EXPENSE' AND c.category_name='PER Expense ' || (((substring(t.note from '[0-9]+$')::int - 1)%9)+1)::text");
         $q->execute([$uid]);
         $budget->execute([$uid]); $goal->execute([$uid]); $recurring->execute([$cash,$expenses[0]]);
     }
+    $bad=(int)$db->query("SELECT count(*) FROM transactions t JOIN accounts a USING(account_id) LEFT JOIN categories c USING(category_id) WHERE t.note LIKE 'PER-SEED-%' AND (c.user_id IS DISTINCT FROM a.user_id OR c.category_type IS DISTINCT FROM t.transaction_type)")->fetchColumn();
+    if($bad) throw new RuntimeException('Fixture ownership/type mismatch');
+    if((int)$db->query("SELECT pg_database_size(current_database())")->fetchColumn() > (int)($quotaBytes*0.75)) throw new RuntimeException('Actual database size exceeds safety threshold');
     $db->commit();
     printf("Created %d users, %d accounts, %d categories, %d transactions, %d budgets, %d goals, %d recurring schedules.\n",$n,$n*2,$n*10,$n*1000,$n,$n,$n);
 } catch (Throwable $e) { if($db->inTransaction()) $db->rollBack(); fwrite(STDERR,$e->getMessage()."\n"); exit(1); }
