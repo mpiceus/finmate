@@ -1,15 +1,18 @@
-# FinMate V2 performance fixtures
-
-Baseline fbc98e7. Local CLI, PHP with pdo_pgsql. Never use production credentials.
-The generator accepts 1–200 synthetic users, defaults to 10. Each has two accounts, ten categories and 1,000 transactions over the last 90 days. Initial balance is 10,000,000 per account; 200 income and 800 expense entries per user. Only two categories are used by historical transactions. The probe account is preserved and excluded from workload.
- 
-PowerShell, from repository root:
+# FinMate V2 performance testing
+Baseline fbc98e7; dedicated Render finmate-backend-per and Neon testing-per. No production credentials.
+## Setup (PowerShell from repo root)
 ```powershell
-$env:PER_DB_HOST = 'ep-twilight-dawn-azbxop2m.c-3.ap-southeast-1.aws.neon.tech'
-$env:PER_CONFIRM = 'testing-per'
-$env:PER_DB_PASSWORD = [System.Net.NetworkCredential]::new('',(Read-Host 'Neon test password' -AsSecureString)).Password
-$env:PER_USER_PASSWORD = [System.Net.NetworkCredential]::new('',(Read-Host 'Synthetic user password (12+ chars)' -AsSecureString)).Password
-php testing/performance/seed.php 200
-Remove-Item Env:PER_DB_PASSWORD
+git pull --ff-only origin testing/performance-v2
+.\testing\performance\setup-per.ps1
 ```
-Verify host in Neon before execution. Script refuses existing non-probe users, so do not rerun after success; a separately reviewed reset is required. Choose 200 only if quota permits. Smaller fixtures require a reset before expansion. No load is sent by this script. Credentials are local only. Direct inserts bypass application initialization; fixture is intended for transaction/report performance, not complete registration or AI coverage. Token preparation and JMeter plans are pending. No execution evidence yet.
+Enter the test DB password, a chosen synthetic-user password (12+ characters), and verified available database storage budget in bytes. Never paste secrets into chat or Git. The conservative estimate and actual DB size checks are not guarantees of Neon project-wide storage consumption. Default fixtures: 200 users, 400 accounts, 2,000 categories, 200,000 transactions, 200 each budgets/goals/schedules. Default tokens: 10. Existing probe preserved. No load test starts during setup. Seed refuses existing fixtures; after a successful seed do not rerun it; run verify-data.php 200 and prepare-tokens.ps1 -Users 10 independently if later steps fail. Direct SQL bypasses registration initialization. Data spans previous 90 days, 20% income, 80% expense; amounts/categories varied.
+## GUI
+```powershell
+& 'D:\Tools\apache-jmeter-5.6.3\bin\jmeter.bat' -t (Resolve-Path 'testing/performance/FinMate-Performance-V2.jmx')
+```
+All nine groups and listeners disabled in overview; use independent plans for execution. Do not enable all at once.
+## First smoke
+```powershell
+.\testing\performance\run-per.ps1 -Plan TXN -Smoke
+```
+Inspect JTL, log, summary.csv/json and dashboard under results. Official measurement is not approved until smoke succeeds. AUT one thread 30 samples 7s spacing; AI one request and explicit approval; COLD requires confirmed sleeping service; STRESS explicit approval. Standard 1/5/10 users, 30s ramp, 300s hold, 3 repeats; mixed 40/30/20/10. Reset writes by exact run ID using reset-run.php <run-id>, with DB env retained. Verify before/after. Warm-up and ramp isolation for official analysis remain to be validated; current runner includes ramp. AI credentials/image and cold-state confirmation are external prerequisites. No measured results yet; JMX and PHP changes still require local runtime smoke verification. Never commit tokens or sensitive raw evidence.
