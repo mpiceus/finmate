@@ -164,7 +164,7 @@ REC: 10 luồng chọn V1, 14 ca giữ lịch sử không chạy riêng. Oracle 
 ### SAV
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
 |---|---|---|---|---|---|---|---|---|
-| TC-ST-SAV-001 | tạo mục tiêu 3 triệu | IN_PROGRESS (wire status), tích lũy 0 | P2 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký SAV | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-001 | tạo mục tiêu 3 triệu | IN_PROGRESS, tích lũy 0 | P2 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký SAV | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-SAV-002 | tạo không khả thi | thành công và cảnh báo | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-SAV-003 | tăng mục tiêu | cập nhật thiếu và phân bổ | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-SAV-004 | giảm mục tiêu bằng tích lũy | thiếu 0 | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
@@ -186,7 +186,7 @@ REC: 10 luồng chọn V1, 14 ca giữ lịch sử không chạy riêng. Oracle 
 | TC-ST-SAV-020 | chi vượt dành riêng một nguồn | rollback toàn bộ | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-SAV-021 | xác nhận hoàn thành lại | không trùng | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-SAV-022 | hoàn thành chi tương lai | COMPLETED và giải phóng ngay, chi hiệu lực đúng ngày | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-SAV-023 | hủy mục tiêu nhiều nguồn | giải phóng hết, không thu nhập | P1 | Hybrid/Auto | Đã chọn V1 | ERROR — chưa kết luận nghiệp vụ | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-SAV-023 | hủy mục tiêu nhiều nguồn | giải phóng hết, không thu nhập | P1 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký SAV | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-SAV-024 | hủy lại | không trùng | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-SAV-025 | mục tiêu COMPLETED | không đóng góp sửa hủy | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-SAV-026 | mục tiêu CANCELLED | không đóng góp sửa | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — không chọn | Chờ phân tích ảnh hưởng V2 | NOT RUN |
@@ -965,3 +965,18 @@ Giới hạn: 003 fixture tương lai nằm ngoài kỳ ngày nên chưa chứng
 | 023 | API và dropdown có CASH, finder không chọn được; lần cuối đăng ký không tới HomeScreen; chưa hủy | SAV-V1-20261227-202411-666.xml; SAV-V1-20261227-202858-776.xml; SAV-V1-20261227-203556-403.xml (404.545s) |
 
 CI 52110196608: 016/017 ERROR khởi tạo API, 023 ERROR finder; không thay thế minh chứng defect trước/sau. 023 local 174.596s và 297.166s lỗi finder; lần 297.166s API CASH 2 triệu, bank 9 triệu, dropdown chứa CASH; chưa xác định nguyên nhân gốc. Dừng retest tự động do chi phí thời gian; không lập defect mới, không coi ERROR là PASS. 26 không chọn: 002/003/004/008/010/011/013/014/015/018/019/020/021/024 giảm lặp hoặc mở rộng fixture; 006/022/028/032 cần thời gian; 025/026/027/034 cần fixture trạng thái/quyền; 029/030/031/033 mở rộng forecast/budget. Các rủi ro chưa kiểm chứng giữ nguyên. XML local ngoài Git, artifact CI retention 30 ngày, backup chưa xác minh. Chốt đợt thực thi, không tuyên bố toàn bộ SAV đạt.
+
+
+### SAV ST V1 — kết quả cuối 27/12/2026
+34 thiết kế; 8 chọn: 6 PASS, 2 FAIL cùng DEF-SAV-003, 0 ERROR cuối; 26 Not Selected. V2 NOT RUN. Kết quả cuối thay thế các trạng thái tạm trước đó.
+
+| TC | Kết quả và minh chứng |
+|---|---|
+| 001 | PASS; CI 52101636624 artifact 17973661185 |
+| 005, 009, 012 | PASS; CI 52108064779 artifact 17976083217 |
+| 007 | PASS; CI 52102914520 artifact 17973876820 |
+| 016 | FAIL layout route hoàn thành, CI 52108064779; chưa kiểm chứng guard nghiệp vụ |
+| 017 | FAIL layout qua UI bình thường; SAV-V1-20261227-201904-017.xml; DEF-SAV-003 |
+| 023 | PASS; SAV-V1-20261227-205719-892.xml; 377.219s; bank=213 cash=212; 1 test, 0 errors/failures/skipped; kiểm tra CANCELLED, reserved=0 hai nguồn, available=current, bank 10 triệu, cash 2 triệu, giữ lịch sử, không TXN |
+
+023 lịch sử ERROR: XML 202411-666 và 202858-776 finder CASH; 203556-403 đăng ký UI; 204731-591 router.go làm mất stack, context.pop lỗi. Script sửa fixture API, chọn Text và xác nhận ID, mở detail từ list bằng UI (1090a37); lần cuối PASS. Không tạo defect mới từ lỗi script. SHA local không có trong XML. XML lưu ngoài Git; backup chưa xác minh. 26 không chọn: 002/003/004/008/010/011/013/014/015/018/019/020/021/024 giảm lặp hoặc mở rộng fixture; 006/022/028/032 cần thời gian; 025/026/027/034 fixture trạng thái/quyền; 029/030/031/033 forecast/budget. Không suy rộng PASS toàn bộ yêu cầu. Không sửa sản phẩm.
