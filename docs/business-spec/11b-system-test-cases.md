@@ -369,9 +369,9 @@ REC: 10 luồng chọn V1, 14 ca giữ lịch sử không chạy riêng. Oracle 
 | COND-TXN-128 | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | TC-ST-TXN-037 | Dự kiến; cần xác nhận assertion |
 | COND-TXN-129 | FR-TXN-09 | BR-TXN-18 | — | NFR-USA-04 | RSK-TXN-09 | P2 | TC-ST-TXN-038 | Dự kiến; cần xác nhận assertion |
 | COND-TXN-187 | FR-TXN-09 | BR-TXN-18 | — | NFR-REL-11 | RSK-PER-03, RSK-TXN-09 | P2 | TC-ST-TXN-039 | Dự kiến; cần xác nhận assertion |
-| COND-REC-048 | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-03 | P2 | TC-ST-REC-003 | Dự kiến; cần xác nhận assertion |
-| COND-REC-051 | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | TC-ST-REC-004, TC-ST-REC-005 | Dự kiến; cần xác nhận assertion |
-| COND-REC-052 | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | TC-ST-REC-008 | Một phần; cần đối chiếu API |
+| COND-REC-048 | FR-REC-02 | BR-REC-01, BR-REC-05, BR-REC-06 | — | NFR-REL-03 | RSK-REC-03 | P2 | TC-ST-REC-003 | Đã thực thi — đạt assertion trong phạm vi kịch bản |
+| COND-REC-051 | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | TC-ST-REC-004, TC-ST-REC-005 | Đã thực thi — đạt assertion trong phạm vi kịch bản |
+| COND-REC-052 | FR-REC-03 | BR-REC-07, BR-REC-08 | DC-REC-09, DC-REC-10, DC-REC-11 | NFR-REL-03 | RSK-REC-02 | P1 | TC-ST-REC-008 | Đã thực thi — đạt assertion trong phạm vi kịch bản |
 | COND-REC-058 | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | TC-ST-REC-011 | Dự kiến; cần xác nhận assertion |
 | COND-REC-059 | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | TC-ST-REC-012 | Một phần; cần đối chiếu API |
 | COND-REC-060 | FR-REC-04, FR-REC-05 | BR-REC-09, BR-REC-10 | — | — | RSK-REC-03 | P2 | TC-ST-REC-013 | Một phần; cần đối chiếu API |
@@ -924,3 +924,5 @@ Lịch sử: run 095348-681 có 6 PASS/4 errors; 002 timeout locator, 015 fixtur
 Script đối chiếu tại f2c25b4bf04ea74e3031d30875166eb4ff7a5ab4; local SHA chưa xác minh. Raw XML local giữ ngoài Git; artifact CI hết hạn sau 30 ngày, backup chưa xác minh.
 
 **Chốt REC ST V1:** 6/6 script PASS, 5/6 PASS đầy đủ thiết kế, 1/6 PARTIAL. Không chạy bổ sung theo quyết định người kiểm thử. 18 Not Selected; không đồng nghĩa đã kiểm chứng. Đóng thực thi phạm vi đã chọn, không tuyên bố toàn bộ REC đạt.
+
+Truy vết bổ sung: REC-006 → COND-REC-051 (một TXN); REC-007 → COND-REC-136 (từ chối thiếu số dư, giữ PENDING và không TXN). Condition 136 đạt, TC 007 vẫn PARTIAL do chưa chạy bước bổ sung tiền. Fixture lịch/nguồn/danh mục tạo qua API, không xác nhận coverage UI tạo lịch. Không kiểm chứng trực tiếp DB. Các defect REC hiện có không đổi trạng thái do không retest riêng.
