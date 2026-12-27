@@ -41,7 +41,7 @@ jobs:
           php artisan key:generate
           cp ../testing/security/GoogleClaimsSecurityTest.php tests/Unit/GoogleClaimsSecurityTest.php
           mkdir -p ../security-evidence
-          vendor/bin/phpunit tests/Unit/GoogleClaimsSecurityTest.php --log-junit ../security-evidence/google-claims.xml
+          vendor/bin/phpunit --bootstrap ../testing/security/google-test-bootstrap.php tests/Unit/GoogleClaimsSecurityTest.php --log-junit ../security-evidence/google-claims.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
