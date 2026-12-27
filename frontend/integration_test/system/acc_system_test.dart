@@ -130,11 +130,16 @@ void main() {
     await waitFor(t, find.byType(AccountsHeader));
     router = GoRouter.of(t.element(find.byType(AccountsHeader)));
     await _primePicker(t, router, id, destination, active: false);
+    expect((await _readAccount(id, token))['status'], 'INACTIVE');
     router.go('/accounts/$id');
-    await waitFor(t, find.widgetWithText(FinMateActionButton, 'Reactivate Account'));
-    await _detailAction(t, 'Reactivate Account');
-    await tapVisible(t, find.widgetWithText(FilledButton, 'Reactivate'));
-    await waitFor(t, find.widgetWithText(FinMateActionButton, 'Deactivate Account'));
+    final detailCard = find.widgetWithText(AccountCard, 'ST ACC006 $suffix');
+    await _accWaitBounded(t, detailCard, 'Account detail for $id');
+    debugPrint('ST ACC006 detail loaded for $id; API status INACTIVE');
+    await _accStatusButton(t, 'Reactivate Account');
+    await _accWaitBounded(t, find.widgetWithText(FilledButton, 'Reactivate'), 'Reactivate confirmation');
+    await t.tap(find.widgetWithText(FilledButton, 'Reactivate').hitTestable());
+    await t.pump();
+    await _accWaitBounded(t, find.widgetWithText(FinMateActionButton, 'Deactivate Account'), 'Status action after reactivation');
     final saved = await _readAccount(id, token);
     expect(saved['status'], 'ACTIVE');
     expect(num.parse(saved['current_balance'].toString()), 1000000);
@@ -504,4 +509,29 @@ Future<void> _primePicker(WidgetTester t, GoRouter router, int id, int control, 
   debugPrint('ST ACC picker before status change: $ids');
   expect(ids, contains(control), reason: 'Precondition: active control must be visible in fresh session');
   expect(ids.contains(id), active, reason: 'Precondition: picker must reflect initial status');
+}
+
+ // Bounded UI waits for the final ACC006 rerun; no product cache manipulation.
+Future<void> _accWaitBounded(WidgetTester t, Finder finder, String stage) async {
+  for (var i = 0; i < 100; i++) {
+    if (finder.evaluate().isNotEmpty) return;
+    await t.pump(const Duration(milliseconds: 100));
+  }
+  debugPrint('ST ACC006 timeout: $stage; visible text: ${t.widgetList<Text>(find.byType(Text)).map((w) => w.data).whereType<String>().take(30).toList()}');
+  fail('ST ACC006 UI checkpoint: $stage');
+}
+
+Future<void> _accStatusButton(WidgetTester t, String label) async {
+  final button = find.widgetWithText(FinMateActionButton, label);
+  final scroll = find.byType(Scrollable).first;
+  await _accWaitBounded(t, scroll, 'Account detail scroll');
+  if (button.evaluate().isEmpty) {
+    await t.scrollUntilVisible(button, 180, scrollable: scroll, maxScrolls: 12);
+  }
+  await t.ensureVisible(button);
+  await t.pump(const Duration(milliseconds: 300));
+  final target = button.hitTestable();
+  await _accWaitBounded(t, target, label);
+  await t.tap(target);
+  await t.pump();
 }
