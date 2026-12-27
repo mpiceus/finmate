@@ -104,11 +104,23 @@ Future<void> select(WidgetTester t, Finder field, int id) async {
   expect(ids,contains(id),reason:'SAV picker options: $ids');
   await tapVisible(t,button);
   await t.pumpAndSettle();
-  final item = find.byWidgetPredicate((w)=>w is DropdownMenuItem<int> && w.value==id).hitTestable();
+  final item = find.byWidgetPredicate((w)=>w is DropdownMenuItem<int> && w.value==id);
+  final menu = find.byWidgetPredicate((w)=>w.runtimeType.toString().startsWith('_DropdownMenuItemButton'));
+  final index = ids.indexOf(id);
+  if (menu.evaluate().length == ids.length) {
+    final option = menu.at(index);
+    await t.ensureVisible(option);
+    await t.pumpAndSettle();
+    if (option.hitTestable().evaluate().isNotEmpty) {
+      await t.tap(option);
+      await t.pumpAndSettle();
+      return;
+    }
+  }
   for (var i = 0; i < 100; i++) {
     await t.pump(const Duration(milliseconds: 100));
-    if (item.evaluate().isNotEmpty) {
-      await t.tap(item.last);
+    if (item.hitTestable().evaluate().isNotEmpty) {
+      await t.tap(item.hitTestable().last);
       await t.pumpAndSettle();
       return;
     }
