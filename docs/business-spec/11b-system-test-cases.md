@@ -144,21 +144,21 @@ REC: 10 luồng chọn V1, 14 ca giữ lịch sử không chạy riêng. Oracle 
 ### BUD
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
 |---|---|---|---|---|---|---|---|---|
-| TC-ST-BUD-001 | tạo ngân sách 5 triệu | còn 5 triệu, 0% | P2 | Hybrid/Auto | Chọn V1 — Core; responsive risk DEF-BUD-005 | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-002 | tạo trùng kỳ | từ chối | P2 | Hybrid/Auto | Chọn V1 — Core; overlap | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-001 | tạo ngân sách 5 triệu | còn 5 triệu, 0% | P2 | Hybrid/Auto | Chọn V1 — Core; responsive risk DEF-BUD-005 | FAIL — DEF-BUD-005 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-002 | tạo trùng kỳ | từ chối | P2 | Hybrid/Auto | Chọn V1 — Core; overlap | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-BUD-003 | tạo kỳ liền kề | thành công | P2 | Hybrid/Auto | Không chọn V1 — IT kiểm tra kỳ liền kề; ưu tiên trùng kỳ | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-004 | chi 3 triệu | 60% còn 2 triệu không cảnh báo | P2 | Hybrid/Auto | Chọn V1 — Core/Risk; DEF-BUD-006 | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-005 | chi 4 triệu | 80% cảnh báo | P3 | Hybrid/Auto | Chọn V1 — Core; threshold | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-004 | chi 3 triệu | 60% còn 2 triệu không cảnh báo | P2 | Hybrid/Auto | Chọn V1 — Core/Risk; DEF-BUD-006 | FAIL — DEF-BUD-006 (hybrid diagnostic) | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-005 | chi 4 triệu | 80% cảnh báo | P3 | Hybrid/Auto | Chọn V1 — Core; threshold | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-BUD-006 | chi 4.5 triệu | 90% cảnh báo | P3 | Hybrid/Auto | Không chọn V1 — 90% cùng lớp cảnh báo với 005 | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-007 | chi 5 triệu | 100% cảnh báo vượt | P2 | Hybrid/Auto | Chọn V1 — Core; exact limit | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-008 | chi 6 triệu | 120% còn âm 1 triệu | P2 | Hybrid/Auto | Chọn V1 — Risk; overspend | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-009 | sửa tên hạn mức | giữ chi thực tế | P2 | Hybrid/Auto | Chọn V1 — Core; edit | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-010 | sửa kỳ | tính lại chi đúng kỳ | P2 | Hybrid/Auto | Chọn V1 — Risk; period recalculation | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-011 | ngừng ngân sách | INACTIVE giữ lịch sử và số dư | P1 | Hybrid/Auto | Chọn V1 — Core; deactivate | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-007 | chi 5 triệu | 100% cảnh báo vượt | P2 | Hybrid/Auto | Chọn V1 — Core; exact limit | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-008 | chi 6 triệu | 120% còn âm 1 triệu | P2 | Hybrid/Auto | Chọn V1 — Risk; overspend | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-009 | sửa tên hạn mức | giữ chi thực tế | P2 | Hybrid/Auto | Chọn V1 — Core; edit | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-010 | sửa kỳ | tính lại chi đúng kỳ | P2 | Hybrid/Auto | Chọn V1 — Risk; period recalculation | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-011 | ngừng ngân sách | INACTIVE giữ lịch sử và số dư | P1 | Hybrid/Auto | Chọn V1 — Core; deactivate | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-BUD-012 | phân bổ 2 triệu chi 1 triệu | khả dụng 3 triệu còn 2 triệu | P2 | Hybrid/Auto | Không chọn V1 — Ưu tiên mất cân đối 015 | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-BUD-013 | phân bổ 6 triệu | khả dụng âm 1 triệu | P2 | Hybrid/Auto | Không chọn V1 — IT kiểm tra phân bổ vượt hạn mức; ưu tiên 015 | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-BUD-014 | phân bổ 2 triệu chi 3 triệu | còn 0 không cảnh báo mất cân đối chỉ vì 0 | P2 | Hybrid/Auto | Không chọn V1 — IT kiểm tra biên 0; ưu tiên 015 | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-015 | phân bổ 2 triệu chi 4 triệu | còn âm 1 triệu cảnh báo | P2 | Hybrid/Auto | Chọn V1 — Risk; SAV allocation | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-015 | phân bổ 2 triệu chi 4 triệu | còn âm 1 triệu cảnh báo | P2 | Hybrid/Auto | Chọn V1 — Risk; SAV allocation | PARTIAL — API PASS; UI chưa xác minh | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-BUD-016 | hai user tra cứu | đúng chủ | P1 | Hybrid/Auto | Không chọn V1 — Phân quyền đã có IT; chờ rà phạm vi V2 | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 
 ### SAV
@@ -865,3 +865,21 @@ Giữ expected gốc. Không tính ca 006 là PASS hoặc FAIL nghiệp vụ kí
 | TC-ST-ACC-010 | FAIL | ACC-V1-20261227-103909-007.xml; 48.541s; XML ERROR do assertion; UI chặn số dư trống, DEF-ACC-003. |
 
 8 ca chọn: 5 PASS, 1 FAIL nghiệp vụ, 2 ERROR chưa kết luận nghiệp vụ; tỷ lệ PASS 62.5% trên 8 ca chọn. 2 ca không chọn ngoài mẫu số. Android thật SM-G935F API 26, backend local; SHA sản phẩm thực tế chưa đối chiếu metadata. Giữ XML gốc và lịch sử từng run; không đóng ACC trước khi xác minh 005/006. Không đổi expected.
+
+
+### ST-BUD V1 — kết thúc thực thi 27/12/2026
+16 thiết kế, 10 chọn và đã thực thi, 6 không chọn; 7 PASS (70%), 2 FAIL (20%), 1 PARTIAL (10%). Đóng đợt thực thi có ngoại lệ 015, không đóng defect. Không chạy lại V1 theo quyết định người kiểm thử.
+| TC-ST-BUD | Kết quả cuối | Run ID (file XML cùng tên) | Minh chứng |
+|---|---|---|---|
+| 001 | FAIL | BUD-V1-20261227-095348-681 | Tạo và kiểm tra cơ bản qua; viewport 360x640, overflow 1.9 px x3 và 21 px; DEF-BUD-005 |
+| 002 | PASS | BUD-V1-20261227-110046-357 | Trùng kỳ bị từ chối; giữ một bản ghi và BANK 10 triệu; 494.643s |
+| 004 | FAIL | BUD-V1-20261227-095348-681 | API chi 3 triệu, còn 2 triệu, 60%, NORMAL; cache 0; giữ provider bằng listener và đổi filter bằng controller (hybrid, không chứng minh luồng UI thuần); DEF-BUD-006 |
+| 005 | PASS | BUD-V1-20261227-095348-681 | 80%, WARNING |
+| 007 | PASS | BUD-V1-20261227-095348-681 | 100%, EXCEEDED |
+| 008 | PASS | BUD-V1-20261227-095348-681 | 120%, EXCEEDED, còn -1 triệu |
+| 009 | PASS | BUD-V1-20261227-095348-681 | Sửa tên/hạn mức 6 triệu, chi 1 triệu, 16.66%, BANK 9 triệu, giữ giao dịch |
+| 010 | PASS | BUD-V1-20261227-095348-681 | Dời kỳ, chi trong kỳ 0, BANK 9 triệu, giữ giao dịch |
+| 011 | PASS | BUD-V1-20261227-095348-681 | INACTIVE, chi lịch sử 1 triệu, BANK 9 triệu, giữ giao dịch |
+| 015 | PARTIAL | BUD-V1-20261227-112047-869 | API phân bổ 2 triệu, hiệu dụng 3 triệu, chi 4 triệu, còn -1 triệu, 10 ngày, -100k/ngày, có cảnh báo; UI Planning Warnings chưa tìm thấy, chưa cuộn; 5808.057s |
+
+Lịch sử: run 095348-681 có 6 PASS/4 errors; 002 timeout locator, 015 fixture gửi target_date thay deadline. Run 104439-667 (002) và 104807-668 (015) lỗi nhiều Scrollable, chưa đến oracle. Script sửa e80691b, c6edcec; run cuối 002 PASS, 015 chỉ thiếu oracle UI. XML cuối 015 vẫn errors=1, PARTIAL là phân loại nghiệp vụ, không đổi XML. Không suy diễn cảnh báo UI đã hiển thị; xác minh thủ công sau hoặc V2. Không thêm bug mới. Chưa xác minh metadata SHA/DB, sao lưu Drive cuối baseline. Thời gian bất thường chưa xác định nguyên nhân. Không thêm ca nhập 0/ngày sai vào V1 đã chạy.
