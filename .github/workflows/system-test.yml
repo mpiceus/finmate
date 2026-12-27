@@ -4,16 +4,14 @@ on:
     branches: [testing/system]
     paths:
       - '.github/workflows/system-test.yml'
-      - 'frontend/integration_test/system/sav_system_test.dart'
-      - 'frontend/integration_test/system/rpt_system_test.dart'
       - 'frontend/integration_test/system/rec_system_test.dart'
   workflow_dispatch:
     inputs:
       module:
         description: Module still awaiting execution
         type: choice
-        options: [ALL, REC, SAV, RPT]
-        default: ALL
+        options: [REC]
+        default: REC
       filter:
         description: Optional single TC ID (e.g. TC-ST-REC-004)
         type: string
@@ -22,12 +20,12 @@ permissions:
   contents: read
 jobs:
   system-test:
-    name: ST V1 - ${{ matrix.module }}
+    name: ST V1 - ${{ matrix.tc }}
     strategy:
       fail-fast: false
       max-parallel: 3
       matrix:
-        module: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.module != 'ALL' && format('["{0}"]', inputs.module) || '["REC","SAV","RPT"]') }}
+        tc: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.filter != '' && format('["{0}"]', inputs.filter) || '["TC-ST-REC-003","TC-ST-REC-005","TC-ST-REC-006","TC-ST-REC-007","TC-ST-REC-008"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -43,8 +41,8 @@ jobs:
       SESSION_DRIVER: array
       QUEUE_CONNECTION: sync
       TZ: Asia/Ho_Chi_Minh
-      ST_MODULE: ${{ matrix.module }}
-      ST_FILTER: ${{ github.event_name == 'push' && matrix.module == 'REC' && 'TC-ST-REC-004' || inputs.filter || '' }}
+      ST_MODULE: REC
+      ST_FILTER: ${{ matrix.tc }}
     services:
       postgres:
         image: postgres:18
@@ -171,6 +169,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ST-V1-${{ env.ST_MODULE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ST-V1-${{ matrix.tc }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence/
           retention-days: 30
