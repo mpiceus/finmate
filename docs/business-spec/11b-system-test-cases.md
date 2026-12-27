@@ -202,31 +202,31 @@ REC: 10 luồng chọn V1, 14 ca giữ lịch sử không chạy riêng. Oracle 
 ### RPT
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
 |---|---|---|---|---|---|---|---|---|
-| TC-ST-RPT-001 | tổng tài sản ACTIVE | đúng tổng số dư dành riêng khả dụng | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-002 | đổi kỳ | snapshot hiện tại không đổi | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-003 | thu 8 triệu chi 2 triệu chuyển 2 triệu, thêm thu chi ngoài kỳ, chi hủy và tương lai | tổng thu 8 triệu chi 2 triệu net 6 triệu | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chờ rà soát phạm vi BL-02 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-004 | thu nhỏ hơn chi | net âm đúng | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-005 | thu bằng chi | net 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-006 | chọn ngày tuần tháng | nhóm theo ngày | P2 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-007 | chọn năm | nhóm theo tháng | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-008 | ngày không giao dịch | điểm 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-009 | kỳ rỗng | chuỗi 0 tỷ trọng 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-010 | cha và con có chi | không trùng, trực tiếp và tổng hợp đúng, tỷ trọng cắt 2 chữ số | P2 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-011 | báo cáo theo nguồn | thu chi chuyển vào ra đúng | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-012 | nguồn ngừng | lịch sử vẫn tính | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-013 | danh mục ngừng | lịch sử vẫn tính | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-014 | ngân sách giao kỳ và ngoài kỳ, ACTIVE INACTIVE | chọn đúng và tính theo kỳ riêng | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-015 | tiến độ mục tiêu | khớp chi tiết, hoàn thành 100% tích lũy 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-016 | giao dịch gần đây 0,1, hơn 5 và dữ liệu phân trang | tối đa 5 hợp lệ | P2 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-017 | kỳ sắp tới đến hạn quá hạn hơn 3 và fallback | tối đa 3 phù hợp | P2 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-018 | thực tế và forecast REC | không trộn trùng | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-019 | biểu đồ tích lũy | đúng đầu kỳ, tăng giảm và ngày trống | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-020 | đóng góp tương lai | tích lũy hiện tại tăng, biểu đồ đúng ngày | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chờ rà soát phạm vi BL-02 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-021 | Ngân sách 5 triệu ngưỡng 80%, chi 4.25 triệu, không mục tiêu; sau đó fixture có cảnh báo mục tiêu, REC, dành riêng | Fixture đầu có đúng 1 cảnh báo ngân sách; fixture sau đủ nhóm theo dữ liệu, không đếm trùng | P2 | Hybrid/Auto | Chờ tách/duyệt fixture | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-022 | không cảnh báo | từng nhóm 0 | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-023 | đổi kỳ liên tục | response cũ không ghi đè | P2 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-024 | không nguồn phù hợp | tổng 0 | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-RPT-025 | Clock kiểm thử cố định T; tạo thu 100k có thời điểm T, đọc báo cáo tại T | Thu thực tế 100k, future count 0 | P2 | Hybrid/Auto | Chờ năng lực môi trường | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-001 | tổng tài sản ACTIVE | đúng tổng số dư dành riêng khả dụng | P1 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-002 | đổi kỳ | snapshot hiện tại không đổi | P1 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-003 | thu 8 triệu chi 2 triệu chuyển 2 triệu, thêm thu chi ngoài kỳ, chi hủy và tương lai | tổng thu 8 triệu chi 2 triệu net 6 triệu | P2 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-004 | thu nhỏ hơn chi | net âm đúng | P2 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-005 | thu bằng chi | net 0 | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-006 | chọn ngày tuần tháng | nhóm theo ngày | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-007 | chọn năm | nhóm theo tháng | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-008 | ngày không giao dịch | điểm 0 | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-009 | kỳ rỗng | chuỗi 0 tỷ trọng 0 | P2 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-010 | cha và con có chi | không trùng, trực tiếp và tổng hợp đúng, tỷ trọng cắt 2 chữ số | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-011 | báo cáo theo nguồn | thu chi chuyển vào ra đúng | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-012 | nguồn ngừng | lịch sử vẫn tính | P1 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-013 | danh mục ngừng | lịch sử vẫn tính | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-014 | ngân sách giao kỳ và ngoài kỳ, ACTIVE INACTIVE | chọn đúng và tính theo kỳ riêng | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-015 | tiến độ mục tiêu | khớp chi tiết, hoàn thành 100% tích lũy 0 | P1 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-016 | giao dịch gần đây 0,1, hơn 5 và dữ liệu phân trang | tối đa 5 hợp lệ | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-017 | kỳ sắp tới đến hạn quá hạn hơn 3 và fallback | tối đa 3 phù hợp | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-018 | thực tế và forecast REC | không trộn trùng | P2 | Hybrid/Auto | Đã chọn V1 | PASS — xem nhật ký RPT V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-019 | biểu đồ tích lũy | đúng đầu kỳ, tăng giảm và ngày trống | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-020 | đóng góp tương lai | tích lũy hiện tại tăng, biểu đồ đúng ngày | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-021 | Ngân sách 5 triệu ngưỡng 80%, chi 4.25 triệu, không mục tiêu; sau đó fixture có cảnh báo mục tiêu, REC, dành riêng | Fixture đầu có đúng 1 cảnh báo ngân sách; fixture sau đủ nhóm theo dữ liệu, không đếm trùng | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-022 | không cảnh báo | từng nhóm 0 | P3 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-023 | đổi kỳ liên tục | response cũ không ghi đè | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-024 | không nguồn phù hợp | tổng 0 | P1 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-RPT-025 | Clock kiểm thử cố định T; tạo thu 100k có thời điểm T, đọc báo cáo tại T | Thu thực tế 100k, future count 0 | P2 | Hybrid/Auto | Not Selected V1 | NOT RUN — ngoài phạm vi chọn V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 
 ### REL
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
@@ -500,43 +500,43 @@ REC: 10 luồng chọn V1, 14 ca giữ lịch sử không chạy riêng. Oracle 
 | COND-SAV-186 | FR-SAV-08 | BR-SAV-34 | — | — | RSK-SAV-04 | P1 | TC-ST-SAV-031 | Dự kiến; cần xác nhận assertion |
 | COND-SAV-193 | FR-SAV-14 | BR-SAV-23, BR-TXN-14, BR-TXN-25 | — | NFR-REL-07 | RSK-SAV-05 | P1 | TC-ST-SAV-022 | Dự kiến; cần xác nhận assertion |
 | COND-SAV-194 | FR-SAV-10 | BR-SAV-18 | — | NFR-REL-06 | RSK-SAV-03 | P2 | TC-ST-SAV-006 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-001 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-001 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-002 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-001 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-003 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-001 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-004 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-002 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-001 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-001 | PASS V1 — assertion đối soát |
+| COND-RPT-002 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-001 | PASS V1 — assertion đối soát |
+| COND-RPT-003 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-001 | PASS V1 — assertion đối soát |
+| COND-RPT-004 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-002 | PASS V1 — assertion đối soát |
 | COND-RPT-005 | FR-RPT-01, FR-RPT-12 | BR-RPT-15, BR-RPT-16 | — | — | RSK-ACC-02 | P1 | TC-ST-RPT-024 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-006 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-007 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-008 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-009 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-010 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-011 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-012 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-013 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-012 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-006 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | PASS V1 — assertion đối soát |
+| COND-RPT-007 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | PASS V1 — assertion đối soát |
+| COND-RPT-008 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | PASS V1 — assertion đối soát |
+| COND-RPT-009 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | PASS V1 — assertion đối soát |
+| COND-RPT-010 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | PASS V1 — assertion đối soát |
+| COND-RPT-011 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Chưa xác nhận đầy đủ condition — xem nhật ký RPT |
+| COND-RPT-012 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | PASS V1 — assertion đối soát |
+| COND-RPT-013 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-012 | PASS V1 — assertion đối soát |
 | COND-RPT-014 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-013 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-016 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-017 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-004 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-016 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-003 | PASS V1 — assertion đối soát |
+| COND-RPT-017 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-004 | PASS V1 — assertion đối soát |
 | COND-RPT-018 | FR-RPT-02, FR-RPT-03, FR-RPT-04 | BR-RPT-01, BR-RPT-02, BR-RPT-03, BR-RPT-04, BR-RPT-05, BR-RPT-06, BR-RPT-07, BR-RPT-17 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-005 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-019 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-01, RSK-RPT-03 | P2 | TC-ST-RPT-006 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-020 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-01, RSK-RPT-03 | P2 | TC-ST-RPT-006 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-021 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-01, RSK-RPT-03 | P2 | TC-ST-RPT-006 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-022 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-01, RSK-RPT-03 | P2 | TC-ST-RPT-007 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-023 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-01, RSK-RPT-03 | P2 | TC-ST-RPT-008 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-024 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-01, RSK-RPT-03 | P2 | TC-ST-RPT-009 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-024 | FR-RPT-05 | BR-RPT-13, BR-RPT-14 | — | — | RSK-RPT-01, RSK-RPT-03 | P2 | TC-ST-RPT-009 | PASS V1 — assertion đối soát |
 | COND-RPT-025 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-010 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-026 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-010 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-027 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-010 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-028 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-010 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-029 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-010 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-030 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-010 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-031 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-009 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-031 | FR-RPT-06 | BR-RPT-08, BR-RPT-09 | — | — | RSK-RPT-02 | P2 | TC-ST-RPT-009 | Chưa xác nhận đầy đủ condition — xem nhật ký RPT |
 | COND-RPT-059 | FR-RPT-09 | BR-RPT-10, BR-RPT-24 | — | — | RSK-RPT-03 | P2 | TC-ST-RPT-014 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-060 | FR-RPT-09 | BR-RPT-10, BR-RPT-24 | — | — | RSK-RPT-03 | P2 | TC-ST-RPT-014 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-061 | FR-RPT-09 | BR-RPT-10, BR-RPT-24 | — | — | RSK-BUD-01 | P2 | TC-ST-RPT-014 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-062 | FR-RPT-09 | BR-RPT-10, BR-RPT-24 | — | — | RSK-BUD-01 | P2 | TC-ST-RPT-014 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-063 | FR-RPT-10, FR-RPT-11 | BR-RPT-11 | — | — | RSK-SAV-03 | P2 | TC-ST-RPT-015 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-064 | FR-RPT-10, FR-RPT-11 | BR-RPT-11 | — | — | RSK-SAV-03 | P2 | TC-ST-RPT-015 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-065 | FR-RPT-10, FR-RPT-11 | BR-RPT-11 | — | — | RSK-SAV-04 | P1 | TC-ST-RPT-015 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-063 | FR-RPT-10, FR-RPT-11 | BR-RPT-11 | — | — | RSK-SAV-03 | P2 | TC-ST-RPT-015 | PASS V1 — assertion đối soát |
+| COND-RPT-064 | FR-RPT-10, FR-RPT-11 | BR-RPT-11 | — | — | RSK-SAV-03 | P2 | TC-ST-RPT-015 | Chưa xác nhận đầy đủ condition — xem nhật ký RPT |
+| COND-RPT-065 | FR-RPT-10, FR-RPT-11 | BR-RPT-11 | — | — | RSK-SAV-04 | P1 | TC-ST-RPT-015 | PASS V1 — assertion đối soát |
 | COND-RPT-066 | FR-RPT-13 | BR-RPT-18 | — | — | RSK-RPT-04 | P3 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-067 | FR-RPT-13 | BR-RPT-18 | — | — | RSK-RPT-04 | P3 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-068 | FR-RPT-13 | BR-RPT-18 | — | — | RSK-RPT-04 | P3 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
@@ -552,9 +552,9 @@ REC: 10 luồng chọn V1, 14 ca giữ lịch sử không chạy riêng. Oracle 
 | COND-RPT-078 | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-011 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-079 | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-011 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-080 | FR-RPT-15 | BR-RPT-20 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-011 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-081 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-018 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-082 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-018 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-083 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-018 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-081 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-018 | PASS V1 — assertion đối soát |
+| COND-RPT-082 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-018 | PASS V1 — assertion đối soát |
+| COND-RPT-083 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-RPT-01 | P2 | TC-ST-RPT-018 | Chưa xác nhận đầy đủ condition — xem nhật ký RPT |
 | COND-RPT-084 | FR-RPT-17 | BR-RPT-22 | — | — | RSK-SAV-03 | P2 | TC-ST-RPT-019 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-085 | FR-RPT-17 | BR-RPT-22 | — | — | RSK-SAV-03 | P2 | TC-ST-RPT-019 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-086 | FR-RPT-17 | BR-RPT-22 | — | — | RSK-SAV-03 | P2 | TC-ST-RPT-019 | Dự kiến; cần xác nhận assertion |
@@ -564,17 +564,17 @@ REC: 10 luồng chọn V1, 14 ca giữ lịch sử không chạy riêng. Oracle 
 | COND-RPT-090 | FR-RPT-18 | BR-RPT-23 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-021 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-091 | FR-RPT-18 | BR-RPT-23 | — | — | RSK-SAV-01 | P1 | TC-ST-RPT-021 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-092 | FR-RPT-18 | BR-RPT-23 | — | — | RSK-RPT-04 | P3 | TC-ST-RPT-022 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-100 | FR-RPT-15 | BR-RPT-20 | — | — | RSK-ACC-01 | P1 | TC-ST-RPT-012 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-101 | FR-RPT-15 | BR-RPT-20 | — | — | RSK-ACC-01 | P1 | TC-ST-RPT-002 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-100 | FR-RPT-15 | BR-RPT-20 | — | — | RSK-ACC-01 | P1 | TC-ST-RPT-012 | Chưa xác nhận đầy đủ condition — xem nhật ký RPT |
+| COND-RPT-101 | FR-RPT-15 | BR-RPT-20 | — | — | RSK-ACC-01 | P1 | TC-ST-RPT-002 | Chưa xác nhận đầy đủ condition — xem nhật ký RPT |
 | COND-RPT-102 | FR-RPT-09 | BR-RPT-24 | — | — | RSK-RPT-03 | P2 | TC-ST-RPT-014 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-103 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-002 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-104 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-002 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-103 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-002 | Chưa xác nhận đầy đủ condition — xem nhật ký RPT |
+| COND-RPT-104 | FR-RPT-16 | BR-RPT-21 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-002 | Chưa xác nhận đầy đủ condition — xem nhật ký RPT |
 | COND-RPT-105 | FR-RPT-17 | BR-RPT-22 | — | — | RSK-SAV-03, RSK-RPT-03 | P2 | TC-ST-RPT-020 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-106 | FR-RPT-08 | BR-RPT-02 | — | — | RSK-RPT-03 | P2 | TC-ST-RPT-023 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-108 | FR-RPT-13 | BR-RPT-18 | — | — | RSK-TXN-06 | P3 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-109 | FR-RPT-14 | BR-RPT-19 | — | — | RSK-REC-05 | P2 | TC-ST-RPT-017 | Dự kiến; cần xác nhận assertion |
 | COND-RPT-110 | FR-RPT-18 | BR-RPT-23 | — | — | RSK-BUD-04 | P3 | TC-ST-RPT-021 | Dự kiến; cần xác nhận assertion |
-| COND-RPT-114 | FR-RPT-10, FR-RPT-17 | BR-RPT-11, BR-RPT-22 | — | — | RSK-SAV-03, RSK-SAV-05 | P1 | TC-ST-RPT-015 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-114 | FR-RPT-10, FR-RPT-17 | BR-RPT-11, BR-RPT-22 | — | — | RSK-SAV-03, RSK-SAV-05 | P1 | TC-ST-RPT-015 | PASS V1 — assertion đối soát |
 | COND-REL-001 | — | — | — | NFR-REL-05 | RSK-REL-02 | P1 | TC-ST-REL-001 | Dự kiến; cần xác nhận assertion |
 | COND-REL-002 | — | — | — | NFR-REL-05 | RSK-REL-02 | P1 | TC-ST-REL-002 | Dự kiến; cần xác nhận assertion |
 | COND-REL-003 | — | — | — | NFR-REL-05 | RSK-REL-02 | P1 | TC-ST-REL-003 | Dự kiến; cần xác nhận assertion |
@@ -926,3 +926,23 @@ Script đối chiếu tại f2c25b4bf04ea74e3031d30875166eb4ff7a5ab4; local SHA 
 **Chốt REC ST V1:** 6/6 script PASS, 5/6 PASS đầy đủ thiết kế, 1/6 PARTIAL. Không chạy bổ sung theo quyết định người kiểm thử. 18 Not Selected; không đồng nghĩa đã kiểm chứng. Đóng thực thi phạm vi đã chọn, không tuyên bố toàn bộ REC đạt.
 
 Truy vết bổ sung: REC-006 → COND-REC-051 (một TXN); REC-007 → COND-REC-136 (từ chối thiếu số dư, giữ PENDING và không TXN). Condition 136 đạt, TC 007 vẫn PARTIAL do chưa chạy bước bổ sung tiền. Fixture lịch/nguồn/danh mục tạo qua API, không xác nhận coverage UI tạo lịch. Không kiểm chứng trực tiếp DB. Các defect REC hiện có không đổi trạng thái do không retest riêng.
+
+
+### RPT ST V1 — chốt thực thi 27/12/2026
+
+25 TC thiết kế; 8 chọn thực thi, 8 script PASS, 17 Not Selected. Không có defect mới; không đóng defect cũ. Phạm vi Android thật USB, Laravel/PostgreSQL test local, BL-01 theo cấu hình đợt chạy; XML không chứa SHA sản phẩm thực tế. Script đối chiếu tại 1208acddb7df737001a9b5ac37d206f73d79e1e1; 012/015 đạt ở lượt đầu. Fixture API thật, mở báo cáo qua router, thao tác đổi kỳ qua UI, kiểm tra widget/model và API; không kiểm tra trực tiếp DB hoặc toàn bộ luồng UI tạo fixture.
+
+| TC | Actual (assertion đạt) | Minh chứng local | Thời gian (s) |
+|---|---|---|---:|
+| 001 | Tổng ACTIVE 12 triệu, dành riêng 1 triệu, khả dụng 11 triệu; loại nguồn INACTIVE 500k | RPT-V1-20261227-200503-176.xml | 298.264 |
+| 002 | Snapshot 11 triệu không đổi khi lùi ngày rồi quay lại; thu 0 rồi 1 triệu | XML retest 002, timestamp 12:39:52, bank 191 | 157.302 |
+| 003 | Thu 8 triệu, chi 2 triệu, net 6 triệu; loại chuyển nội bộ, hủy, ngoài kỳ | XML retest 003, timestamp 12:56:12, bank 195 | 383.792 |
+| 004 | Thu 1 triệu, chi 3 triệu, net -2 triệu | XML retest 004, timestamp 12:48:16, bank 193 | 235.984 |
+| 009 | Thu chi net 0, chuỗi không rỗng toàn 0, danh mục rỗng, tổng và số giao dịch 0 | RPT-V1-20261227-195705-469.xml | 377.011 |
+| 012 | Nguồn INACTIVE không tính snapshot; lịch sử thu 1 triệu chi 2 triệu vẫn tính | RPT-V1-20261227-173458-070.xml | 107.402 |
+| 015 | COMPLETED, tiến độ 100%, tích lũy 0, khớp summary API và hiển thị % | RPT-V1-20261227-173458-070.xml | 26.260 |
+| 018 | Một kỳ xác nhận chi 500k; kỳ DUE chưa xác nhận không cộng thực tế, transactionCount 1 | RPT-V1-20261227-201134-106.xml | 172.145 |
+
+Lịch sử: lượt đầu 8 tests, 6 ERROR (001 UnmountedRefException; 002/003/004/009/018 lỗi scroll/finder), 2 PASS. 002 retest trung gian lỗi chờ control previous-period. Sửa test harness (9edc37e2, 1dd8184, 1208acd): chờ dữ liệu, cuộn từ đầu, tìm control hit-testable, kiểm tra ngày đổi kỳ. Không sửa logic sản phẩm, không bỏ oracle. Sáu ca ERROR đã PASS khi chạy riêng; giữ lịch sử cũ. XML lưu local ngoài Git theo quy tắc evidence; tên file 002/003/004 chưa xác minh, định danh bằng timestamp và fixture, không bịa tên.
+
+Giới hạn: 003 fixture tương lai nằm ngoài kỳ ngày nên chưa chứng minh độc lập COND-RPT-011 (tương lai trong kỳ); 009 không kiểm tra tỷ trọng từng danh mục khi tổng 0 (031); 012 không lọc báo cáo riêng theo nguồn (100); 002 không kiểm tra báo cáo riêng nguồn hoặc số kỳ REC/dự báo khi đổi kỳ (101/103/104); 015 không kiểm tra biểu đồ tích lũy (064); 018 không kiểm tra giá trị forecast đầy đủ (083). PASS là verdict script, không đồng nghĩa toàn bộ condition thiết kế đạt. 17 ca không chọn: 005/007/008/013/022/024 giảm lặp hoặc ưu tiên thấp hơn; 006/010/016/017/021 cần tách fixture; 011/014/019/020 phạm vi mở rộng; 023/025 cần môi trường concurrency/clock. Giữ rủi ro và thiết kế, V2 NOT RUN. Chốt thực thi phạm vi đã chọn.
