@@ -1432,3 +1432,16 @@ BUD FE V1 — chốt bổ sung: [run 51880669151](https://github.com/mpiceus/fin
 | COND-AIQ-003 | FR-TXN-07, NFR-AIQ-01 | TC-IT-AIQ-001, TC-IT-AIQ-002, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-010, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Chưa thực thi |
 | COND-AIQ-004 | FR-TXN-07, NFR-AIQ-01 | TC-IT-AIQ-001, TC-IT-AIQ-002, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-010, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Chưa thực thi |
 | COND-AIQ-005 | FR-TXN-08, NFR-AIQ-02 | TC-IT-AIQ-001, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Chưa thực thi |
+
+
+## PER — Hiệu năng V2
+
+Chi tiết tại [thiết kế PER V2](14-performance-v2-design.md), baseline fbc98e7. Bao phủ thiết kế không đồng nghĩa đã thực thi.
+
+| Yêu cầu | TC | Bao phủ thiết kế | Giới hạn |
+|---|---|---|---|
+| NFR-PER-02 | TC-PER-AUT-001, TC-PER-RPT-001, TC-PER-TXN-001, TC-PER-TXN-002, TC-PER-RPT-002, TC-PER-SYS-001, TC-PER-SYS-002 | Một phần | API đại diện; tải mở rộng chỉ khảo sát |
+| NFR-PER-01 | — | Chưa bao phủ | JMeter không đo hiển thị đầu cuối Flutter |
+| NFR-PER-03 | TC-PER-RPT-001 | Một phần | Chỉ đo API tổng quan; chưa đo đầy đủ luồng giao diện |
+| NFR-PER-06 | TC-PER-AIQ-001 | Một phần | Đo API AI, phụ thuộc quota và môi trường |
+| Khảo sát cold start | TC-PER-SYS-003 | Thiết kế khảo sát | Tách khỏi p95 warm, không đặt SLA mới |
