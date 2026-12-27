@@ -26,72 +26,16 @@ function Invoke-GitChecked {
 try {
     $meta.source_sha = [string](Invoke-GitChecked -GitArgs @('-C',$BackendPath,'rev-parse','HEAD'))
     $meta.test_sha = [string](Invoke-GitChecked -GitArgs @('-C',$PSScriptRoot,'rev-parse','HEAD'))
-    if ($meta.source_sha -notmatch '^[0-9a-f]{40}    $meta.backend_path = $BackendPath
+    if ($meta.source_sha -notmatch '^[0-9a-f]{40}$' -or $meta.test_sha -notmatch '^[0-9a-f]{40}$') { throw 'Invalid Git SHA returned' }
+    $meta.source_dirty = [bool](Invoke-GitChecked -GitArgs @('-C',$BackendPath,'status','--porcelain','--','.'))
+    $meta.test_dirty = [bool](Invoke-GitChecked -GitArgs @('-C',$PSScriptRoot,'status','--porcelain','--','.'))
+    $meta.backend_path = $BackendPath
     $meta.source_reference = $baseline
     $diff = Invoke-GitChecked -GitArgs @('-C',$BackendPath,'diff','--name-only',$baseline,'HEAD','--','.')
     if ($diff -or $meta.source_dirty) { throw 'Backend differs from V1 reference or has local changes; verify baseline first' }
     if ($meta.test_dirty) { throw 'Test files have uncommitted changes' }
     $meta.server_checkout_verified = $false
     $null = Invoke-WebRequest -Uri "$base/api/health" -UseBasicParsing -TimeoutSec 10 -MaximumRedirection 0
-    $newman = Get-Command newman -ErrorAction SilentlyContinue
-    if (-not $newman) { throw 'Newman missing. Install once: npm install -g newman' }
-    $meta.runner_version = (& newman --version | Select-Object -First 1)
-    $arguments = @('run',(Join-Path $PSScriptRoot 'FinMate-V1.postman_collection.json'),'-e',(Join-Path $PSScriptRoot 'Local.postman_environment.json'),'--reporters','cli,junit','--reporter-junit-export',$xml,'--ignore-redirects','--timeout-request','15000','--delay-request','1000','--color','off')
-    if ($Module -ne 'ALL') { $arguments += @('--folder',$Module) }
-    & newman @arguments
-    $exitCode = $LASTEXITCODE
-    $meta.status = 'PENDING INVESTIGATION'
-} catch {
-    $meta.status = 'BLOCKED'
-    $meta.reason = $_.Exception.Message
-    Write-Warning $meta.reason
-} finally {
-    $meta.finished = Get-Date -Format o
-    $meta.exit_code = $exitCode
-    $meta.xml_present = Test-Path $xml
-    $meta | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $out 'metadata.json')
-    Write-Host "Evidence: $out"
-}
-exit $exitCode
- -or $meta.test_sha -notmatch '^[0-9a-f]{40}    $meta.backend_path = $BackendPath
-    $meta.source_reference = $baseline
-    $diff = git -C $BackendPath diff --name-only $baseline HEAD -- .
-    if ($LASTEXITCODE -ne 0) { throw 'Cannot compare backend against V1 reference' }
-    if ($diff -or $meta.source_dirty) { throw 'Backend differs from V1 reference or has local changes; verify baseline first' }
-    if ($meta.test_dirty) { throw 'Test files have uncommitted changes' }
-    $meta.server_checkout_verified = $false
-    $null = Invoke-WebRequest -Uri "$base/up" -UseBasicParsing -TimeoutSec 10 -MaximumRedirection 0
-    $newman = Get-Command newman -ErrorAction SilentlyContinue
-    if (-not $newman) { throw 'Newman missing. Install once: npm install -g newman' }
-    $meta.runner_version = (& newman --version | Select-Object -First 1)
-    $arguments = @('run',(Join-Path $PSScriptRoot 'FinMate-V1.postman_collection.json'),'-e',(Join-Path $PSScriptRoot 'Local.postman_environment.json'),'--reporters','cli,junit','--reporter-junit-export',$xml,'--ignore-redirects','--timeout-request','15000','--delay-request','1000','--color','off')
-    if ($Module -ne 'ALL') { $arguments += @('--folder',$Module) }
-    & newman @arguments
-    $exitCode = $LASTEXITCODE
-    $meta.status = 'PENDING INVESTIGATION'
-} catch {
-    $meta.status = 'BLOCKED'
-    $meta.reason = $_.Exception.Message
-    Write-Warning $meta.reason
-} finally {
-    $meta.finished = Get-Date -Format o
-    $meta.exit_code = $exitCode
-    $meta.xml_present = Test-Path $xml
-    $meta | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $out 'metadata.json')
-    Write-Host "Evidence: $out"
-}
-exit $exitCode
-) { throw 'Invalid Git SHA returned' }
-    $meta.source_dirty = [bool](Invoke-GitChecked -GitArgs @('-C',$BackendPath,'status','--porcelain','--','.'))
-    $meta.test_dirty = [bool](Invoke-GitChecked -GitArgs @('-C',$PSScriptRoot,'status','--porcelain','--','.'))
-    $meta.backend_path = $BackendPath
-    $meta.source_reference = $baseline
-    $diff = git -C $BackendPath diff --name-only $baseline HEAD -- .
-    if ($LASTEXITCODE -ne 0) { throw 'Cannot compare backend against V1 reference' }
-    if ($diff -or $meta.source_dirty) { throw 'Backend differs from V1 reference or has local changes; verify baseline first' }
-    if ($meta.test_dirty) { throw 'Test files have uncommitted changes' }
-    $meta.server_checkout_verified = $false
-    $null = Invoke-WebRequest -Uri "$base/up" -UseBasicParsing -TimeoutSec 10 -MaximumRedirection 0
     $newman = Get-Command newman -ErrorAction SilentlyContinue
     if (-not $newman) { throw 'Newman missing. Install once: npm install -g newman' }
     $meta.runner_version = (& newman --version | Select-Object -First 1)
