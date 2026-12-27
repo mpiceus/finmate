@@ -5406,6 +5406,2444 @@
           }
         }
       ]
+    },
+    {
+      "name": "BUD",
+      "item": [
+        {
+          "name": "SETUP | register A",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const run=pm.variables.replaceIn('{{$guid}}');",
+                  "['tokenA','tokenB','idA','idB','registeredToken','loginVerified','logoutVerified'].forEach(k=>pm.collectionVariables.unset(k));",
+                  "pm.collectionVariables.set('emailA','api-a-'+run+'@example.com');",
+                  "pm.collectionVariables.set('emailB','api-b-'+run+'@example.com');",
+                  "pm.collectionVariables.set('emailInvalid','api-invalid-'+run+'@example.com');",
+                  "['accA','accB'].forEach(k=>pm.collectionVariables.unset(k));",
+                  "['recA','recB','recCat','recSchedule','recOcc','recTxn'].forEach(k=>pm.collectionVariables.unset(k)); pm.collectionVariables.set('recToday',new Date(Date.now()+7*3600000).toISOString().slice(0,10));",
+                  "['buA','buB','buF','buC','buI','buFC','buId','buTxn','buCancel','buSchedule','buOcc','buNull'].forEach(k=>pm.collectionVariables.unset(k)); const day=n=>new Date(Date.now()+7*3600000+n*86400000).toISOString().slice(0,10); for(const [k,n] of Object.entries({buStart:-5,buEnd:9,buOutside:-6,buToday:0,buNullStart:-30,buNullEnd:-20})) pm.collectionVariables.set(k,day(n)); pm.collectionVariables.set('buDate',new Date(Date.now()-60000).toISOString()); pm.collectionVariables.set('buOutsideDate',day(-6)+'T12:00:00+07:00');",
+                  "['buRecTxn','buLast','buBalance'].forEach(k=>pm.collectionVariables.unset(k));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 201\", function(){ pm.expect(pm.response.code).to.eql(201); });",
+                  "pm.test(\"User and bearer token\", function(){ pm.expect(pm.response.code).to.eql(201); const j=pm.response.json(); pm.expect(j.success).to.eql(true); const d=j.data; pm.expect(d.user.email).to.eql(pm.collectionVariables.get('emailA')); pm.expect(d.user.user_id).to.exist; pm.expect(d.token).to.be.a('string').and.not.empty; pm.expect(d.token_type).to.eql('Bearer'); pm.collectionVariables.set('registeredToken',d.token); pm.collectionVariables.set('idA',String(d.user.user_id)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"API User A\",\n  \"email\": \"{{emailA}}\",\n  \"password\": \"FinMate123!\",\n  \"password_confirmation\": \"FinMate123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | register B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 201\", function(){ pm.expect(pm.response.code).to.eql(201); });",
+                  "pm.test(\"User and bearer token\", function(){ pm.expect(pm.response.code).to.eql(201); const j=pm.response.json(); pm.expect(j.success).to.eql(true); const d=j.data; pm.expect(d.user.email).to.eql(pm.collectionVariables.get('emailB')); pm.expect(d.user.user_id).to.exist; pm.expect(d.token).to.be.a('string').and.not.empty; pm.expect(d.token_type).to.eql('Bearer'); pm.collectionVariables.set('tokenB',d.token); pm.collectionVariables.set('idB',String(d.user.user_id)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"API User B\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"FinMate123!\",\n  \"password_confirmation\": \"FinMate123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | buA",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(10000000); pm.collectionVariables.set('buA',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"buA\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"201\",\"initial_balance\":10000000}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | buB",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(10000000); pm.collectionVariables.set('buB',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"buB\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"202\",\"initial_balance\":10000000}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | buF",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(10000000); pm.collectionVariables.set('buF',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"buF\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"203\",\"initial_balance\":10000000}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | buC",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.category.category_type).to.eql('EXPENSE'); pm.collectionVariables.set('buC',String(d.category.category_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"buC\",\"category_type\":\"EXPENSE\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | buI",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.category.category_type).to.eql('INCOME'); pm.collectionVariables.set('buI',String(d.category.category_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"buI\",\"category_type\":\"INCOME\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | buFC",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.category.category_type).to.eql('EXPENSE'); pm.collectionVariables.set('buFC',String(d.category.category_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"buFC\",\"category_type\":\"EXPENSE\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-010 | zero",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(422); const d=pm.response.json().data; pm.expect(pm.response.json().errors.limit_amount).to.exist;});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"API budget\",\"limit_amount\":0,\"start_date\":\"{{buStart}}\",\"end_date\":\"{{buEnd}}\",\"alert_threshold\":80}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-052 | supplied spent",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"API budget\",\"limit_amount\":5000000,\"start_date\":\"{{buStart}}\",\"end_date\":\"{{buEnd}}\",\"alert_threshold\":80,\"spent_amount\":1000000}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-053 | null spent",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));",
+                  "if(pm.response.code===201) pm.collectionVariables.set('buNull',String(pm.response.json().data.budget.budget_id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Null diagnostic\",\"limit_amount\":5000000,\"start_date\":\"{{buNullStart}}\",\"end_date\":\"{{buNullEnd}}\",\"alert_threshold\":80,\"spent_amount\":null}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | main budget",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.budget.status).to.eql('ACTIVE'); pm.expect(Number(d.budget.limit_amount)).to.eql(5000000); pm.collectionVariables.set('buId',String(d.budget.budget_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"API budget\",\"limit_amount\":5000000,\"start_date\":\"{{buStart}}\",\"end_date\":\"{{buEnd}}\",\"alert_threshold\":80}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-054 | patch null",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"spent_amount\":null}"
+            }
+          }
+        },
+        {
+          "name": "DIAG DEF-BUD-002 | invalid date",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"API budget\",\"limit_amount\":5000000,\"start_date\":\"2026-02-30\",\"end_date\":\"{{buEnd}}\",\"alert_threshold\":80}"
+            }
+          }
+        },
+        {
+          "name": "DIAG DEF-BUD-003 | overlap",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',()=>pm.expect(pm.response.code).to.eql(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"API budget\",\"limit_amount\":5000000,\"start_date\":\"{{buStart}}\",\"end_date\":\"{{buEnd}}\",\"alert_threshold\":80}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-069 | create",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buA\",\"buC\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.transaction.status).to.eql('COMPLETED'); pm.expect(Number(d.transaction.amount)).to.eql(500000); pm.collectionVariables.set('buTxn',String(d.transaction.transaction_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{buA}}\",\"category_id\":\"{{buC}}\",\"transaction_type\":\"EXPENSE\",\"amount\":500000,\"transaction_date\":\"{{buDate}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-069 | summary 500000",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.budget_id)).to.eql(pm.collectionVariables.get('buId')); const s=d.summary; pm.expect(Number(s.spent_amount)).to.eql(500000); pm.expect(Number(s.remaining_amount)).to.eql(4500000); pm.expect(Number(s.usage_percentage)).to.be.closeTo(10,0.011); pm.expect(s.warning_status).to.eql('NORMAL'); pm.expect(Number(s.total_goal_allocation)).to.eql(0); pm.expect(Number(s.remaining_effective_budget)).to.eql(4500000); pm.expect(Number(s.remaining_budget_days)).to.eql(10); pm.expect(Number(s.daily_spending_capacity)).to.eql(450000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}/summary"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-069 | increase",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buTxn\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.transaction.status).to.eql('COMPLETED');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{buTxn}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":4500000}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-069 | summary 4500000",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.budget_id)).to.eql(pm.collectionVariables.get('buId')); const s=d.summary; pm.expect(Number(s.spent_amount)).to.eql(4500000); pm.expect(Number(s.remaining_amount)).to.eql(500000); pm.expect(Number(s.usage_percentage)).to.be.closeTo(90,0.011); pm.expect(s.warning_status).to.eql('WARNING'); pm.expect(Number(s.total_goal_allocation)).to.eql(0); pm.expect(Number(s.remaining_effective_budget)).to.eql(500000); pm.expect(Number(s.remaining_budget_days)).to.eql(10); pm.expect(Number(s.daily_spending_capacity)).to.eql(50000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}/summary"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-069 | decrease",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buTxn\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.transaction.status).to.eql('COMPLETED');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{buTxn}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":200000}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-069 | summary 200000",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.budget_id)).to.eql(pm.collectionVariables.get('buId')); const s=d.summary; pm.expect(Number(s.spent_amount)).to.eql(200000); pm.expect(Number(s.remaining_amount)).to.eql(4800000); pm.expect(Number(s.usage_percentage)).to.be.closeTo(4,0.011); pm.expect(s.warning_status).to.eql('NORMAL'); pm.expect(Number(s.total_goal_allocation)).to.eql(0); pm.expect(Number(s.remaining_effective_budget)).to.eql(4800000); pm.expect(Number(s.remaining_budget_days)).to.eql(10); pm.expect(Number(s.daily_spending_capacity)).to.eql(480000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}/summary"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-069 | outside",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buTxn\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.transaction.status).to.eql('COMPLETED');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{buTxn}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transaction_date\":\"{{buOutsideDate}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-069 | summary 0",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.budget_id)).to.eql(pm.collectionVariables.get('buId')); const s=d.summary; pm.expect(Number(s.spent_amount)).to.eql(0); pm.expect(Number(s.remaining_amount)).to.eql(5000000); pm.expect(Number(s.usage_percentage)).to.be.closeTo(0,0.011); pm.expect(s.warning_status).to.eql('NORMAL'); pm.expect(Number(s.total_goal_allocation)).to.eql(0); pm.expect(Number(s.remaining_effective_budget)).to.eql(5000000); pm.expect(Number(s.remaining_budget_days)).to.eql(10); pm.expect(Number(s.daily_spending_capacity)).to.eql(500000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}/summary"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-069 | inside",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buTxn\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.transaction.status).to.eql('COMPLETED');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{buTxn}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transaction_date\":\"{{buDate}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-069 | summary 200000",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.budget_id)).to.eql(pm.collectionVariables.get('buId')); const s=d.summary; pm.expect(Number(s.spent_amount)).to.eql(200000); pm.expect(Number(s.remaining_amount)).to.eql(4800000); pm.expect(Number(s.usage_percentage)).to.be.closeTo(4,0.011); pm.expect(s.warning_status).to.eql('NORMAL'); pm.expect(Number(s.total_goal_allocation)).to.eql(0); pm.expect(Number(s.remaining_effective_budget)).to.eql(4800000); pm.expect(Number(s.remaining_budget_days)).to.eql(10); pm.expect(Number(s.daily_spending_capacity)).to.eql(480000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}/summary"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-069 | cancel",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buTxn\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.expect(pm.response.code).to.eql(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{buTxn}}"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-069 | summary 0",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.budget_id)).to.eql(pm.collectionVariables.get('buId')); const s=d.summary; pm.expect(Number(s.spent_amount)).to.eql(0); pm.expect(Number(s.remaining_amount)).to.eql(5000000); pm.expect(Number(s.usage_percentage)).to.be.closeTo(0,0.011); pm.expect(s.warning_status).to.eql('NORMAL'); pm.expect(Number(s.total_goal_allocation)).to.eql(0); pm.expect(Number(s.remaining_effective_budget)).to.eql(5000000); pm.expect(Number(s.remaining_budget_days)).to.eql(10); pm.expect(Number(s.daily_spending_capacity)).to.eql(500000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}/summary"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-065 | transfer",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buA\",\"buB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.transaction.transaction_type).to.eql('TRANSFER');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{buA}}\",\"destination_account_id\":\"{{buB}}\",\"transaction_type\":\"TRANSFER\",\"amount\":1000000,\"transaction_date\":\"{{buDate}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-065 | summary 0",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.budget_id)).to.eql(pm.collectionVariables.get('buId')); const s=d.summary; pm.expect(Number(s.spent_amount)).to.eql(0); pm.expect(Number(s.remaining_amount)).to.eql(5000000); pm.expect(Number(s.usage_percentage)).to.be.closeTo(0,0.011); pm.expect(s.warning_status).to.eql('NORMAL'); pm.expect(Number(s.total_goal_allocation)).to.eql(0); pm.expect(Number(s.remaining_effective_budget)).to.eql(5000000); pm.expect(Number(s.remaining_budget_days)).to.eql(10); pm.expect(Number(s.daily_spending_capacity)).to.eql(500000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}/summary"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-068 | foreign expense",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"buF\",\"buFC\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.transaction.status).to.eql('COMPLETED'); pm.expect(Number(d.transaction.amount)).to.eql(1000000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{buF}}\",\"category_id\":\"{{buFC}}\",\"transaction_type\":\"EXPENSE\",\"amount\":1000000,\"transaction_date\":\"{{buDate}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-068 | summary 0",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.budget_id)).to.eql(pm.collectionVariables.get('buId')); const s=d.summary; pm.expect(Number(s.spent_amount)).to.eql(0); pm.expect(Number(s.remaining_amount)).to.eql(5000000); pm.expect(Number(s.usage_percentage)).to.be.closeTo(0,0.011); pm.expect(s.warning_status).to.eql('NORMAL'); pm.expect(Number(s.total_goal_allocation)).to.eql(0); pm.expect(Number(s.remaining_effective_budget)).to.eql(5000000); pm.expect(Number(s.remaining_budget_days)).to.eql(10); pm.expect(Number(s.daily_spending_capacity)).to.eql(500000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}/summary"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-071 | schedule",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buA\",\"buC\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.collectionVariables.set('buSchedule',String(d.schedule.schedule_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/recurring-schedules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"BUD recurring\",\"account_id\":\"{{buA}}\",\"category_id\":\"{{buC}}\",\"transaction_type\":\"EXPENSE\",\"amount\":100000,\"frequency\":\"MONTHLY\",\"start_date\":\"{{buToday}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-071 | due",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buSchedule\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.occurrences.length).to.eql(1); pm.collectionVariables.set('buOcc',String(d.occurrences[0].occurrence_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/recurring-occurrences?schedule_id={{buSchedule}}&state=DUE"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-071 | summary 0",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.budget_id)).to.eql(pm.collectionVariables.get('buId')); const s=d.summary; pm.expect(Number(s.spent_amount)).to.eql(0); pm.expect(Number(s.remaining_amount)).to.eql(5000000); pm.expect(Number(s.usage_percentage)).to.be.closeTo(0,0.011); pm.expect(s.warning_status).to.eql('NORMAL'); pm.expect(Number(s.total_goal_allocation)).to.eql(0); pm.expect(Number(s.remaining_effective_budget)).to.eql(5000000); pm.expect(Number(s.remaining_budget_days)).to.eql(10); pm.expect(Number(s.daily_spending_capacity)).to.eql(500000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}/summary"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-071 | confirm",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buOcc\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.occurrence.status).to.eql('CONFIRMED'); pm.collectionVariables.set('buRecTxn',String(d.transaction.transaction_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/recurring-occurrences/{{buOcc}}/confirmation",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-071 | summary 100000",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.budget_id)).to.eql(pm.collectionVariables.get('buId')); const s=d.summary; pm.expect(Number(s.spent_amount)).to.eql(100000); pm.expect(Number(s.remaining_amount)).to.eql(4900000); pm.expect(Number(s.usage_percentage)).to.be.closeTo(2,0.011); pm.expect(s.warning_status).to.eql('NORMAL'); pm.expect(Number(s.total_goal_allocation)).to.eql(0); pm.expect(Number(s.remaining_effective_budget)).to.eql(4900000); pm.expect(Number(s.remaining_budget_days)).to.eql(10); pm.expect(Number(s.daily_spending_capacity)).to.eql(490000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}/summary"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-071 repeat | summary 100000",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.budget_id)).to.eql(pm.collectionVariables.get('buId')); const s=d.summary; pm.expect(Number(s.spent_amount)).to.eql(100000); pm.expect(Number(s.remaining_amount)).to.eql(4900000); pm.expect(Number(s.usage_percentage)).to.be.closeTo(2,0.011); pm.expect(s.warning_status).to.eql('NORMAL'); pm.expect(Number(s.total_goal_allocation)).to.eql(0); pm.expect(Number(s.remaining_effective_budget)).to.eql(4900000); pm.expect(Number(s.remaining_budget_days)).to.eql(10); pm.expect(Number(s.daily_spending_capacity)).to.eql(490000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}/summary"
+          }
+        },
+        {
+          "name": "SETUP | cancel recurring transaction",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buRecTxn\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.expect(pm.response.code).to.eql(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{buRecTxn}}"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-062 | expense A",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buA\",\"buC\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.transaction.status).to.eql('COMPLETED'); pm.expect(Number(d.transaction.amount)).to.eql(300000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{buA}}\",\"category_id\":\"{{buC}}\",\"transaction_type\":\"EXPENSE\",\"amount\":300000,\"transaction_date\":\"{{buDate}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-062 | expense B",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buB\",\"buC\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.transaction.status).to.eql('COMPLETED'); pm.expect(Number(d.transaction.amount)).to.eql(700000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{buB}}\",\"category_id\":\"{{buC}}\",\"transaction_type\":\"EXPENSE\",\"amount\":700000,\"transaction_date\":\"{{buDate}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-062 | income",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buA\",\"buI\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.transaction.status).to.eql('COMPLETED'); pm.expect(Number(d.transaction.amount)).to.eql(2000000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{buA}}\",\"category_id\":\"{{buI}}\",\"transaction_type\":\"INCOME\",\"amount\":2000000,\"transaction_date\":\"{{buDate}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-062 | expense to cancel",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buA\",\"buC\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.transaction.status).to.eql('COMPLETED'); pm.expect(Number(d.transaction.amount)).to.eql(500000); pm.collectionVariables.set('buCancel',String(d.transaction.transaction_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{buA}}\",\"category_id\":\"{{buC}}\",\"transaction_type\":\"EXPENSE\",\"amount\":500000,\"transaction_date\":\"{{buDate}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-062 | cancel",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buCancel\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.expect(pm.response.code).to.eql(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{buCancel}}"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-062 | summary 1000000",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.budget_id)).to.eql(pm.collectionVariables.get('buId')); const s=d.summary; pm.expect(Number(s.spent_amount)).to.eql(1000000); pm.expect(Number(s.remaining_amount)).to.eql(4000000); pm.expect(Number(s.usage_percentage)).to.be.closeTo(20,0.011); pm.expect(s.warning_status).to.eql('NORMAL'); pm.expect(Number(s.total_goal_allocation)).to.eql(0); pm.expect(Number(s.remaining_effective_budget)).to.eql(4000000); pm.expect(Number(s.remaining_budget_days)).to.eql(10); pm.expect(Number(s.daily_spending_capacity)).to.eql(400000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}/summary"
+          }
+        },
+        {
+          "name": "SETUP TC-IT-BUD-048 | extra expense",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buA\",\"buC\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.transaction.status).to.eql('COMPLETED'); pm.expect(Number(d.transaction.amount)).to.eql(1000000); pm.collectionVariables.set('buLast',String(d.transaction.transaction_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{buA}}\",\"category_id\":\"{{buC}}\",\"transaction_type\":\"EXPENSE\",\"amount\":1000000,\"transaction_date\":\"{{buDate}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-BUD-048 | before balance",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buA\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.collectionVariables.set('buBalance',String(d.account.current_balance));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{buA}}"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-048 before | summary 2000000",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.budget_id)).to.eql(pm.collectionVariables.get('buId')); const s=d.summary; pm.expect(Number(s.spent_amount)).to.eql(2000000); pm.expect(Number(s.remaining_amount)).to.eql(3000000); pm.expect(Number(s.usage_percentage)).to.be.closeTo(40,0.011); pm.expect(s.warning_status).to.eql('NORMAL'); pm.expect(Number(s.total_goal_allocation)).to.eql(0); pm.expect(Number(s.remaining_effective_budget)).to.eql(3000000); pm.expect(Number(s.remaining_budget_days)).to.eql(10); pm.expect(Number(s.daily_spending_capacity)).to.eql(300000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}/summary"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-048 | deactivate",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.expect(pm.response.code).to.eql(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-048 | inactive",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.budget.status).to.eql('INACTIVE');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-048 after | summary 2000000",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buId\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.budget_id)).to.eql(pm.collectionVariables.get('buId')); const s=d.summary; pm.expect(Number(s.spent_amount)).to.eql(2000000); pm.expect(Number(s.remaining_amount)).to.eql(3000000); pm.expect(Number(s.usage_percentage)).to.be.closeTo(40,0.011); pm.expect(s.warning_status).to.eql('NORMAL'); pm.expect(Number(s.total_goal_allocation)).to.eql(0); pm.expect(Number(s.remaining_effective_budget)).to.eql(3000000); pm.expect(Number(s.remaining_budget_days)).to.eql(10); pm.expect(Number(s.daily_spending_capacity)).to.eql(300000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/budgets/{{buId}}/summary"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-048 | unchanged balance",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buA\",\"buBalance\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.account.current_balance)).to.eql(pm.collectionVariables.get('buBalance'));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{buA}}"
+          }
+        },
+        {
+          "name": "TC-IT-BUD-048 | retained transaction",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"buLast\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.transaction.status).to.eql('COMPLETED'); pm.expect(Number(d.transaction.amount)).to.eql(1000000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{buLast}}"
+          }
+        },
+        {
+          "name": "TEARDOWN | logout B",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 204\", function(){ pm.expect(pm.response.code).to.eql(204); });",
+                  "pm.collectionVariables.unset('tokenB');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        },
+        {
+          "name": "TEARDOWN | logout registration token A",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 204\", function(){ pm.expect(pm.response.code).to.eql(204); });",
+                  "pm.collectionVariables.unset('registeredToken');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        }
+      ]
     }
   ]
 }
