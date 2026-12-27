@@ -393,3 +393,5 @@ DEF-CAT-001: tái hiện ST CAT-004 R01, bổ sung TC, không tạo trùng. DEF-
 
 ### DEF-TXN-002 — xác nhận ST V1 trên điện thoại thật (27/12/2026)
 TC-ST-TXN-011, COND-TXN-070; XML TXN-V1-20261227-090658-419.xml, 84.683s, TestFailure dòng 306. Đổi khoản chi 500.000 từ BANK sang CASH; cache BANK expected 10.000.000, actual 9.500.000. Assertion dừng tại BANK, không kết luận CASH hoặc DB sai từ XML. Cùng nguyên nhân đã ghi nhận ở IT FE: invalidate nguồn mới bỏ nguồn cũ. Rủi ro người dùng đánh giá sai tiền khả dụng. Giữ Open, S2/P1 đề xuất, V2 NOT RUN; không tạo defect mới. XML gốc do người kiểm thử cung cấp, chưa commit raw.
+
+Bổ sung đối soát script TC-ST-TXN-011: trước assertion cache BANK dòng 306, API getTransaction xác nhận accountId CASH, getAccount BANK=10.000.000 và CASH=1.500.000 đều đã qua (suy từ thứ tự assertion và vị trí TestFailure). Cache CASH chưa được kiểm tra do dừng ở BANK. Bằng chứng hỗ trợ lỗi cache FE, không chứng minh DB trực tiếp hoặc ảnh UI hiển thị sai. Giữ defect Open.
