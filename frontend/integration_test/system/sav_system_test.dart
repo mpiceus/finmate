@@ -141,8 +141,12 @@ Future<SavingGoal> create(WidgetTester t, txn.Fixture f) async {
   return g;
 }
 Future<void> detail(WidgetTester t, txn.Fixture f, SavingGoal g) async {
-  f.c.read(routerProvider).go('/goals/${g.id}');
+  f.c.read(routerProvider).go('/goals');
+  await waitFor(t,txn.key('new-goal-action'));
   await waitFor(t,find.text(g.name));
+  await press(t,find.text(g.name));
+  await waitFor(t,find.text('Goal Details'));
+  expect(f.c.read(routerProvider).canPop(),isTrue,reason:'Goal detail must retain list route');
   await t.pumpAndSettle();
 }
 Future<void> contribute(WidgetTester t, txn.Fixture f, String amount) async {
