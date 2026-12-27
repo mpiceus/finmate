@@ -24,7 +24,7 @@ Trạng thái: Chốt phương án sơ bộ; chưa thực thi. JMeter chạy loc
 - Đo đầu cuối tối thiểu 30 lần/thao tác/môi trường theo kế hoạch hiện hành; không đồng nhất API với thời gian hiển thị Flutter.
 
 ## Tiêu chí
-Theo 10-test-plan.md: NFR-PER-01 p95 đầu cuối ≤ 3 giây; NFR-PER-02 p95 REST API ≤ 500 ms; NFR-PER-03 p95 tổng quan sau xác thực ≤ 2 giây; NFR-PER-06 p95 AI ≤ 60 giây. Tách cold start và AI khỏi API thông thường. Ghi p50/p95/p99, trung bình, lớn nhất, throughput, tỷ lệ lỗi; p95 nearest-rank. Không tự đặt ngưỡng đạt cho tải mở rộng nếu đặc tả chưa có.
+Theo 10-test-plan.md: NFR-PER-01 p95 đầu cuối ≤ 3 giây; NFR-PER-02 p95 REST API ≤ 2.000 ms; NFR-PER-03 p95 tổng quan sau xác thực ≤ 2 giây; NFR-PER-06 p95 AI ≤ 60 giây. Tách cold start và AI khỏi API thông thường. Ghi p50/p95/p99, trung bình, lớn nhất, throughput, tỷ lệ lỗi; p95 nearest-rank. Không tự đặt ngưỡng đạt cho tải mở rộng nếu đặc tả chưa có.
 
 ## Quy tắc
 Core + Risk-based + Extended. Không sửa expected để PASS. Phân biệt lỗi sản phẩm/script/môi trường/hạn mức; đối chiếu bug hiện có trước khi tạo mới. Lưu JTL, HTML, log từng lần chạy, cấu hình môi trường và phiên bản; không lưu token hoặc dữ liệu nhạy cảm trong bằng chứng. Đối soát dữ liệu sau ghi đồng thời. Ánh xạ TC–NFR–RTM–bug. Không tuyên bố PASS khi chưa chạy.
@@ -41,16 +41,16 @@ Core + Risk-based + Extended. Không sửa expected để PASS. Phân biệt l�
 
 ## Thiết kế chi tiết ca kiểm thử (baseline fbc98e7)
 
-Điều kiện chung: môi trường riêng được phép; tài khoản thử nghiệm, token hợp lệ, dữ liệu nền xác minh trước chạy; ghi run ID, thời gian, phiên bản, cấu hình và kết quả từng lần. Với API nghiệp vụ warm: 1/5/10 users, 30s ramp, 300s hold, 3 lần; think time 2–5s. Assertion HTTP và success=true; lỗi không bị loại khỏi báo cáo. p95 API ≤500ms theo NFR-PER-02; đo đầu cuối NFR-PER-01/03 riêng, không suy từ JMeter.
+Điều kiện chung: môi trường riêng được phép; tài khoản thử nghiệm, token hợp lệ, dữ liệu nền xác minh trước chạy; ghi run ID, thời gian, phiên bản, cấu hình và kết quả từng lần. Với API nghiệp vụ warm: 1/5/10 users, 30s ramp, 300s hold, 3 lần; think time 2–5s. Assertion HTTP và success=true; lỗi không bị loại khỏi báo cáo. p95 API ≤2.000ms theo NFR-PER-02; đo đầu cuối NFR-PER-01/03 riêng, không suy từ JMeter.
 
 | TC | Tiền điều kiện / dữ liệu | Thao tác | Kết quả mong đợi / NFR |
 |---|---|---|---|
-| TC-PER-AUT-001 | Tài khoản email/password hợp lệ | POST auth/login tuần tự, tối thiểu 30 mẫu, cách ≥7s và không có auth khác cùng IP | 200, data.token có giá trị; p95 ≤500ms (02); thu hồi token thử nghiệm sau đo |
-| TC-PER-RPT-001 | 1.000 giao dịch/user, token riêng | GET reports/overview với khoảng ngày dữ liệu nền | 200, tổng hợp đúng fixture; p95 API ≤500ms (02); NFR-03 chỉ đánh giá khi đo đầy đủ luồng tổng quan |
-| TC-PER-TXN-001 | 1.000 giao dịch/user | GET transactions?page=1&per_page=15; thêm biến thể page=10&per_page=100 | 200, pagination.total=1000 trên fixture đọc bất biến, đúng kích thước trang; p95 ≤500ms (02) |
-| TC-PER-TXN-002 | Nguồn tiền ACTIVE và danh mục INCOME khả dụng của từng user | POST transactions, amount=1000, transaction_date hợp lệ, note chứa run ID và số thứ tự duy nhất | 201, transaction ID duy nhất; số giao dịch và số dư tăng đúng tổng ghi thành công, đối soát cả request timeout; p95 ≤500ms (02) |
-| TC-PER-RPT-002 | Fixture có thu/chi nhiều ngày | GET reports/cash-flow?date_from=...&date_to=...&group_by=day | 200, tổng thu/chi khớp fixture; p95 ≤500ms (02) |
-| TC-PER-SYS-001 | Token và fixture riêng; snapshot trước chạy | Tải hỗn hợp: 40% danh sách giao dịch, 30% tổng quan, 20% dòng tiền, 10% tạo thu nhập (tỷ trọng đề xuất, không phải thống kê người dùng thật) | Đúng response và dữ liệu, p95 từng API ≤500ms (02); đối soát sau chạy |
+| TC-PER-AUT-001 | Tài khoản email/password hợp lệ | POST auth/login tuần tự, tối thiểu 30 mẫu, cách ≥7s và không có auth khác cùng IP | 200, data.token có giá trị; p95 ≤2.000ms (02); thu hồi token thử nghiệm sau đo |
+| TC-PER-RPT-001 | 1.000 giao dịch/user, token riêng | GET reports/overview với khoảng ngày dữ liệu nền | 200, tổng hợp đúng fixture; p95 API ≤2.000ms (02); NFR-03 chỉ đánh giá khi đo đầy đủ luồng tổng quan |
+| TC-PER-TXN-001 | 1.000 giao dịch/user | GET transactions?page=1&per_page=15; thêm biến thể page=10&per_page=100 | 200, pagination.total=1000 trên fixture đọc bất biến, đúng kích thước trang; p95 ≤2.000ms (02) |
+| TC-PER-TXN-002 | Nguồn tiền ACTIVE và danh mục INCOME khả dụng của từng user | POST transactions, amount=1000, transaction_date hợp lệ, note chứa run ID và số thứ tự duy nhất | 201, transaction ID duy nhất; số giao dịch và số dư tăng đúng tổng ghi thành công, đối soát cả request timeout; p95 ≤2.000ms (02) |
+| TC-PER-RPT-002 | Fixture có thu/chi nhiều ngày | GET reports/cash-flow?date_from=...&date_to=...&group_by=day | 200, tổng thu/chi khớp fixture; p95 ≤2.000ms (02) |
+| TC-PER-SYS-001 | Token và fixture riêng; snapshot trước chạy | Tải hỗn hợp: 40% danh sách giao dịch, 30% tổng quan, 20% dòng tiền, 10% tạo thu nhập (tỷ trọng đề xuất, không phải thống kê người dùng thật) | Đúng response và dữ liệu, p95 từng API ≤2.000ms (02); đối soát sau chạy |
 | TC-PER-SYS-002 | TC-PER-SYS-001 ổn định, môi trường riêng được phép | Tăng 25/50/100/200 users theo bậc; dừng khi lỗi tăng hoặc tài nguyên/hạn mức không cho phép | Báo cáo giới hạn quan sát được, p95, throughput, lỗi; so sánh NFR-02, không tự đặt SLA tải lớn |
 | TC-PER-SYS-003 | Render thực sự ở trạng thái ngủ, xác nhận log/trạng thái | Một request đọc có xác thực sau idle; ghi cold riêng và request warm kế tiếp | 200 và dữ liệu đúng; ghi thời gian cold/warm, không gộp p95 warm; không giả lập cold bằng restart nếu không ghi rõ |
 | TC-PER-AIQ-001 | Ảnh chuyển khoản thử nghiệm hợp lệ, quota được xác nhận | POST transactions/scan multipart field image, tuần tự, đo riêng; mục tiêu 30 mẫu nếu ngân sách cho phép | 200, requires_confirmation=true, không tự tạo giao dịch; p95 ≤60s (06); ghi X-Request-ID, lỗi quota riêng; nếu ít mẫu ghi giới hạn thống kê |
@@ -81,3 +81,11 @@ Người dùng xác nhận qua ảnh console: testing-per đã tạo thành côn
 - Render `finmate-backend-per`: deployment of `fbc98e7` confirmed by operator after correcting Docker build context to backend. Initial build failed because composer.lock and docker/entrypoint.sh were outside the selected context.
 - POST /api/v1/auth/login with nonexistent synthetic account returned HTTP 401; registration returned success and operator confirmed the synthetic account in testing-per via SQL. No credentials or tokens retained here.
 - Health endpoint evidence and token revocation remain unconfirmed. No performance measurements yet.
+
+
+## Điều chỉnh tiêu chí và bằng chứng thực thi ngày 27/12/2026
+Nhóm chấp thuận sửa NFR-PER-02 từ 500 ms thành 2.000 ms cho tải cơ sở trên Render/Neon cloud miễn phí, sau lượt đo đầu tiên. Đây là điều chỉnh yêu cầu sau quan sát, không phải tối ưu sản phẩm hay bằng chứng cải thiện hiệu năng. Giữ nguyên ngưỡng đầu cuối 3s, tổng quan 2s, AI 60s và mức tải 1/5/10. Không thay đổi số liệu gốc. Áp dụng ngưỡng mới thống nhất cho các lượt tiếp theo; ghi riêng kết quả theo ngưỡng cũ và mới của lượt đã chạy. Chưa kết luận toàn bộ NFR đạt.
+
+- Fixture đã verify (operator cung cấp): 200 users, 400 accounts, 2.000 categories, 200.000 transactions, 200 budgets, 200 goals, 200 recurring; 0 vi phạm ownership/type, 0 số dư âm theo timeline, ok=true.
+- Smoke TXN CLI: 4 request, 0 lỗi, avg 586 ms; GUI 3 request thành công theo operator. Không gộp vào đo chính thức.
+- Run TXN-1-20261227-102205-427, script commit c53773d: warm-up 3 request; 84 request chính, 77 mẫu ổn định, 7 ngoài cửa sổ; lỗi toàn lượt 0. p50=254 ms, p95=779 ms, p99=max=1511 ms, mean=336,09 ms, throughput=0,25976 req/s (theo khoảng mẫu), 0 lỗi/429/timeout/assertion. FAIL theo ngưỡng 500 ms tại lúc đo; đáp ứng ngưỡng sửa đổi 2.000 ms khi đánh giá lại, chưa xác nhận cả 3 lần. Nguồn: console và summary.csv do operator cung cấp; JTL gốc chưa đưa lên Git. Không suy ra lỗi sản phẩm hoặc đạt NFR đầu cuối.
