@@ -10,9 +10,9 @@ Enter the test DB password, a chosen synthetic-user password (12+ characters), a
 ```powershell
 & 'D:\Tools\apache-jmeter-5.6.3\bin\jmeter.bat' -t (Resolve-Path 'testing/performance/FinMate-Performance-V2.jmx')
 ```
-All nine groups and listeners disabled in overview; use independent plans for execution. Do not enable all at once.
+All eight groups and listeners disabled in overview; use independent plans for execution. Do not enable all at once.
 ## First smoke
 ```powershell
 .\testing\performance\run-per.ps1 -Plan TXN -Smoke
 ```
-Inspect JTL, log, summary.csv/json and dashboard under results. Official measurement is not approved until smoke succeeds. AUT one thread 30 samples 7s spacing; AI one request and explicit approval; COLD requires confirmed sleeping service; STRESS explicit approval. Standard 1/5/10 users, 30s ramp, 300s hold, 3 repeats; mixed 40/30/20/10. Reset writes by exact run ID using reset-run.php <run-id>, with DB env retained. Verify before/after. Warm-up and ramp isolation for official analysis remain to be validated; current runner includes ramp. AI credentials/image and cold-state confirmation are external prerequisites. No measured results yet; JMX and PHP changes still require local runtime smoke verification. Never commit tokens or sensitive raw evidence.
+Inspect JTL, log, summary.csv/json and dashboard under results. Official measurement is not approved until smoke succeeds. AUT one thread 30 samples 7s spacing; AI one request and explicit approval; STRESS explicit approval. Standard 1/5/10 users, 30s ramp, 300s hold, 3 repeats; mixed 40/30/20/10. Reset writes by exact run ID using reset-run.php <run-id>, with DB env retained. Verify before/after. Official read/write/mixed/stress runs use separate warm-up and steady-window filtering. AI credentials and approved private images are external prerequisites. Measured results are documented on docs/business-spec; do not rerun completed batches. Never commit tokens or sensitive raw evidence.
