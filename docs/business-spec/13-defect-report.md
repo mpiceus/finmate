@@ -418,3 +418,6 @@ Newman local BL-01, run TXN-V1-20261227-094908-729-5ea10ff5, source checkout 959
 #### DEF-ACC-003 — Tái hiện ST V1 ngày 27/12/2026
 
 TC-ST-ACC-010: FAIL nghiệp vụ (XML ERROR do assertion Flutter), 48.541 giây. Expected: bỏ trống số dư ban đầu được phép, tạo nguồn tiền số dư 0 theo DC-ACC-06. Actual: UI hiển thị “Enter a non-negative amount with up to 2 decimals.” và chặn lưu; assertion dòng 63 thất bại. Evidence local: ACC-V1-20261227-103909-007.xml; Android thật SM-G935F API 26; script 905d2e4; SHA sản phẩm thực tế chưa đối chiếu metadata. Giữ Open, S3 Minor/P3 Medium; không tạo defect trùng, không sửa sản phẩm. Retest sau sửa trên V2.
+
+### Bổ sung minh chứng Postman BUD V1 – 27/12/2026
+DEF-BUD-001: run BUD-V1-20261227-105924-346-67f2bf6d, TC-IT-BUD-053 POST spent_amount=null actual 201, TC-IT-BUD-054 PATCH spent_amount=null actual 200, expected 422. Tái hiện qua HTTP local Newman, không tạo defect trùng. Giữ Open, severity/priority hiện có; chưa chứng minh tổng chi sai. DEF-BUD-002: diagnostic ngày sai 422; DEF-BUD-003: overlap tuần tự 409, không kiểm concurrency; DEF-BUD-004/006: summary đúng ID và cập nhật sau TXN trong fixture này. Không đóng defect FE. Minh chứng XML local, xem 10e-postman-testing.md.
