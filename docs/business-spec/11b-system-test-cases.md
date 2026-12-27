@@ -45,16 +45,16 @@ BP01 khởi tạo; BP02 hồ sơ phiên; BP03 thu; BP04 chi ngân sách; BP05 ch
 ### ACC
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 | Mô tả luồng nghiệp vụ |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-ST-ACC-001 | tạo REGULAR số dư 10 triệu | số dư và khả dụng 10 triệu | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng tạo nguồn ngân hàng với số dư đầu 10 triệu rồi kiểm tra số dư và khả dụng. |
-| TC-ST-ACC-002 | sửa tên và số dư đầu trước giao dịch | lưu đúng, loại không đổi | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng sửa tên và số dư đầu của nguồn chưa có giao dịch, kiểm tra dữ liệu lưu và loại nguồn giữ nguyên. |
-| TC-ST-ACC-003 | sửa số dư đầu sau giao dịch | không cho phép | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng có nguồn đã phát sinh giao dịch, thử sửa số dư đầu và kiểm tra hệ thống từ chối. |
-| TC-ST-ACC-004 | ngừng CASH | không cho phép | P2 | Hybrid/Auto | Không chọn V1 — bảo vệ CASH đã kiểm tra UT/IT | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng thử ngừng nguồn tiền mặt mặc định và kiểm tra nguồn vẫn hoạt động. |
-| TC-ST-ACC-005 | ngừng nguồn thường | giữ lịch sử, không dùng cho TXN REC SAV mới | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng ngừng nguồn thường đã có lịch sử, kiểm tra lịch sử còn nguyên và nguồn không dùng được cho nghiệp vụ mới. |
+| TC-ST-ACC-001 | tạo REGULAR số dư 10 triệu | số dư và khả dụng 10 triệu | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng tạo nguồn ngân hàng với số dư đầu 10 triệu rồi kiểm tra số dư và khả dụng. |
+| TC-ST-ACC-002 | sửa tên và số dư đầu trước giao dịch | lưu đúng, loại không đổi | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng sửa tên và số dư đầu của nguồn chưa có giao dịch, kiểm tra dữ liệu lưu và loại nguồn giữ nguyên. |
+| TC-ST-ACC-003 | sửa số dư đầu sau giao dịch | không cho phép | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng có nguồn đã phát sinh giao dịch, thử sửa số dư đầu và kiểm tra hệ thống từ chối. |
+| TC-ST-ACC-004 | ngừng CASH | không cho phép | P2 | Hybrid/Auto | Không chọn V1 — trùng phạm vi UT/IT | NOT RUN — Not Selected (đã phủ UT/IT) | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng thử ngừng nguồn tiền mặt mặc định và kiểm tra nguồn vẫn hoạt động. |
+| TC-ST-ACC-005 | ngừng nguồn thường | giữ lịch sử, không dùng cho TXN REC SAV mới | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | ERROR — cần xác minh | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng ngừng nguồn thường đã có lịch sử, kiểm tra lịch sử còn nguyên và nguồn không dùng được cho nghiệp vụ mới. |
 | TC-ST-ACC-006 | kích hoạt lại | dùng được | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | ERROR — tiền điều kiện; DEF-ACC-004 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng kích hoạt lại nguồn đã ngừng và kiểm tra có thể sử dụng trở lại. |
-| TC-ST-ACC-007 | tạo SAVINGS số dư 5 triệu | số dư và khả dụng đúng | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng tạo nguồn tiết kiệm với số dư 5 triệu và kiểm tra số dư, khả dụng. |
-| TC-ST-ACC-008 | Tạo nguồn A ngân hàng X số tài khoản 123456789; tạo nguồn B cùng ngân hàng và số tài khoản | Từ chối nguồn B; chỉ một nguồn tồn tại | P2 | Hybrid/Auto | Không chọn V1 — trùng định danh ngân hàng đã kiểm tra UT/IT | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng tạo hai nguồn trùng ngân hàng và số tài khoản; kiểm tra nguồn thứ hai bị từ chối. |
-| TC-ST-ACC-009 | Có nguồn ACTIVE và INACTIVE; trì hoãn response bộ lọc đầu, đổi sang bộ lọc cuối rồi trả response đầu | Loading kết thúc; chỉ hiển thị tập nguồn đúng bộ lọc cuối | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng đổi bộ lọc nguồn khi phản hồi trước chưa về; kiểm tra danh sách cuối đúng bộ lọc hiện hành. |
-| TC-ST-ACC-010 | Tạo REGULAR với tên, ngân hàng, số tài khoản hợp lệ; xóa số dư mặc định 0 rồi lưu | Tạo thành công, số dư và khả dụng 0 | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng tạo nguồn ngân hàng, xóa giá trị số dư mặc định rồi lưu; kiểm tra nguồn có số dư bằng 0. |
+| TC-ST-ACC-007 | tạo SAVINGS số dư 5 triệu | số dư và khả dụng đúng | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng tạo nguồn tiết kiệm với số dư 5 triệu và kiểm tra số dư, khả dụng. |
+| TC-ST-ACC-008 | Tạo nguồn A ngân hàng X số tài khoản 123456789; tạo nguồn B cùng ngân hàng và số tài khoản | Từ chối nguồn B; chỉ một nguồn tồn tại | P2 | Hybrid/Auto | Không chọn V1 — trùng phạm vi UT/IT | NOT RUN — Not Selected (đã phủ UT/IT) | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng tạo hai nguồn trùng ngân hàng và số tài khoản; kiểm tra nguồn thứ hai bị từ chối. |
+| TC-ST-ACC-009 | Có nguồn ACTIVE và INACTIVE; trì hoãn response bộ lọc đầu, đổi sang bộ lọc cuối rồi trả response đầu | Loading kết thúc; chỉ hiển thị tập nguồn đúng bộ lọc cuối | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng đổi bộ lọc nguồn khi phản hồi trước chưa về; kiểm tra danh sách cuối đúng bộ lọc hiện hành. |
+| TC-ST-ACC-010 | Tạo REGULAR với tên, ngân hàng, số tài khoản hợp lệ; xóa số dư mặc định 0 rồi lưu | Tạo thành công, số dư và khả dụng 0 | P3 | Hybrid/Auto | Chọn V1 — Core/Risk | FAIL — DEF-ACC-003 | Chờ phân tích ảnh hưởng V2 | NOT RUN | Người dùng tạo nguồn ngân hàng, xóa giá trị số dư mặc định rồi lưu; kiểm tra nguồn có số dư bằng 0. |
 
 ### CAT
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 | Ngày chạy V1 | Môi trường V1 | Thiết bị V1 |
@@ -847,3 +847,21 @@ Mapping condition dùng tiền tố COND-BUD-. Chỉ là thiết kế, không n�
 | TC-ST-ACC-006 | ACC-V1-20261227-103147-731.xml; script 905d2e4; SM-G935F API 26; 230.47s | Hai nguồn tạo qua UI ID 131/132; picker thiếu nguồn đối chứng ACTIVE 131; assertion _primePicker dòng 487 thất bại trước kích hoạt lại. | ERROR (XML); nghiệp vụ kích hoạt lại chưa đánh giá được; phát hiện DEF-ACC-004. |
 
 Giữ expected gốc. Không tính ca 006 là PASS hoặc FAIL nghiệp vụ kích hoạt lại. Retest riêng bằng fixture tồn tại trước phiên; giữ nguyên cache trong luồng kiểm thử. Chưa có XML retest 005/010 trong lượt này. SHA sản phẩm thực tế chưa xác minh metadata.
+
+
+### Tổng hợp thực thi ACC V1 — 27/12/2026
+
+| TC | Verdict | Actual / evidence local |
+|---|---|---|
+| TC-ST-ACC-001 | PASS | Tạo nguồn thường; số dư và khả dụng đúng. Run ACC-V1-20261227-093419-994.xml. |
+| TC-ST-ACC-002 | PASS | Sửa nguồn chưa phát sinh giao dịch; run trên. |
+| TC-ST-ACC-003 | PASS | Từ chối sửa số dư ban đầu sau giao dịch; run trên. |
+| TC-ST-ACC-004 | NOT RUN | Không chọn, đã phủ UT/IT. |
+| TC-ST-ACC-005 | ERROR — cần xác minh | Run trên: lịch sử và từ chối API đạt, picker thiếu đối chứng; chưa đủ oracle. |
+| TC-ST-ACC-006 | ERROR — cần xác minh | Retest ACC-V1-20261227-103147-731.xml; tiền điều kiện thất bại; DEF-ACC-004. |
+| TC-ST-ACC-007 | PASS | Tạo nguồn tiết kiệm, số dư và khả dụng đúng; run ban đầu. |
+| TC-ST-ACC-008 | NOT RUN | Không chọn, đã phủ UT/IT. |
+| TC-ST-ACC-009 | PASS | Kịch bản đảo thứ tự phản hồi bộ lọc đạt; không đóng DEF-ACC-002. |
+| TC-ST-ACC-010 | FAIL | ACC-V1-20261227-103909-007.xml; 48.541s; XML ERROR do assertion; UI chặn số dư trống, DEF-ACC-003. |
+
+8 ca chọn: 5 PASS, 1 FAIL nghiệp vụ, 2 ERROR chưa kết luận nghiệp vụ; tỷ lệ PASS 62.5% trên 8 ca chọn. 2 ca không chọn ngoài mẫu số. Android thật SM-G935F API 26, backend local; SHA sản phẩm thực tế chưa đối chiếu metadata. Giữ XML gốc và lịch sử từng run; không đóng ACC trước khi xác minh 005/006. Không đổi expected.
