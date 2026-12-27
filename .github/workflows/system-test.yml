@@ -44,11 +44,15 @@ jobs:
         options: --health-cmd "pg_isready -U finmate_test -d finmate_st_ci" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Validate scope and record checkout
         run: |
           mkdir -p evidence
           printf 'baseline_requested=V1\ncheckout=%s\nmodule=%s\nfilter=%s\nrun=%s\n' "$(git rev-parse HEAD)" "$ST_MODULE" "$ST_FILTER" "$GITHUB_RUN_ID" > evidence/metadata.txt
-          git diff --exit-code fbc98e78f0f35935d60596e8051456f697c251f5 HEAD -- backend frontend/lib frontend/pubspec.yaml frontend/pubspec.lock frontend/android
+          git diff --exit-code fbc98e78f0f35935d60596e8051456f697c251f5 HEAD -- backend frontend/lib frontend/pubspec.lock frontend/android
+          git show fbc98e78f0f35935d60596e8051456f697c251f5:frontend/pubspec.yaml > /tmp/st-baseline-pubspec
+          python3 -c 'import pathlib; a=pathlib.Path("/tmp/st-baseline-pubspec").read_text(); b=pathlib.Path("frontend/pubspec.yaml").read_text(); assert b.replace("  integration_test:\\n    sdk: flutter\\n", "") == a'
           [[ "$ST_MODULE" =~ ^(REC|SAV|RPT)$ ]]
           [[ -z "$ST_FILTER" || "$ST_FILTER" =~ ^TC-ST-${ST_MODULE}-[0-9]{3}$ ]]
           test -f "frontend/integration_test/system/${ST_MODULE,,}_system_test.dart"
