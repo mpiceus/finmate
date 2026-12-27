@@ -21,7 +21,9 @@ Future<txn.Fixture> setupSav(WidgetTester t, String id,
   final c = await startStApp(t);
   final stamp = DateTime.now().microsecondsSinceEpoch;
   final tag = 'ST-SAV-$id-$stamp';
-  final email = StConfig.emailA;
+  final email = const bool.fromEnvironment('ST_SAV_BATCH')
+      ? 'finmate.st.${id.toLowerCase()}@example.com'
+      : StConfig.emailA;
   // CI provisions a fresh database and user for each single-case job.
   await login(t, email, StConfig.passwordA);
   expect(c.read(appSessionProvider).isAuthenticated, isTrue);
