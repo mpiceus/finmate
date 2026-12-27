@@ -107,3 +107,20 @@ Run RPT-V1-20261227-132511-353-e74295c7; 59 requests, 114 assertions, 110 đạt
 
 ### Chốt phạm vi Postman V1
 [Đối soát 80 TC](12a-postman-v1-traceability.md): 16 PASS HTTP, 57 PARTIAL, 7 FAIL; 73 đạt assertion trong phạm vi thực thi. 284 request, 502/511 assertion (98.24%). 6 defect cũ, không mới. Không cộng 80 vào tổng TC thiết kế. Đóng thực thi có ngoại lệ: chưa audit lại toàn bộ XML/ảnh, server checkout chưa xác minh độc lập, metadata spec_revision cũ, condition-level coverage chưa audit đầy đủ. Không yêu cầu rerun chỉ vì thiếu audit; lưu minh chứng gốc local. V2 NOT RUN. Kiến trúc: PowerShell gọi Newman chạy collection JSON và environment loopback; HTTP đến Laravel API, Laravel truy cập PostgreSQL test DB; JS assertions -> JUnit XML, metadata JSON. GUI Postman dùng cùng collection, không phải CI.
+
+## Bàn giao minh chứng và kết luận chính thức
+Trạng thái CLOSED WITH EXCEPTIONS (phạm vi thực thi V1 đã chọn). Không upload XML, metadata hoặc ảnh lên GitHub; chỉ commit tài liệu, script và chỉ mục. [Chỉ mục minh chứng 80 TC](12a-postman-v1-traceability.md) nối TC → Run ID → thư mục → tên testsuite XML. File gốc `<Run ID>.xml` và `metadata.json` nằm cùng thư mục local; ảnh nếu có giữ cùng run. Khi viết báo cáo, tìm TC trong bảng, mở XML theo run, đối chiếu assertion expected/actual và metadata SHA; nếu thiếu file ghi thiếu minh chứng, không dựng lại hoặc suy PASS. Không yêu cầu chạy lại V1 chỉ để bàn giao. Không đếm Postman thành mức kiểm thử độc lập hay cộng trùng với IT.
+
+| Nhóm | TC | PASS HTTP | PARTIAL | FAIL | Request | Assertion đạt/tổng |
+|---|---:|---:|---:|---:|---:|---:|
+| AUT | 6 | 2 | 3 | 1 | 12 | 18/20 |
+| ACC | 11 | 1 | 10 | 0 | 17 | 26/26 |
+| CAT | 11 | 2 | 9 | 0 | 19 | 30/30 |
+| TXN | 11 | 1 | 10 | 0 | 39 | 69/69 |
+| REC | 11 | 4 | 7 | 0 | 33 | 62/62 |
+| BUD | 10 | 4 | 4 | 2 | 54 | 95/97 |
+| SAV | 10 | 2 | 7 | 1 | 51 | 92/93 |
+| RPT | 10 | 0 | 7 | 3 | 59 | 110/114 |
+| Tổng | 80 | 16 | 57 | 7 | 284 | 502/511 |
+
+Defect tái hiện: DEF-AUT-001, DEF-BUD-001 (2 TC), DEF-SAV-001, DEF-RPT-001/002/004. Xem [báo cáo lỗi](13-defect-report.md). Các ngoại lệ audit vẫn giữ nguyên; không xác nhận tồn tại file trên máy local từ xa. V2 NOT RUN.
