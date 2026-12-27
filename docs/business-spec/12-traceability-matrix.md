@@ -1485,3 +1485,19 @@ TC-ST-REC-006: số tiền TXN 300k, lịch gốc 500k, số dư 1,7 triệu, m�
 |---|---|---|
 | COND-REC-051 | TC-ST-REC-006 | PASS: một TXN 300k, lịch giữ 500k, số dư 1,7 triệu |
 | COND-REC-136 | TC-ST-REC-007 | PASS: từ chối thiếu số dư, PENDING, không TXN, số dư 100k; TC tổng thể PARTIAL |
+
+
+## RPT ST V1 — truy vết thực thi 27/12/2026
+
+| Condition | TC | Assertion thực tế |
+|---|---|---|
+| COND-RPT-001, 002, 003 | TC-ST-RPT-001 | PASS: tổng ACTIVE 12 triệu, dành riêng 1 triệu, khả dụng 11 triệu |
+| COND-RPT-004 | TC-ST-RPT-002 | PASS: snapshot không đổi khi đổi ngày |
+| COND-RPT-006, 007, 008, 009, 010, 012, 016 | TC-ST-RPT-003 | PASS: thu 8 triệu, chi 2 triệu, net 6 triệu; loại ngoài kỳ, hủy, chuyển |
+| COND-RPT-017 | TC-ST-RPT-004 | PASS: net âm 2 triệu |
+| COND-RPT-024 | TC-ST-RPT-009 | PASS: chuỗi kỳ rỗng toàn 0 |
+| COND-RPT-013 | TC-ST-RPT-012 | PASS: lịch sử nguồn INACTIVE vẫn tính |
+| COND-RPT-063, 065, 114 | TC-ST-RPT-015 | PASS: COMPLETED, 100%, saved 0; summary và UI % |
+| COND-RPT-081, 082 | TC-ST-RPT-018 | PASS: một kỳ xác nhận 500k; kỳ chưa xác nhận không cộng thực tế |
+
+8/8 script PASS; 17/25 TC Not Selected. Không xác nhận đầy đủ COND-RPT-011 (tương lai trong kỳ), 031 (tỷ trọng), 064 (biểu đồ), 083 (forecast đầy đủ), 100/101 (báo cáo riêng nguồn), 103/104 (đổi kỳ REC). Không cộng trùng với UT/IT, không đổi verdict defect cũ. Evidence và lịch sử xem [ST RPT V1](11b-system-test-cases.md). V2 NOT RUN.
