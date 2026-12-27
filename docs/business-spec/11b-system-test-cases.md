@@ -29,14 +29,14 @@ BP01 khởi tạo; BP02 hồ sơ phiên; BP03 thu; BP04 chi ngân sách; BP05 ch
 ### AUT
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 | Ngày chạy V1 | Môi trường V1 | Thiết bị V1 | Mô tả luồng nghiệp vụ |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| TC-ST-AUT-001 | register email mới | một user, CASH và danh mục mặc định | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS script — chờ DB | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (Android API 37) | Người dùng mới đăng ký tài khoản, vào ứng dụng và kiểm tra nguồn tiền mặt cùng danh mục mặc định. |
-| TC-ST-AUT-002 | register email trùng | từ chối không tạo thêm | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS script — chờ DB | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (Android API 37) | Người dùng đăng ký bằng email đã tồn tại; kiểm tra từ chối và dữ liệu không bị nhân bản. |
+| TC-ST-AUT-001 | register email mới | một user, CASH và danh mục mặc định | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | PARTIAL — script PASS, chờ DB | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (Android API 37) | Người dùng mới đăng ký tài khoản, vào ứng dụng và kiểm tra nguồn tiền mặt cùng danh mục mặc định. |
+| TC-ST-AUT-002 | register email trùng | từ chối không tạo thêm | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | PARTIAL — script PASS, chờ DB | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (Android API 37) | Người dùng đăng ký bằng email đã tồn tại; kiểm tra từ chối và dữ liệu không bị nhân bản. |
 | TC-ST-AUT-003 | login đúng | phiên hợp lệ và hồ sơ đúng | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (Android API 37) | Người dùng đăng nhập bằng thông tin hợp lệ rồi mở hồ sơ để kiểm tra đúng danh tính và phiên. |
 | TC-ST-AUT-004 | login sai mật khẩu | không phiên | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (Android API 37) | Người dùng nhập sai mật khẩu; kiểm tra không được vào vùng đã xác thực. |
 | TC-ST-AUT-005 | login email không tồn tại | không phiên | P2 | Hybrid/Auto | Không chọn V1 — tương đồng sai thông tin xác thực; giữ IT | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN | — | — | — | Người dùng nhập email chưa đăng ký; kiểm tra không tạo phiên. |
 | TC-ST-AUT-006 | sửa tên và thử đổi email | tên mới, email giữ nguyên | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (Android API 37) | Người dùng đăng nhập, sửa tên hồ sơ và kiểm tra email không thể thay đổi. |
 | TC-ST-AUT-007 | đổi mật khẩu | mật khẩu mới dùng được, cũ không | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (Android API 37) | Người dùng đổi mật khẩu, đăng xuất và kiểm tra đăng nhập bằng mật khẩu cũ và mới. |
-| TC-ST-AUT-008 | logout rồi login | phiên cũ thu hồi, không nhân bản dữ liệu | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS script — chờ DB | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (Android API 37) | Người dùng đăng xuất rồi đăng nhập lại; kiểm tra phiên cũ bị thu hồi và dữ liệu không nhân bản. |
+| TC-ST-AUT-008 | logout rồi login | phiên cũ thu hồi, không nhân bản dữ liệu | P1 | Hybrid/Auto | Chọn V1 — Core/Risk | PARTIAL — script PASS, chờ DB | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (Android API 37) | Người dùng đăng xuất rồi đăng nhập lại; kiểm tra phiên cũ bị thu hồi và dữ liệu không nhân bản. |
 | TC-ST-AUT-009 | User A đã login; nhập mật khẩu hiện tại sai, mật khẩu mới hợp lệ và xác nhận đúng | Không đổi mật khẩu; đăng nhập lại bằng mật khẩu cũ thành công | P2 | Hybrid/Auto | Chọn V1 — Core/Risk | PASS | Chờ phân tích ảnh hưởng V2 | NOT RUN | 26/12/2026 | ENV-ST-V1-LOCAL | emulator-5554 (Android API 37) | Người dùng thử đổi mật khẩu bằng mật khẩu hiện tại sai, sau đó kiểm tra vẫn đăng nhập được bằng mật khẩu cũ. |
 | TC-ST-AUT-010 | Đăng ký email mới, mật khẩu hợp lệ nhưng xác nhận khác | Không tạo user/CASH/danh mục; báo trường xác nhận | P2 | Hybrid/Auto | Không chọn V1 — UT-AUT-027 đã kiểm tra validation | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN | — | — | — | Người dùng đăng ký với xác nhận mật khẩu không khớp; kiểm tra không tạo dữ liệu. |
 | TC-ST-AUT-011 | Google đăng ký | đúng một user | P2 | Manual/Hybrid | Hoãn V2 — Google FE | NOT RUN — Deferred to BL-02 | Kiểm thử lần đầu | NOT RUN | — | — | — | Người dùng mới đăng ký qua Google và kiểm tra tài khoản được tạo duy nhất. |
@@ -950,7 +950,7 @@ Giới hạn: 003 fixture tương lai nằm ngoài kỳ ngày nên chưa chứng
 **Đối soát cuối:** 8/8 script PASS; ở cấp TC thiết kế, 003 và 009 là PARTIAL do chưa kiểm chứng độc lập tương lai trong kỳ và tỷ trọng khi tổng 0. Sáu ca còn lại PASS theo expected tóm tắt của TC, không suy rộng sang mọi condition liên kết. 17 Not Selected. Không chạy bổ sung trong đợt này; giữ các khoảng trống cho hồi quy/mở rộng V2. Không có defect mới.
 
 
-### SAV ST V1 — chốt 27/12/2026
+### SAV ST V1 — lịch sử trạng thái tạm (đã thay thế bởi kết quả cuối)
 34 thiết kế, 8 chọn: 5 PASS, 2 FAIL (cùng DEF-SAV-003), 1 ERROR chưa kết luận, 26 Not Selected. V2 NOT RUN. Không sửa sản phẩm. Fixture API thật và UI; không kiểm tra trực tiếp DB. BL-01 theo cấu hình, SHA local không có trong XML.
 
 | TC | Actual | Evidence |
@@ -980,3 +980,23 @@ CI 52110196608: 016/017 ERROR khởi tạo API, 023 ERROR finder; không thay th
 | 023 | PASS; SAV-V1-20261227-205719-892.xml; 377.219s; bank=213 cash=212; 1 test, 0 errors/failures/skipped; kiểm tra CANCELLED, reserved=0 hai nguồn, available=current, bank 10 triệu, cash 2 triệu, giữ lịch sử, không TXN |
 
 023 lịch sử ERROR: XML 202411-666 và 202858-776 finder CASH; 203556-403 đăng ký UI; 204731-591 router.go làm mất stack, context.pop lỗi. Script sửa fixture API, chọn Text và xác nhận ID, mở detail từ list bằng UI (1090a37); lần cuối PASS. Không tạo defect mới từ lỗi script. SHA local không có trong XML. XML lưu ngoài Git; backup chưa xác minh. 26 không chọn: 002/003/004/008/010/011/013/014/015/018/019/020/021/024 giảm lặp hoặc mở rộng fixture; 006/022/028/032 cần thời gian; 025/026/027/034 fixture trạng thái/quyền; 029/030/031/033 forecast/budget. Không suy rộng PASS toàn bộ yêu cầu. Không sửa sản phẩm.
+
+
+## Tổng kết ST chức năng V1 — 27/12/2026
+Đóng đợt thực thi chức năng BL-01, không đồng nghĩa nghiệm thu sản phẩm hoặc hoàn tất V2. Đếm TC duy nhất theo bảng thiết kế và kết quả cuối, không đếm retest. PARTIAL gồm script PASS nhưng thiếu oracle thiết kế.
+
+| Nhóm | Thiết kế | Thực thi | PASS | FAIL | PARTIAL | NOT RUN |
+|---|---:|---:|---:|---:|---:|---:|
+| AUT | 12 | 8 | 5 | 0 | 3 | 4 |
+| ACC | 10 | 8 | 5 | 3 | 0 | 2 |
+| CAT | 7 | 7 | 2 | 5 | 0 | 0 |
+| TXN | 39 | 10 | 9 | 1 | 0 | 29 |
+| REC | 24 | 6 | 5 | 0 | 1 | 18 |
+| BUD | 16 | 10 | 7 | 2 | 1 | 6 |
+| SAV | 34 | 8 | 6 | 2 | 0 | 26 |
+| RPT | 25 | 8 | 6 | 0 | 2 | 17 |
+| Tổng chức năng | 167 | 65 | 45 | 13 | 7 | 102 |
+| REL/USA/COM | 27 | 0 | 0 | 0 | 0 | 27 |
+| Tổng danh mục ST | 194 | 65 | 45 | 13 | 7 | 129 |
+
+PASS đầy đủ 45/65 = 69.23%; FAIL 13/65 = 20%; PARTIAL 7/65 = 10.77%; không còn ERROR/BLOCKED cuối trong 65 TC. Phạm vi thực thi 65/167 = 38.92% thiết kế chức năng; 65/194 = 33.51% toàn danh mục. NOT RUN gồm không chọn và hoãn V2, không phải FAIL. PARTIAL: AUT-001/002/008 thiếu DB, REC-007 thiếu bổ sung tiền và xác nhận lại, BUD-015 thiếu UI, RPT-003/009 thiếu oracle tương lai trong kỳ/tỷ trọng tổng 0. REL/USA/COM chưa thực thi theo bảng ST; AI V2 và kiểm thử phi chức năng riêng không cộng vào đây. 13 FAIL liên kết 9 defect duy nhất: DEF-ACC-003/004, DEF-CAT-001/003/004, DEF-TXN-002, DEF-BUD-005/006, DEF-SAV-003. Giữ Open, không tạo trùng. SAV-023 PASS cuối XML 205719-892. Không sửa sản phẩm. Minh chứng theo nhật ký từng nhóm; XML local và artifact CI có giới hạn lưu trữ, chưa xác minh backup toàn bộ. V2 cần phân tích ảnh hưởng và retest defect; không tuyên bố đạt tiêu chí nghiệm thu khi còn lỗi mở.
