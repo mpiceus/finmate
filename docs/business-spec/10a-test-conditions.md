@@ -1320,3 +1320,19 @@ Giữ nguyên Condition ID để bảo toàn truy vết. Khi thiết kế ca ki�
 | COND-ACC-003 | COND-ACC-012 | Không tạo thêm CASH |
 | COND-ACC-037 | COND-ACC-083 | Không tự gán current_balance khi tạo nguồn |
 | COND-SAV-082 | COND-SAV-176 | Không tự gán saved_amount khi tạo mục tiêu |
+
+
+## Bổ sung điều kiện Security Testing — 27/12/2026
+
+Ca thực thi tại [11-sec-test-cases.md](11-sec-test-cases.md); chỉ bổ sung condition cho khoảng trống truy vết của các ca đại diện, không đổi condition cũ. Căn cứ NFR-SEC-01/02/06/13 và BR/DC tương ứng; chưa thực thi.
+
+| Mã điều kiện | Module | Nhóm kiểm tra | Điều kiện kiểm thử | FR | BR | DC | NFR | Risk | Priority | Mức | Loại |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| COND-SEC-028 | SEC | Cô lập nguồn tiền | Danh sách/chi tiết chỉ thuộc chủ; sửa ID khác chủ bị từ chối | FR-ACC-03, FR-ACC-04, FR-ACC-06 | BR-AUT-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | SEC |
+| COND-SEC-029 | SEC | Cô lập giao dịch khi lọc | Bộ lọc bằng account/category của người khác không trả dữ liệu người khác | FR-TXN-11, FR-TXN-13 | BR-TXN-03, BR-AUT-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | SEC |
+| COND-SEC-030 | SEC | Cô lập danh mục khi ghi | Sửa/xóa danh mục khác chủ bị từ chối, không thay đổi dữ liệu | FR-CAT-04, FR-CAT-05 | BR-CAT-03, BR-AUT-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | SEC |
+| COND-SEC-031 | SEC | Cô lập mục tiêu tiết kiệm khi ghi | Đóng góp/giải phóng tiền vào mục tiêu của người khác bị từ chối, không đổi dữ liệu và số dư | FR-SAV-02, FR-SAV-03 | BR-AUT-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | SEC |
+| COND-SEC-032 | SEC | Cô lập lịch định kỳ khi ghi | Tạm dừng lịch/xác nhận kỳ người khác bị từ chối, không sinh giao dịch | FR-REC-03, FR-REC-07 | BR-REC-04, BR-AUT-03 | — | NFR-SEC-02 | RSK-SEC-01 | P1 | I | SEC |
+| COND-SEC-033 | SEC | Bảo vệ đầu vào AI | Không xác thực hoặc cấu trúc multipart/file sai bị từ chối trước khi gọi upstream | FR-TXN-06, FR-TXN-07 | — | DC-TXN-11, DC-TXN-12, DC-TXN-13 | NFR-SEC-01, NFR-SEC-06 | RSK-SEC-03 | RSK-SEC-01, RSK-SEC-03 | I | SEC |
+| COND-SEC-034 | SEC | Scheduler đối chứng | Secret hợp lệ cho phép đi tới service materialization; secret sai/thiếu không thực thi | FR-REC-02 | — | — | NFR-SEC-13 | RSK-SEC-06 | P1 | I | SEC |
+| COND-SEC-035 | SEC | Xác thực API ghi | Request tạo/sửa/hủy tài nguyên bảo vệ thiếu Bearer Token bị từ chối, không đổi dữ liệu | FR-TXN-01, FR-TXN-17, FR-ACC-06 | BR-AUT-02, BR-AUT-03 | — | NFR-SEC-01 | RSK-SEC-01 | P1 | I | SEC |

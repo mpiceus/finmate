@@ -19,6 +19,8 @@ Trạng thái: bộ đặc tả v0.06, rà soát ngày 22/12/2026; chưa xác nh
 | [Quản lý baseline](10b-test-baselines.md) | Phạm vi và lịch sử thực thi theo phiên bản |
 | [Ca kiểm thử hệ thống](11b-system-test-cases.md) | ST |
 | [Ca kiểm thử](11-test-cases.md) | TC |
+| [Ca kiểm thử bảo mật](11-sec-test-cases.md) | Core + Risk-based + Extended; thiết kế, NOT RUN |
+| [Ma trận truy vết Security](12b-security-traceability.md) | NFR, condition, TC chuyên đề và TC gốc |
 | [Điểm tích hợp và dữ liệu trao đổi](11a-integration-points.md) | IP, ánh xạ TC-IT |
 | [Ma trận truy vết](12-traceability-matrix.md) | Liên kết |
 | [Báo cáo lỗi](13-defect-report.md) | Defect |
