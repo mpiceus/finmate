@@ -64,3 +64,6 @@ Thực thi ST V1 trước, sau gate môi trường và fixture; Google FE và AI
 
 ### ST V1 — thiết bị Android thật (27/12/2026)
 TXN chạy Samsung Galaxy S7 Edge SM-G935F, Android 8.0 API26 ARM64 qua USB; adb reverse tcp:8000 tcp:8000; API http://127.0.0.1:8000/api/v1. Emulator vẫn dùng 10.0.2.2. Runner testing/system tham chiếu a36061a; metadata SHA thực tế chưa cung cấp. 10 ca chọn, 9 PASS/1 FAIL DEF-TXN-002; xem 11b. Không reset DB; DB finmate_test dự kiến, chưa xác minh metadata. Lỗi kết nối setup đã vượt qua khi retest; nguyên nhân chưa xác minh. V2 chưa chạy.
+
+### Lưu trữ minh chứng và định danh môi trường ST
+Áp dụng 10d mục 6: raw evidence lưu local và sao lưu Drive, Git lưu chỉ mục; không bắt buộc commit XML. ENV-ST-V1-USB là biến thể thiết bị thật của ST V1 local, không phải baseline mới. Ghi nhận thiết bị và URL theo từng run; không thay đổi expected hoặc kết quả V1 khi chuyển thiết bị. Backup và metadata TXN chưa xác nhận.
