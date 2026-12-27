@@ -1,0 +1,35 @@
+name: Security Extended Frontend
+on:
+  workflow_dispatch:
+  push:
+    branches: [testing/security]
+    paths: ['.github/workflows/security-extended-frontend.yml']
+permissions:
+  contents: read
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify V1 baseline
+        run: |
+          git fetch --no-tags --depth=1 origin fbc98e78f0f35935d60596e8051456f697c251f5
+          git diff --exit-code FETCH_HEAD HEAD -- backend frontend ai-service
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Execute security tests
+        working-directory: frontend
+        run: |
+          flutter --version
+          flutter pub get
+          cp ../testing/security/security_frontend_test.dart test/security_frontend_test.dart
+          mkdir -p ../security-evidence
+          set -o pipefail
+          flutter test test/security_frontend_test.dart --machine | tee ../security-evidence/frontend-security.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-extended-frontend
+          path: security-evidence/
