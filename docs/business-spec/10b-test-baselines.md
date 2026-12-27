@@ -67,3 +67,5 @@ TXN chạy Samsung Galaxy S7 Edge SM-G935F, Android 8.0 API26 ARM64 qua USB; adb
 
 ### Lưu trữ minh chứng và định danh môi trường ST
 Áp dụng 10d mục 6: raw evidence lưu local và sao lưu Drive, Git lưu chỉ mục; không bắt buộc commit XML. ENV-ST-V1-USB là biến thể thiết bị thật của ST V1 local, không phải baseline mới. Ghi nhận thiết bị và URL theo từng run; không thay đổi expected hoặc kết quả V1 khi chuyển thiết bị. Backup và metadata TXN chưa xác nhận.
+
+Sao lưu Drive tập trung cuối mỗi đợt V1/V2 theo quyết định người kiểm thử; không là điều kiện đóng từng nhóm. Giữ raw local và chỉ mục Git trong quá trình thực thi.
