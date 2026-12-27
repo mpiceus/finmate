@@ -29,5 +29,7 @@
 ## 6. Lưu trữ ngoài Git và điều kiện đóng hồ sơ (27/12/2026)
 - Git quản lý kế hoạch, TC, RTM, defect, script, cấu hình không bí mật và chỉ mục minh chứng: Run ID, tên file, verdict, baseline, ngày, môi trường, vị trí lưu, DEF/QA nếu có. Không bắt buộc commit XML/JSON/log/metadata gốc, ảnh hoặc video.
 - Lưu gốc tại D:/finmate-evidence/<V1 hoặc V2>/<UT, IT, ST, API hoặc loại phù hợp>/<nhóm>/<Run ID>/; sao lưu thư mục tương ứng trong Google Drive dự án App quản lý chi tiêu, thư mục đề xuất Minh chứng kiểm thử. Giữ quyền truy cập giới hạn, lọc bí mật/dữ liệu cá nhân trước chia sẻ. Không ghi đè run cũ. CI artifact tải về trước hết hạn; Postman/Newman lưu report JSON/JUnit nếu có, không xuất token hoặc environment chứa secret.
-- Điều kiện đóng: verdict và RTM đối soát, defect liên kết, minh chứng truy xuất được và xác nhận sao lưu; ghi rõ thiếu metadata hoặc backup chưa xác minh. Không coi việc chưa commit XML là blocker. Không tuyên bố đã sao lưu nếu chưa kiểm tra.
+- Điều kiện đóng: verdict và RTM đối soát, defect liên kết, minh chứng local truy xuất được; sao lưu Drive tập trung cuối đợt V1/V2, không là điều kiện đóng từng nhóm. Ghi rõ thiếu metadata hoặc backup chưa xác minh. Không coi việc chưa commit XML là blocker. Không tuyên bố đã sao lưu nếu chưa kiểm tra.
 - ST Android thật: ghi model, OS/API, ABI, device ID trong metadata local, API URL, SHA, công cụ; phân biệt emulator và thiết bị thật. Không chạy hai bộ test trên cùng thiết bị/DB khi ảnh hưởng fixture; không xóa dữ liệu cá nhân hoặc reset DB.
+
+Quyết định người kiểm thử 27/12: sao lưu Drive một lần cuối mỗi đợt V1/V2; không yêu cầu upload sau từng run/nhóm.
