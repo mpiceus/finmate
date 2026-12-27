@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:finmate_app/features/auth/data/auth_repository.dart';
 import 'package:finmate_app/core/network/api_client.dart';
 import 'package:finmate_app/core/auth/app_session.dart';
 import 'package:finmate_app/features/accounts/data/accounts_repository.dart';
@@ -20,18 +21,14 @@ import 'txn_system_test.dart' as txn;
 
 Future<txn.Fixture> setupSav(WidgetTester t, String id,
     {int bankBalance = 10000000, int cashBalance = 0}) async {
-  if (const bool.fromEnvironment('ST_SAV_LOCAL')) {
-    return txn.setup(t, id, bankBalance: bankBalance, cashBalance: cashBalance);
-  }
   final c = await startStApp(t);
   final stamp = DateTime.now().microsecondsSinceEpoch;
   final tag = 'ST-SAV-$id-$stamp';
-  final email = const bool.fromEnvironment('ST_SAV_BATCH')
+  const local = bool.fromEnvironment('ST_SAV_LOCAL');
+  final email = local ? 'st.sav$id.$stamp@example.com' : const bool.fromEnvironment('ST_SAV_BATCH')
       ? 'finmate.st.${id.toLowerCase()}@example.com'
       : StConfig.emailA;
   // CI provisions a fresh database and user for each single-case job.
-  await login(t, email, StConfig.passwordA);
-  expect(c.read(appSessionProvider).isAuthenticated, isTrue);
   c.read(dioProvider).interceptors.add(InterceptorsWrapper(
     onError: (error, handler) {
       // ignore: avoid_print
@@ -42,6 +39,16 @@ Future<txn.Fixture> setupSav(WidgetTester t, String id,
       handler.next(error);
     },
   ));
+  if (local) {
+    final token = await c.read(authRepositoryProvider).register(
+      fullName: 'ST Temporary User', email: email,
+      password: StConfig.passwordA, passwordConfirmation: StConfig.passwordA);
+    await c.read(appSessionProvider).establish(token);
+    await t.pumpAndSettle();
+  } else {
+    await login(t, email, StConfig.passwordA);
+  }
+  expect(c.read(appSessionProvider).isAuthenticated, isTrue);
   final accounts = c.read(accountsRepositoryProvider);
   final page = await accounts.getAccounts(filter: AccountsFilter.all, page: 1, perPage: 100);
   final existing = page.accounts.where((a) => a.isCash).toList();
@@ -102,30 +109,21 @@ Future<void> select(WidgetTester t, Finder field, int id) async {
   await waitFor(t,button);
   final ids = t.widget<DropdownButton<int>>(button).items!.map((e)=>e.value).toList();
   expect(ids,contains(id),reason:'SAV picker options: $ids');
-  await tapVisible(t,button);
+  await press(t,button);
   await t.pumpAndSettle();
   final item = find.byWidgetPredicate((w)=>w is DropdownMenuItem<int> && w.value==id);
-  final menu = find.byWidgetPredicate((w)=>w.runtimeType.toString().startsWith('_DropdownMenuItemButton'));
-  final index = ids.indexOf(id);
-  if (menu.evaluate().length == ids.length) {
-    final option = menu.at(index);
-    await t.ensureVisible(option);
-    await t.pumpAndSettle();
-    if (option.hitTestable().evaluate().isNotEmpty) {
-      await t.tap(option);
+  final child = find.descendant(of:item, matching:find.byType(Text)).hitTestable();
+  for (var i=0;i<30;i++) {
+    if (child.evaluate().isNotEmpty) {
+      await t.tap(child.first);
       await t.pumpAndSettle();
+      expect(t.widget<DropdownButton<int>>(button).value,id);
       return;
     }
+    await t.pump(const Duration(milliseconds:100));
   }
-  for (var i = 0; i < 100; i++) {
-    await t.pump(const Duration(milliseconds: 100));
-    if (item.hitTestable().evaluate().isNotEmpty) {
-      await t.tap(item.hitTestable().last);
-      await t.pumpAndSettle();
-      return;
-    }
-  }
-  fail('SAV dropdown option not visible: id=$id');
+  fail('SAV dropdown text not hit-testable: id=$id; options=$ids; itemMatches=${item.evaluate().length}');
+
 }
 Future<SavingGoal> create(WidgetTester t, txn.Fixture f) async {
   f.c.read(routerProvider).go('/goals');
