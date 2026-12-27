@@ -59,6 +59,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 
 | DEF-SAV-001 | SAV | Tính ngày tiết kiệm trước ngày bắt đầu mục tiêu | TC-IT-SAV-001 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Tính ngày ngoài thời gian mục tiêu có thể làm sai đánh giá tiến độ. |
 | DEF-SAV-002 | SAV | Sửa số tiền khi đang gửi làm mở khóa nút đóng góp | TC-IT-SAV-147 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Có thể gửi hai yêu cầu khi yêu cầu đầu chưa hoàn tất; tiền dành riêng có thể tăng ngoài ý muốn nếu cả hai được backend chấp nhận. |
+| DEF-SAV-003 | SAV | Màn hình hoàn thành mục tiêu lỗi bố cục dropdown nguồn tiền | TC-ST-SAV-016 | S2 Major (đề xuất) | P2 (đề xuất) | Open | Có thể không hiển thị hoặc thao tác được màn hình hoàn thành; luồng thông thường cần xác minh riêng. |
 
 | DEF-TXN-001 | TXN | Không xóa được ghi chú và địa điểm khi sửa giao dịch | TC-UT-TXN-002, TC-UT-TXN-003 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Thông tin cũ có thể tiếp tục tồn tại dù người dùng đã xóa. |
 | DEF-TXN-002 | TXN | Không làm mới số dư nguồn tiền cũ khi đổi nguồn giao dịch | TC-IT-TXN-271, TC-ST-TXN-011 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Hiển thị số dư cũ, có thể dẫn đến quyết định chi tiêu sai; chưa chứng minh DB sai. |
@@ -454,3 +455,10 @@ Giữ nguyên Open và severity/priority hiện có của DEF-RPT-001/002/004. D
 - DEF-SEC-001 (đề xuất, Open, S2/P1 đề xuất): TC-SEC-036 và TC-SEC-037, BL-01, [run 52098427847](https://github.com/mpiceus/finmate/actions/runs/52098427847). Expected request thứ 11 HTTP 429; actual lần lượt 401 và 422. Bộ đếm auth không nhất quán trên Render; local TC-SEC-040 PASS. Rủi ro giảm hiệu quả giới hạn thử xác thực. Nguyên nhân gốc chưa xác minh, không khẳng định bypass trên mọi môi trường. Minh chứng artifact 17972136300. Ghi nhận đề xuất riêng, chưa cộng vào thống kê defect đã duyệt.
 - ZAP SEC-053: 11 alerts, gồm cảnh báo phiên bản PHP cần xác minh, thiếu header và thông tin cache; chưa đủ căn cứ tạo defect xác nhận. Giữ PARTIAL, không tuyên bố hệ thống không có lỗ hổng.
 - AI V2: 117 runner tests PASS trong harness, không tạo defect bảo mật mới từ kết quả này. Giới hạn và evidence xem [security-results.csv](security-results.csv).
+
+
+### DEF-SAV-003 — Lỗi layout màn hình hoàn thành mục tiêu
+
+- BL-01, CI Android API 35 pixel_6, 27/12/2026; checkout test 59305ede9dc23926ea610a888707cc6062fd4163; gate sản phẩm V1 đạt. [Run 52108064779](https://github.com/mpiceus/finmate/actions/runs/52108064779/job/161124395239), artifact 17976083217.
+- TC-ST-SAV-016: tạo mục tiêu 3 triệu, góp 1 triệu, truy cập trực tiếp route hoàn thành bằng router trong script (không phải thao tác người dùng thông thường). Expected màn hình không lỗi và từ chối hoàn thành sớm; actual RenderFlex children have non-zero flex but incoming width constraints are unbounded, account_identity.dart:50. GoalCompletionScreen dùng AccountIdentityTile có Expanded trong DropdownButtonFormField không isExpanded. Không xác nhận oracle từ chối nghiệp vụ do lỗi layout xảy ra trước.
+- DEF-SAV-001/002 khác nguyên nhân; chưa thấy defect cùng nguyên nhân trong register. SAV-017/023 batch ERROR, chưa ánh xạ defect cho đến khi có kết quả độc lập. Không sửa sản phẩm V1; retest V2 sau sửa. Severity/priority đề xuất; bảng tổng hợp đầu file chưa audit toàn bộ nên chưa cập nhật số tổng.
