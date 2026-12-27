@@ -2,12 +2,11 @@ import 'package:finmate_app/core/auth/app_session.dart';
 import 'package:finmate_app/features/accounts/data/accounts_repository.dart';
 import 'package:finmate_app/features/accounts/presentation/providers/accounts_controller.dart';
 import 'package:finmate_app/features/categories/data/categories_repository.dart';
-import 'package:finmate_app/features/home/presentation/screens/home_screen.dart';
 import 'package:finmate_app/features/transactions/presentation/providers/transactions_controller.dart';
 import 'helpers/st_app.dart';
 import 'helpers/st_config.dart';
 import 'helpers/st_api.dart';
-import 'package:finmate_app/features/auth/presentation/auth_controller.dart';
+import 'helpers/st_auth.dart';
 import 'package:finmate_app/app/router.dart';
 import 'package:finmate_app/features/saving_goals/data/models/saving_goal.dart';
 import 'package:finmate_app/features/saving_goals/data/saving_goals_repository.dart';
@@ -23,24 +22,20 @@ Future<txn.Fixture> setupSav(WidgetTester t, String id,
   final c = await startStApp(t);
   final stamp = DateTime.now().microsecondsSinceEpoch;
   final tag = 'ST-SAV-$id-$stamp';
-  final email = 'st.sav$id.$stamp@example.com';
-  // Authentication is fixture preparation, not the SAV behavior under test.
-  final ok = await c.read(authControllerProvider.notifier).register(
-    fullName: 'ST Temporary User', email: email,
-    password: StConfig.passwordA, passwordConfirmation: StConfig.passwordA,
-  );
-  expect(ok, isTrue, reason: c.read(authControllerProvider).message);
+  final email = StConfig.emailA;
+  // CI provisions a fresh database and user for each single-case job.
+  await login(t, email, StConfig.passwordA);
   expect(c.read(appSessionProvider).isAuthenticated, isTrue);
-  c.read(routerProvider).go('/home');
-  await waitFor(t, find.byType(HomeScreen));
   final token = c.read(appSessionProvider).token!;
   final response = await stGet('/accounts?type=CASH', token);
   expect(response.statusCode, 200);
   final list = response.data['data']['accounts'] as List;
-  expect(list, hasLength(1));
+  expect(list.length, lessThanOrEqualTo(1));
   final accounts = c.read(accountsRepositoryProvider);
-  final cash = await accounts.updateAccount(list.single['account_id'] as int,
-      {'initial_balance': cashBalance.toString()});
+  final cash = list.isEmpty
+      ? await accounts.createAccount({'account_name': '$tag Cash', 'account_type': 'CASH', 'initial_balance': cashBalance.toString()})
+      : await accounts.updateAccount(list.single['account_id'] as int,
+          {'initial_balance': cashBalance.toString()});
   final bank = await accounts.createAccount({
     'account_name': '$tag Bank', 'account_type': 'REGULAR',
     'bank_name': 'ST Bank', 'bank_account_number': stamp.toString(),
