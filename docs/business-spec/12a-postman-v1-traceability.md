@@ -6,8 +6,8 @@
 |---|---|---|---|---|
 | TC-IT-AUT-001 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04, DC-AUT-02, DC-AUT-06, COND-AUT-001, COND-AUT-012, COND-AUT-022 | Có | PARTIAL | — |
 | TC-IT-AUT-006 | FR-AUT-01, DC-AUT-01, COND-AUT-011 | Có | FAIL | DEF-AUT-001 |
-| TC-IT-AUT-016 | FR-AUT-05, BR-AUT-02, DC-AUT-07, COND-AUT-031 | Có | PARTIAL | — |
-| TC-IT-AUT-017 | FR-AUT-05, BR-AUT-02, DC-AUT-07, COND-AUT-032 | Có | PASS HTTP | — |
+| TC-IT-AUT-016 | FR-AUT-05, BR-AUT-02, DC-AUT-07, COND-AUT-031 | Có | PASS HTTP | — |
+| TC-IT-AUT-017 | FR-AUT-05, BR-AUT-02, DC-AUT-07, COND-AUT-032 | Có | PARTIAL | — |
 | TC-IT-AUT-020 | FR-AUT-09, FR-AUT-10, BR-AUT-03, BR-AUT-04, DC-AUT-10, FR-SEC-02, COND-AUT-036, COND-AUT-039 | Có | PASS HTTP | — |
 | TC-IT-AUT-028 | FR-AUT-11, BR-AUT-06, FR-SEC-05, COND-AUT-051, COND-AUT-052 | Có | PARTIAL | — |
 | TC-IT-ACC-003 | FR-ACC-02, DC-ACC-02, COND-ACC-010 | Có | PARTIAL | — |
@@ -103,83 +103,85 @@ Không upload XML/metadata/ảnh lên Git. Run ID lấy từ lịch sử thực 
 
 | TC | Run (tra bảng trên) | Tên request trong collection để tìm testsuite XML |
 |---|---|---|
-| TC-IT-AUT-001 | AUT | TC-IT-AUT-001 — register A (HTTP partial) |
-| TC-IT-AUT-006 | AUT | TC-IT-AUT-006 — numeric name (HTTP partial) |
-| TC-IT-AUT-016 | AUT | TC-IT-AUT-016 — login A; TC-IT-AUT-016 — verify login token |
-| TC-IT-AUT-017 | AUT | TC-IT-AUT-017 — wrong password (HTTP partial) |
-| TC-IT-AUT-020 | AUT | TC-IT-AUT-020 — users/me; TC-IT-AUT-020 — auth/me |
-| TC-IT-AUT-028 | AUT | TC-IT-AUT-028 — logout (HTTP partial); TC-IT-AUT-028 — revoked token (HTTP partial) |
-| TC-IT-ACC-003 | ACC | TC-IT-ACC-003 — create regular |
-| TC-IT-ACC-025 | ACC | TC-IT-ACC-025 — leading zero |
-| TC-IT-ACC-004 | ACC | TC-IT-ACC-004 — create savings |
-| TC-IT-ACC-012 | ACC | TC-IT-ACC-012 — numeric name |
-| TC-IT-ACC-026 | ACC | TC-IT-ACC-026 — duplicate |
-| TC-IT-ACC-038 | ACC | TC-IT-ACC-038 — negative balance |
-| TC-IT-ACC-043 | ACC | TC-IT-ACC-043 — injected balance |
-| TC-IT-ACC-061 | ACC | TC-IT-ACC-061 — rename |
-| TC-IT-ACC-062 | ACC | TC-IT-ACC-062 — update initial balance |
-| TC-IT-ACC-146 | ACC | TC-IT-ACC-146 — A reads B |
-| TC-IT-ACC-147 | ACC | TC-IT-ACC-147 — A patches B; TC-IT-ACC-147 — B verifies unchanged |
-| TC-IT-CAT-002 | CAT | TC-IT-CAT-002 — defaults A; TC-IT-CAT-002 — defaults B |
-| TC-IT-CAT-009 | CAT | TC-IT-CAT-009 — numeric name |
-| TC-IT-CAT-012 | CAT | TC-IT-CAT-012 — income |
-| TC-IT-CAT-013 | CAT | TC-IT-CAT-013 — expense root |
-| TC-IT-CAT-029 | CAT | TC-IT-CAT-029 — income need |
-| TC-IT-CAT-032 | CAT | TC-IT-CAT-032 — child |
-| TC-IT-CAT-033 | CAT | TC-IT-CAT-033 — foreign parent |
-| TC-IT-CAT-042 | CAT | TC-IT-CAT-042 — cycle |
-| TC-IT-CAT-086 | CAT | TC-IT-CAT-086 — change type |
-| TC-IT-CAT-092 | CAT | TC-IT-CAT-092 — rename and icon; TC-IT-CAT-092 — read back |
-| TC-IT-CAT-093 | CAT | TC-IT-CAT-093 — deactivate; TC-IT-CAT-093 — read inactive |
-| TC-IT-TXN-001 | TXN | TC-IT-TXN-001 — income; TC-IT-TXN-001 — balance txIncomeAcc |
-| TC-IT-TXN-007 | TXN | TC-IT-TXN-007 — insufficient; TC-IT-TXN-007 — balance txExpenseAcc |
-| TC-IT-TXN-016 | TXN | TC-IT-TXN-016 — zero |
-| TC-IT-TXN-002 | TXN | TC-IT-TXN-002 — expense; TC-IT-TXN-002 — balance txExpenseAcc |
-| TC-IT-TXN-008 | TXN | TC-IT-TXN-008 — transfer category |
-| TC-IT-TXN-003 | TXN | TC-IT-TXN-003 — transfer; TC-IT-TXN-003 — balance txA; TC-IT-TXN-003 — balance txB |
-| TC-IT-TXN-037 | TXN | TC-IT-TXN-037 — update transfer; TC-IT-TXN-037 — balance txA; TC-IT-TXN-037 — balance txB |
-| TC-IT-TXN-051 | TXN | TC-IT-TXN-051 — cancel; TC-IT-TXN-051 — balance txA; TC-IT-TXN-051 — balance txB |
-| TC-IT-TXN-055 | TXN | TC-IT-TXN-055 — cancel again |
-| TC-IT-TXN-078 | TXN | TC-IT-TXN-078 — foreign account |
-| TC-IT-TXN-144 | TXN | TC-IT-TXN-144 — B reads A |
-| TC-IT-REC-013 | REC | TC-IT-REC-013 — transfer |
-| TC-IT-REC-022 | REC | TC-IT-REC-022 — zero |
-| TC-IT-REC-039 | REC | TC-IT-REC-039 — foreign account |
-| TC-IT-REC-012 | REC | TC-IT-REC-012 — create; TC-IT-REC-012 — balance; TC-IT-REC-012 — no transaction |
-| TC-IT-REC-266 | REC | TC-IT-REC-266 — skip; TC-IT-REC-266 — balance |
-| TC-IT-REC-278 | REC | TC-IT-REC-278 — reopen; TC-IT-REC-278 — balance |
-| TC-IT-REC-151 | REC | TC-IT-REC-151 — confirm; TC-IT-REC-151 — balance |
-| TC-IT-REC-230 | REC | TC-IT-REC-230 — repeat; TC-IT-REC-230 — balance; TC-IT-REC-230 — single transaction |
-| TC-IT-REC-270 | REC | TC-IT-REC-270 — skip confirmed; TC-IT-REC-270 — unchanged; TC-IT-REC-270 — balance |
-| TC-IT-REC-251 | REC | TC-IT-REC-251 — cancel transaction; TC-IT-REC-251 — cancelled; TC-IT-REC-251 — pending; TC-IT-REC-251 — balance |
-| TC-IT-REC-253 | REC | TC-IT-REC-253 — reconfirm; TC-IT-REC-253 — balance; TC-IT-REC-253 — history |
-| TC-IT-BUD-010 | BUD | TC-IT-BUD-010 — zero |
-| TC-IT-BUD-052 | BUD | TC-IT-BUD-052 — supplied spent |
-| TC-IT-BUD-053 | BUD | TC-IT-BUD-053 — null spent |
-| TC-IT-BUD-054 | BUD | TC-IT-BUD-054 — patch null |
-| TC-IT-BUD-069 | BUD | TC-IT-BUD-069 — create; TC-IT-BUD-069 — summary 500000; TC-IT-BUD-069 — increase; TC-IT-BUD-069 — summary 4500000; TC-IT-BUD-069 — decrease; TC-IT-BUD-069 — summary 200000; TC-IT-BUD-069 — outside; TC-IT-BUD-069 — summary 0; TC-IT-BUD-069 — inside; TC-IT-BUD-069 — summary 200000; TC-IT-BUD-069 — cancel; TC-IT-BUD-069 — summary 0 |
-| TC-IT-BUD-065 | BUD | TC-IT-BUD-065 — transfer; TC-IT-BUD-065 — summary 0 |
-| TC-IT-BUD-068 | BUD | TC-IT-BUD-068 — foreign expense; TC-IT-BUD-068 — summary 0 |
-| TC-IT-BUD-071 | BUD | TC-IT-BUD-071 — schedule; TC-IT-BUD-071 — due; TC-IT-BUD-071 — summary 0; TC-IT-BUD-071 — confirm; TC-IT-BUD-071 — summary 100000; TC-IT-BUD-071 repeat — summary 100000 |
-| TC-IT-BUD-062 | BUD | TC-IT-BUD-062 — expense A; TC-IT-BUD-062 — expense B; TC-IT-BUD-062 — income; TC-IT-BUD-062 — expense to cancel; TC-IT-BUD-062 — cancel; TC-IT-BUD-062 — summary 1000000 |
-| TC-IT-BUD-048 | BUD | SETUP TC-IT-BUD-048 — extra expense; TC-IT-BUD-048 — before balance; TC-IT-BUD-048 before — summary 2000000; TC-IT-BUD-048 — deactivate; TC-IT-BUD-048 — inactive; TC-IT-BUD-048 after — summary 2000000; TC-IT-BUD-048 — unchanged balance; TC-IT-BUD-048 — retained transaction |
-| TC-IT-SAV-001 | SAV | TC-IT-SAV-001 — create — svFuture; TC-IT-SAV-001 — summary |
-| TC-IT-SAV-004 | SAV | TC-IT-SAV-004 — no deadline; TC-IT-SAV-004 — summary |
-| TC-IT-SAV-007 | SAV | TC-IT-SAV-007 — before; TC-IT-SAV-007 — contribute; TC-IT-SAV-007 — after; TC-IT-SAV-007 — history |
-| TC-IT-SAV-009 | SAV | TC-IT-SAV-009 — over available; TC-IT-SAV-009 — unchanged; TC-IT-SAV-009 — history |
-| TC-IT-SAV-011 | SAV | TC-IT-SAV-011 — foreign account; TC-IT-SAV-011 — foreign unchanged; TC-IT-SAV-011 — history |
-| TC-IT-SAV-016 | SAV | TC-IT-SAV-016 — release 200; TC-IT-SAV-016 — after 200; TC-IT-SAV-016 — release 300; TC-IT-SAV-016 — after 300; TC-IT-SAV-016 — history |
-| TC-IT-SAV-017 | SAV | TC-IT-SAV-017 — over release; TC-IT-SAV-017 — unchanged; TC-IT-SAV-017 — balance |
-| TC-IT-SAV-025 | SAV | TC-IT-SAV-025 — complete; TC-IT-SAV-025 — balance; TC-IT-SAV-025 — summary |
-| TC-IT-SAV-035 | SAV | TC-IT-SAV-035 — cancel 1; TC-IT-SAV-035 — cancel 2; TC-IT-SAV-035 — A; TC-IT-SAV-035 — B; TC-IT-SAV-035 — no duplicate release; TC-IT-SAV-035 — summary |
-| TC-IT-SAV-053 | SAV | TC-IT-SAV-053 — foreign detail |
-| TC-IT-RPT-001 | RPT | TC-IT-RPT-001 — missing end |
-| TC-IT-RPT-009 | RPT | TC-IT-RPT-009 — historical flow |
-| TC-IT-RPT-015 | RPT | TC-IT-RPT-015 — category hierarchy |
-| TC-IT-RPT-022 | RPT | TC-IT-RPT-022 — UTC boundaries |
-| TC-IT-RPT-039 | RPT | TC-IT-RPT-039 — account report |
-| TC-IT-RPT-047 | RPT | TC-IT-RPT-047 — saving series |
-| TC-IT-RPT-045 | RPT | TC-IT-RPT-045 — budget overlap; TC-IT-RPT-045 — detail comparison |
-| TC-IT-RPT-005 | RPT | TC-IT-RPT-005 — overview warning |
-| TC-IT-RPT-050 | RPT | TC-IT-RPT-050 — actual vs pending |
-| TC-IT-RPT-003 | RPT | TC-IT-RPT-003 — large total |
+| TC-IT-AUT-001 | AUT | `AUT / TC-IT-AUT-001 \| register A (HTTP partial)` |
+| TC-IT-AUT-006 | AUT | `AUT / TC-IT-AUT-006 \| numeric name (HTTP partial)` |
+| TC-IT-AUT-016 | AUT | `AUT / TC-IT-AUT-016 \| login A`; `AUT / TC-IT-AUT-016 \| verify login token` |
+| TC-IT-AUT-017 | AUT | `AUT / TC-IT-AUT-017 \| wrong password (HTTP partial)` |
+| TC-IT-AUT-020 | AUT | `AUT / TC-IT-AUT-020 \| users/me`; `AUT / TC-IT-AUT-020 \| auth/me` |
+| TC-IT-AUT-028 | AUT | `AUT / TC-IT-AUT-028 \| logout (HTTP partial)`; `AUT / TC-IT-AUT-028 \| revoked token (HTTP partial)` |
+| TC-IT-ACC-003 | ACC | `ACC / TC-IT-ACC-003 \| create regular` |
+| TC-IT-ACC-025 | ACC | `ACC / TC-IT-ACC-025 \| leading zero` |
+| TC-IT-ACC-004 | ACC | `ACC / TC-IT-ACC-004 \| create savings` |
+| TC-IT-ACC-012 | ACC | `ACC / TC-IT-ACC-012 \| numeric name` |
+| TC-IT-ACC-026 | ACC | `ACC / TC-IT-ACC-026 \| duplicate` |
+| TC-IT-ACC-038 | ACC | `ACC / TC-IT-ACC-038 \| negative balance` |
+| TC-IT-ACC-043 | ACC | `ACC / TC-IT-ACC-043 \| injected balance` |
+| TC-IT-ACC-061 | ACC | `ACC / TC-IT-ACC-061 \| rename` |
+| TC-IT-ACC-062 | ACC | `ACC / TC-IT-ACC-062 \| update initial balance` |
+| TC-IT-ACC-146 | ACC | `ACC / TC-IT-ACC-146 \| A reads B` |
+| TC-IT-ACC-147 | ACC | `ACC / TC-IT-ACC-147 \| A patches B`; `ACC / TC-IT-ACC-147 \| B verifies unchanged` |
+| TC-IT-CAT-002 | CAT | `CAT / TC-IT-CAT-002 \| defaults A`; `CAT / TC-IT-CAT-002 \| defaults B` |
+| TC-IT-CAT-009 | CAT | `CAT / TC-IT-CAT-009 \| numeric name` |
+| TC-IT-CAT-012 | CAT | `CAT / TC-IT-CAT-012 \| income` |
+| TC-IT-CAT-013 | CAT | `CAT / TC-IT-CAT-013 \| expense root` |
+| TC-IT-CAT-029 | CAT | `CAT / TC-IT-CAT-029 \| income need` |
+| TC-IT-CAT-032 | CAT | `CAT / TC-IT-CAT-032 \| child` |
+| TC-IT-CAT-033 | CAT | `CAT / TC-IT-CAT-033 \| foreign parent` |
+| TC-IT-CAT-042 | CAT | `CAT / TC-IT-CAT-042 \| cycle` |
+| TC-IT-CAT-086 | CAT | `CAT / TC-IT-CAT-086 \| change type` |
+| TC-IT-CAT-092 | CAT | `CAT / TC-IT-CAT-092 \| rename and icon`; `CAT / TC-IT-CAT-092 \| read back` |
+| TC-IT-CAT-093 | CAT | `CAT / TC-IT-CAT-093 \| deactivate`; `CAT / TC-IT-CAT-093 \| read inactive` |
+| TC-IT-TXN-001 | TXN | `TXN / TC-IT-TXN-001 \| income`; `TXN / TC-IT-TXN-001 \| balance txIncomeAcc` |
+| TC-IT-TXN-007 | TXN | `TXN / TC-IT-TXN-007 \| insufficient`; `TXN / TC-IT-TXN-007 \| balance txExpenseAcc` |
+| TC-IT-TXN-016 | TXN | `TXN / TC-IT-TXN-016 \| zero` |
+| TC-IT-TXN-002 | TXN | `TXN / TC-IT-TXN-002 \| expense`; `TXN / TC-IT-TXN-002 \| balance txExpenseAcc` |
+| TC-IT-TXN-008 | TXN | `TXN / TC-IT-TXN-008 \| transfer category` |
+| TC-IT-TXN-003 | TXN | `TXN / TC-IT-TXN-003 \| transfer`; `TXN / TC-IT-TXN-003 \| balance txA`; `TXN / TC-IT-TXN-003 \| balance txB` |
+| TC-IT-TXN-037 | TXN | `TXN / TC-IT-TXN-037 \| update transfer`; `TXN / TC-IT-TXN-037 \| balance txA`; `TXN / TC-IT-TXN-037 \| balance txB` |
+| TC-IT-TXN-051 | TXN | `TXN / TC-IT-TXN-051 \| cancel`; `TXN / TC-IT-TXN-051 \| balance txA`; `TXN / TC-IT-TXN-051 \| balance txB` |
+| TC-IT-TXN-055 | TXN | `TXN / TC-IT-TXN-055 \| cancel again` |
+| TC-IT-TXN-078 | TXN | `TXN / TC-IT-TXN-078 \| foreign account` |
+| TC-IT-TXN-144 | TXN | `TXN / TC-IT-TXN-144 \| B reads A` |
+| TC-IT-REC-013 | REC | `REC / TC-IT-REC-013 \| transfer` |
+| TC-IT-REC-022 | REC | `REC / TC-IT-REC-022 \| zero` |
+| TC-IT-REC-039 | REC | `REC / TC-IT-REC-039 \| foreign account` |
+| TC-IT-REC-012 | REC | `REC / TC-IT-REC-012 \| create`; `REC / TC-IT-REC-012 \| balance`; `REC / TC-IT-REC-012 \| no transaction` |
+| TC-IT-REC-266 | REC | `REC / TC-IT-REC-266 \| skip`; `REC / TC-IT-REC-266 \| balance` |
+| TC-IT-REC-278 | REC | `REC / TC-IT-REC-278 \| reopen`; `REC / TC-IT-REC-278 \| balance` |
+| TC-IT-REC-151 | REC | `REC / TC-IT-REC-151 \| confirm`; `REC / TC-IT-REC-151 \| balance` |
+| TC-IT-REC-230 | REC | `REC / TC-IT-REC-230 \| repeat`; `REC / TC-IT-REC-230 \| balance`; `REC / TC-IT-REC-230 \| single transaction` |
+| TC-IT-REC-270 | REC | `REC / TC-IT-REC-270 \| skip confirmed`; `REC / TC-IT-REC-270 \| unchanged`; `REC / TC-IT-REC-270 \| balance` |
+| TC-IT-REC-251 | REC | `REC / TC-IT-REC-251 \| cancel transaction`; `REC / TC-IT-REC-251 \| cancelled`; `REC / TC-IT-REC-251 \| pending`; `REC / TC-IT-REC-251 \| balance` |
+| TC-IT-REC-253 | REC | `REC / TC-IT-REC-253 \| reconfirm`; `REC / TC-IT-REC-253 \| balance`; `REC / TC-IT-REC-253 \| history` |
+| TC-IT-BUD-010 | BUD | `BUD / TC-IT-BUD-010 \| zero` |
+| TC-IT-BUD-052 | BUD | `BUD / TC-IT-BUD-052 \| supplied spent` |
+| TC-IT-BUD-053 | BUD | `BUD / TC-IT-BUD-053 \| null spent` |
+| TC-IT-BUD-054 | BUD | `BUD / TC-IT-BUD-054 \| patch null` |
+| TC-IT-BUD-069 | BUD | `BUD / TC-IT-BUD-069 \| create`; `BUD / TC-IT-BUD-069 \| summary 500000`; `BUD / TC-IT-BUD-069 \| increase`; `BUD / TC-IT-BUD-069 \| summary 4500000`; `BUD / TC-IT-BUD-069 \| decrease`; `BUD / TC-IT-BUD-069 \| summary 200000`; `BUD / TC-IT-BUD-069 \| outside`; `BUD / TC-IT-BUD-069 \| summary 0`; `BUD / TC-IT-BUD-069 \| inside`; `BUD / TC-IT-BUD-069 \| summary 200000`; `BUD / TC-IT-BUD-069 \| cancel`; `BUD / TC-IT-BUD-069 \| summary 0` |
+| TC-IT-BUD-065 | BUD | `BUD / TC-IT-BUD-065 \| transfer`; `BUD / TC-IT-BUD-065 \| summary 0` |
+| TC-IT-BUD-068 | BUD | `BUD / TC-IT-BUD-068 \| foreign expense`; `BUD / TC-IT-BUD-068 \| summary 0` |
+| TC-IT-BUD-071 | BUD | `BUD / TC-IT-BUD-071 \| schedule`; `BUD / TC-IT-BUD-071 \| due`; `BUD / TC-IT-BUD-071 \| summary 0`; `BUD / TC-IT-BUD-071 \| confirm`; `BUD / TC-IT-BUD-071 \| summary 100000`; `BUD / TC-IT-BUD-071 repeat \| summary 100000` |
+| TC-IT-BUD-062 | BUD | `BUD / TC-IT-BUD-062 \| expense A`; `BUD / TC-IT-BUD-062 \| expense B`; `BUD / TC-IT-BUD-062 \| income`; `BUD / TC-IT-BUD-062 \| expense to cancel`; `BUD / TC-IT-BUD-062 \| cancel`; `BUD / TC-IT-BUD-062 \| summary 1000000` |
+| TC-IT-BUD-048 | BUD | `BUD / SETUP TC-IT-BUD-048 \| extra expense`; `BUD / TC-IT-BUD-048 \| before balance`; `BUD / TC-IT-BUD-048 before \| summary 2000000`; `BUD / TC-IT-BUD-048 \| deactivate`; `BUD / TC-IT-BUD-048 \| inactive`; `BUD / TC-IT-BUD-048 after \| summary 2000000`; `BUD / TC-IT-BUD-048 \| unchanged balance`; `BUD / TC-IT-BUD-048 \| retained transaction` |
+| TC-IT-SAV-001 | SAV | `SAV / TC-IT-SAV-001 \| create \| svFuture`; `SAV / TC-IT-SAV-001 \| summary` |
+| TC-IT-SAV-004 | SAV | `SAV / TC-IT-SAV-004 \| no deadline`; `SAV / TC-IT-SAV-004 \| summary` |
+| TC-IT-SAV-007 | SAV | `SAV / TC-IT-SAV-007 \| before`; `SAV / TC-IT-SAV-007 \| contribute`; `SAV / TC-IT-SAV-007 \| after`; `SAV / TC-IT-SAV-007 \| history` |
+| TC-IT-SAV-009 | SAV | `SAV / TC-IT-SAV-009 \| over available`; `SAV / TC-IT-SAV-009 \| unchanged`; `SAV / TC-IT-SAV-009 \| history` |
+| TC-IT-SAV-011 | SAV | `SAV / TC-IT-SAV-011 \| foreign account`; `SAV / TC-IT-SAV-011 \| foreign unchanged`; `SAV / TC-IT-SAV-011 \| history` |
+| TC-IT-SAV-016 | SAV | `SAV / TC-IT-SAV-016 \| release 200`; `SAV / TC-IT-SAV-016 \| after 200`; `SAV / TC-IT-SAV-016 \| release 300`; `SAV / TC-IT-SAV-016 \| after 300`; `SAV / TC-IT-SAV-016 \| history` |
+| TC-IT-SAV-017 | SAV | `SAV / TC-IT-SAV-017 \| over release`; `SAV / TC-IT-SAV-017 \| unchanged`; `SAV / TC-IT-SAV-017 \| balance` |
+| TC-IT-SAV-025 | SAV | `SAV / TC-IT-SAV-025 \| complete`; `SAV / TC-IT-SAV-025 \| balance`; `SAV / TC-IT-SAV-025 \| summary` |
+| TC-IT-SAV-035 | SAV | `SAV / TC-IT-SAV-035 \| cancel 1`; `SAV / TC-IT-SAV-035 \| cancel 2`; `SAV / TC-IT-SAV-035 \| A`; `SAV / TC-IT-SAV-035 \| B`; `SAV / TC-IT-SAV-035 \| no duplicate release`; `SAV / TC-IT-SAV-035 \| summary` |
+| TC-IT-SAV-053 | SAV | `SAV / TC-IT-SAV-053 \| foreign detail` |
+| TC-IT-RPT-001 | RPT | `RPT / TC-IT-RPT-001 \| missing end` |
+| TC-IT-RPT-009 | RPT | `RPT / TC-IT-RPT-009 \| historical flow` |
+| TC-IT-RPT-015 | RPT | `RPT / TC-IT-RPT-015 \| category hierarchy` |
+| TC-IT-RPT-022 | RPT | `RPT / TC-IT-RPT-022 \| UTC boundaries` |
+| TC-IT-RPT-039 | RPT | `RPT / TC-IT-RPT-039 \| account report` |
+| TC-IT-RPT-047 | RPT | `RPT / TC-IT-RPT-047 \| saving series` |
+| TC-IT-RPT-045 | RPT | `RPT / TC-IT-RPT-045 \| budget overlap`; `RPT / TC-IT-RPT-045 \| detail comparison` |
+| TC-IT-RPT-005 | RPT | `RPT / TC-IT-RPT-005 \| overview warning` |
+| TC-IT-RPT-050 | RPT | `RPT / TC-IT-RPT-050 \| actual vs pending` |
+| TC-IT-RPT-003 | RPT | `RPT / TC-IT-RPT-003 \| large total` |
+
+Tên testsuite dự kiến theo collection; XML gốc là nguồn xác nhận cuối cùng. AUT-016 PASS HTTP, AUT-017 PARTIAL theo bảng kết quả AUT trong 10e; sửa nhầm phân loại ở bảng phụ, không đổi tổng.
