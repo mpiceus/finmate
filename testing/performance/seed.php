@@ -20,7 +20,7 @@ $used = (int)$identity['bytes'];
 // Conservative capacity gate: the fixture has 200k rows and indexes; reserve 25% headroom.
 $estimated = $n * 1000 * 1800 + $n * 100000;
 if ($used + $estimated > (int)($quotaBytes * 0.75)) { throw new RuntimeException('Quota gate failed: estimated fixture plus current database exceeds 75% of verified quota.'); }
-    $db->exec('LOCK TABLE users, accounts, categories, transactions, budgets, saving_goals, recurring_schedules IN SHARE ROW EXCLUSIVE MODE');
+
     $outside = (int)$db->query("SELECT count(*) FROM users WHERE email <> 'per-probe@example.com' AND email NOT LIKE 'per-v2-%@example.com'")->fetchColumn();
 if ($outside !== 0) { throw new RuntimeException('Non-fixture users exist; refusing to seed this copied database.'); }
 $already = (int)$db->query("SELECT count(*) FROM users WHERE email LIKE 'per-v2-%@example.com'")->fetchColumn();
@@ -29,23 +29,25 @@ $expectedMigrations = (int)$db->query('SELECT count(*) FROM migrations')->fetchC
 if ($expectedMigrations < 8) { throw new RuntimeException('Unexpected migration history.'); }
 $db->beginTransaction();
 try {
+    $db->exec('LOCK TABLE users, accounts, categories, transactions, budgets, saving_goals, recurring_schedules IN SHARE ROW EXCLUSIVE MODE');
+    if ((int)$db->query("SELECT count(*) FROM users WHERE email <> 'per-probe@example.com'")->fetchColumn() !== 0) throw new RuntimeException('Unexpected existing users after lock');
     $db->exec('SET LOCAL TIME ZONE \'UTC\'');
     $user = $db->prepare('INSERT INTO users(full_name,email,password_hash) VALUES (?,?,?) RETURNING user_id');
-    $account = $db->prepare("INSERT INTO accounts(user_id,account_name,account_type,bank_name,bank_account_number,initial_balance,created_at) VALUES (?,?,?,?,?,?,CURRENT_TIMESTAMP - interval '90 days') RETURNING account_id");
+    $account = $db->prepare("INSERT INTO accounts(user_id,account_name,account_type,bank_name,bank_account_number,initial_balance,created_at) VALUES (?,?,?,?,?,?,CURRENT_DATE - interval '91 days') RETURNING account_id");
     $cat = $db->prepare('INSERT INTO categories(user_id,category_name,category_type,need_type) VALUES (?,?,?,?) RETURNING category_id');
     $txn = $db->prepare("INSERT INTO transactions(account_id,category_id,transaction_type,amount,transaction_date,note,status)
-      SELECT CASE WHEN g%2=0 THEN ? ELSE ? END,
-        CASE WHEN g%4=0 THEN ? ELSE ? + ((g-1)%3) END,
+      SELECT CASE WHEN g%2=0 THEN CAST(? AS bigint) ELSE CAST(? AS bigint) END,
+        CASE WHEN g%5=0 THEN CAST(? AS bigint) ELSE CAST(? AS bigint) END,
         CASE WHEN g%4=0 THEN 'INCOME' ELSE 'EXPENSE' END,
         CASE WHEN g%4=0 THEN 80000 + (g%11)*1000 ELSE 5000 + (g%21)*1000 END,
-        (CURRENT_DATE - ((g*17)%90) * interval '1 day')::date + time '12:00',
+        (CURRENT_DATE - 1 - ((g*17)%89)) + time '12:00',
         'PER-SEED-' || ? || '-' || g, 'COMPLETED' FROM generate_series(1,1000) g");
     $budget = $db->prepare("INSERT INTO budgets(user_id,name,limit_amount,start_date,end_date) VALUES (?, 'PER Monthly', 20000000, date_trunc('month',CURRENT_DATE)::date, (date_trunc('month',CURRENT_DATE)+interval '1 month - 1 day')::date)");
     $goal = $db->prepare("INSERT INTO saving_goals(user_id,name,target_amount,start_date,deadline) VALUES (?, 'PER Goal', 50000000, CURRENT_DATE, CURRENT_DATE+180)");
     $recurring = $db->prepare("INSERT INTO recurring_schedules(account_id,category_id,name,transaction_type,amount,frequency,start_date,next_occurrence) VALUES (?,?,'PER Monthly Bill','EXPENSE',100000,'MONTHLY',CURRENT_DATE+1,CURRENT_DATE+1)");
     for ($i=1; $i<=$n; $i++) {
         $user->execute(["Performance $i", sprintf('per-v2-%03d@example.com',$i), password_hash($fixturePassword,PASSWORD_BCRYPT)]); $uid=(int)$user->fetchColumn();
-        $account->execute([$uid,'PER Cash','CASH',null,null,'10000000.00']); $cash=(int)$account->fetchColumn();
+        $account->execute([$uid,'PER Cash','CASH',null,null,'30000000.00']); $cash=(int)$account->fetchColumn();
         $account->execute([$uid,'PER Bank','REGULAR','PER Test Bank',sprintf('PER%09d',$i),'10000000.00']); $bank=(int)$account->fetchColumn();
         $cat->execute([$uid,'PER Salary','INCOME',null]); $income=(int)$cat->fetchColumn();
         $expenses=[];
