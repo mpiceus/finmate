@@ -5,7 +5,8 @@ param(
 [ValidateRange(1,1800)][int]$Hold=300,
 [string]$Image='',
 [switch]$AllowStress,
-[switch]$AllowAI
+[switch]$AllowAI,
+[switch]$Smoke
 )
 $ErrorActionPreference='Stop'
 $jmeter='D:\Tools\apache-jmeter-5.6.3\bin\jmeter.bat'
@@ -17,15 +18,20 @@ if($Plan -eq 'COLD' -and !$env:PER_COLD_CONFIRMED){throw 'Set PER_COLD_CONFIRMED
 $csv=Join-Path $PSScriptRoot 'tokens.csv'
 if(!(Test-Path $csv)){throw 'Prepare tokens first'}
 if(@(Import-Csv $csv).Count -lt $Users){throw 'Insufficient tokens'}
+if($Plan -in @('AUT','COLD','AI') -and $Users -ne 1){throw 'This plan requires one user'}
+if($Plan -eq 'AUT' -and !$env:PER_USER_PASSWORD){throw 'Set PER_USER_PASSWORD'}
+if($Smoke -and $Plan -notin @('RPT','TXN','CASH')){throw 'Smoke is restricted to read plans'}
+if($Smoke){$Ramp=1;$Hold=15}
+if($Plan -eq 'AI'){$Image=(Resolve-Path $Image).Path}
 $id=Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $out=Join-Path $PSScriptRoot "results/$Plan-$Users-$id"
 New-Item -ItemType Directory -Path $out | Out-Null
 $date=Get-Date -Format yyyy-MM-dd
 $from=(Get-Date).AddDays(-89).ToString('yyyy-MM-dd')
-$meta=[ordered]@{run_id=$id;started_utc=[DateTime]::UtcNow.ToString('o');plan=$Plan;users=$Users;ramp_seconds=$Ramp;hold_seconds=$Hold;duration_seconds=($Ramp+$Hold);base_url='https://finmate-backend-per.onrender.com/api/v1';git_commit=(git -C (Join-Path $PSScriptRoot '..\..') rev-parse HEAD);machine=$env:COMPUTERNAME;warmup_separate=$true}
+$meta=[ordered]@{run_id=$id;started_utc=[DateTime]::UtcNow.ToString('o');plan=$Plan;users=$Users;ramp_seconds=$Ramp;hold_seconds=$Hold;duration_seconds=($Ramp+$Hold);base_url='https://finmate-backend-per.onrender.com/api/v1';git_commit=(git -C (Join-Path $PSScriptRoot '..\..') rev-parse HEAD);machine=$env:COMPUTERNAME;warmup_separate=$false;smoke=[bool]$Smoke}
 $meta | ConvertTo-Json | Set-Content (Join-Path $out 'run-metadata.json') -Encoding utf8
-$args=@('-n','-t',(Join-Path $PSScriptRoot "$Plan.jmx"),"-Jcsv=$csv","-Jusers=$Users","-Jramp=$Ramp","-Jduration=$($Ramp+$Hold)","-Jrun=$id","-Jdate=$date","-Jfrom=$from","-Jimage=$Image",'-Jhost=finmate-backend-per.onrender.com','-Jprotocol=https','-Jwarmup=false','-l',(Join-Path $out 'results.jtl'),'-j',(Join-Path $out 'jmeter.log'),'-e','-o',(Join-Path $out 'dashboard'))
-& $jmeter @args
+$jmArgs=@('-n','-t',(Join-Path $PSScriptRoot "$Plan.jmx"),"-Jcsv=$csv","-Jusers=$Users","-Jramp=$Ramp","-Jduration=$($Ramp+$Hold)","-Jrun=$id","-Jdate=$date","-Jfrom=$from","-Jimage=$Image",'-Jhost=finmate-backend-per.onrender.com','-Jprotocol=https','-Jwarmup=false','-Jjmeter.save.saveservice.output_format=csv','-Jjmeter.save.saveservice.print_field_names=true','-Jjmeter.save.saveservice.timestamp_format=ms','-Jjmeter.save.saveservice.response_data=false','-Jjmeter.save.saveservice.samplerData=false','-Jjmeter.save.saveservice.requestHeaders=false','-Jjmeter.save.saveservice.responseHeaders=false','-l',(Join-Path $out 'results.jtl'),'-j',(Join-Path $out 'jmeter.log'),'-e','-o',(Join-Path $out 'dashboard'))
+& $jmeter @jmArgs
 if($LASTEXITCODE -ne 0){throw 'JMeter failed; inspect log'}
 & python (Join-Path $PSScriptRoot 'summarize-results.py') (Join-Path $out 'results.jtl') --json (Join-Path $out 'summary.json') --csv (Join-Path $out 'summary.csv')
 if($LASTEXITCODE -ne 0){throw 'Summary failed'}
