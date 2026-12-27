@@ -74,3 +74,10 @@ CSV local: user_key,email,password,token,account_id,income_category_id; không c
 
 ### Trạng thái chuẩn bị Neon
 Người dùng xác nhận qua ảnh console: testing-per đã tạo thành công bằng Schema & Data từ main do Schema only có chi phí. Chưa làm sạch dữ liệu sao chép, chưa kết nối Render test. Phải xác minh endpoint và danh sách bảng trước khi xóa dữ liệu; giữ cấu trúc, lịch sử migration và dữ liệu tham chiếu cần thiết. Không ghi credentials vào tài liệu.
+
+
+### Environment verification — 2026-12-27
+- Neon `testing-per`: copied data cleanup confirmed by operator; exact post-cleanup counts not archived.
+- Render `finmate-backend-per`: deployment of `fbc98e7` confirmed by operator after correcting Docker build context to backend. Initial build failed because composer.lock and docker/entrypoint.sh were outside the selected context.
+- POST /api/v1/auth/login with nonexistent synthetic account returned HTTP 401; registration returned success and operator confirmed the synthetic account in testing-per via SQL. No credentials or tokens retained here.
+- Health endpoint evidence and token revocation remain unconfirmed. No performance measurements yet.
