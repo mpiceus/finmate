@@ -71,3 +71,6 @@ CSV local: user_key,email,password,token,account_id,income_category_id; không c
 - Performance: JMeter local → Render service riêng, cùng baseline fbc98e7 → Neon branch testing-per từ main, ưu tiên schema-only hoặc làm sạch dữ liệu thật trước khi cấp quyền truy cập. Không sao chép bí mật vào Git.
 - Tạo endpoint và credentials riêng cho branch; kiểm tra hostname/database trước mọi thao tác ghi. Backend test chỉ thay biến môi trường kết nối DB, không sửa nghiệp vụ. Tắt tác vụ nền và tích hợp gửi thông báo thật nếu không thuộc phạm vi đo; ghi lại khác biệt cấu hình. Tài nguyên Render/Neon tương đương production nếu khả thi, ghi rõ sai khác và chi phí.
 - Script local sinh fixture trên DB test, lấy token qua API test, xuất CSV local; JMeter local lưu JTL/HTML. Bắt đầu 1/5/10 user, chỉ mở rộng khi có quyền và đủ tài nguyên. Chưa tạo branch/service, chưa thực thi.
+
+### Trạng thái chuẩn bị Neon
+Người dùng xác nhận qua ảnh console: testing-per đã tạo thành công bằng Schema & Data từ main do Schema only có chi phí. Chưa làm sạch dữ liệu sao chép, chưa kết nối Render test. Phải xác minh endpoint và danh sách bảng trước khi xóa dữ liệu; giữ cấu trúc, lịch sử migration và dữ liệu tham chiếu cần thiết. Không ghi credentials vào tài liệu.
