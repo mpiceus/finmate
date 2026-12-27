@@ -36,7 +36,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-AUT-008 | AUT | 401 phiên cũ xóa phiên mới | TC-IT-AUT-096 | S2 Major (đề xuất) | P2 High (đề xuất) | Open | Người dùng có thể bị đăng xuất ngoài ý muốn, gián đoạn thao tác. |
 | DEF-ACC-001 | ACC | Tràn kiểu dữ liệu khi tổng hợp số dư | TC-IT-ACC-157 | S3 Minor | P3 Medium | Open | Tổng số dư lớn có thể không hiển thị, cản trở theo dõi tài sản. |
 | DEF-ACC-002 | ACC | Treo trạng thái tải khi đổi bộ lọc | TC-UT-ACC-013, TC-UT-ACC-014 | S2 Major | P2 High | Open | Người dùng bị kẹt ở trạng thái tải, không xem được dữ liệu theo bộ lọc. |
-| DEF-ACC-003 | ACC | Bắt buộc nhập số dư ban đầu | TC-IT-ACC-158 | S3 Minor | P3 Medium | Open | Không thể tạo nguồn tiền khi bỏ trống số dư ban đầu theo quy tắc cho phép. |
+| DEF-ACC-003 | ACC | Bắt buộc nhập số dư ban đầu | TC-IT-ACC-158, TC-ST-ACC-010 | S3 Minor | P3 Medium | Open | Không thể tạo nguồn tiền khi bỏ trống số dư ban đầu theo quy tắc cho phép. |
 | DEF-ACC-004 | ACC | Nguồn tiền mới không xuất hiện trong danh sách chọn giao dịch | TC-ST-ACC-006 (phát hiện tại tiền điều kiện) | S2 Major | P2 High | Open | Người dùng tạo nguồn tiền thành công nhưng không thể chọn để giao dịch trong phiên hiện tại. |
 | DEF-CAT-001 | CAT | Không có thao tác đổi icon khi sửa danh mục | TC-IT-CAT-188, TC-ST-CAT-004 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Không thể cập nhật icon theo FR-CAT-04. |
 | DEF-CAT-002 | CAT | Hiển thị No parent khi tải cây lỗi | TC-IT-CAT-199 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Người dùng hiểu nhầm danh mục con là danh mục gốc. |
@@ -413,3 +413,8 @@ Newman local BL-01, run TXN-V1-20261227-094908-729-5ea10ff5, source checkout 959
 | Evidence | ACC-V1-20261227-103147-731.xml, TC-ST-ACC-006, 230.47s, ERROR, _primePicker dòng 487. XML gốc lưu local. |
 | Trạng thái | Open; S2 Major/P2 High. Chưa sửa sản phẩm. Chưa xác nhận riêng lỗi kích hoạt lại hoặc ảnh hưởng REC/SAV. |
 | Retest | Xác minh nguồn mới xuất hiện trong picker cùng phiên; tách kiểm thử kích hoạt lại bằng fixture đã có trước phiên, không xóa cache giữa các bước nghiệp vụ. |
+
+
+#### DEF-ACC-003 — Tái hiện ST V1 ngày 27/12/2026
+
+TC-ST-ACC-010: FAIL nghiệp vụ (XML ERROR do assertion Flutter), 48.541 giây. Expected: bỏ trống số dư ban đầu được phép, tạo nguồn tiền số dư 0 theo DC-ACC-06. Actual: UI hiển thị “Enter a non-negative amount with up to 2 decimals.” và chặn lưu; assertion dòng 63 thất bại. Evidence local: ACC-V1-20261227-103909-007.xml; Android thật SM-G935F API 26; script 905d2e4; SHA sản phẩm thực tế chưa đối chiếu metadata. Giữ Open, S3 Minor/P3 Medium; không tạo defect trùng, không sửa sản phẩm. Retest sau sửa trên V2.
