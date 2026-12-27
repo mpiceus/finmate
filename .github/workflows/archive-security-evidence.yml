@@ -1,0 +1,66 @@
+name: Archive security evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [docs/business-spec]
+    paths: ['.github/workflows/archive-security-evidence.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download exact completed-run artifacts and validate result files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import io, json, hashlib, os, pathlib, re, urllib.request, zipfile
+          root=pathlib.Path('docs/business-spec/evidence/security')
+          sources=[
+            ('V1',52097945257,17970799189),
+            ('V1',52098165084,17972180056),
+            ('V1',52098427847,17972136300),
+            ('V1',52099644559,17971839333),
+            ('V1',52100348019,17972353520),
+            ('V1',52100718316,17972786075),
+            ('V1',52101909674,17972573752),
+            ('V2',52104056021,17974335683),
+            ('V2',52104056021,17973762615),
+          ]
+          manifest=[]
+          for baseline,run,artifact in sources:
+              url=f'https://api.github.com/repos/{os.environ["GITHUB_REPOSITORY"]}/actions/artifacts/{artifact}/zip'
+              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+              with urllib.request.urlopen(req,timeout=60) as response: raw=response.read(10_000_001)
+              assert len(raw)<=10_000_000
+              with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                  for item in z.infolist():
+                      name=pathlib.PurePosixPath(item.filename).name
+                      if item.is_dir() or name in ('fixtures.json','note-cleanup.json'): continue
+                      if not re.fullmatch(r'[a-zA-Z0-9_.-]+\.(json|jsonl|xml|csv)',name): continue
+                      assert item.file_size<=2_000_000
+                      data=z.read(item)
+                      content=data.decode('utf-8')
+                      if re.search(r'(?i)postgres(?:ql)?://|gh[pousr]_[a-z0-9]{20,}|Bearer\s+[a-z0-9._|-]{24,}|[0-9]+\|[a-z0-9]{30,}|-----BEGIN .*PRIVATE KEY-----',content):
+                          raise RuntimeError('Potential credential in '+name)
+                      target=root/baseline/str(run)/name
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      if target.exists() and target.read_bytes()!=data: raise RuntimeError('Evidence collision')
+                      target.write_bytes(data)
+                      manifest.append({'baseline':baseline,'run':run,'artifact':artifact,'path':str(target.relative_to(root)),'sha256':hashlib.sha256(data).hexdigest()})
+          root.mkdir(parents=True,exist_ok=True)
+          (root/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          print('Archived',len(manifest),'result files')
+          PY
+      - name: Commit preserved evidence
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/business-spec/evidence/security
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'docs: archive original security test results'
+          git push origin HEAD:docs/business-spec
