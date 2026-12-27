@@ -144,22 +144,22 @@ REC: 10 luồng chọn V1, 14 ca giữ lịch sử không chạy riêng. Oracle 
 ### BUD
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
 |---|---|---|---|---|---|---|---|---|
-| TC-ST-BUD-001 | tạo ngân sách 5 triệu | còn 5 triệu, 0% | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-002 | tạo trùng kỳ | từ chối | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-003 | tạo kỳ liền kề | thành công | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-004 | chi 3 triệu | 60% còn 2 triệu không cảnh báo | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-005 | chi 4 triệu | 80% cảnh báo | P3 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-006 | chi 4.5 triệu | 90% cảnh báo | P3 | Hybrid/Auto | Ứng viên hoãn; chưa duyệt | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-007 | chi 5 triệu | 100% cảnh báo vượt | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-008 | chi 6 triệu | 120% còn âm 1 triệu | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-009 | sửa tên hạn mức | giữ chi thực tế | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-010 | sửa kỳ | tính lại chi đúng kỳ | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-011 | ngừng ngân sách | INACTIVE giữ lịch sử và số dư | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-012 | phân bổ 2 triệu chi 1 triệu | khả dụng 3 triệu còn 2 triệu | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-013 | phân bổ 6 triệu | khả dụng âm 1 triệu | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-014 | phân bổ 2 triệu chi 3 triệu | còn 0 không cảnh báo mất cân đối chỉ vì 0 | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-015 | phân bổ 2 triệu chi 4 triệu | còn âm 1 triệu cảnh báo | P2 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
-| TC-ST-BUD-016 | hai user tra cứu | đúng chủ | P1 | Hybrid/Auto | Ứng viên chạy baseline | NOT RUN — chờ rà soát phạm vi BL-02 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-001 | tạo ngân sách 5 triệu | còn 5 triệu, 0% | P2 | Hybrid/Auto | Chọn V1 — Core; responsive risk DEF-BUD-005 | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-002 | tạo trùng kỳ | từ chối | P2 | Hybrid/Auto | Chọn V1 — Core; overlap | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-003 | tạo kỳ liền kề | thành công | P2 | Hybrid/Auto | Không chọn V1 — IT kiểm tra kỳ liền kề; ưu tiên trùng kỳ | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-004 | chi 3 triệu | 60% còn 2 triệu không cảnh báo | P2 | Hybrid/Auto | Chọn V1 — Core/Risk; DEF-BUD-006 | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-005 | chi 4 triệu | 80% cảnh báo | P3 | Hybrid/Auto | Chọn V1 — Core; threshold | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-006 | chi 4.5 triệu | 90% cảnh báo | P3 | Hybrid/Auto | Không chọn V1 — 90% cùng lớp cảnh báo với 005 | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-007 | chi 5 triệu | 100% cảnh báo vượt | P2 | Hybrid/Auto | Chọn V1 — Core; exact limit | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-008 | chi 6 triệu | 120% còn âm 1 triệu | P2 | Hybrid/Auto | Chọn V1 — Risk; overspend | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-009 | sửa tên hạn mức | giữ chi thực tế | P2 | Hybrid/Auto | Chọn V1 — Core; edit | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-010 | sửa kỳ | tính lại chi đúng kỳ | P2 | Hybrid/Auto | Chọn V1 — Risk; period recalculation | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-011 | ngừng ngân sách | INACTIVE giữ lịch sử và số dư | P1 | Hybrid/Auto | Chọn V1 — Core; deactivate | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-012 | phân bổ 2 triệu chi 1 triệu | khả dụng 3 triệu còn 2 triệu | P2 | Hybrid/Auto | Không chọn V1 — Ưu tiên mất cân đối 015 | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-013 | phân bổ 6 triệu | khả dụng âm 1 triệu | P2 | Hybrid/Auto | Không chọn V1 — IT kiểm tra phân bổ vượt hạn mức; ưu tiên 015 | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-014 | phân bổ 2 triệu chi 3 triệu | còn 0 không cảnh báo mất cân đối chỉ vì 0 | P2 | Hybrid/Auto | Không chọn V1 — IT kiểm tra biên 0; ưu tiên 015 | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-015 | phân bổ 2 triệu chi 4 triệu | còn âm 1 triệu cảnh báo | P2 | Hybrid/Auto | Chọn V1 — Risk; SAV allocation | NOT RUN — chờ script | Chờ phân tích ảnh hưởng V2 | NOT RUN |
+| TC-ST-BUD-016 | hai user tra cứu | đúng chủ | P1 | Hybrid/Auto | Không chọn V1 — Phân quyền đã có IT; chờ rà phạm vi V2 | NOT RUN — Not Selected | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 
 ### SAV
 | TC | Thao tác / dữ liệu riêng | Expected | Ưu tiên theo condition | Phương thức dự kiến | Lựa chọn | KQ V1 | Phương án V2 | KQ V2 |
@@ -820,3 +820,21 @@ Thực thi 10/10 ca chọn đã hoàn thành; 9 PASS/1 FAIL. ENV-ST-V1-USB, ngà
 | 027 | UI cảnh báo thiếu tiền dành riêng và ba số tiền, API current 5 triệu/reserved 6 triệu/available -1 triệu, một TXN | PASS |
 
 RTM condition đối chiếu trực tiếp: COND-TXN-001/002 (001), 003/004 (002), 005/006/044/047 (003: chỉ các oracle nêu trên), 068 (009), 070 (011, FAIL cache), 077 (015). Mapping khác giữ dự kiến nếu chưa đủ oracle; không tự nâng coverage. Cảnh báo hit-test run đầu: chưa có log đầy đủ để xác định thao tác cụ thể; không có assertion failure ở 5 ca PASS, không tạo defect từ cảnh báo đơn lẻ; ghi hạn chế. Thực thi hoàn thành, hồ sơ kết quả đã đối soát oracle; sao lưu Drive cuối V1, metadata và cảnh báo chi tiết còn chưa xác minh.
+
+### ST-BUD V1 — thiết kế thực thi 10 ca (27/12/2026)
+Fixture riêng từng TC, đăng ký UI, BANK 10 triệu, ngân sách 5 triệu, ngưỡng 80%, kỳ hôm nay đến hôm nay+9 theo Asia/Ho_Chi_Minh; API chỉ chuẩn bị và đối chứng, thao tác mục tiêu qua UI. Không reset DB. ENV-ST-V1-USB hoặc emulator ghi theo run. Tất cả chưa chạy.
+
+| TC | Luồng / bước chính | Oracle UI và API | Condition dự kiến |
+|---|---|---|---|
+| 001 | Tạo ngân sách qua form, mở chi tiết | 5 triệu còn lại, chi 0, 0%, ngưỡng 80%, một bản ghi; kiểm tra không overflow. Biến thể tiền lớn DEF-BUD-005 chỉ khi đủ fixture, viewport và ghi riêng oracle | 039,055 |
+| 002 | Tạo ngân sách rồi tạo ngân sách khác cùng kỳ | UI từ chối; API chỉ có ngân sách ban đầu, không đổi số dư | 021 |
+| 004 | Mở chi tiết, giữ cache nếu khả thi, tạo chi 3 triệu qua UI, đọc lại | Chi 3 triệu, 60%, còn 2 triệu, không cảnh báo ngưỡng; BANK 7 triệu. DEF-BUD-006 chỉ kết luận tái hiện nếu chứng minh cache còn sống và id ngoài list; nếu không ghi chưa bao phủ biến thể | 041,056,060 |
+| 005 | Tạo chi 4 triệu | 80%, còn 1 triệu, cảnh báo đạt ngưỡng; BANK 6 triệu | 056,060; BR-BUD-08 |
+| 007 | Tạo chi 5 triệu | 100%, còn 0, cảnh báo; BANK 5 triệu | 057,060 |
+| 008 | Tạo chi 6 triệu | 120%, còn -1 triệu, cảnh báo; BANK 4 triệu | 058,060 |
+| 009 | Tạo chi 1 triệu, sửa tên và hạn mức thành 6 triệu | Chi vẫn 1 triệu, còn 5 triệu, tỷ lệ 16.66%; BANK 9 triệu, TXN không đổi | BR-BUD-06/07/21 |
+| 010 | Tạo chi 1 triệu hôm nay, sửa kỳ bắt đầu ngày mai, kết thúc hôm nay+9 | Chi trong kỳ mới 0, còn 5 triệu, BANK 9 triệu và TXN giữ nguyên | BR-BUD-19/20/21 (19 chỉ nếu kỳ đã hết; fixture này không chứng minh 19) |
+| 011 | Tạo chi 1 triệu, ngừng ngân sách, mở lịch sử | INACTIVE, chi lịch sử 1 triệu, BANK 9 triệu, TXN giữ nguyên | BR-BUD-14 |
+| 015 | Tạo mục tiêu còn thiếu 2 triệu, kỳ tích lũy trùng 10 ngày ngân sách, chưa đóng góp; tạo chi 4 triệu | Phân bổ 2 triệu, hạn mức khả dụng 3 triệu, còn -1 triệu, daily -100k nếu đủ 10 ngày, cảnh báo mất cân đối, BANK 6 triệu | BR-BUD-10/11/12/13/16 |
+
+Mapping condition dùng tiền tố COND-BUD-. Chỉ là thiết kế, không nâng coverage thực thi. DEF-BUD-005 cần dữ liệu tiền lớn và viewport hẹp; DEF-BUD-006 cần cache sống ngoài danh sách, không ép invalidate hoặc mock response. Nếu không tái hiện đúng tiền đề, ghi giới hạn và giữ kết quả IT hiện có. Không tạo thêm TC ST ngoài 10 mã chọn. Minh chứng theo 10d, sao lưu cuối V1.
