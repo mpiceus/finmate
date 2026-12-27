@@ -108,7 +108,6 @@ Baseline sản phẩm fbc98e7, script c53773d theo phiên chạy; môi trường
 
 
 ## Giới hạn môi trường — 27/12/2026
-- TC-PER-SYS-003: BLOCKED – Environment; loại khỏi phạm vi thực thi hiện tại, giữ mã TC và liên kết RTM. Người thực thi báo cáo Render không tự phục hồi ổn định sau khi ngủ, phải deploy thủ công. Không coi redeploy là phép đo cold start tự nhiên.
 - Lần chuẩn bị đo lúc 12:59:42 ICT: TXN warm-up 1 request, elapsed 32.270 ms, 1 lỗi (100%); runner dừng trước giai đoạn tải chính thức. Không gộp mẫu vào thống kê warm API hoặc kết luận lỗi sản phẩm. Chưa có responseCode/responseMessage hoặc log Render để xác minh nguyên nhân. Giữ bằng chứng local, kiểm tra service và baseline sau khi deploy lại trước khi tiếp tục.
 
 
@@ -174,7 +173,7 @@ Bước 25 người dùng, runner 60ea3a6, ramp 30s, hold 180s theo cấu hình 
 
 
 ## Chốt tạm thời Performance V2 — 27/12/2026
-Người thực thi xác nhận AI chưa có bộ dữ liệu cụ thể, thành viên khác đang chuẩn bị; tạm hoãn AI để ưu tiên Security Testing. Đây là chốt tạm thời, không phải xác nhận đạt toàn bộ NFR.
+Giai đoạn đo API nghiệp vụ đã kết thúc; Security Testing đã thực hiện theo xác nhận của nhóm. Tiếp tục đo AI khi có ảnh gốc và môi trường được duyệt. Đây là chốt tạm thời, không phải xác nhận đạt toàn bộ NFR.
 
 | TC | Trạng thái thực thi | Đánh giá |
 |---|---|---|
