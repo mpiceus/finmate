@@ -1,4 +1,4 @@
-name: Security Extended Local
+name: Security Google Claims
 on:
   workflow_dispatch:
   push:
@@ -39,11 +39,11 @@ jobs:
           composer install --no-interaction --prefer-dist
           cp .env.example .env
           php artisan key:generate
-          cp ../testing/security/ExtendedSecurityTest.php tests/Feature/ExtendedSecurityTest.php
+          cp ../testing/security/GoogleClaimsSecurityTest.php tests/Unit/GoogleClaimsSecurityTest.php
           mkdir -p ../security-evidence
-          vendor/bin/phpunit tests/Feature/ExtendedSecurityTest.php --log-junit ../security-evidence/extended-local.xml
+          vendor/bin/phpunit tests/Unit/GoogleClaimsSecurityTest.php --log-junit ../security-evidence/google-claims.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: security-extended-local
+          name: security-google-claims
           path: security-evidence/
