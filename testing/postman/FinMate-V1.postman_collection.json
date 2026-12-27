@@ -1320,6 +1320,873 @@
           }
         }
       ]
+    },
+    {
+      "name": "CAT",
+      "item": [
+        {
+          "name": "SETUP | register A",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const run=pm.variables.replaceIn('{{$guid}}');",
+                  "['tokenA','tokenB','idA','idB','registeredToken','loginVerified','logoutVerified'].forEach(k=>pm.collectionVariables.unset(k));",
+                  "pm.collectionVariables.set('emailA','api-a-'+run+'@example.com');",
+                  "pm.collectionVariables.set('emailB','api-b-'+run+'@example.com');",
+                  "pm.collectionVariables.set('emailInvalid','api-invalid-'+run+'@example.com');",
+                  "['accA','accB'].forEach(k=>pm.collectionVariables.unset(k));",
+                  "['catA','catB','catChild','catIncome','catDefaultsA'].forEach(k=>pm.collectionVariables.unset(k));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 201\", function(){ pm.expect(pm.response.code).to.eql(201); });",
+                  "pm.test(\"User and bearer token\", function(){ pm.expect(pm.response.code).to.eql(201); const j=pm.response.json(); pm.expect(j.success).to.eql(true); const d=j.data; pm.expect(d.user.email).to.eql(pm.collectionVariables.get('emailA')); pm.expect(d.user.user_id).to.exist; pm.expect(d.token).to.be.a('string').and.not.empty; pm.expect(d.token_type).to.eql('Bearer'); pm.collectionVariables.set('registeredToken',d.token); pm.collectionVariables.set('idA',String(d.user.user_id)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"API User A\",\n  \"email\": \"{{emailA}}\",\n  \"password\": \"FinMate123!\",\n  \"password_confirmation\": \"FinMate123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | register B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 201\", function(){ pm.expect(pm.response.code).to.eql(201); });",
+                  "pm.test(\"User and bearer token\", function(){ pm.expect(pm.response.code).to.eql(201); const j=pm.response.json(); pm.expect(j.success).to.eql(true); const d=j.data; pm.expect(d.user.email).to.eql(pm.collectionVariables.get('emailB')); pm.expect(d.user.user_id).to.exist; pm.expect(d.token).to.be.a('string').and.not.empty; pm.expect(d.token_type).to.eql('Bearer'); pm.collectionVariables.set('tokenB',d.token); pm.collectionVariables.set('idB',String(d.user.user_id)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"API User B\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"FinMate123!\",\n  \"password_confirmation\": \"FinMate123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-CAT-002 | defaults A",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.pagination.total).to.eql(57); pm.expect(d.categories.length).to.eql(57); pm.expect(d.categories.some(c=>c.category_type==='INCOME')).to.eql(true); pm.expect(d.categories.some(c=>c.category_type==='EXPENSE')).to.eql(true); pm.collectionVariables.set('catDefaultsA',JSON.stringify(d.categories.map(c=>String(c.category_id))));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories?per_page=100"
+          }
+        },
+        {
+          "name": "TC-IT-CAT-002 | defaults B",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"catDefaultsA\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.pagination.total).to.eql(57); pm.expect(d.categories.length).to.eql(57); const a=JSON.parse(pm.collectionVariables.get('catDefaultsA')); pm.expect(d.categories.every(c=>!a.includes(String(c.category_id)))).to.eql(true); pm.expect(d.categories.some(c=>c.category_type==='INCOME')).to.eql(true); pm.expect(d.categories.some(c=>c.category_type==='EXPENSE')).to.eql(true);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories?per_page=100"
+          }
+        },
+        {
+          "name": "TC-IT-CAT-009 | numeric name",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":123,\"category_type\":\"EXPENSE\",\"need_type\":\"ESSENTIAL\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-CAT-012 | income",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.category.category_type).to.eql('INCOME'); pm.expect(d.category.need_type).to.eql(null);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"API Income\",\"category_type\":\"INCOME\",\"need_type\":null}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-CAT-013 | expense root",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.category.category_type).to.eql('EXPENSE'); pm.expect(d.category.parent_category_id).to.eql(null); pm.expect(d.category.category_id).to.exist; pm.collectionVariables.set('catA',String(d.category.category_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"API Expense\",\"category_type\":\"EXPENSE\",\"need_type\":\"ESSENTIAL\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-CAT-029 | income need",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"API Invalid Income\",\"category_type\":\"INCOME\",\"need_type\":\"REQUIRED\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-CAT-032 | child",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"catA\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(String(d.category.parent_category_id)).to.eql(pm.collectionVariables.get('catA')); pm.expect(d.category.category_id).to.exist; pm.collectionVariables.set('catChild',String(d.category.category_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"API Child\",\"category_type\":\"EXPENSE\",\"need_type\":\"ESSENTIAL\",\"parent_category_id\":\"{{catA}}\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | B parent",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.category.category_id).to.exist; pm.collectionVariables.set('catB',String(d.category.category_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"API Expense\",\"category_type\":\"EXPENSE\",\"need_type\":\"ESSENTIAL\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-CAT-033 | foreign parent",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"catB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"API Foreign Child\",\"category_type\":\"EXPENSE\",\"need_type\":\"ESSENTIAL\",\"parent_category_id\":\"{{catB}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-CAT-042 | cycle",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"catA\",\"catChild\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{catA}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"parent_category_id\":\"{{catChild}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-CAT-086 | change type",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"catA\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{catA}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_type\":\"INCOME\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-CAT-092 | rename and icon",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"catChild\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.category.category_name).to.eql('API Renamed'); pm.expect(d.category.icon).to.eql('food');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{catChild}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"API Renamed\",\"icon\":\"food\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-CAT-092 | read back",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"catChild\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.category.category_name).to.eql('API Renamed'); pm.expect(d.category.icon).to.eql('food');});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{catChild}}"
+          }
+        },
+        {
+          "name": "TC-IT-CAT-093 | deactivate",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"catChild\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.expect(pm.response.code).to.eql(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{catChild}}"
+          }
+        },
+        {
+          "name": "TC-IT-CAT-093 | read inactive",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"catChild\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.category.status).to.eql('INACTIVE'); pm.expect(String(d.category.category_id)).to.eql(pm.collectionVariables.get('catChild'));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{catChild}}"
+          }
+        },
+        {
+          "name": "TEARDOWN | logout B",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 204\", function(){ pm.expect(pm.response.code).to.eql(204); });",
+                  "pm.collectionVariables.unset('tokenB');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        },
+        {
+          "name": "TEARDOWN | logout registration token A",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 204\", function(){ pm.expect(pm.response.code).to.eql(204); });",
+                  "pm.collectionVariables.unset('registeredToken');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        }
+      ]
     }
   ]
 }
