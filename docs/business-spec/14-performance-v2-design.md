@@ -6,15 +6,15 @@ Trạng thái: Chốt phương án sơ bộ; chưa thực thi. JMeter chạy loc
 
 | Mã dự kiến | Kịch bản | API tương đối (đối chiếu routes/api.php nhánh feature) |
 |---|---|---|
-| PER-V2-01 | Đăng nhập email | POST auth/login |
-| PER-V2-03 | Tổng quan | GET reports/overview; xác minh các API phối hợp |
-| PER-V2-04 | Danh sách trên tập 1.000 giao dịch | GET transactions |
-| PER-V2-05 | Tạo giao dịch đồng thời | POST transactions |
-| PER-V2-06 | Báo cáo thu chi | GET reports/cash-flow |
-| PER-V2-07 | Tải hỗn hợp | Các API nghiệp vụ đã xác minh |
-| PER-V2-08 | Khảo sát giới hạn | Tăng tải hỗn hợp theo từng mức |
-| PER-V2-09 | Cold start | API đọc, tách khỏi warm run |
-| PER-V2-10 | AI ảnh chuyển khoản | POST transactions/scan |
+| TC-PER-AUT-001 | Đăng nhập email | POST auth/login |
+| TC-PER-RPT-001 | Tổng quan | GET reports/overview; xác minh các API phối hợp |
+| TC-PER-TXN-001 | Danh sách trên tập 1.000 giao dịch | GET transactions |
+| TC-PER-TXN-002 | Tạo giao dịch đồng thời | POST transactions |
+| TC-PER-RPT-002 | Báo cáo thu chi | GET reports/cash-flow |
+| TC-PER-SYS-001 | Tải hỗn hợp | Các API nghiệp vụ đã xác minh |
+| TC-PER-SYS-002 | Khảo sát giới hạn | Tăng tải hỗn hợp theo từng mức |
+| TC-PER-SYS-003 | Cold start | API đọc, tách khỏi warm run |
+| TC-PER-AIQ-001 | AI ảnh chuyển khoản | POST transactions/scan |
 
 ## Giao thức
 - Tải cơ bản 1, 5, 10 người dùng đồng thời; ramp-up 30 giây, duy trì 5 phút sau ramp-up, 3 lần lặp.
@@ -30,7 +30,7 @@ Theo 10-test-plan.md: NFR-PER-01 p95 đầu cuối ≤ 3 giây; NFR-PER-02 p95 R
 Core + Risk-based + Extended. Không sửa expected để PASS. Phân biệt lỗi sản phẩm/script/môi trường/hạn mức; đối chiếu bug hiện có trước khi tạo mới. Lưu JTL, HTML, log từng lần chạy, cấu hình môi trường và phiên bản; không lưu token hoặc dữ liệu nhạy cảm trong bằng chứng. Đối soát dữ liệu sau ghi đồng thời. Ánh xạ TC–NFR–RTM–bug. Không tuyên bố PASS khi chưa chạy.
 
 ## Bước tiếp theo
-Đối chiếu request/response, prefix, xác thực, throttle, phân trang, dữ liệu và luồng tổng quan từ mã nguồn V2 thực tế; xác minh commit triển khai Render. Sau đó chốt TC/RTM, fixture, JMX và thực thi. Mã TC ở đây là dự kiến, cần đối chiếu danh sách hiện có trước khi đăng ký chính thức. Phạm vi thực thi gồm 9 kịch bản; xác thực Google không thuộc phạm vi kiểm thử hiệu năng đợt này do thiếu tài khoản cá nhân phù hợp.
+Đối chiếu request/response, prefix, xác thực, throttle, phân trang, dữ liệu và luồng tổng quan từ mã nguồn V2 thực tế; xác minh commit triển khai Render. Sau đó chốt TC/RTM, fixture, JMX và thực thi. Mã TC đã chuẩn hóa theo quy tắc quản lý TC. Phạm vi thực thi gồm 9 kịch bản; xác thực Google không thuộc phạm vi kiểm thử hiệu năng đợt này do thiếu tài khoản cá nhân phù hợp.
 
 ## Baseline triển khai và đối chiếu API
 - Render Deploy 10, commit `fbc98e7`, trigger Manual, thời gian triển khai 37,8 giây, trạng thái thành công theo ảnh người phụ trách cung cấp. Đây là thời gian deploy, không phải thời gian phản hồi API.
@@ -45,15 +45,15 @@ Core + Risk-based + Extended. Không sửa expected để PASS. Phân biệt l�
 
 | TC | Tiền điều kiện / dữ liệu | Thao tác | Kết quả mong đợi / NFR |
 |---|---|---|---|
-| PER-V2-01 | Tài khoản email/password hợp lệ | POST auth/login tuần tự, tối thiểu 30 mẫu, cách ≥7s và không có auth khác cùng IP | 200, data.token có giá trị; p95 ≤500ms (02); thu hồi token thử nghiệm sau đo |
-| PER-V2-03 | 1.000 giao dịch/user, token riêng | GET reports/overview với khoảng ngày dữ liệu nền | 200, tổng hợp đúng fixture; p95 API ≤500ms (02); NFR-03 chỉ đánh giá khi đo đầy đủ luồng tổng quan |
-| PER-V2-04 | 1.000 giao dịch/user | GET transactions?page=1&per_page=15; thêm biến thể page=10&per_page=100 | 200, pagination.total=1000 trên fixture đọc bất biến, đúng kích thước trang; p95 ≤500ms (02) |
-| PER-V2-05 | Nguồn tiền ACTIVE và danh mục INCOME khả dụng của từng user | POST transactions, amount=1000, transaction_date hợp lệ, note chứa run ID và số thứ tự duy nhất | 201, transaction ID duy nhất; số giao dịch và số dư tăng đúng tổng ghi thành công, đối soát cả request timeout; p95 ≤500ms (02) |
-| PER-V2-06 | Fixture có thu/chi nhiều ngày | GET reports/cash-flow?date_from=...&date_to=...&group_by=day | 200, tổng thu/chi khớp fixture; p95 ≤500ms (02) |
-| PER-V2-07 | Token và fixture riêng; snapshot trước chạy | Tải hỗn hợp: 40% danh sách giao dịch, 30% tổng quan, 20% dòng tiền, 10% tạo thu nhập (tỷ trọng đề xuất, không phải thống kê người dùng thật) | Đúng response và dữ liệu, p95 từng API ≤500ms (02); đối soát sau chạy |
-| PER-V2-08 | PER-V2-07 ổn định, môi trường riêng được phép | Tăng 25/50/100/200 users theo bậc; dừng khi lỗi tăng hoặc tài nguyên/hạn mức không cho phép | Báo cáo giới hạn quan sát được, p95, throughput, lỗi; so sánh NFR-02, không tự đặt SLA tải lớn |
-| PER-V2-09 | Render thực sự ở trạng thái ngủ, xác nhận log/trạng thái | Một request đọc có xác thực sau idle; ghi cold riêng và request warm kế tiếp | 200 và dữ liệu đúng; ghi thời gian cold/warm, không gộp p95 warm; không giả lập cold bằng restart nếu không ghi rõ |
-| PER-V2-10 | Ảnh chuyển khoản thử nghiệm hợp lệ, quota được xác nhận | POST transactions/scan multipart field image, tuần tự, đo riêng; mục tiêu 30 mẫu nếu ngân sách cho phép | 200, requires_confirmation=true, không tự tạo giao dịch; p95 ≤60s (06); ghi X-Request-ID, lỗi quota riêng; nếu ít mẫu ghi giới hạn thống kê |
+| TC-PER-AUT-001 | Tài khoản email/password hợp lệ | POST auth/login tuần tự, tối thiểu 30 mẫu, cách ≥7s và không có auth khác cùng IP | 200, data.token có giá trị; p95 ≤500ms (02); thu hồi token thử nghiệm sau đo |
+| TC-PER-RPT-001 | 1.000 giao dịch/user, token riêng | GET reports/overview với khoảng ngày dữ liệu nền | 200, tổng hợp đúng fixture; p95 API ≤500ms (02); NFR-03 chỉ đánh giá khi đo đầy đủ luồng tổng quan |
+| TC-PER-TXN-001 | 1.000 giao dịch/user | GET transactions?page=1&per_page=15; thêm biến thể page=10&per_page=100 | 200, pagination.total=1000 trên fixture đọc bất biến, đúng kích thước trang; p95 ≤500ms (02) |
+| TC-PER-TXN-002 | Nguồn tiền ACTIVE và danh mục INCOME khả dụng của từng user | POST transactions, amount=1000, transaction_date hợp lệ, note chứa run ID và số thứ tự duy nhất | 201, transaction ID duy nhất; số giao dịch và số dư tăng đúng tổng ghi thành công, đối soát cả request timeout; p95 ≤500ms (02) |
+| TC-PER-RPT-002 | Fixture có thu/chi nhiều ngày | GET reports/cash-flow?date_from=...&date_to=...&group_by=day | 200, tổng thu/chi khớp fixture; p95 ≤500ms (02) |
+| TC-PER-SYS-001 | Token và fixture riêng; snapshot trước chạy | Tải hỗn hợp: 40% danh sách giao dịch, 30% tổng quan, 20% dòng tiền, 10% tạo thu nhập (tỷ trọng đề xuất, không phải thống kê người dùng thật) | Đúng response và dữ liệu, p95 từng API ≤500ms (02); đối soát sau chạy |
+| TC-PER-SYS-002 | TC-PER-SYS-001 ổn định, môi trường riêng được phép | Tăng 25/50/100/200 users theo bậc; dừng khi lỗi tăng hoặc tài nguyên/hạn mức không cho phép | Báo cáo giới hạn quan sát được, p95, throughput, lỗi; so sánh NFR-02, không tự đặt SLA tải lớn |
+| TC-PER-SYS-003 | Render thực sự ở trạng thái ngủ, xác nhận log/trạng thái | Một request đọc có xác thực sau idle; ghi cold riêng và request warm kế tiếp | 200 và dữ liệu đúng; ghi thời gian cold/warm, không gộp p95 warm; không giả lập cold bằng restart nếu không ghi rõ |
+| TC-PER-AIQ-001 | Ảnh chuyển khoản thử nghiệm hợp lệ, quota được xác nhận | POST transactions/scan multipart field image, tuần tự, đo riêng; mục tiêu 30 mẫu nếu ngân sách cho phép | 200, requires_confirmation=true, không tự tạo giao dịch; p95 ≤60s (06); ghi X-Request-ID, lỗi quota riêng; nếu ít mẫu ghi giới hạn thống kê |
 
 ## Hợp đồng API đã xác minh thêm
 - StoreTransactionRequest: account_id, category_id, transaction_type, amount, transaction_date; INCOME dùng danh mục đúng loại, không destination_account_id. TransactionService khóa user/accounts trong DB transaction, kiểm tra timeline không âm; cần đối soát số dư, không chỉ HTTP.
@@ -63,4 +63,4 @@ Core + Risk-based + Extended. Không sửa expected để PASS. Phân biệt l�
 - Không chạy tải lớn trên hệ thống thật có người dùng. Dữ liệu chuẩn bị và dọn dẹp không tính vào thời gian đo. Không tự động retry POST ghi vì có thể tạo trùng.
 
 ## Dữ liệu và bằng chứng dự kiến
-CSV local: user_key,email,password,token,account_id,income_category_id; không commit giá trị thật. Fixture 1.000 giao dịch/user, ngày cố định theo manifest, tổng thu/chi và số dư kỳ vọng; nhóm đọc riêng nhóm ghi. Mỗi lần chạy lưu JTL, HTML, log, manifest không chứa bí mật, bảng đối soát trước/sau. JMX dùng biến base URL, users, ramp, hold, run ID và đường dẫn CSV/ảnh; mặc định không chạy tải mở rộng. Cần xác minh URL triển khai, môi trường riêng, cấu hình AI và quyền tạo fixture trước thực thi. RTM chính thức cần đối chiếu mã hiện có; bảng trên là ánh xạ NFR dự kiến, chưa thay thế RTM chung.
+CSV local: user_key,email,password,token,account_id,income_category_id; không commit giá trị thật. Fixture 1.000 giao dịch/user, ngày cố định theo manifest, tổng thu/chi và số dư kỳ vọng; nhóm đọc riêng nhóm ghi. Mỗi lần chạy lưu JTL, HTML, log, manifest không chứa bí mật, bảng đối soát trước/sau. JMX dùng biến base URL, users, ramp, hold, run ID và đường dẫn CSV/ảnh; mặc định không chạy tải mở rộng. Cần xác minh URL triển khai, môi trường riêng, cấu hình AI và quyền tạo fixture trước thực thi. RTM chung liên kết các mã TC tại mục hiệu năng V2; kết quả thực thi chưa có.
