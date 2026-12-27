@@ -36,7 +36,7 @@ Future<void> reserve(txn.Fixture f, int id, int amount) async {
   await goals(f).contribute(id, {'account_id': f.bank.id, 'amount': '$amount', 'contribution_date': f.date});
 }
 Future<void> ready(WidgetTester t, txn.Fixture f) async {
-  for (var i = 0; i < 650; i++) {
+  for (var i = 0; i < 200; i++) {
     await t.pump(const Duration(milliseconds: 100));
     final s = f.c.read(analyticsControllerProvider);
     if (!s.overview.isLoading && !s.cashFlow.isLoading &&
@@ -54,7 +54,7 @@ Future<void> open(WidgetTester t, txn.Fixture f) async {
   f.c.read(routerProvider).go('/analytics');
   await waitFor(t, find.byType(FinancialOverviewCard));
   await ready(t,f);
-  await tapVisible(t, txn.key('period-daily'));
+  await pressReport(t, txn.key('period-daily'));
   await ready(t,f);
 }
 Future<void> reveal(WidgetTester t, Finder target) async {
@@ -65,19 +65,31 @@ Future<void> reveal(WidgetTester t, Finder target) async {
   final position = t.state<ScrollableState>(scroll).position;
   // Start from the top for every lookup, including period controls.
   position.jumpTo(position.minScrollExtent);
-  await t.pumpAndSettle();
+  await t.pump(const Duration(milliseconds: 250));
   for (var i = 0; i < 40; i++) {
     if (target.evaluate().isNotEmpty) {
       await t.ensureVisible(target);
-      await t.pumpAndSettle();
+      await t.pump(const Duration(milliseconds: 250));
       return;
     }
     final next = (position.pixels + 180).clamp(position.minScrollExtent, position.maxScrollExtent).toDouble();
     if (next == position.pixels) break;
     position.jumpTo(next);
-    await t.pumpAndSettle();
+    await t.pump(const Duration(milliseconds: 250));
   }
   fail('Report widget not found: $target');
+}
+Future<void> pressReport(WidgetTester t, Finder target) async {
+  for (var attempt = 0; attempt < 3; attempt++) {
+    await reveal(t,target);
+    final visible = target.hitTestable();
+    if (visible.evaluate().length == 1) {
+      await t.tap(visible);
+      await t.pump(const Duration(milliseconds: 250));
+      return;
+    }
+  }
+  fail('Report control not hit-testable: $target');
 }
 void money(String value, num expected) => expect(num.parse(value), expected);
 Future<void> snapshot(WidgetTester t, num current, num reserved, num available) async {
@@ -113,10 +125,13 @@ void main() {
     final f = await txn.setup(t,'RPT002');
     await seed(f,'INCOME',1000000);
     await open(t,f); await snapshot(t,11000000,0,11000000);
-    await tapVisible(t,txn.key('previous-period')); await ready(t,f);
+    final original = f.c.read(analyticsControllerProvider).period.from;
+    await pressReport(t,txn.key('previous-period')); await ready(t,f);
+    expect(f.c.read(analyticsControllerProvider).period.from, original.subtract(const Duration(days:1)));
     await snapshot(t,11000000,0,11000000);
     await flow(t,0,0);
-    await reveal(t,txn.key('next-period')); await tapVisible(t,txn.key('next-period')); await ready(t,f);
+    await pressReport(t,txn.key('next-period')); await ready(t,f);
+    expect(f.c.read(analyticsControllerProvider).period.from, original);
     await snapshot(t,11000000,0,11000000); await flow(t,1000000,0);
   });
   testWidgets('TC-ST-RPT-003 exclude transfer cancelled outside and future', (t) async {
