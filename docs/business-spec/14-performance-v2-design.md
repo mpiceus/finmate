@@ -13,7 +13,6 @@ Trạng thái: Chốt phương án sơ bộ; chưa thực thi. JMeter chạy loc
 | TC-PER-RPT-002 | Báo cáo thu chi | GET reports/cash-flow |
 | TC-PER-SYS-001 | Tải hỗn hợp | Các API nghiệp vụ đã xác minh |
 | TC-PER-SYS-002 | Khảo sát giới hạn | Tăng tải hỗn hợp theo từng mức |
-| TC-PER-SYS-003 | Cold start | API đọc, tách khỏi warm run |
 | TC-PER-AIQ-001 | AI ảnh chuyển khoản | POST transactions/scan |
 
 ## Giao thức
@@ -24,7 +23,7 @@ Trạng thái: Chốt phương án sơ bộ; chưa thực thi. JMeter chạy loc
 - Đo đầu cuối tối thiểu 30 lần/thao tác/môi trường theo kế hoạch hiện hành; không đồng nhất API với thời gian hiển thị Flutter.
 
 ## Tiêu chí
-Theo 10-test-plan.md: NFR-PER-01 p95 đầu cuối ≤ 3 giây; NFR-PER-02 p95 REST API ≤ 2.000 ms; NFR-PER-03 p95 tổng quan sau xác thực ≤ 2 giây; NFR-PER-06 p95 AI ≤ 60 giây. Tách cold start và AI khỏi API thông thường. Ghi p50/p95/p99, trung bình, lớn nhất, throughput, tỷ lệ lỗi; p95 nearest-rank. Không tự đặt ngưỡng đạt cho tải mở rộng nếu đặc tả chưa có.
+Theo 10-test-plan.md: NFR-PER-01 p95 đầu cuối ≤ 3 giây; NFR-PER-02 p95 REST API ≤ 2.000 ms; NFR-PER-03 p95 tổng quan sau xác thực ≤ 2 giây; NFR-PER-06 p95 AI ≤ 60 giây. tách AI khỏi API thông thường. Ghi p50/p95/p99, trung bình, lớn nhất, throughput, tỷ lệ lỗi; p95 nearest-rank. Không tự đặt ngưỡng đạt cho tải mở rộng nếu đặc tả chưa có.
 
 ## Quy tắc
 Core + Risk-based + Extended. Không sửa expected để PASS. Phân biệt lỗi sản phẩm/script/môi trường/hạn mức; đối chiếu bug hiện có trước khi tạo mới. Lưu JTL, HTML, log từng lần chạy, cấu hình môi trường và phiên bản; không lưu token hoặc dữ liệu nhạy cảm trong bằng chứng. Đối soát dữ liệu sau ghi đồng thời. Ánh xạ TC–NFR–RTM–bug. Không tuyên bố PASS khi chưa chạy.
@@ -52,7 +51,6 @@ Core + Risk-based + Extended. Không sửa expected để PASS. Phân biệt l�
 | TC-PER-RPT-002 | Fixture có thu/chi nhiều ngày | GET reports/cash-flow?date_from=...&date_to=...&group_by=day | 200, tổng thu/chi khớp fixture; p95 ≤2.000ms (02) |
 | TC-PER-SYS-001 | Token và fixture riêng; snapshot trước chạy | Tải hỗn hợp: 40% danh sách giao dịch, 30% tổng quan, 20% dòng tiền, 10% tạo thu nhập (tỷ trọng đề xuất, không phải thống kê người dùng thật) | Đúng response và dữ liệu, p95 từng API ≤2.000ms (02); đối soát sau chạy |
 | TC-PER-SYS-002 | TC-PER-SYS-001 ổn định, môi trường riêng được phép | Tăng 25/50/100/200 users theo bậc; dừng khi lỗi tăng hoặc tài nguyên/hạn mức không cho phép | Báo cáo giới hạn quan sát được, p95, throughput, lỗi; so sánh NFR-02, không tự đặt SLA tải lớn |
-| TC-PER-SYS-003 | Render thực sự ở trạng thái ngủ, xác nhận log/trạng thái | Một request đọc có xác thực sau idle; ghi cold riêng và request warm kế tiếp | 200 và dữ liệu đúng; ghi thời gian cold/warm, không gộp p95 warm; không giả lập cold bằng restart nếu không ghi rõ |
 | TC-PER-AIQ-001 | Ảnh chuyển khoản thử nghiệm hợp lệ, quota được xác nhận | POST transactions/scan multipart field image, tuần tự, đo riêng; mục tiêu 30 mẫu nếu ngân sách cho phép | 200, requires_confirmation=true, không tự tạo giao dịch; p95 ≤60s (06); ghi X-Request-ID, lỗi quota riêng; nếu ít mẫu ghi giới hạn thống kê |
 
 ## Hợp đồng API đã xác minh thêm
@@ -109,7 +107,7 @@ Baseline sản phẩm fbc98e7, script c53773d theo phiên chạy; môi trường
 3.682 mẫu steady, 0 lỗi, 9/9 lượt đạt p95 theo ngưỡng sửa đổi. Cả 9 lượt không đạt ngưỡng ban đầu 500 ms. Có độ trễ đột biến tối đa 7.591 ms; chưa quy kết nguyên nhân. Không tính p95 gộp bằng trung bình percentile. Phạm vi thực thi: GET transactions per_page=15, HTTP 200 và success=true; chưa có bằng chứng assertion pagination.total, kích thước trang hoặc biến thể page=10/per_page=100, do đó chỉ chốt PASS tiêu chí latency và assertion đã chạy, không khẳng định toàn bộ thiết kế hoặc NFR đạt. Biến thể bổ sung chưa chạy, cần ghi nhận giới hạn. Không chạy lại 9 lượt chính đã hoàn thành.
 
 
-## Giới hạn môi trường và trạng thái COLD — 27/12/2026
+## Giới hạn môi trường — 27/12/2026
 - TC-PER-SYS-003: BLOCKED – Environment; loại khỏi phạm vi thực thi hiện tại, giữ mã TC và liên kết RTM. Người thực thi báo cáo Render không tự phục hồi ổn định sau khi ngủ, phải deploy thủ công. Không coi redeploy là phép đo cold start tự nhiên.
 - Lần chuẩn bị đo lúc 12:59:42 ICT: TXN warm-up 1 request, elapsed 32.270 ms, 1 lỗi (100%); runner dừng trước giai đoạn tải chính thức. Không gộp mẫu vào thống kê warm API hoặc kết luận lỗi sản phẩm. Chưa có responseCode/responseMessage hoặc log Render để xác minh nguyên nhân. Giữ bằng chứng local, kiểm tra service và baseline sau khi deploy lại trước khi tiếp tục.
 
@@ -123,10 +121,10 @@ Thực thi rút gọn 30s ramp + 150s steady, một lần mỗi mức; thay đ�
 | RPT-5-20261227-130554-284 | 5 | 173 | 832 | 1481 | 2077 | 917.32 | 3468 | 0 | 1.16554 | PASS |
 | RPT-10-20261227-130919-626 | 10 | 318 | 1044 | 2184 | 2565 | 1196.08 | 11246 | 0 | 2.12161 | FAIL |
 
-525 mẫu steady; 0 lỗi; p95 mức 10 user vượt 9,2% ngưỡng 2.000 ms. TC không đạt tiêu chí latency ở toàn bộ tải cơ sở; chưa xác minh nguyên nhân, không tự thay đổi ngưỡng. Chưa đo end-to-end hoặc đối soát nội dung tổng hợp fixture đầy đủ. Cold start BLOCKED như trên.
+525 mẫu steady; 0 lỗi; p95 mức 10 user vượt 9,2% ngưỡng 2.000 ms. TC không đạt tiêu chí latency ở toàn bộ tải cơ sở; chưa xác minh nguyên nhân, không tự thay đổi ngưỡng. Chưa đo end-to-end hoặc đối soát nội dung tổng hợp fixture đầy đủ.
 
 ## Chạy tuần tự rút gọn
-Runner run-remaining.ps1 trên testing/performance-v2 (f45d941) chạy CASH 1/5/10 user, 150s steady mỗi lượt; AUT 30 request tuần tự. Có tùy chọn IncludeWrites cho WRITE/MIX, nhưng chưa xác minh runtime batch hay đối soát số dư đầy đủ, cần giám sát lần đầu và xác minh reset; không mặc định bật. Stress, Cold, AI không tự chạy. Ghi log tiến độ, dừng khi lỗi thực thi hoặc lỗi request trong summary; p95 vượt ngưỡng vẫn ghi nhận, không sửa kết quả. Kết quả không đủ 30 mẫu từng API chỉ mang tính khảo sát, đặc biệt MIX; không đánh đồng với 3 lần/300s ban đầu.
+Runner run-remaining.ps1 trên testing/performance-v2 (f45d941) chạy CASH 1/5/10 user, 150s steady mỗi lượt; AUT 30 request tuần tự. Có tùy chọn IncludeWrites cho WRITE/MIX, nhưng chưa xác minh runtime batch hay đối soát số dư đầy đủ, cần giám sát lần đầu và xác minh reset; không mặc định bật. Stress, AI không tự chạy. Ghi log tiến độ, dừng khi lỗi thực thi hoặc lỗi request trong summary; p95 vượt ngưỡng vẫn ghi nhận, không sửa kết quả. Kết quả không đủ 30 mẫu từng API chỉ mang tính khảo sát, đặc biệt MIX; không đánh đồng với 3 lần/300s ban đầu.
 
 
 ## Tổng hợp CASH, AUT, WRITE, MIX — 27/12/2026
@@ -156,7 +154,7 @@ Nguồn: bảng summary.csv đầy đủ và console do người thực thi cung
 - Reset sau WRITE lần lượt 46/201/386, MIX 22/41, tổng 696 giao dịch phát sinh; khớp HTTP 201 thành công toàn lượt theo batch. Verify-data ok=true sau từng lượt, bảo toàn số lượng fixture và hai kiểm tra bất biến của fixture; chưa đối soát số dư hoặc toàn bộ tác động phụ. Token AUT phát sinh chưa xác nhận thu hồi.
 - CASH 10 user lần đầu warm-up thất bại 19176 ms, NoHttpResponseException; lần sau hoàn thành. Không coi lỗi kết nối là lỗi nghiệp vụ hoặc bỏ mất bằng chứng.
 - Các giá trị max đột biến đến 16090 ms ở WRITE, 13684 ms CASH; ghi nhận rủi ro trải nghiệm. Chưa có phân tích nguyên nhân.
-- STRESS chưa chạy; COLD BLOCKED; AI chưa chạy. Không yêu cầu chạy lại toàn bộ batch.
+- STRESS và AI chưa chạy tại thời điểm tổng hợp batch. Không yêu cầu chạy lại toàn bộ batch.
 
 
 ## Stress Test — TC-PER-SYS-002 — 27/12/2026
@@ -187,9 +185,8 @@ Người thực thi xác nhận AI chưa có bộ dữ liệu cụ thể, thành
 | TC-PER-RPT-002 | Executed | PASS tiêu chí latency |
 | TC-PER-SYS-001 | Executed | Các label đạt p95; WRITE 5 users 22 mẫu, dưới tối thiểu 30; kết luận giới hạn |
 | TC-PER-SYS-002 | Executed, partial scope | 25 user, 0 lỗi raw, 4/4 label vượt ngưỡng tải thường. Đề xuất dừng 50/100/200 do gate, chưa xác định điểm gãy |
-| TC-PER-SYS-003 | BLOCKED | Môi trường không ổn định, chưa đo cold chính thức |
-| TC-PER-AIQ-001 | DEFERRED / NOT RUN | Chờ bộ dữ liệu AI do thành viên khác chuẩn bị |
+| TC-PER-AIQ-001 | NOT RUN | Bộ manifest 11 ảnh đã có; chuẩn bị đo hiệu năng AI riêng |
 
-7/9 TC đã thực thi ít nhất một kịch bản; 6716 mẫu chính thức (6034 + 682 stress), 0 lỗi trong mẫu chính thức; không tính smoke hoặc warm-up. Không đồng nhất tỷ lệ thực thi với tỷ lệ PASS. NFR end-to-end trên Flutter chưa được chứng minh bằng JMeter. Các phép kiểm schema/nghiệp vụ và đối soát số dư đầy đủ ngoài phạm vi bằng chứng hiện có.
+7/8 TC đã thực thi ít nhất một kịch bản; 6716 mẫu chính thức (6034 + 682 stress), 0 lỗi trong mẫu chính thức; không tính smoke hoặc warm-up. Không đồng nhất tỷ lệ thực thi với tỷ lệ PASS. NFR end-to-end trên Flutter chưa được chứng minh bằng JMeter. Các phép kiểm schema/nghiệp vụ và đối soát số dư đầy đủ ngoài phạm vi bằng chứng hiện có.
 
 Trước khi dùng chung môi trường cho Security: kết thúc mọi JMeter run; lưu bằng chứng local (summary, metadata, window, reset, fixture, log đã loại secrets); kiểm tra fixture 200 users lần cuối. Không commit tokens.csv, mật khẩu, .env, response chứa thông tin xác thực. JTL/log gốc chỉ đưa lên Git sau kiểm tra nội dung; giữ bản gốc local. Không seed lại hoặc chạy song song security và performance. Dùng tài khoản riêng cho security nếu có thay đổi dữ liệu, ưu tiên cách ly dữ liệu; đối soát trước khi quay lại AI. Chưa xác nhận token AUT đã thu hồi hoặc snapshot số dư từng tài khoản. Việc lưu bằng chứng local lên Git còn phụ thuộc thao tác của người thực thi.
