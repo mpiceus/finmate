@@ -172,8 +172,8 @@ Bước 25 người dùng, runner 60ea3a6, ramp 30s, hold 180s theo cấu hình 
 - Tạm dừng tăng tải tại 25 users theo gate. Mức 50/100/200 chưa thực thi, không ghi PASS/FAIL. Đề xuất chốt stress ở 25 nếu phạm vi mục tiêu chỉ là quan sát suy giảm trên môi trường free; nếu bắt buộc tìm điểm gãy, cần xem metrics Render/Neon và phê duyệt bước tiếp theo. Chưa xác nhận bottleneck hoặc defect sản phẩm.
 
 
-## Chốt tạm thời Performance V2 — 27/12/2026
-Giai đoạn đo API nghiệp vụ đã kết thúc; Security Testing đã thực hiện theo xác nhận của nhóm. Tiếp tục đo AI khi có ảnh gốc và môi trường được duyệt. Đây là chốt tạm thời, không phải xác nhận đạt toàn bộ NFR.
+## Chốt Performance V2 — 27/12/2026
+Giai đoạn đo API nghiệp vụ đã kết thúc; Security Testing đã thực hiện theo xác nhận của nhóm. AI đã thực thi đủ 33 mẫu trên Render. Chốt phạm vi đã thực thi, không phải xác nhận đạt toàn bộ NFR.
 
 | TC | Trạng thái thực thi | Đánh giá |
 |---|---|---|
@@ -184,8 +184,24 @@ Giai đoạn đo API nghiệp vụ đã kết thúc; Security Testing đã thự
 | TC-PER-RPT-002 | Executed | PASS tiêu chí latency |
 | TC-PER-SYS-001 | Executed | Các label đạt p95; WRITE 5 users 22 mẫu, dưới tối thiểu 30; kết luận giới hạn |
 | TC-PER-SYS-002 | Executed, partial scope | 25 user, 0 lỗi raw, 4/4 label vượt ngưỡng tải thường. Đề xuất dừng 50/100/200 do gate, chưa xác định điểm gãy |
-| TC-PER-AIQ-001 | NOT RUN | Bộ manifest 11 ảnh đã có; chuẩn bị đo hiệu năng AI riêng |
+| TC-PER-AIQ-001 | Executed | FAIL: 32/33 thành công, 1 HTTP 504; p95 toàn bộ 35075 ms đạt ngưỡng 60000 ms |
 
-7/8 TC đã thực thi ít nhất một kịch bản; 6716 mẫu chính thức (6034 + 682 stress), 0 lỗi trong mẫu chính thức; không tính smoke hoặc warm-up. Không đồng nhất tỷ lệ thực thi với tỷ lệ PASS. NFR end-to-end trên Flutter chưa được chứng minh bằng JMeter. Các phép kiểm schema/nghiệp vụ và đối soát số dư đầy đủ ngoài phạm vi bằng chứng hiện có.
+8/8 TC đã thực thi ít nhất một kịch bản; 6749 mẫu chính thức (6034 + 682 stress + 33 AI), 1 lỗi AI trong mẫu chính thức; không tính smoke hoặc warm-up. Không đồng nhất tỷ lệ thực thi với tỷ lệ PASS. NFR end-to-end trên Flutter chưa được chứng minh bằng JMeter. Các phép kiểm schema/nghiệp vụ và đối soát số dư đầy đủ ngoài phạm vi bằng chứng hiện có.
 
 Trước khi dùng chung môi trường cho Security: kết thúc mọi JMeter run; lưu bằng chứng local (summary, metadata, window, reset, fixture, log đã loại secrets); kiểm tra fixture 200 users lần cuối. Không commit tokens.csv, mật khẩu, .env, response chứa thông tin xác thực. JTL/log gốc chỉ đưa lên Git sau kiểm tra nội dung; giữ bản gốc local. Không seed lại hoặc chạy song song security và performance. Dùng tài khoản riêng cho security nếu có thay đổi dữ liệu, ưu tiên cách ly dữ liệu; đối soát trước khi quay lại AI. Chưa xác nhận token AUT đã thu hồi hoặc snapshot số dư từng tài khoản. Việc lưu bằng chứng local lên Git còn phụ thuộc thao tác của người thực thi.
+
+
+## AI — TC-PER-AIQ-001 — 27/12/2026
+- Render Laravel + FastAPI, Neon testing-per, OCR.space và Gemini thật theo log thực thi. Một user tuần tự, 11 JPEG x 3, SHA-256 kiểm tra trước khi chạy, timer 13s, không retry. Script 4fd9d6d và 9a97f54 trên testing/performance-v2. SHA runtime triển khai chưa đối chiếu độc lập.
+- Hai smoke thất bại do AI_SCAN_DISABLED (503), sau bật cấu hình smoke thành công 10176 ms. Không tính smoke vào mẫu chính thức.
+- Run AI-1-20261227-202244-041: 6 mẫu, 5 thành công, 1 HTTP 504; run AI-1-20261227-202924-391: tiếp tục 27 mẫu, 27 thành công. Gộp JTL giữ lỗi cũ, không thay thế mẫu. Đã đối soát results.jtl, summary.csv, verdict.json do người thực thi cung cấp.
+
+| n | p50 ms | p95 ms | p99 ms | Mean ms | Min ms | Max ms | Errors | Error % | Rate limited | Timeout |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 33 | 14762 | 35075 | 36356 | 15456.67 | 4185 | 36356 | 1 | 3.03 | 0 | 1 |
+
+P95 32 mẫu thành công = 34331 ms; cả hai p95 đạt ngưỡng NFR-PER-06 60000 ms trong phạm vi API. TC FAIL do không đạt HTTP 200 ở mọi mẫu. Không dùng throughput gộp 0.030006 req/s làm năng lực hệ thống vì có khoảng nghỉ giữa hai đợt và timer. Không đo UI, tải đồng thời AI, độ chính xác AI hoặc kiểm tra DB không phát sinh giao dịch độc lập.
+
+Rủi ro RSK-PER-03 đã quan sát: mẫu 6 AI-IMG-006 (467135 bytes), request ID dac078c3-ec1a-440b-bd85-4e6cd5b08b8f; OCR timeout 30001.7 ms, FastAPI 503 AI_TIMEOUT 30051.3 ms, Laravel HTTP 504, JMeter 35075 ms. Gemini chưa được gọi ở mẫu lỗi. Chưa chứng minh defect mã nguồn; không tăng timeout hay loại mẫu lỗi. Đề xuất theo dõi độ tin cậy provider và thông báo lỗi UI, không yêu cầu chạy lại đợt này.
+
+Bằng chứng local: testing/performance/results/AI-1-20261227-202924-391/{results.jtl,summary.csv,verdict.json,run-metadata.json,dashboard/index.html}; giữ run gốc và log Render. Không commit ảnh, ground truth hoặc secrets. Chốt thực thi có ngoại lệ, không xác nhận toàn bộ NFR đạt.
