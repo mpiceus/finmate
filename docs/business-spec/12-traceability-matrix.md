@@ -1503,3 +1503,6 @@ TC-ST-REC-006: số tiền TXN 300k, lịch gốc 500k, số dư 1,7 triệu, m�
 8/8 script PASS; 17/25 TC Not Selected. Không xác nhận đầy đủ COND-RPT-011 (tương lai trong kỳ), 031 (tỷ trọng), 064 (biểu đồ), 083 (forecast đầy đủ), 100/101 (báo cáo riêng nguồn), 103/104 (đổi kỳ REC). Không cộng trùng với UT/IT, không đổi verdict defect cũ. Evidence và lịch sử xem [ST RPT V1](11b-system-test-cases.md). V2 NOT RUN.
 
 Đối soát cuối: TC-ST-RPT-003 và 009 PARTIAL ở cấp thiết kế (script PASS), 6 TC PASS theo expected tóm tắt, 17 Not Selected. Các assertion PASS trong bảng trên giữ nguyên; không chuyển condition chưa kiểm chứng thành PASS.
+
+### SAV ST V1 — kết quả cuối
+TC-ST-SAV-001/005/007/009/012/023 PASS; 016/017 FAIL DEF-SAV-003; 26 Not Selected. 023 xác nhận hủy nhiều nguồn, giải phóng và giữ lịch sử, không TXN theo assertion; XML SAV-V1-20261227-205719-892.xml. Thay thế trạng thái ERROR tạm. Không suy rộng sang condition chưa có assertion; guard hoàn thành chưa xác nhận. V2 NOT RUN. Xem 11b nhật ký cuối.
