@@ -60,7 +60,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-SAV-002 | SAV | Sửa số tiền khi đang gửi làm mở khóa nút đóng góp | TC-IT-SAV-147 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Có thể gửi hai yêu cầu khi yêu cầu đầu chưa hoàn tất; tiền dành riêng có thể tăng ngoài ý muốn nếu cả hai được backend chấp nhận. |
 
 | DEF-TXN-001 | TXN | Không xóa được ghi chú và địa điểm khi sửa giao dịch | TC-UT-TXN-002, TC-UT-TXN-003 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Thông tin cũ có thể tiếp tục tồn tại dù người dùng đã xóa. |
-| DEF-TXN-002 | TXN | Không làm mới số dư nguồn tiền cũ khi đổi nguồn giao dịch | TC-IT-TXN-271 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Hiển thị số dư cũ, có thể dẫn đến quyết định chi tiêu sai; chưa chứng minh DB sai. |
+| DEF-TXN-002 | TXN | Không làm mới số dư nguồn tiền cũ khi đổi nguồn giao dịch | TC-IT-TXN-271, TC-ST-TXN-011 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Hiển thị số dư cũ, có thể dẫn đến quyết định chi tiêu sai; chưa chứng minh DB sai. |
 
 ## 3. Chi tiết lỗi và lịch sử phân tích
 
@@ -390,3 +390,6 @@ Evidence chung [run 51880069388](https://github.com/mpiceus/finmate/actions/runs
 ### CAT ST V1 — 26/12/2026
 
 DEF-CAT-001: tái hiện ST CAT-004 R01, bổ sung TC, không tạo trùng. DEF-CAT-003/004: XML `CAT-V1-20261226-100538-577.xml`, R02 local. 003: đăng nhập A, mở tạo/sửa danh mục có danh sách cha, expected ô chọn vừa vùng hiển thị, actual DropdownButtonFormField tại category_widgets.dart:192 tràn phải 50px (R01 35px). 004: mở lưới danh mục có fixture, expected thẻ vừa vùng hiển thị, actual Column tại dòng 91 tràn dưới 2.9px, vùng 110.5x153.4. Hai vị trí độc lập; lỗi inspector phụ không tạo mã riêng. Severity/priority đề xuất, Open; chưa sửa sản phẩm, chưa kiểm chứng release APK/thiết bị khác. Retest các TC liên quan sau sửa, giữ evidence R01/R02.
+
+### DEF-TXN-002 — xác nhận ST V1 trên điện thoại thật (27/12/2026)
+TC-ST-TXN-011, COND-TXN-070; XML TXN-V1-20261227-090658-419.xml, 84.683s, TestFailure dòng 306. Đổi khoản chi 500.000 từ BANK sang CASH; cache BANK expected 10.000.000, actual 9.500.000. Assertion dừng tại BANK, không kết luận CASH hoặc DB sai từ XML. Cùng nguyên nhân đã ghi nhận ở IT FE: invalidate nguồn mới bỏ nguồn cũ. Rủi ro người dùng đánh giá sai tiền khả dụng. Giữ Open, S2/P1 đề xuất, V2 NOT RUN; không tạo defect mới. XML gốc do người kiểm thử cung cấp, chưa commit raw.
