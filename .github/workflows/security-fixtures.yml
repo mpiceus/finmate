@@ -14,7 +14,7 @@ jobs:
   fixtures:
     runs-on: ubuntu-latest
     environment: security-testing
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Verify product baseline
@@ -29,7 +29,9 @@ jobs:
           SEC_DB_HOST: ${{ secrets.SEC_DB_HOST }}
           SEC_FIXTURE_PASSWORD: ${{ secrets.SEC_FIXTURE_PASSWORD }}
           SEC_FIXTURE_NEW_PASSWORD: ${{ secrets.SEC_FIXTURE_NEW_PASSWORD }}
-        run: python testing/security/prepare-fixtures.py
+        run: |
+          python testing/security/prepare-fixtures.py
+          python testing/security/run-core.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
