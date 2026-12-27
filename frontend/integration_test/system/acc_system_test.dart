@@ -54,6 +54,14 @@ void main() {
       final submit = find.widgetWithText(FinMateActionButton, 'Add Account');
       await t.scrollUntilVisible(submit, 150, scrollable: formScroll);
       await tapVisible(t, submit);
+      if (scenario.id == 'TC-ST-ACC-010') {
+        final error = find.text('Enter a non-negative amount with up to 2 decimals.');
+        for (var i = 0; i < 100; i++) {
+          if (error.evaluate().isNotEmpty || find.text('Account Details').evaluate().isNotEmpty) break;
+          await t.pump(const Duration(milliseconds: 100));
+        }
+        expect(error, findsNothing, reason: 'DEF-ACC-003: optional initial balance must accept empty input');
+      }
       await waitFor(t, find.text('Account Details'));
       final card = find.widgetWithText(AccountCard, name);
       await waitFor(t, card);
@@ -104,19 +112,24 @@ void main() {
     await login(t, StConfig.emailA, StConfig.passwordA);
     final token = c.read(appSessionProvider).token!;
     final suffix = DateTime.now().microsecondsSinceEpoch.toString();
-    final id = await _createRegular(t, 'ST ACC006 $suffix', suffix);
+    final destination = await _createRegular(t, 'ST destination $suffix', 'D$suffix', balance: '0');
+    final router = GoRouter.of(t.element(find.byType(AccountsHeader)));
+    router.go('/accounts/new');
+    final id = await _createRegular(t, 'ST ACC006 $suffix', suffix, alreadyOnForm: true);
     await _detailAction(t, 'Deactivate Account');
     await tapVisible(t, find.widgetWithText(FilledButton, 'Deactivate'));
     await waitFor(t, find.widgetWithText(FinMateActionButton, 'Reactivate Account'));
     expect((await _readAccount(id, token))['status'], 'INACTIVE');
+    await _primePicker(t, router, id, destination, active: false);
+    router.go('/accounts/$id');
+    await waitFor(t, find.widgetWithText(FinMateActionButton, 'Reactivate Account'));
     await _detailAction(t, 'Reactivate Account');
     await tapVisible(t, find.widgetWithText(FilledButton, 'Reactivate'));
     await waitFor(t, find.widgetWithText(FinMateActionButton, 'Deactivate Account'));
     final saved = await _readAccount(id, token);
     expect(saved['status'], 'ACTIVE');
     expect(num.parse(saved['current_balance'].toString()), 1000000);
-    final destination = await _createDestination(token, suffix);
-    GoRouter.of(t.element(find.byType(AccountsHeader))).go('/transactions/new');
+    router.go('/transactions/new');
     await waitFor(t, find.byKey(const Key('transaction-type-selector')));
     await tapVisible(t, find.text('Transfer'));
     final amount = find.byKey(const Key('transaction-amount'));
@@ -165,12 +178,17 @@ void main() {
     await login(t, StConfig.emailA, StConfig.passwordA);
     final token = c.read(appSessionProvider).token!;
     final suffix = DateTime.now().microsecondsSinceEpoch.toString();
-    final id = await _createRegular(t, 'ST ACC005 $suffix', suffix);
-    final destination = await _createDestination(token, suffix);
+    final destination = await _createRegular(t, 'ST destination $suffix', 'D$suffix', balance: '0');
+    final router = GoRouter.of(t.element(find.byType(AccountsHeader)));
+    router.go('/accounts/new');
+    final id = await _createRegular(t, 'ST ACC005 $suffix', suffix, alreadyOnForm: true);
     final txn = await _seedTransfer(token, id, suffix, destination: destination);
     final before = await _readAccount(id, token);
     final historyBefore = await stGet('/transactions/$txn', token);
     expect(historyBefore.statusCode, 200);
+    await _primePicker(t, router, id, destination, active: true);
+    router.go('/accounts/$id');
+    await waitFor(t, find.widgetWithText(FinMateActionButton, 'Deactivate Account'));
     await _detailAction(t, 'Deactivate Account');
     await tapVisible(t, find.widgetWithText(FilledButton, 'Deactivate'));
     await waitFor(t, find.widgetWithText(FinMateActionButton, 'Reactivate Account'));
@@ -185,7 +203,6 @@ void main() {
     expect(rejected.statusCode, 422);
     expect((rejected.data['errors'] as Map).containsKey('account_id'), isTrue);
     expect((await _readAccount(id, token))['current_balance'], before['current_balance']);
-    final router = GoRouter.of(t.element(find.byType(AccountsHeader)));
     router.go('/transactions/new');
     await waitFor(t, find.byKey(const Key('transaction-type-selector')));
     await tapVisible(t, find.text('Transfer'));
@@ -286,7 +303,8 @@ Future<void> _submitForm(WidgetTester t, String label) async {
   await tapVisible(t, button);
 }
 
-Future<int> _createRegular(WidgetTester t, String name, String number) async {
+Future<int> _createRegular(WidgetTester t, String name, String number, {String balance = '1000000', bool alreadyOnForm = false}) async {
+  if (!alreadyOnForm) {
   await tapVisible(t, find.text('Accounts').hitTestable());
   await waitFor(t, find.byKey(const Key('accounts-list')));
     await waitFor(t, find.byType(AccountCard));
@@ -294,9 +312,10 @@ Future<int> _createRegular(WidgetTester t, String name, String number) async {
   final add = find.widgetWithText(FinMateActionButton, '+ Add Account');
   await t.scrollUntilVisible(add, 250, scrollable: scroll, maxScrolls: 40);
   await tapVisible(t, add);
+  }
   await tapVisible(t, find.byKey(const Key('account-type-dropdown')));
   await tapVisible(t, find.text('Regular Bank Account').last);
-  final values = [name, 'ST Bank', number, '1000000'];
+  final values = [name, 'ST Bank', number, balance];
   for (var i = 0; i < values.length; i++) {
     await _setField(t, i, values[i]);
   }
@@ -455,4 +474,16 @@ Future<int> _createGoal(String token, String suffix) async {
     expect(response.statusCode, 201);
     return response.data['data']['goal']['goal_id'] as int;
   } finally { dio.close(); }
+}
+
+Future<void> _primePicker(WidgetTester t, GoRouter router, int id, int control, {required bool active}) async {
+  router.go('/transactions/new');
+  await waitFor(t, find.byKey(const Key('transaction-type-selector')));
+  await tapVisible(t, find.text('Transfer'));
+  final finder = await _accountPicker(t, 'account-selector-source-account');
+  final dropdown = find.descendant(of: finder, matching: find.byType(DropdownButton<int>));
+  final ids = t.widget<DropdownButton<int>>(dropdown).items!.map((item) => item.value).toList();
+  debugPrint('ST ACC picker before status change: $ids');
+  expect(ids, contains(control), reason: 'Precondition: UI-created active control must be visible');
+  expect(ids.contains(id), active, reason: 'Precondition: picker must reflect initial status');
 }
