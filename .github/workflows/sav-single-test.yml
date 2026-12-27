@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/sav-single-test.yml'
       - 'frontend/integration_test/system/sav_system_test.dart'
+      - 'frontend/scripts/run-st-sav-ci.sh'
   workflow_dispatch:
     inputs:
       filter:
@@ -110,7 +111,7 @@ jobs:
           echo "::add-mask::$pw"
           echo "ST_PASSWORD_A=$pw" >> "$GITHUB_ENV"
           export ST_PASSWORD_A="$pw"
-          php artisan tinker --execute='foreach (["a","b","sav005","sav012","sav016","sav017","sav023"] as $suffix) { \App\Models\User::create(["full_name"=>"ST CI User","email"=>"finmate.st.".$suffix."@example.com","password_hash"=>getenv("ST_PASSWORD_A")]); } echo \App\Models\User::whereIn("email",["finmate.st.a@example.com","finmate.st.b@example.com"])->count();'
+          php artisan tinker --execute='foreach (["a","b","sav005","sav009","sav012","sav016","sav017","sav023"] as $suffix) { \App\Models\User::create(["full_name"=>"ST CI User","email"=>"finmate.st.".$suffix."@example.com","password_hash"=>getenv("ST_PASSWORD_A")]); } echo \App\Models\User::whereIn("email",["finmate.st.a@example.com","finmate.st.b@example.com"])->count();'
           php artisan tinker --execute='foreach (\App\Models\User::all() as $user) { \App\Models\Account::firstOrCreate(["user_id"=>$user->user_id,"account_type"=>"CASH"],["account_name"=>"Cash","initial_balance"=>0,"status"=>"ACTIVE"]); if (\App\Models\Account::where("user_id",$user->user_id)->where("account_type","CASH")->count() !== 1) { throw new \RuntimeException("Invalid CASH fixture"); } } echo "CASH fixtures verified";'
           echo "Fixture creation completed"
           jq -nc --arg pw "$pw" '{email:"finmate.st.a@example.com",password:$pw}' | curl -fsS --max-time 20 -o /dev/null -H 'Content-Type: application/json' -H 'Accept: application/json' --data-binary @- http://127.0.0.1:8000/api/v1/auth/login || { tail -n 60 ../evidence/backend.log; exit 1; }
@@ -130,6 +131,7 @@ jobs:
         working-directory: frontend
         run: |
           flutter --version >> ../evidence/metadata.txt
+          bash -n scripts/run-st-sav-ci.sh
           flutter pub get
           git diff -- pubspec.lock > ../evidence/pubspec-lock-diff.txt
           dart pub global activate junitreport
@@ -154,22 +156,7 @@ jobs:
           profile: pixel_6
           disk-size: 2048M
           disable-animations: true
-          script: |
-            if [[ "$ST_FILTER" == BATCH ]]; then
-              cd frontend
-              set -o pipefail
-              printf 'cases=005,012,016,017,023\n' >> ../evidence/metadata.txt
-              set +e
-              flutter test integration_test/system/sav_system_test.dart -d emulator-5554 --machine --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1 "--dart-define=ST_PASSWORD_A=$ST_PASSWORD_A" --dart-define=ST_SAV_BATCH=true --dart-define=ST_DEMO=false --name 'TC-ST-SAV-(005|012|016|017|023)' 2>../evidence/flutter-stderr.log | tee ../evidence/results.jsonl
-              status=${PIPESTATUS[0]}
-              dart pub global run junitreport:tojunit --output ../evidence/results.xml < ../evidence/results.jsonl
-              convert=$?
-              if [[ "$status" != 0 ]]; then exit "$status"; fi
-              if [[ "$convert" != 0 ]]; then exit 2; fi
-              python3 -c 'import xml.etree.ElementTree as E; c=list(E.parse("../evidence/results.xml").iter("testcase")); assert len(c)==5 and all(x.find("error") is None and x.find("failure") is None and x.find("skipped") is None for x in c)'
-            else
-              bash frontend/scripts/run-st-ci.sh
-            fi
+          script: bash frontend/scripts/run-st-sav-ci.sh
       - name: Backend diagnostics
         if: always() && steps.ready.outputs.run == 'true'
         run: |
