@@ -1,0 +1,15 @@
+﻿{
+    "run_id":  "20261227-153343-294",
+    "started_utc":  "2026-12-27T08:33:43.2942635Z",
+    "plan":  "STRESS",
+    "users":  25,
+    "ramp_seconds":  30,
+    "hold_seconds":  180,
+    "duration_seconds":  210,
+    "base_url":  "https://finmate-backend-per.onrender.com/api/v1",
+    "git_commit":  "60ea3a6181362f262cacc629e0bbe8b3eebe329d",
+    "machine":  "LAPTOP-77DVCTHN",
+    "warmup_separate":  true,
+    "steady_window_seconds":  180,
+    "smoke":  false
+}

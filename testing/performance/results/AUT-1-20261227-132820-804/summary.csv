@@ -1,0 +1,2 @@
+﻿label,n,p50,p95,p99,mean,max,errors,error_pct,throughput,rate_limited,timeouts,assertion_errors
+TC-PER-AUT-001,30,583,975,2665,677.2666666666667,2665,0,0.0,0.13421017313112335,0,0,0

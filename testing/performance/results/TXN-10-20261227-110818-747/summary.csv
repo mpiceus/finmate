@@ -1,0 +1,2 @@
+﻿label,n,p50,p95,p99,mean,max,errors,error_pct,throughput,rate_limited,timeouts,assertion_errors
+TC-PER-TXN-001,771,295,843,1406,389.0466926070039,3690,0,0.0,2.575219110731082,0,0,0

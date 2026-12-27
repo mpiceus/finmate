@@ -1,0 +1,11 @@
+{
+  "launch_ms": 1798342371892,
+  "start_ms": 1798342401892,
+  "end_ms": 1798342701892,
+  "ramp_seconds": 30,
+  "hold_seconds": 300,
+  "total_samples": 85,
+  "steady_samples": 77,
+  "excluded_samples": 8,
+  "anchor_log": "2026-12-27 10:32:51,892 INFO o.a.j.t.ThreadGroup: Starting thread group... number=1 threads=1 ramp-up=30 delayedStart=false"
+}

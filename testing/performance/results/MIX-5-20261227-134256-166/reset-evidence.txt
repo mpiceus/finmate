@@ -1,0 +1,1 @@
+Removed 22 completed income writes for run 20261227-134256-166 from synthetic users. Fixture data was preserved.

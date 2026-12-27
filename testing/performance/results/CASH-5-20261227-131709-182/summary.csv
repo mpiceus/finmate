@@ -1,0 +1,2 @@
+﻿label,n,p50,p95,p99,mean,max,errors,error_pct,throughput,rate_limited,timeouts,assertion_errors
+TC-PER-RPT-002,186,403,1069,1751,517.752688172043,3120,0,0.0,1.2505378657487092,0,0,0

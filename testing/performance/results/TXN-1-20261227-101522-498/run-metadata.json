@@ -1,0 +1,14 @@
+﻿{
+    "run_id":  "20261227-101522-498",
+    "started_utc":  "2026-12-27T03:15:22.5092019Z",
+    "plan":  "TXN",
+    "users":  1,
+    "ramp_seconds":  1,
+    "hold_seconds":  15,
+    "duration_seconds":  16,
+    "base_url":  "https://finmate-backend-per.onrender.com/api/v1",
+    "git_commit":  "4ccc18beeb99f92d79e3a9cebd18fb337802f2aa",
+    "machine":  "LAPTOP-77DVCTHN",
+    "warmup_separate":  false,
+    "smoke":  true
+}
