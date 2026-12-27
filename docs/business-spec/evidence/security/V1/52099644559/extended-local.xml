@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\ExtendedSecurityTest" file="/home/runner/work/finmate/finmate/backend/tests/Feature/ExtendedSecurityTest.php" tests="6" assertions="37" errors="0" failures="0" skipped="0" time="0.448286">
+    <testcase name="test_SEC040" file="/home/runner/work/finmate/finmate/backend/tests/Feature/ExtendedSecurityTest.php" line="16" class="Tests\Feature\ExtendedSecurityTest" classname="Tests.Feature.ExtendedSecurityTest" assertions="12" time="0.351669"/>
+    <testcase name="test_SEC041_api_mapping" file="/home/runner/work/finmate/finmate/backend/tests/Feature/ExtendedSecurityTest.php" line="22" class="Tests\Feature\ExtendedSecurityTest" classname="Tests.Feature.ExtendedSecurityTest" assertions="3" time="0.019516"/>
+    <testcase name="test_SEC046" file="/home/runner/work/finmate/finmate/backend/tests/Feature/ExtendedSecurityTest.php" line="28" class="Tests\Feature\ExtendedSecurityTest" classname="Tests.Feature.ExtendedSecurityTest" assertions="5" time="0.021890"/>
+    <testcase name="test_SEC047" file="/home/runner/work/finmate/finmate/backend/tests/Feature/ExtendedSecurityTest.php" line="37" class="Tests\Feature\ExtendedSecurityTest" classname="Tests.Feature.ExtendedSecurityTest" assertions="4" time="0.017453"/>
+    <testcase name="test_SEC048" file="/home/runner/work/finmate/finmate/backend/tests/Feature/ExtendedSecurityTest.php" line="45" class="Tests\Feature\ExtendedSecurityTest" classname="Tests.Feature.ExtendedSecurityTest" assertions="9" time="0.022505"/>
+    <testcase name="test_SEC054" file="/home/runner/work/finmate/finmate/backend/tests/Feature/ExtendedSecurityTest.php" line="53" class="Tests\Feature\ExtendedSecurityTest" classname="Tests.Feature.ExtendedSecurityTest" assertions="4" time="0.015254"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,1 @@
+[{"path": "/api/health", "status": 200, "expected": 200}, {"path": "/api/v1/accounts", "status": 401, "expected": 401}, {"path": "/api/v1/transactions", "status": 401, "expected": 401}, {"path": "/api/v1/reports/overview", "status": 401, "expected": 401}]

@@ -1,0 +1,162 @@
+{
+  "mode": "passive-only",
+  "version": {
+    "version": "2.17.1"
+  },
+  "requests": [
+    {
+      "path": "/api/health",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "path": "/api/v1/accounts",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/v1/transactions",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/v1/reports/overview",
+      "status": 401,
+      "expected": 401
+    }
+  ],
+  "alerts": [
+    {
+      "alert": "Re-examine Cache-control Directives",
+      "pluginId": "10015",
+      "risk": "Informational",
+      "confidence": "Low",
+      "url": "https://finmate-backend-per.onrender.com/api/health",
+      "method": "GET",
+      "param": "cache-control",
+      "description": "The cache-control header has not been set properly or is missing, allowing the browser and proxies to cache content. For static assets like css, js, or image files this might be intended, however, the resources should be reviewed to ensure that no sensitive content will be cached.",
+      "solution": "For secure content, ensure the cache-control HTTP header is set with \"no-cache, no-store, must-revalidate\". If an asset should be cached consider setting the directives \"public, max-age, immutable\".",
+      "cweid": "525"
+    },
+    {
+      "alert": "PHP Version with Known Vulnerabilities",
+      "pluginId": "20020",
+      "risk": "High",
+      "confidence": "Low",
+      "url": "https://finmate-backend-per.onrender.com/api/health",
+      "method": "GET",
+      "param": "",
+      "description": "The server disclosed the version of a server side technology it is running via an HTTP response header, and that version is affected by known vulnerabilities. The version, header and vulnerabilities, listed by severity, are given in the other info. See the references for the details of each.\nNote that some distributions backport security fixes without changing the version number, so check whether the fixes have actually been applied before reporting these as confirmed.",
+      "solution": "Upgrade PHP to a supported version which includes fixes for the listed vulnerabilities. Also configure the server not to disclose the PHP version, e.g. by setting \"expose_php = Off\" in php.ini and suppressing version details in the \"Server\" header.",
+      "cweid": "1395"
+    },
+    {
+      "alert": "Strict-Transport-Security Header Not Set",
+      "pluginId": "10035",
+      "risk": "Low",
+      "confidence": "High",
+      "url": "https://finmate-backend-per.onrender.com/api/health",
+      "method": "GET",
+      "param": "",
+      "description": "HTTP Strict Transport Security (HSTS) is a web security policy mechanism whereby a web server declares that complying user agents (such as a web browser) are to interact with it using only secure HTTPS connections (i.e. HTTP layered over TLS/SSL). HSTS is an IETF standards track protocol and is specified in RFC 6797.",
+      "solution": "Ensure that your web server, application server, load balancer, etc. is configured to enforce Strict-Transport-Security.",
+      "cweid": "319"
+    },
+    {
+      "alert": "X-Content-Type-Options Header Missing",
+      "pluginId": "10021",
+      "risk": "Low",
+      "confidence": "Medium",
+      "url": "https://finmate-backend-per.onrender.com/api/health",
+      "method": "GET",
+      "param": "x-content-type-options",
+      "description": "The Anti-MIME-Sniffing header X-Content-Type-Options was not set to 'nosniff'. This allows older versions of Internet Explorer and Chrome to perform MIME-sniffing on the response body, potentially causing the response body to be interpreted and displayed as a content type other than the declared content type. Current (early 2014) and legacy versions of Firefox will use the declared content type (if one is set), rather than performing MIME-sniffing.",
+      "solution": "Ensure that the application/web server sets the Content-Type header appropriately, and that it sets the X-Content-Type-Options header to 'nosniff' for all web pages.\nIf possible, ensure that the end user uses a standards-compliant and modern web browser that does not perform MIME-sniffing at all, or that can be directed by the web application/web server to not perform MIME-sniffing.",
+      "cweid": "693"
+    },
+    {
+      "alert": "Server Leaks Information via \"X-Powered-By\" HTTP Response Header Field(s)",
+      "pluginId": "10037",
+      "risk": "Low",
+      "confidence": "Medium",
+      "url": "https://finmate-backend-per.onrender.com/api/health",
+      "method": "GET",
+      "param": "",
+      "description": "The web/application server is leaking information via one or more \"X-Powered-By\" HTTP response headers. Access to such information may facilitate attackers identifying other frameworks/components your web application is reliant upon and the vulnerabilities such components may be subject to.",
+      "solution": "Ensure that your web server, application server, load balancer, etc. is configured to suppress \"X-Powered-By\" headers.",
+      "cweid": "497"
+    },
+    {
+      "alert": "Strict-Transport-Security Header Not Set",
+      "pluginId": "10035",
+      "risk": "Low",
+      "confidence": "High",
+      "url": "https://finmate-backend-per.onrender.com/api/v1/accounts",
+      "method": "GET",
+      "param": "",
+      "description": "HTTP Strict Transport Security (HSTS) is a web security policy mechanism whereby a web server declares that complying user agents (such as a web browser) are to interact with it using only secure HTTPS connections (i.e. HTTP layered over TLS/SSL). HSTS is an IETF standards track protocol and is specified in RFC 6797.",
+      "solution": "Ensure that your web server, application server, load balancer, etc. is configured to enforce Strict-Transport-Security.",
+      "cweid": "319"
+    },
+    {
+      "alert": "Server Leaks Information via \"X-Powered-By\" HTTP Response Header Field(s)",
+      "pluginId": "10037",
+      "risk": "Low",
+      "confidence": "Medium",
+      "url": "https://finmate-backend-per.onrender.com/api/v1/accounts",
+      "method": "GET",
+      "param": "",
+      "description": "The web/application server is leaking information via one or more \"X-Powered-By\" HTTP response headers. Access to such information may facilitate attackers identifying other frameworks/components your web application is reliant upon and the vulnerabilities such components may be subject to.",
+      "solution": "Ensure that your web server, application server, load balancer, etc. is configured to suppress \"X-Powered-By\" headers.",
+      "cweid": "497"
+    },
+    {
+      "alert": "Strict-Transport-Security Header Not Set",
+      "pluginId": "10035",
+      "risk": "Low",
+      "confidence": "High",
+      "url": "https://finmate-backend-per.onrender.com/api/v1/transactions",
+      "method": "GET",
+      "param": "",
+      "description": "HTTP Strict Transport Security (HSTS) is a web security policy mechanism whereby a web server declares that complying user agents (such as a web browser) are to interact with it using only secure HTTPS connections (i.e. HTTP layered over TLS/SSL). HSTS is an IETF standards track protocol and is specified in RFC 6797.",
+      "solution": "Ensure that your web server, application server, load balancer, etc. is configured to enforce Strict-Transport-Security.",
+      "cweid": "319"
+    },
+    {
+      "alert": "Server Leaks Information via \"X-Powered-By\" HTTP Response Header Field(s)",
+      "pluginId": "10037",
+      "risk": "Low",
+      "confidence": "Medium",
+      "url": "https://finmate-backend-per.onrender.com/api/v1/transactions",
+      "method": "GET",
+      "param": "",
+      "description": "The web/application server is leaking information via one or more \"X-Powered-By\" HTTP response headers. Access to such information may facilitate attackers identifying other frameworks/components your web application is reliant upon and the vulnerabilities such components may be subject to.",
+      "solution": "Ensure that your web server, application server, load balancer, etc. is configured to suppress \"X-Powered-By\" headers.",
+      "cweid": "497"
+    },
+    {
+      "alert": "Strict-Transport-Security Header Not Set",
+      "pluginId": "10035",
+      "risk": "Low",
+      "confidence": "High",
+      "url": "https://finmate-backend-per.onrender.com/api/v1/reports/overview",
+      "method": "GET",
+      "param": "",
+      "description": "HTTP Strict Transport Security (HSTS) is a web security policy mechanism whereby a web server declares that complying user agents (such as a web browser) are to interact with it using only secure HTTPS connections (i.e. HTTP layered over TLS/SSL). HSTS is an IETF standards track protocol and is specified in RFC 6797.",
+      "solution": "Ensure that your web server, application server, load balancer, etc. is configured to enforce Strict-Transport-Security.",
+      "cweid": "319"
+    },
+    {
+      "alert": "Server Leaks Information via \"X-Powered-By\" HTTP Response Header Field(s)",
+      "pluginId": "10037",
+      "risk": "Low",
+      "confidence": "Medium",
+      "url": "https://finmate-backend-per.onrender.com/api/v1/reports/overview",
+      "method": "GET",
+      "param": "",
+      "description": "The web/application server is leaking information via one or more \"X-Powered-By\" HTTP response headers. Access to such information may facilitate attackers identifying other frameworks/components your web application is reliant upon and the vulnerabilities such components may be subject to.",
+      "solution": "Ensure that your web server, application server, load balancer, etc. is configured to suppress \"X-Powered-By\" headers.",
+      "cweid": "497"
+    }
+  ]
+}

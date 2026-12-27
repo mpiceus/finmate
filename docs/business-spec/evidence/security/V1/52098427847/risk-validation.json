@@ -1,0 +1,505 @@
+[
+  {
+    "id": "TC-SEC-031",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /transactions HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "validation field user_id",
+        "pass": true
+      },
+      {
+        "assertion": "sanitized error",
+        "pass": true
+      },
+      {
+        "assertion": "DB unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "POST /transactions HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "validation field status",
+        "pass": true
+      },
+      {
+        "assertion": "sanitized error",
+        "pass": true
+      },
+      {
+        "assertion": "DB unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "POST /transactions HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "validation field schedule_id",
+        "pass": true
+      },
+      {
+        "assertion": "sanitized error",
+        "pass": true
+      },
+      {
+        "assertion": "DB unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "POST /transactions HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "validation field saving_goal_id",
+        "pass": true
+      },
+      {
+        "assertion": "sanitized error",
+        "pass": true
+      },
+      {
+        "assertion": "DB unchanged",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-032",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /transactions HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "validation field amount",
+        "pass": true
+      },
+      {
+        "assertion": "sanitized error",
+        "pass": true
+      },
+      {
+        "assertion": "DB unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "POST /transactions HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "validation field amount",
+        "pass": true
+      },
+      {
+        "assertion": "sanitized error",
+        "pass": true
+      },
+      {
+        "assertion": "DB unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "POST /transactions HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "validation field amount",
+        "pass": true
+      },
+      {
+        "assertion": "sanitized error",
+        "pass": true
+      },
+      {
+        "assertion": "DB unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "POST /transactions HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "validation field amount",
+        "pass": true
+      },
+      {
+        "assertion": "sanitized error",
+        "pass": true
+      },
+      {
+        "assertion": "DB unchanged",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-033",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /auth/login HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "email validation",
+        "pass": true
+      },
+      {
+        "assertion": "sanitized error",
+        "pass": true
+      },
+      {
+        "assertion": "no user/token created",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-034",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /transactions HTTP 201 expected 201",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions/36 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "literal note",
+        "pass": true
+      },
+      {
+        "assertion": "one owned transaction",
+        "pass": true
+      },
+      {
+        "assertion": "only one new row",
+        "pass": true
+      },
+      {
+        "assertion": "DELETE /transactions/36 HTTP 204 expected 204",
+        "pass": true
+      },
+      {
+        "assertion": "synthetic transaction cancelled",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-035",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "GET /transactions?sort=amount&direction=asc HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions?sort=invalid%3Bsample HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "validation field sort",
+        "pass": true
+      },
+      {
+        "assertion": "sanitized error",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions?direction=invalid%3Bsample HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "validation field direction",
+        "pass": true
+      },
+      {
+        "assertion": "sanitized error",
+        "pass": true
+      },
+      {
+        "assertion": "DB unchanged",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-036",
+    "status": "FAIL",
+    "steps": [
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:02:15.819730+00:00",
+        "remaining": "9",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:02:17.711649+00:00",
+        "remaining": "8",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:02:19.407019+00:00",
+        "remaining": "7",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:02:21.116159+00:00",
+        "remaining": "6",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:02:22.813902+00:00",
+        "remaining": "5",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:02:24.511422+00:00",
+        "remaining": "9",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:02:26.316831+00:00",
+        "remaining": "4",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:02:28.122377+00:00",
+        "remaining": "3",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:02:29.817392+00:00",
+        "remaining": "2",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:02:31.516076+00:00",
+        "remaining": "1",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 429",
+        "pass": false,
+        "utc": "2026-12-27T11:02:33.215927+00:00",
+        "remaining": "0",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:03:40.129309+00:00",
+        "remaining": "9",
+        "retry_after": null
+      },
+      {
+        "assertion": "no new user/token",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-037",
+    "status": "FAIL",
+    "steps": [
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:04:47.818195+00:00",
+        "remaining": "9",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:04:49.614271+00:00",
+        "remaining": "8",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:04:51.415437+00:00",
+        "remaining": "7",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:04:53.108847+00:00",
+        "remaining": "9",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true,
+        "utc": "2026-12-27T11:04:54.905567+00:00",
+        "remaining": "6",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/register HTTP 422 expected 422",
+        "pass": true,
+        "utc": "2026-12-27T11:04:55.186882+00:00",
+        "remaining": "5",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/register HTTP 422 expected 422",
+        "pass": true,
+        "utc": "2026-12-27T11:04:55.450033+00:00",
+        "remaining": "4",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/register HTTP 422 expected 422",
+        "pass": true,
+        "utc": "2026-12-27T11:04:55.707168+00:00",
+        "remaining": "3",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/register HTTP 422 expected 422",
+        "pass": true,
+        "utc": "2026-12-27T11:04:55.989491+00:00",
+        "remaining": "2",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/register HTTP 422 expected 422",
+        "pass": true,
+        "utc": "2026-12-27T11:04:56.275156+00:00",
+        "remaining": "1",
+        "retry_after": null
+      },
+      {
+        "assertion": "POST /auth/google HTTP 422 expected 429",
+        "pass": false,
+        "utc": "2026-12-27T11:04:57.262167+00:00",
+        "remaining": "9",
+        "retry_after": null
+      },
+      {
+        "assertion": "no new user/token",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-038",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /auth/login HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "correct user",
+        "pass": true
+      },
+      {
+        "assertion": "POST /auth/login HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "correct user",
+        "pass": true
+      },
+      {
+        "assertion": "PATCH /users/me/password HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "wrong current password rejected",
+        "pass": true
+      },
+      {
+        "assertion": "old hash unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "GET /auth/me HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /auth/me HTTP 200 expected 200",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-039",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "PATCH /users/me/password HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /auth/me HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /auth/me HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "POST /auth/login HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "new bcrypt verified",
+        "pass": true
+      },
+      {
+        "assertion": "token existence",
+        "pass": true
+      },
+      {
+        "assertion": "token existence",
+        "pass": true
+      }
+    ]
+  }
+]

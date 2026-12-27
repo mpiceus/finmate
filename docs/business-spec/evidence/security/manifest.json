@@ -1,0 +1,79 @@
+[
+  {
+    "baseline": "V1",
+    "run": 52097945257,
+    "artifact": 17970799189,
+    "path": "V1/52097945257/core.json",
+    "sha256": "252f9823f50c3261c7d22d3ece6e1c5575aa87c530df70acf3580d99810dda9e"
+  },
+  {
+    "baseline": "V1",
+    "run": 52098165084,
+    "artifact": 17972180056,
+    "path": "V1/52098165084/risk-ownership.json",
+    "sha256": "7f4e2e9d117ce5201fbe9918a0d986e7eab65bd79f1d5cc4c5ec13581d00b8b7"
+  },
+  {
+    "baseline": "V1",
+    "run": 52098427847,
+    "artifact": 17972136300,
+    "path": "V1/52098427847/risk-validation.json",
+    "sha256": "90f8db1985ea94830e195164f14490d341c2c1043788d67353d00a5f6ceb77e8"
+  },
+  {
+    "baseline": "V1",
+    "run": 52099644559,
+    "artifact": 17971839333,
+    "path": "V1/52099644559/extended-local.xml",
+    "sha256": "5044a8e951c8ebfcccf63d3db4edbad1bd79b8c49060f92575afec571c7c233f"
+  },
+  {
+    "baseline": "V1",
+    "run": 52100348019,
+    "artifact": 17972353520,
+    "path": "V1/52100348019/google-claims.xml",
+    "sha256": "56ca1557add54dc1b31cbfb2d3661267d56d67b3261d19a1d064d286cf763062"
+  },
+  {
+    "baseline": "V1",
+    "run": 52100718316,
+    "artifact": 17972786075,
+    "path": "V1/52100718316/frontend-security.jsonl",
+    "sha256": "acdcb6898d7ab4be2395ac02e11cff48a6a9c075c214ec4140da735cca6477b6"
+  },
+  {
+    "baseline": "V1",
+    "run": 52101909674,
+    "artifact": 17972573752,
+    "path": "V1/52101909674/request-progress.json",
+    "sha256": "5560fb372ca341698fb787a9dede4cfcbc6ed038407ecfa8ffcecc84d789c339"
+  },
+  {
+    "baseline": "V1",
+    "run": 52101909674,
+    "artifact": 17972573752,
+    "path": "V1/52101909674/zap-passive.json",
+    "sha256": "ccd38c252b414b4f11a5047d9d83ad31f1ac0a4ac83aa9b58e6f6ad9a4cf58ee"
+  },
+  {
+    "baseline": "V2",
+    "run": 52104056021,
+    "artifact": 17974335683,
+    "path": "V2/52104056021/laravel.xml",
+    "sha256": "9061cca5a7a70e7410242dae37221cc48bcf6da88e5aa7f95802205995e89ad7"
+  },
+  {
+    "baseline": "V2",
+    "run": 52104056021,
+    "artifact": 17974335683,
+    "path": "V2/52104056021/quota-five.xml",
+    "sha256": "9d56fbbfdd057cda5cded6376569d78294b97470067744ed5c093bc9b383391d"
+  },
+  {
+    "baseline": "V2",
+    "run": 52104056021,
+    "artifact": 17973762615,
+    "path": "V2/52104056021/python.xml",
+    "sha256": "ce8562fb34f96c06f74aeded958a017f11c5b90c62868b1386dc8dbc8720c16e"
+  }
+]

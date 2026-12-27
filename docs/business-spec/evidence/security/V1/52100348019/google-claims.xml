@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Unit\GoogleClaimsSecurityTest" file="/home/runner/work/finmate/finmate/backend/tests/Unit/GoogleClaimsSecurityTest.php" tests="2" assertions="7" errors="0" failures="0" skipped="0" time="0.096353">
+    <testcase name="test_SEC041_verifier" file="/home/runner/work/finmate/finmate/backend/tests/Unit/GoogleClaimsSecurityTest.php" line="9" class="Tests\Unit\GoogleClaimsSecurityTest" classname="Tests.Unit.GoogleClaimsSecurityTest" assertions="1" time="0.088251"/>
+    <testcase name="test_SEC042_claims" file="/home/runner/work/finmate/finmate/backend/tests/Unit/GoogleClaimsSecurityTest.php" line="15" class="Tests\Unit\GoogleClaimsSecurityTest" classname="Tests.Unit.GoogleClaimsSecurityTest" assertions="6" time="0.008102"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/home/runner/work/finmate/finmate/backend/phpunit.ai-scan.xml" tests="1" assertions="18" errors="0" failures="0" skipped="0" time="0.212359">
+    <testsuite name="AI scan without database" tests="1" assertions="18" errors="0" failures="0" skipped="0" time="0.212359">
+      <testsuite name="Tests\Feature\TransactionScanApiTest" file="/home/runner/work/finmate/finmate/backend/tests/Feature/TransactionScanApiTest.php" tests="1" assertions="18" errors="0" failures="0" skipped="0" time="0.212359">
+        <testcase name="test_rate_limit_is_per_user_and_returns_retry_after" file="/home/runner/work/finmate/finmate/backend/tests/Feature/TransactionScanApiTest.php" line="445" class="Tests\Feature\TransactionScanApiTest" classname="Tests.Feature.TransactionScanApiTest" assertions="18" time="0.212359"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

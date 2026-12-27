@@ -1,0 +1,466 @@
+[
+  {
+    "id": "TC-SEC-001",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /auth/login HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "correct user",
+        "pass": true
+      },
+      {
+        "assertion": "token present",
+        "pass": true
+      },
+      {
+        "assertion": "GET /auth/me HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "me owner",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "account owner set",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-002",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "GET /accounts HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "GET /reports/overview HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-003",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "GET /accounts HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "GET /reports/overview HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts HTTP 200 expected 200",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-004",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /transactions HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "database unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "PATCH /accounts/27 HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "database unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "DELETE /transactions/25 HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "database unchanged",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-005",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "no token created",
+        "pass": true
+      },
+      {
+        "assertion": "password unchanged",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-006",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /auth/login HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "same error message",
+        "pass": true
+      },
+      {
+        "assertion": "no user or token created",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-007",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /auth/login HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "correct user",
+        "pass": true
+      },
+      {
+        "assertion": "POST /auth/login HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "correct user",
+        "pass": true
+      },
+      {
+        "assertion": "GET /auth/me HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /auth/me HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "POST /auth/logout HTTP 204 expected 204",
+        "pass": true
+      },
+      {
+        "assertion": "GET /auth/me HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "GET /auth/me HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "token existence",
+        "pass": true
+      },
+      {
+        "assertion": "token existence",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-008",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /auth/login HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "correct user",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts/27 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "owner control",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts/29 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "owner control",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "owner list",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts/29 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-009",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "GET /categories/472 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "owner control",
+        "pass": true
+      },
+      {
+        "assertion": "GET /categories/475 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "owner control",
+        "pass": true
+      },
+      {
+        "assertion": "GET /categories HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "owner list",
+        "pass": true
+      },
+      {
+        "assertion": "GET /categories/475 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-010",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "GET /transactions/25 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "owner control",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions/27 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "owner control",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions/27 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-011",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "verified certificate and hostname",
+        "pass": true
+      },
+      {
+        "assertion": "HTTPS health",
+        "pass": true
+      },
+      {
+        "assertion": "HTTP redirect or refusal observation",
+        "pass": true,
+        "http": 301,
+        "https_redirect": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-012",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "login secret fields restricted",
+        "pass": true
+      },
+      {
+        "assertion": "GET /auth/me HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "no secret fields",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "no secret fields",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-013",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "GET /accounts HTTP 401 expected 401",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts/29 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions?sort=invalid HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "sanitized error",
+        "pass": true
+      },
+      {
+        "assertion": "sanitized error",
+        "pass": true
+      },
+      {
+        "assertion": "sanitized error",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-014",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /auth/register HTTP 201 expected 201",
+        "pass": true
+      },
+      {
+        "assertion": "no password hash in response",
+        "pass": true
+      },
+      {
+        "assertion": "bcrypt verified",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-015",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "Sanctum SHA256 verified",
+        "pass": true
+      }
+    ]
+  }
+]

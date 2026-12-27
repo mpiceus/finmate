@@ -1,0 +1,556 @@
+[
+  {
+    "id": "TC-SEC-016",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "GET /transactions HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "filter owner set",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions?account_id=35 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "filter owner set",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions?category_id=537 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "filter owner set",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions?account_id=33 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "filter owner set",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions?category_id=534 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "filter owner set",
+        "pass": true
+      },
+      {
+        "assertion": "DB unchanged",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-017",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "GET /accounts/summary HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "PATCH /accounts/35 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "A/B database unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts/35 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts/summary HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "B balance unchanged",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-018",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "PATCH /categories/539 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "A/B database unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "GET /categories/539 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "DELETE /categories/539 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "A/B database unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "GET /categories/539 HTTP 200 expected 200",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-019",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "GET /accounts/summary HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "PATCH /transactions/31 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "A/B database unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions/31 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts/summary HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "B balance unchanged",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-020",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "GET /accounts/summary HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "DELETE /transactions/30 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "A/B database unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "GET /transactions/30 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts/summary HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "B balance unchanged",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-021",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /transactions HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "expected validation field",
+        "pass": true
+      },
+      {
+        "assertion": "A/B database unchanged",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-022",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /transactions HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "expected validation field",
+        "pass": true
+      },
+      {
+        "assertion": "A/B database unchanged",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-023",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /transactions HTTP 422 expected 422",
+        "pass": true
+      },
+      {
+        "assertion": "expected validation field",
+        "pass": true
+      },
+      {
+        "assertion": "A/B database unchanged",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-024",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "GET /budgets/10 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /budgets/11 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /budgets/11 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "GET /budgets/10/summary HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /budgets/11/summary HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /budgets/11/summary HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-025",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "PATCH /budgets/11 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "A/B database unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "GET /budgets/11 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "DELETE /budgets/11 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "A/B database unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "GET /budgets/11 HTTP 200 expected 200",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-026",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "GET /saving-goals/10 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /saving-goals/11 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /saving-goals/11 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "GET /saving-goals/10/contributions HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /saving-goals/11/contributions HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /saving-goals/11/contributions HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-027",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "GET /accounts/summary HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts/summary HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "POST /saving-goals/11/contributions HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "A/B database unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "GET /saving-goals/11 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "POST /saving-goals/11/contributions/10/releases HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "A/B database unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "GET /saving-goals/11 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts/summary HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts/summary HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "balance unchanged",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-028",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "GET /recurring-schedules/11 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /recurring-schedules/12 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /recurring-schedules/12 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "GET /recurring-occurrences/15 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /recurring-occurrences/16 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "GET /recurring-occurrences/16 HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-029",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "POST /recurring-schedules/12/pause HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "A/B database unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "GET /recurring-schedules/12 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "POST /recurring-occurrences/16/confirmation HTTP 404 expected 404",
+        "pass": true
+      },
+      {
+        "assertion": "no business data or secrets",
+        "pass": true
+      },
+      {
+        "assertion": "A/B database unchanged",
+        "pass": true
+      },
+      {
+        "assertion": "GET /recurring-occurrences/16 HTTP 200 expected 200",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "TC-SEC-030",
+    "status": "PASS",
+    "steps": [
+      {
+        "assertion": "fixture SQL oracle",
+        "pass": true
+      },
+      {
+        "assertion": "GET /reports/cash-flow?date_from=2026-12-20&date_to=2026-12-20 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "owner report totals",
+        "pass": true
+      },
+      {
+        "assertion": "GET /reports/overview?date_from=2026-12-20&date_to=2026-12-20 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "owner report totals",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts/summary HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "owner balance SQL oracle",
+        "pass": true
+      },
+      {
+        "assertion": "fixture SQL oracle",
+        "pass": true
+      },
+      {
+        "assertion": "GET /reports/cash-flow?date_from=2026-12-20&date_to=2026-12-20 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "owner report totals",
+        "pass": true
+      },
+      {
+        "assertion": "GET /reports/overview?date_from=2026-12-20&date_to=2026-12-20 HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "owner report totals",
+        "pass": true
+      },
+      {
+        "assertion": "GET /accounts/summary HTTP 200 expected 200",
+        "pass": true
+      },
+      {
+        "assertion": "owner balance SQL oracle",
+        "pass": true
+      }
+    ]
+  }
+]
