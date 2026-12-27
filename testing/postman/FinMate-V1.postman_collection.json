@@ -2187,6 +2187,1756 @@
           }
         }
       ]
+    },
+    {
+      "name": "TXN",
+      "item": [
+        {
+          "name": "SETUP | register A",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const run=pm.variables.replaceIn('{{$guid}}');",
+                  "['tokenA','tokenB','idA','idB','registeredToken','loginVerified','logoutVerified'].forEach(k=>pm.collectionVariables.unset(k));",
+                  "pm.collectionVariables.set('emailA','api-a-'+run+'@example.com');",
+                  "pm.collectionVariables.set('emailB','api-b-'+run+'@example.com');",
+                  "pm.collectionVariables.set('emailInvalid','api-invalid-'+run+'@example.com');",
+                  "['accA','accB'].forEach(k=>pm.collectionVariables.unset(k));",
+                  "[\"txIncomeAcc\",\"txExpenseAcc\",\"txA\",\"txB\",\"txForeign\",\"txIncomeCat\",\"txExpenseCat\",\"txIncome\",\"txExpense\",\"txTransfer\"].forEach(k=>pm.collectionVariables.unset(k)); pm.collectionVariables.set('txDate',new Date(Date.now()-60000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 201\", function(){ pm.expect(pm.response.code).to.eql(201); });",
+                  "pm.test(\"User and bearer token\", function(){ pm.expect(pm.response.code).to.eql(201); const j=pm.response.json(); pm.expect(j.success).to.eql(true); const d=j.data; pm.expect(d.user.email).to.eql(pm.collectionVariables.get('emailA')); pm.expect(d.user.user_id).to.exist; pm.expect(d.token).to.be.a('string').and.not.empty; pm.expect(d.token_type).to.eql('Bearer'); pm.collectionVariables.set('registeredToken',d.token); pm.collectionVariables.set('idA',String(d.user.user_id)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"API User A\",\n  \"email\": \"{{emailA}}\",\n  \"password\": \"FinMate123!\",\n  \"password_confirmation\": \"FinMate123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | register B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 201\", function(){ pm.expect(pm.response.code).to.eql(201); });",
+                  "pm.test(\"User and bearer token\", function(){ pm.expect(pm.response.code).to.eql(201); const j=pm.response.json(); pm.expect(j.success).to.eql(true); const d=j.data; pm.expect(d.user.email).to.eql(pm.collectionVariables.get('emailB')); pm.expect(d.user.user_id).to.exist; pm.expect(d.token).to.be.a('string').and.not.empty; pm.expect(d.token_type).to.eql('Bearer'); pm.collectionVariables.set('tokenB',d.token); pm.collectionVariables.set('idB',String(d.user.user_id)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"API User B\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"FinMate123!\",\n  \"password_confirmation\": \"FinMate123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | txIncomeAcc",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(1000000); pm.collectionVariables.set('txIncomeAcc',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"txIncomeAcc\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"101\",\"initial_balance\":1000000}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | txExpenseAcc",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(1000000); pm.collectionVariables.set('txExpenseAcc',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"txExpenseAcc\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"102\",\"initial_balance\":1000000}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | txA",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(1000000); pm.collectionVariables.set('txA',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"txA\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"103\",\"initial_balance\":1000000}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | txB",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(500000); pm.collectionVariables.set('txB',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"txB\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"104\",\"initial_balance\":500000}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | txForeign",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(1000000); pm.collectionVariables.set('txForeign',String(d.account.account_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_name\":\"txForeign\",\"account_type\":\"REGULAR\",\"bank_name\":\"BIDV\",\"bank_account_number\":\"105\",\"initial_balance\":1000000}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | txIncomeCat",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.category.category_type).to.eql('INCOME'); pm.collectionVariables.set('txIncomeCat',String(d.category.category_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"txIncomeCat\",\"category_type\":\"INCOME\"}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | txExpenseCat",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(d.category.category_type).to.eql('EXPENSE'); pm.collectionVariables.set('txExpenseCat',String(d.category.category_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category_name\":\"txExpenseCat\",\"category_type\":\"EXPENSE\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-TXN-001 | income",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txIncomeAcc\",\"txIncomeCat\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(200000); pm.expect(d.transaction.transaction_type).to.eql('INCOME'); pm.expect(d.transaction.status).to.eql('COMPLETED'); pm.expect(d.transaction.transaction_id).to.exist; pm.collectionVariables.set('txIncome',String(d.transaction.transaction_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transaction_type\":\"INCOME\",\"account_id\":\"{{txIncomeAcc}}\",\"category_id\":\"{{txIncomeCat}}\",\"amount\":200000,\"transaction_date\":\"{{txDate}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-TXN-001 | balance txIncomeAcc",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txIncomeAcc\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(1200000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{txIncomeAcc}}"
+          }
+        },
+        {
+          "name": "TC-IT-TXN-007 | insufficient",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txExpenseAcc\",\"txExpenseCat\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',()=>pm.expect(pm.response.code).to.eql(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transaction_type\":\"EXPENSE\",\"account_id\":\"{{txExpenseAcc}}\",\"category_id\":\"{{txExpenseCat}}\",\"amount\":1000000.01,\"transaction_date\":\"{{txDate}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-TXN-007 | balance txExpenseAcc",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txExpenseAcc\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(1000000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{txExpenseAcc}}"
+          }
+        },
+        {
+          "name": "TC-IT-TXN-016 | zero",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txExpenseAcc\",\"txExpenseCat\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transaction_type\":\"EXPENSE\",\"account_id\":\"{{txExpenseAcc}}\",\"category_id\":\"{{txExpenseCat}}\",\"amount\":0,\"transaction_date\":\"{{txDate}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-TXN-002 | expense",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txExpenseAcc\",\"txExpenseCat\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(200000); pm.expect(d.transaction.transaction_type).to.eql('EXPENSE'); pm.expect(d.transaction.status).to.eql('COMPLETED'); pm.expect(d.transaction.transaction_id).to.exist; pm.collectionVariables.set('txExpense',String(d.transaction.transaction_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transaction_type\":\"EXPENSE\",\"account_id\":\"{{txExpenseAcc}}\",\"category_id\":\"{{txExpenseCat}}\",\"amount\":200000,\"transaction_date\":\"{{txDate}}\",\"note\":\"Lunch\",\"location\":\"HN\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-TXN-002 | balance txExpenseAcc",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txExpenseAcc\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(800000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{txExpenseAcc}}"
+          }
+        },
+        {
+          "name": "TC-IT-TXN-008 | transfer category",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txA\",\"txB\",\"txExpenseCat\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transaction_type\":\"TRANSFER\",\"account_id\":\"{{txA}}\",\"amount\":200000,\"transaction_date\":\"{{txDate}}\",\"destination_account_id\":\"{{txB}}\",\"category_id\":\"{{txExpenseCat}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-TXN-003 | transfer",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txA\",\"txB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(201); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(200000); pm.expect(d.transaction.transaction_type).to.eql('TRANSFER'); pm.expect(d.transaction.status).to.eql('COMPLETED'); pm.expect(d.transaction.transaction_id).to.exist; pm.collectionVariables.set('txTransfer',String(d.transaction.transaction_id));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transaction_type\":\"TRANSFER\",\"account_id\":\"{{txA}}\",\"amount\":200000,\"transaction_date\":\"{{txDate}}\",\"destination_account_id\":\"{{txB}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-TXN-003 | balance txA",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txA\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(800000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{txA}}"
+          }
+        },
+        {
+          "name": "TC-IT-TXN-003 | balance txB",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(700000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{txB}}"
+          }
+        },
+        {
+          "name": "TC-IT-TXN-037 | update transfer",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txTransfer\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(300000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{txTransfer}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":300000}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-TXN-037 | balance txA",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txA\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(700000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{txA}}"
+          }
+        },
+        {
+          "name": "TC-IT-TXN-037 | balance txB",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(800000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{txB}}"
+          }
+        },
+        {
+          "name": "SETUP | restore transfer amount for 051",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txTransfer\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.transaction.amount)).to.eql(200000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{txTransfer}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":200000}"
+            }
+          }
+        },
+        {
+          "name": "SETUP | balance txA",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txA\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(800000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{txA}}"
+          }
+        },
+        {
+          "name": "SETUP | balance txB",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(700000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{txB}}"
+          }
+        },
+        {
+          "name": "TC-IT-TXN-051 | cancel",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txTransfer\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.expect(pm.response.code).to.eql(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{txTransfer}}"
+          }
+        },
+        {
+          "name": "TC-IT-TXN-051 | balance txA",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txA\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(1000000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{txA}}"
+          }
+        },
+        {
+          "name": "TC-IT-TXN-051 | balance txB",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(500000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{txB}}"
+          }
+        },
+        {
+          "name": "TC-IT-TXN-055 | cancel again",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txTransfer\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',()=>pm.expect(pm.response.code).to.eql(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{txTransfer}}"
+          }
+        },
+        {
+          "name": "TC-IT-TXN-078 | foreign account",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txForeign\",\"txExpenseCat\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transaction_type\":\"EXPENSE\",\"account_id\":\"{{txForeign}}\",\"category_id\":\"{{txExpenseCat}}\",\"amount\":200000,\"transaction_date\":\"{{txDate}}\"}"
+            }
+          }
+        },
+        {
+          "name": "TC-IT-TXN-144 | B reads A",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\",\"txIncome\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',()=>pm.expect(pm.response.code).to.eql(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{txIncome}}"
+          }
+        },
+        {
+          "name": "DEF-TXN-001 | API contrast clear note/location",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txExpense\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.transaction.note).to.eql(null); pm.expect(d.transaction.location).to.eql(null);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{txExpense}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"note\":null,\"location\":null}"
+            }
+          }
+        },
+        {
+          "name": "DEF-TXN-001 | read back",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txExpense\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(d.transaction.note).to.eql(null); pm.expect(d.transaction.location).to.eql(null);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{txExpense}}"
+          }
+        },
+        {
+          "name": "DEF-TXN-002 | API contrast move expense",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txExpense\",\"txB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(String(d.transaction.account_id)).to.eql(pm.collectionVariables.get('txB'));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/{{txExpense}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\":\"{{txB}}\"}"
+            }
+          }
+        },
+        {
+          "name": "DEF-TXN-002 | balance txExpenseAcc",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txExpenseAcc\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(1000000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{txExpenseAcc}}"
+          }
+        },
+        {
+          "name": "DEF-TXN-002 | balance txB",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\",\"txB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Response data',()=>{pm.expect(pm.response.code).to.eql(200); const d=pm.response.json().data; pm.expect(Number(d.account.current_balance)).to.eql(300000);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{txB}}"
+          }
+        },
+        {
+          "name": "TEARDOWN | logout B",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"tokenB\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 204\", function(){ pm.expect(pm.response.code).to.eql(204); });",
+                  "pm.collectionVariables.unset('tokenB');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        },
+        {
+          "name": "TEARDOWN | logout registration token A",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (![\"registeredToken\"].every(k=>pm.collectionVariables.get(k))) { pm.test('BLOCKED: missing prerequisite',()=>{throw new Error('Fixture unavailable')}); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.response.code===429) { pm.test('BLOCKED: shared authentication rate limit',()=>{throw new Error('HTTP 429; review environment before verdict')}); }",
+                  "pm.test(\"HTTP 204\", function(){ pm.expect(pm.response.code).to.eql(204); });",
+                  "pm.collectionVariables.unset('registeredToken');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registeredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        }
+      ]
     }
   ]
 }
