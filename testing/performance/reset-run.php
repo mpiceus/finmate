@@ -5,7 +5,7 @@ if (!preg_match('/^[A-Za-z0-9_-]{8,80}$/',$run)) { fwrite(STDERR,"Pass the exact
 $db=new PDO('pgsql:host='.getenv('PER_DB_HOST').';port=5432;dbname=neondb;sslmode=require','neondb_owner',getenv('PER_DB_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
 $db->beginTransaction();
 try {
- $q=$db->prepare("DELETE FROM transactions t USING accounts a, users u WHERE t.account_id=a.account_id AND a.user_id=u.user_id AND u.email LIKE 'per-v2-%@example.com' AND t.note LIKE ? AND t.transaction_type='INCOME' AND t.status='COMPLETED'");
- $q->execute(['PER-RUN-'.$run.'-%']); $n=$q->rowCount(); $db->commit();
+ $q=$db->prepare("DELETE FROM transactions t USING accounts a, users u WHERE t.account_id=a.account_id AND a.user_id=u.user_id AND u.email LIKE 'per-v2-%@example.com' AND left(t.note,length(?)) = ? AND t.transaction_type='INCOME' AND t.status='COMPLETED'");
+ $prefix='PER-RUN-'.$run.'-'; $q->execute([$prefix,$prefix]); $n=$q->rowCount(); $db->commit();
  echo "Removed $n completed income writes for run $run from synthetic users. Fixture data was preserved.\n";
 } catch(Throwable $e) { if($db->inTransaction()) $db->rollBack(); fwrite(STDERR,$e->getMessage()."\n"); exit(1); }
