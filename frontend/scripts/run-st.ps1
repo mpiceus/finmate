@@ -57,6 +57,7 @@ try {
         "--dart-define=API_BASE_URL=$ApiBaseUrl",
         "--dart-define=ST_PASSWORD_A=$env:ST_PASSWORD_A",
         '--dart-define=ENABLE_PASSWORD_CHANGE=true',
+        '--dart-define=ST_SAV_LOCAL=true',
         "--dart-define=ST_DEMO=$((-not $NoDemo.IsPresent).ToString().ToLowerInvariant())")
     if ($env:ST_PASSWORD_B) { $argsList += "--dart-define=ST_PASSWORD_B=$env:ST_PASSWORD_B" }
     if ($Filter) { $argsList += @('--name',$Filter) }
