@@ -1444,7 +1444,6 @@ Chi tiết tại [thiết kế PER V2](14-performance-v2-design.md), baseline fb
 | NFR-PER-01 | — | Chưa bao phủ | JMeter không đo hiển thị đầu cuối Flutter |
 | NFR-PER-03 | TC-PER-RPT-001 | Một phần | Chỉ đo API tổng quan; chưa đo đầy đủ luồng giao diện |
 | NFR-PER-06 | TC-PER-AIQ-001 | Một phần | Đo API AI, phụ thuộc quota và môi trường |
-| Khảo sát cold start | TC-PER-SYS-003 | Thiết kế khảo sát | Tách khỏi p95 warm, không đặt SLA mới |
 
 
 ### Đối chiếu thực thi ST-BUD V1 — 27/12/2026
