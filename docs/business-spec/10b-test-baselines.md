@@ -69,3 +69,6 @@ TXN chạy Samsung Galaxy S7 Edge SM-G935F, Android 8.0 API26 ARM64 qua USB; adb
 Áp dụng 10d mục 6: raw evidence lưu local và sao lưu Drive, Git lưu chỉ mục; không bắt buộc commit XML. ENV-ST-V1-USB là biến thể thiết bị thật của ST V1 local, không phải baseline mới. Ghi nhận thiết bị và URL theo từng run; không thay đổi expected hoặc kết quả V1 khi chuyển thiết bị. Backup và metadata TXN chưa xác nhận.
 
 Sao lưu Drive tập trung cuối mỗi đợt V1/V2 theo quyết định người kiểm thử; không là điều kiện đóng từng nhóm. Giữ raw local và chỉ mục Git trong quá trình thực thi.
+
+### ST-BUD V1 — kết thúc 27/12/2026
+ENV-ST-V1-USB; viewport 360x640 xác nhận trong XML. 10/16 thực thi: 7 PASS, 2 FAIL, 1 PARTIAL; 6 Not Selected. DEF-BUD-005/006 Open. 015 API PASS, UI chưa xác minh; không chạy lại V1. Metadata SHA/DB và backup Drive chưa xác minh; sao lưu cuối baseline. Run IDs tại 11b; V2 chưa chạy.
