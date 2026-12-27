@@ -55,7 +55,15 @@ jobs:
           printf 'baseline_requested=V1\ncheckout=%s\nmodule=%s\nfilter=%s\nrun=%s\n' "$(git rev-parse HEAD)" "$ST_MODULE" "$ST_FILTER" "$GITHUB_RUN_ID" > evidence/metadata.txt
           git diff --exit-code fbc98e78f0f35935d60596e8051456f697c251f5 HEAD -- backend frontend/lib frontend/pubspec.lock frontend/android
           git show fbc98e78f0f35935d60596e8051456f697c251f5:frontend/pubspec.yaml > /tmp/st-baseline-pubspec
-          python3 -c 'import pathlib; a=pathlib.Path("/tmp/st-baseline-pubspec").read_text(); b=pathlib.Path("frontend/pubspec.yaml").read_text(); assert [x for x in b.replace("  integration_test:\\n    sdk: flutter\\n", "").splitlines() if x.strip()] == [x for x in a.splitlines() if x.strip()]'
+          git diff fbc98e78f0f35935d60596e8051456f697c251f5 HEAD -- frontend/pubspec.yaml | tee evidence/pubspec-diff.txt
+          python3 - <<'PY'
+          import pathlib, difflib
+          a = pathlib.Path('/tmp/st-baseline-pubspec').read_text().splitlines()
+          b = pathlib.Path('frontend/pubspec.yaml').read_text().splitlines()
+          changes = [(tag, a[i:j], b[k:l]) for tag,i,j,k,l in difflib.SequenceMatcher(None,a,b).get_opcodes() if tag != 'equal']
+          print(changes)
+          assert all(tag == 'insert' and lines == ['  integration_test:', '    sdk: flutter'] for tag,old,lines in changes), changes
+          PY
           [[ "$ST_MODULE" =~ ^(REC|SAV|RPT)$ ]]
           [[ -z "$ST_FILTER" || "$ST_FILTER" =~ ^TC-ST-${ST_MODULE}-[0-9]{3}$ ]]
           test -f "frontend/integration_test/system/${ST_MODULE,,}_system_test.dart"
