@@ -1,4 +1,4 @@
-name: Security Risk Ownership
+name: Security Risk Validation
 on:
   workflow_dispatch:
   push:
@@ -31,10 +31,10 @@ jobs:
           SEC_FIXTURE_NEW_PASSWORD: ${{ secrets.SEC_FIXTURE_NEW_PASSWORD }}
         run: |
           python testing/security/prepare-fixtures.py
-          python testing/security/run-risk-ownership.py
+          python testing/security/run-risk-validation.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: security-risk-ownership-${{ github.run_id }}-${{ github.run_attempt }}
+          name: security-risk-validation-${{ github.run_id }}-${{ github.run_attempt }}
           path: security-evidence/
           if-no-files-found: warn
