@@ -1423,15 +1423,15 @@ BUD FE V1 — chốt bổ sung: [run 51880669151](https://github.com/mpiceus/fin
 
 ## AIQ — BL-02
 
-[TC AIQ](11-aiq-test-cases.md). Tất cả NOT RUN.
+[TC AIQ](11-aiq-test-cases.md). Đã thực thi 11/11 trên V2, run 20261227T104021441519Z; 4 FAIL, 7 REVIEW REQUIRED.
 
 | Condition | Yêu cầu | TC | Bao phủ thiết kế | Lý do |
 |---|---|---|---|---|
-| COND-AIQ-001 | FR-TXN-07, NFR-AIQ-01 | TC-IT-AIQ-001, TC-IT-AIQ-002, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-010, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Chưa thực thi |
-| COND-AIQ-002 | FR-TXN-07, NFR-AIQ-01 | TC-IT-AIQ-001, TC-IT-AIQ-002, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-010, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Chưa thực thi |
-| COND-AIQ-003 | FR-TXN-07, NFR-AIQ-01 | TC-IT-AIQ-001, TC-IT-AIQ-002, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-010, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Chưa thực thi |
-| COND-AIQ-004 | FR-TXN-07, NFR-AIQ-01 | TC-IT-AIQ-001, TC-IT-AIQ-002, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-010, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Chưa thực thi |
-| COND-AIQ-005 | FR-TXN-08, NFR-AIQ-02 | TC-IT-AIQ-001, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Chưa thực thi |
+| COND-AIQ-001 | FR-TXN-07, NFR-AIQ-01 | TC-IT-AIQ-001, TC-IT-AIQ-002, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-010, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Đã thực thi; xem kết quả theo trường tại 11-aiq-test-cases.md |
+| COND-AIQ-002 | FR-TXN-07, NFR-AIQ-01 | TC-IT-AIQ-001, TC-IT-AIQ-002, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-010, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Đã thực thi; xem kết quả theo trường tại 11-aiq-test-cases.md |
+| COND-AIQ-003 | FR-TXN-07, NFR-AIQ-01 | TC-IT-AIQ-001, TC-IT-AIQ-002, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-010, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Đã thực thi; xem kết quả theo trường tại 11-aiq-test-cases.md |
+| COND-AIQ-004 | FR-TXN-07, NFR-AIQ-01 | TC-IT-AIQ-001, TC-IT-AIQ-002, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-010, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Đã thực thi; xem kết quả theo trường tại 11-aiq-test-cases.md |
+| COND-AIQ-005 | FR-TXN-08, NFR-AIQ-02 | TC-IT-AIQ-001, TC-IT-AIQ-003, TC-IT-AIQ-004, TC-IT-AIQ-005, TC-IT-AIQ-006, TC-IT-AIQ-007, TC-IT-AIQ-008, TC-IT-AIQ-009, TC-IT-AIQ-011 | Đầy đủ trong mẫu | Đã thực thi; xem kết quả theo trường tại 11-aiq-test-cases.md |
 
 
 ## PER — Hiệu năng V2
