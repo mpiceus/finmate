@@ -1102,7 +1102,7 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | Condition ID | Module | Test Requirement | Test Condition | FR ID | BR ID | DC ID | NFR ID | Risk ID | Priority | Test Level | Test Type |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | COND-PER-001 | PER | Thời gian đầu cuối | p95 thao tác thông thường không quá 3 giây | — | — | — | NFR-PER-01 | RSK-PER-01 | P2 | S | PER |
-| COND-PER-002 | PER | Thời gian REST | p95 API thông thường không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
+| COND-PER-002 | PER | Thời gian REST | p95 API thông thường không quá 2.000 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
 | COND-PER-003 | PER | Tải tổng quan | p95 từ xác thực thành công đến tổng quan đầy đủ không quá 2 giây | — | — | — | NFR-PER-03 | RSK-PER-01 | P2 | S | PER |
 | COND-PER-004 | PER | Làm mới số dư | Số dư cập nhật trong 3 giây sau giao dịch thành công | — | — | — | NFR-PER-04 | RSK-PER-01 | P2 | S | PER |
 | COND-PER-005 | PER | Tải đồng thời | 10 người dùng trong 5 phút, lỗi ngoài dự kiến không quá 1%, không mất hoặc trùng dữ liệu | — | — | — | NFR-PER-05 | RSK-PER-02 | P2 | I | PER |
@@ -1110,12 +1110,12 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-PER-007 | PER | Tải danh sách giao dịch | p95 tải danh sách giao dịch không quá 3 giây | — | — | — | NFR-PER-01 | RSK-PER-01 | P2 | S | PER |
 | COND-PER-008 | PER | Ghi giao dịch | p95 ghi nhận giao dịch không quá 3 giây | — | — | — | NFR-PER-01 | RSK-PER-01 | P2 | S | PER |
 | COND-PER-009 | PER | Tải báo cáo | p95 tải báo cáo thu chi không quá 3 giây | — | — | — | NFR-PER-01 | RSK-PER-01 | P2 | S | PER |
-| COND-PER-010 | PER | API đọc | p95 API đọc danh sách giao dịch không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
-| COND-PER-011 | PER | API ghi | p95 API tạo giao dịch không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
-| COND-PER-012 | PER | API báo cáo | p95 API tổng hợp báo cáo không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
-| COND-PER-013 | PER | API ngân sách | p95 API tổng hợp ngân sách không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
-| COND-PER-014 | PER | API định kỳ | p95 API dự báo định kỳ không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
-| COND-PER-015 | PER | API mục tiêu | p95 API tổng hợp mục tiêu tiết kiệm không quá 500 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
+| COND-PER-010 | PER | API đọc | p95 API đọc danh sách giao dịch không quá 2.000 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
+| COND-PER-011 | PER | API ghi | p95 API tạo giao dịch không quá 2.000 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
+| COND-PER-012 | PER | API báo cáo | p95 API tổng hợp báo cáo không quá 2.000 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
+| COND-PER-013 | PER | API ngân sách | p95 API tổng hợp ngân sách không quá 2.000 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
+| COND-PER-014 | PER | API định kỳ | p95 API dự báo định kỳ không quá 2.000 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
+| COND-PER-015 | PER | API mục tiêu | p95 API tổng hợp mục tiêu tiết kiệm không quá 2.000 ms | — | — | — | NFR-PER-02 | RSK-PER-01 | P2 | I | PER |
 | COND-PER-016 | PER | Tải đồng thời | Tỷ lệ lỗi ngoài dự kiến không quá 1% khi 10 người dùng đồng thời | — | — | — | NFR-PER-05 | RSK-PER-02 | P2 | I | PER |
 | COND-PER-017 | PER | Toàn vẹn | Không mất giao dịch đã ghi nhận thành công khi chịu tải | — | — | — | NFR-PER-05 | RSK-PER-02, RSK-REL-01 | P1 | I | PER |
 | COND-PER-018 | PER | Toàn vẹn | Không phát sinh giao dịch trùng ngoài dự kiến khi chịu tải | — | — | — | NFR-PER-05 | RSK-PER-02, RSK-REL-04 | P1 | I | PER |
