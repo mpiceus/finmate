@@ -4,7 +4,7 @@
 11 ảnh chuyển khoản đã duyệt nhãn; đánh giá API scan, không phải luồng UI hay tự động tạo giao dịch. Không đánh giá ngân hàng/STK như trường output vì API không cung cấp. User A có danh mục mặc định và 8 danh mục bổ sung; User B là fixture cách ly.
 
 ## Chuẩn bị (PowerShell)
-- Checkout testing/v2. Dùng database PostgreSQL riêng, không dùng dữ liệu production. Kiểm tra APP_ENV=local hoặc testing và cấu hình DB trước khi seed.
+- Checkout testing/regression-collect (testing/v2 là nhánh lịch sử). Dùng database PostgreSQL riêng, không dùng dữ liệu production. Kiểm tra APP_ENV=local hoặc testing và cấu hình DB trước khi seed.
 - Giải nén ZIP riêng tư vào testing/ai/dataset; giữ nguyên manifest đã commit, đặt 11 ảnh trong images/ và ground-truth.local.json đã duyệt cạnh manifest. Không commit ảnh, nhãn riêng tư, token hoặc kết quả thô.
 - Từ testing/ai: `python -m pip install -r requirements.txt`.
 - Từ backend: đặt FINMATE_AI_TEST_PASSWORD trong môi trường local (ít nhất 12 ký tự), chạy `php artisan db:seed --class=AiEvaluationSeeder` trên DB kiểm thử đã migrate.
