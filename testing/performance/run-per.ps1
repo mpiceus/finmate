@@ -6,11 +6,14 @@ param(
 [string]$Image='',
 [switch]$AllowAI,
 [switch]$AllowStress,
-[switch]$Smoke
+[switch]$Smoke,
+[string]$JMeterPath=$env:JMETER_PATH
 )
 $ErrorActionPreference='Stop'
 if(!$env:HEAP){$env:HEAP='-Xms128m -Xmx512m -XX:MaxMetaspaceSize=256m'}
-$jmeter='D:\Tools\apache-jmeter-5.6.3\bin\jmeter.bat'
+$jmeter=$JMeterPath
+if (!$jmeter) { $cmd=Get-Command jmeter.bat -ErrorAction SilentlyContinue; if ($cmd) { $jmeter=$cmd.Source } }
+if (!$jmeter) { throw 'Set JMETER_PATH to jmeter.bat or add JMeter to PATH.' }
 if(!(Test-Path $jmeter)){throw "JMeter not found at $jmeter"}
 if($Plan -eq 'STRESS' -and !$AllowStress){throw 'Explicit -AllowStress required'}
 if($Plan -eq 'AI' -and (!$AllowAI -or !(Test-Path -LiteralPath $Image))){throw 'Explicit -AllowAI and a local image path are required'}
