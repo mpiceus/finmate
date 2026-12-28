@@ -267,6 +267,237 @@ REC: 10 luồng chọn V1, 14 ca giữ lịch sử không chạy riêng. Oracle 
 | TC-ST-COM-009 | 393x852 xác thực | không tràn | P2 | Manual/Hybrid | Chờ năng lực môi trường | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 | TC-ST-COM-010 | 412x917 xác thực | không tràn | P2 | Manual/Hybrid | Ứng viên hoãn; chưa duyệt | NOT RUN — chuẩn bị V1 | Chờ phân tích ảnh hưởng V2 | NOT RUN |
 
+## RTM bổ sung — BP ↔ TC-ST (28/12/2026)
+
+Nguồn BP: [tổng quan](00a-system-overview.md#6-quy-trình-nghiệp-vụ-chính), [BL](01-business-list.md), [FL](02-function-list.md). Ánh xạ dưới đây theo thao tác và expected của danh mục thiết kế, không phải xác nhận oracle thực thi. Mỗi TC có thể kiểm tra một phần BP; không suy rộng PASS sang toàn BP. TC phi chức năng không có nghiệp vụ cụ thể trong thiết kế ghi — (truy vết NFR tại RTM điều kiện). Giữ nguyên ID, verdict, evidence và phạm vi BL-01; Google FE/AI ST chưa chạy, IT V2 quản lý riêng. Không yêu cầu chạy thêm chỉ vì mở rộng danh mục BP.
+
+| TC | BP liên quan theo thiết kế | Căn cứ (thao tác → expected) |
+|---|---|---|
+| TC-ST-AUT-001 | BP01 | register email mới → một user, CASH và danh mục mặc định |
+| TC-ST-AUT-002 | BP01 | register email trùng → từ chối không tạo thêm |
+| TC-ST-AUT-003 | BP02 | login đúng → phiên hợp lệ và hồ sơ đúng |
+| TC-ST-AUT-004 | BP02 | login sai mật khẩu → không phiên |
+| TC-ST-AUT-005 | BP02 | login email không tồn tại → không phiên |
+| TC-ST-AUT-006 | BP17 | sửa tên và thử đổi email → tên mới, email giữ nguyên |
+| TC-ST-AUT-007 | BP02, BP17 | đổi mật khẩu → mật khẩu mới dùng được, cũ không |
+| TC-ST-AUT-008 | BP02 | logout rồi login → phiên cũ thu hồi, không nhân bản dữ liệu |
+| TC-ST-AUT-009 | BP02, BP17 | User A đã login; nhập mật khẩu hiện tại sai, mật khẩu mới hợp lệ và xác nhận đúng → Không đổi mật khẩu; đăng nhập lại bằng mật khẩu cũ thành công |
+| TC-ST-AUT-010 | BP01 | Đăng ký email mới, mật khẩu hợp lệ nhưng xác nhận khác → Không tạo user/CASH/danh mục; báo trường xác nhận |
+| TC-ST-AUT-011 | BP16 | Google đăng ký → đúng một user |
+| TC-ST-AUT-012 | BP16 | Google login → đúng user |
+| TC-ST-ACC-001 | BP18 | tạo REGULAR số dư 10 triệu → số dư và khả dụng 10 triệu |
+| TC-ST-ACC-002 | BP18 | sửa tên và số dư đầu trước giao dịch → lưu đúng, loại không đổi |
+| TC-ST-ACC-003 | BP18 | sửa số dư đầu sau giao dịch → không cho phép |
+| TC-ST-ACC-004 | BP07 | ngừng CASH → không cho phép |
+| TC-ST-ACC-005 | BP07 | ngừng nguồn thường → giữ lịch sử, không dùng cho TXN REC SAV mới |
+| TC-ST-ACC-006 | BP18, BP07 | kích hoạt lại → dùng được |
+| TC-ST-ACC-007 | BP18 | tạo SAVINGS số dư 5 triệu → số dư và khả dụng đúng |
+| TC-ST-ACC-008 | BP18 | Tạo nguồn A ngân hàng X số tài khoản 123456789; tạo nguồn B cùng ngân hàng và số tài khoản → Từ chối nguồn B; chỉ một nguồn tồn tại |
+| TC-ST-ACC-009 | BP18 | Có nguồn ACTIVE và INACTIVE; trì hoãn response bộ lọc đầu, đổi sang bộ lọc cuối rồi trả response đầu → Loading kết thúc; chỉ hiển thị tập nguồn đúng bộ lọc cuối |
+| TC-ST-ACC-010 | BP18 | Tạo REGULAR với tên, ngân hàng, số tài khoản hợp lệ; xóa số dư mặc định 0 rồi lưu → Tạo thành công, số dư và khả dụng 0 |
+| TC-ST-CAT-001 | BP19 | tạo cây ba cấp → đúng cha, loại và cây |
+| TC-ST-CAT-002 | BP19 | chuyển gốc có con dưới gốc khác → giữ cây con |
+| TC-ST-CAT-003 | BP19 | thử tạo chu trình → không cho chọn cha sai |
+| TC-ST-CAT-004 | BP19 | sửa tên icon spending nature → lưu đúng |
+| TC-ST-CAT-005 | BP19 | thử đổi loại → không cho phép |
+| TC-ST-CAT-006 | BP07 | ngừng danh mục → giữ lịch sử, không dùng mới |
+| TC-ST-CAT-007 | BP04 | chọn danh mục sai loại → không cho phép |
+| TC-ST-TXN-001 | BP03 | thu 8 triệu → bank 18 triệu, một giao dịch |
+| TC-ST-TXN-002 | BP04 | chi 500k → bank 9.5 triệu, BUD RPT tăng 500k |
+| TC-ST-TXN-003 | BP05 | chuyển 2 triệu → bank 8 triệu CASH 4 triệu, tổng 12 triệu, không danh mục |
+| TC-ST-TXN-004 | BP05 | chuyển hết 10 triệu → nguồn đi 0 |
+| TC-ST-TXN-005 | BP05 | chuyển 10000000.01 → từ chối, hai nguồn không đổi |
+| TC-ST-TXN-006 | BP04 | Bank 10 triệu; chi 11 triệu hôm nay → Từ chối; không TXN, bank 10 triệu, BUD/RPT không đổi |
+| TC-ST-TXN-007 | BP05 | Chọn bank làm nguồn đi và thử chọn chính bank làm đích → Không cho chuyển; không TXN, số dư không đổi |
+| TC-ST-TXN-008 | BP04 | Chi 0 từ bank hôm nay → Không cho lưu; không TXN, số dư không đổi |
+| TC-ST-TXN-009 | BP04, BP06, BP22 | Ngân sách 5 triệu, không phân bổ, còn 10 ngày inclusive; tạo chi 500k rồi sửa thành 800k → Bank 9.2 triệu, BUD/RPT 800k; mức mỗi ngày 450k trước sửa và 420k sau sửa |
+| TC-ST-TXN-010 | BP06 | sửa chi 500k thành 200k → bank 9.8 triệu, BUD RPT 200k |
+| TC-ST-TXN-011 | BP06 | đổi nguồn chi 500k sang CASH → bank 10 triệu CASH 1.5 triệu |
+| TC-ST-TXN-012 | BP06 | thử đổi loại → không cho phép |
+| TC-ST-TXN-013 | BP06 | sửa giao dịch đã hủy → không cho phép |
+| TC-ST-TXN-014 | BP06 | hủy thu 8 triệu → bank về 10 triệu |
+| TC-ST-TXN-015 | BP06 | hủy chi 500k → bank 10 triệu BUD RPT về 0 |
+| TC-ST-TXN-016 | BP06 | hủy chuyển 2 triệu → bank 10 triệu CASH 2 triệu |
+| TC-ST-TXN-017 | BP06 | hủy thu 5 triệu khi đầu kỳ 2 triệu và chi 6 triệu → từ chối, số dư 1 triệu |
+| TC-ST-TXN-018 | BP06 | từ chối xác nhận hủy → không đổi |
+| TC-ST-TXN-019 | BP06 | hủy lần hai → không đổi |
+| TC-ST-TXN-020 | BP03 | thu ngày quá khứ → có hiệu lực |
+| TC-ST-TXN-021 | BP08 | thu tương lai → số dư hiện tại không đổi |
+| TC-ST-TXN-022 | BP08 | chi tương lai → số dư hiện tại không đổi |
+| TC-ST-TXN-023 | BP08 | đến thời điểm chi tương lai → giảm đúng một lần |
+| TC-ST-TXN-024 | BP06, BP08 | đổi chi thực tế ra tương lai ngoài kỳ BUD → hoàn hiệu lực |
+| TC-ST-TXN-025 | BP06, BP08 | đổi chi tương lai vào hiện tại trong kỳ BUD → áp dụng hiệu lực |
+| TC-ST-TXN-026 | BP06, BP08 | hủy chi tương lai → số dư hiện tại không đổi |
+| TC-ST-TXN-027 | BP04 | chi 5 triệu khi bank 10 triệu dành riêng 6 triệu → bank 5 triệu, dành riêng 6 triệu, khả dụng âm 1 triệu |
+| TC-ST-TXN-028 | BP20 | hai user xem danh sách → chỉ dữ liệu bản thân |
+| TC-ST-TXN-029 | BP20 | xem chi tiết → đúng dữ liệu |
+| TC-ST-TXN-030 | BP20 | lọc cùng ngày → đúng tập |
+| TC-ST-TXN-031 | BP20 | lọc nhiều ngày và loại → đúng tập |
+| TC-ST-TXN-032 | BP20 | ngày cuối trước ngày đầu → từ chối |
+| TC-ST-TXN-033 | BP20 | lọc không kết quả → rỗng |
+| TC-ST-TXN-034 | BP15 | phân tích ảnh → đề xuất chưa tạo TXN |
+| TC-ST-TXN-035 | BP15 | sửa số tiền đề xuất và xác nhận → lưu số tiền sửa |
+| TC-ST-TXN-036 | BP15 | sửa ngày và danh mục đề xuất và xác nhận → lưu đúng |
+| TC-ST-TXN-037 | BP15 | hủy đề xuất → không tạo TXN |
+| TC-ST-TXN-038 | BP15 | xác nhận đề xuất → một TXN và cập nhật số dư báo cáo |
+| TC-ST-TXN-039 | BP15 | AI timeout → báo lỗi không tạo TXN |
+| TC-ST-REC-001 | BP21 | tạo lịch thu 8 triệu → lịch đúng |
+| TC-ST-REC-002 | BP21 | tạo lịch chi 500k → lịch đúng |
+| TC-ST-REC-003 | BP09 | đến hạn → PENDING không TXN |
+| TC-ST-REC-004 | BP09 | xác nhận thu → một TXN, bank tăng 8 triệu |
+| TC-ST-REC-005 | BP09 | xác nhận chi → một TXN, bank giảm 500k |
+| TC-ST-REC-006 | BP09 | điều chỉnh số tiền khi xác nhận → TXN đúng số sửa |
+| TC-ST-REC-007 | BP09 | Kỳ chi PENDING 500k, nguồn chỉ có 100k; xác nhận → Từ chối; kỳ PENDING, không TXN, số dư 100k |
+| TC-ST-REC-008 | BP09 | xác nhận lại → không trùng |
+| TC-ST-REC-009 | BP09, BP06 | hủy TXN liên kết → PENDING, hoàn số dư và BUD |
+| TC-ST-REC-010 | BP09 | xác nhận lại sau hủy → một TXN hiệu lực |
+| TC-ST-REC-011 | BP21 | skip pending → không TXN |
+| TC-ST-REC-012 | BP21 | skip confirmed → không cho phép |
+| TC-ST-REC-013 | BP21 | skip suppressed → không cho phép |
+| TC-ST-REC-014 | BP21 | reopen skipped → PENDING |
+| TC-ST-REC-015 | BP10 | sửa số tiền chu kỳ nguồn → giữ snapshot đến hạn quá hạn và lịch sử |
+| TC-ST-REC-016 | BP10 | đổi loại → không cho phép |
+| TC-ST-REC-017 | BP10 | pause → giữ kỳ đến hạn quá hạn, suppress tương lai |
+| TC-ST-REC-018 | BP10 | resume → không tạo bù |
+| TC-ST-REC-019 | BP21 | hai user xem lịch chi tiết và kỳ → đúng chủ và lịch |
+| TC-ST-REC-020 | BP21 | xem forecast → thu chi riêng, không đổi số dư |
+| TC-ST-REC-021 | BP21 | xác nhận kỳ rồi forecast → không trùng |
+| TC-ST-REC-022 | BP21 | forecast thiếu tiền → cảnh báo |
+| TC-ST-REC-023 | BP21 | forecast đủ tiền → không cảnh báo |
+| TC-ST-REC-024 | BP21 | Kỳ chi 500k PENDING; hai client cùng user, điều phối confirm/cancel và đọc forecast trong các trạng thái commit → Forecast tương ứng trạng thái nhất quán, không cộng trùng kỳ và TXN; lưu thứ tự request/commit |
+| TC-ST-BUD-001 | BP11 | tạo ngân sách 5 triệu → còn 5 triệu, 0% |
+| TC-ST-BUD-002 | BP11 | tạo trùng kỳ → từ chối |
+| TC-ST-BUD-003 | BP11 | tạo kỳ liền kề → thành công |
+| TC-ST-BUD-004 | BP11 | chi 3 triệu → 60% còn 2 triệu không cảnh báo |
+| TC-ST-BUD-005 | BP11 | chi 4 triệu → 80% cảnh báo |
+| TC-ST-BUD-006 | BP11 | chi 4.5 triệu → 90% cảnh báo |
+| TC-ST-BUD-007 | BP11 | chi 5 triệu → 100% cảnh báo vượt |
+| TC-ST-BUD-008 | BP11 | chi 6 triệu → 120% còn âm 1 triệu |
+| TC-ST-BUD-009 | BP22 | sửa tên hạn mức → giữ chi thực tế |
+| TC-ST-BUD-010 | BP22 | sửa kỳ → tính lại chi đúng kỳ |
+| TC-ST-BUD-011 | BP22 | ngừng ngân sách → INACTIVE giữ lịch sử và số dư |
+| TC-ST-BUD-012 | BP22 | phân bổ 2 triệu chi 1 triệu → khả dụng 3 triệu còn 2 triệu |
+| TC-ST-BUD-013 | BP22 | phân bổ 6 triệu → khả dụng âm 1 triệu |
+| TC-ST-BUD-014 | BP22 | phân bổ 2 triệu chi 3 triệu → còn 0 không cảnh báo mất cân đối chỉ vì 0 |
+| TC-ST-BUD-015 | BP22 | phân bổ 2 triệu chi 4 triệu → còn âm 1 triệu cảnh báo |
+| TC-ST-BUD-016 | BP11 | hai user tra cứu → đúng chủ |
+| TC-ST-SAV-001 | BP23 | tạo mục tiêu 3 triệu → IN_PROGRESS, tích lũy 0 |
+| TC-ST-SAV-002 | BP23 | tạo không khả thi → thành công và cảnh báo |
+| TC-ST-SAV-003 | BP23 | tăng mục tiêu → cập nhật thiếu và phân bổ |
+| TC-ST-SAV-004 | BP23 | giảm mục tiêu bằng tích lũy → thiếu 0 |
+| TC-ST-SAV-005 | BP23 | giảm dưới tích lũy → từ chối |
+| TC-ST-SAV-006 | BP23 | bắt đầu tương lai → số ngày từ ngày bắt đầu đến hạn inclusive |
+| TC-ST-SAV-007 | BP12 | đóng góp 1 triệu → tích lũy 1 triệu, bank không đổi khả dụng giảm, tỷ lệ 33.33% |
+| TC-ST-SAV-008 | BP12 | đóng góp bằng khả dụng → khả dụng 0 |
+| TC-ST-SAV-009 | BP12 | Mục tiêu thiếu 3 triệu, nguồn khả dụng 1 triệu; đóng góp 1000000.01 → Từ chối; tích lũy, dành riêng, khả dụng và lịch sử không đổi |
+| TC-ST-SAV-010 | BP12 | đóng góp đúng phần thiếu → 100% vẫn ACTIVE |
+| TC-ST-SAV-011 | BP12 | Mục tiêu thiếu 1 triệu, nguồn khả dụng 10 triệu; đóng góp 1000000.01 → Từ chối; không thêm đóng góp, số dư và dành riêng không đổi |
+| TC-ST-SAV-012 | BP23, BP12 | giải phóng một phần → tăng khả dụng không thu nhập, giữ gốc và liên kết |
+| TC-ST-SAV-013 | BP23, BP12 | giải phóng nhiều lần đến hết → tổng đúng gốc |
+| TC-ST-SAV-014 | BP23, BP12 | Đóng góp gốc 1 triệu, đã giải phóng 400k; thử giải phóng 600000.01 → Từ chối; tổng giải phóng vẫn 400k, còn dành riêng 600k |
+| TC-ST-SAV-015 | BP12 | hai mục tiêu cùng nguồn → tổng dành riêng đúng |
+| TC-ST-SAV-016 | BP13 | hoàn thành chưa đủ → từ chối |
+| TC-ST-SAV-017 | BP13 | hoàn thành chi đúng 3 triệu → COMPLETED, bank 7 triệu, dành riêng 0, tiến độ 100%, tích lũy 0 |
+| TC-ST-SAV-018 | BP13 | hoàn thành chi 2.5 triệu → bank 7.5 triệu, dành riêng 0, BUD RPT chi 2.5 triệu |
+| TC-ST-SAV-019 | BP13 | hoàn thành nhiều khoản nhiều nguồn → đúng từng nguồn |
+| TC-ST-SAV-020 | BP13 | chi vượt dành riêng một nguồn → rollback toàn bộ |
+| TC-ST-SAV-021 | BP13 | xác nhận hoàn thành lại → không trùng |
+| TC-ST-SAV-022 | BP13 | hoàn thành chi tương lai → COMPLETED và giải phóng ngay, chi hiệu lực đúng ngày |
+| TC-ST-SAV-023 | BP13 | hủy mục tiêu nhiều nguồn → giải phóng hết, không thu nhập |
+| TC-ST-SAV-024 | BP13 | hủy lại → không trùng |
+| TC-ST-SAV-025 | BP13 | mục tiêu COMPLETED → không đóng góp sửa hủy |
+| TC-ST-SAV-026 | BP13 | mục tiêu CANCELLED → không đóng góp sửa |
+| TC-ST-SAV-027 | BP13 | sửa hủy TXN hoàn thành → không cho phép |
+| TC-ST-SAV-028 | BP23 | quá hạn chưa đủ → OVERDUE cảnh báo |
+| TC-ST-SAV-029 | BP23 | khả dụng ngân sách âm → AT_RISK nếu không NOT_FEASIBLE |
+| TC-ST-SAV-030 | BP23 | phân bổ bằng hạn mức còn 0 → không cảnh báo chỉ vì 0 |
+| TC-ST-SAV-031 | BP23 | sửa thành không khả thi → vẫn thành công nếu hợp lệ |
+| TC-ST-SAV-032 | BP23 | hạn hôm nay → một ngày |
+| TC-ST-SAV-033 | BP23 | xem đề xuất → đúng trạng thái, WANT trước ESSENTIAL |
+| TC-ST-SAV-034 | BP23 | hai user xem danh sách chi tiết lịch sử → đúng chủ |
+| TC-ST-RPT-001 | BP14, BP18 | tổng tài sản ACTIVE → đúng tổng số dư dành riêng khả dụng |
+| TC-ST-RPT-002 | BP14 | đổi kỳ → snapshot hiện tại không đổi |
+| TC-ST-RPT-003 | BP14 | thu 8 triệu chi 2 triệu chuyển 2 triệu, thêm thu chi ngoài kỳ, chi hủy và tương lai → tổng thu 8 triệu chi 2 triệu net 6 triệu |
+| TC-ST-RPT-004 | BP14 | thu nhỏ hơn chi → net âm đúng |
+| TC-ST-RPT-005 | BP14 | thu bằng chi → net 0 |
+| TC-ST-RPT-006 | BP14 | chọn ngày tuần tháng → nhóm theo ngày |
+| TC-ST-RPT-007 | BP14 | chọn năm → nhóm theo tháng |
+| TC-ST-RPT-008 | BP14 | ngày không giao dịch → điểm 0 |
+| TC-ST-RPT-009 | BP14 | kỳ rỗng → chuỗi 0 tỷ trọng 0 |
+| TC-ST-RPT-010 | BP14 | cha và con có chi → không trùng, trực tiếp và tổng hợp đúng, tỷ trọng cắt 2 chữ số |
+| TC-ST-RPT-011 | BP14 | báo cáo theo nguồn → thu chi chuyển vào ra đúng |
+| TC-ST-RPT-012 | BP14 | nguồn ngừng → lịch sử vẫn tính |
+| TC-ST-RPT-013 | BP14 | danh mục ngừng → lịch sử vẫn tính |
+| TC-ST-RPT-014 | BP14 | ngân sách giao kỳ và ngoài kỳ, ACTIVE INACTIVE → chọn đúng và tính theo kỳ riêng |
+| TC-ST-RPT-015 | BP14 | tiến độ mục tiêu → khớp chi tiết, hoàn thành 100% tích lũy 0 |
+| TC-ST-RPT-016 | BP14 | giao dịch gần đây 0,1, hơn 5 và dữ liệu phân trang → tối đa 5 hợp lệ |
+| TC-ST-RPT-017 | BP14 | kỳ sắp tới đến hạn quá hạn hơn 3 và fallback → tối đa 3 phù hợp |
+| TC-ST-RPT-018 | BP14 | thực tế và forecast REC → không trộn trùng |
+| TC-ST-RPT-019 | BP14 | biểu đồ tích lũy → đúng đầu kỳ, tăng giảm và ngày trống |
+| TC-ST-RPT-020 | BP14 | đóng góp tương lai → tích lũy hiện tại tăng, biểu đồ đúng ngày |
+| TC-ST-RPT-021 | BP14 | Ngân sách 5 triệu ngưỡng 80%, chi 4.25 triệu, không mục tiêu; sau đó fixture có cảnh báo mục tiêu, REC, dành riêng → Fixture đầu có đúng 1 cảnh báo ngân sách; fixture sau đủ nhóm theo dữ liệu, không đếm trùng |
+| TC-ST-RPT-022 | BP14 | không cảnh báo → từng nhóm 0 |
+| TC-ST-RPT-023 | BP14 | đổi kỳ liên tục → response cũ không ghi đè |
+| TC-ST-RPT-024 | BP14, BP18 | không nguồn phù hợp → tổng 0 |
+| TC-ST-RPT-025 | BP14 | Clock kiểm thử cố định T; tạo thu 100k có thời điểm T, đọc báo cáo tại T → Thu thực tế 100k, future count 0 |
+| TC-ST-REL-001 | — | mất mạng trước commit → không báo thành công giả |
+| TC-ST-REL-002 | BP04 | Chi 500k; proxy chuyển request đến backend, xác nhận DB commit rồi ngắt response → UI thông báo chưa xác định, hướng dẫn đối chiếu; DB đúng một TXN, bank 9.5 triệu |
+| TC-ST-REL-003 | BP04 | Tái hiện mất response sau commit; kết nối lại và kiểm tra danh sách trước khi gửi lại → Đọc đúng TXN đã lưu, không gửi trùng; nếu chưa commit thì retry tạo đúng một TXN |
+| TC-ST-REL-004 | — | nhấn lưu liên tục → một request |
+| TC-ST-REL-005 | — | mất mạng khi nhập và lưu → giữ form |
+| TC-ST-REL-006 | — | timeout → giữ form |
+| TC-ST-REL-007 | — | HTTP 500 → giữ form và báo lỗi |
+| TC-ST-REL-008 | — | backend phục hồi → đọc đúng trạng thái |
+| TC-ST-REL-009 | — | đối chiếu tiền DB API UI → nhất quán |
+| TC-ST-REL-010 | BP01 | nhấn đăng ký liên tục → không tạo trùng user CASH danh mục |
+| TC-ST-USA-001 | BP13 | từ chối xác nhận hủy mục tiêu → không đổi |
+| TC-ST-USA-002 | BP23 | từ chối xác nhận giải phóng → không đổi |
+| TC-ST-USA-003 | — | lỗi tải → không giả rỗng |
+| TC-ST-USA-004 | — | retry tải → đúng dữ liệu |
+| TC-ST-USA-005 | BP20 | back từ chi tiết TXN → đúng màn hình |
+| TC-ST-USA-006 | — | điều hướng 5 tab → đúng màn hình |
+| TC-ST-USA-007 | — | tiền giá trị biên → không sai chữ số |
+| TC-ST-COM-001 | — | API24 cài chạy smoke → không crash |
+| TC-ST-COM-002 | — | API30 cài chạy smoke → không crash |
+| TC-ST-COM-003 | — | API33 cài chạy smoke → không crash |
+| TC-ST-COM-004 | — | API36 cài chạy smoke → không crash |
+| TC-ST-COM-005 | — | API23 cài APK → bị từ chối |
+| TC-ST-COM-006 | — | ARM64 cài chạy → thành công |
+| TC-ST-COM-007 | — | x86_64 cài chạy → thành công |
+| TC-ST-COM-008 | — | 360x800 xác thực → không tràn |
+| TC-ST-COM-009 | — | 393x852 xác thực → không tràn |
+| TC-ST-COM-010 | — | 412x917 xác thực → không tràn |
+
+### Đối chiếu ngược BP → TC
+
+| BP | TC thiết kế (không đồng nghĩa đã chạy) |
+|---|---|
+| BP01 | TC-ST-AUT-001, TC-ST-AUT-002, TC-ST-AUT-010, TC-ST-REL-010 |
+| BP02 | TC-ST-AUT-003, TC-ST-AUT-004, TC-ST-AUT-005, TC-ST-AUT-007, TC-ST-AUT-008, TC-ST-AUT-009 |
+| BP03 | TC-ST-TXN-001, TC-ST-TXN-020 |
+| BP04 | TC-ST-CAT-007, TC-ST-TXN-002, TC-ST-TXN-006, TC-ST-TXN-008, TC-ST-TXN-009, TC-ST-TXN-027, TC-ST-REL-002, TC-ST-REL-003 |
+| BP05 | TC-ST-TXN-003, TC-ST-TXN-004, TC-ST-TXN-005, TC-ST-TXN-007 |
+| BP06 | TC-ST-TXN-009, TC-ST-TXN-010, TC-ST-TXN-011, TC-ST-TXN-012, TC-ST-TXN-013, TC-ST-TXN-014, TC-ST-TXN-015, TC-ST-TXN-016, TC-ST-TXN-017, TC-ST-TXN-018, TC-ST-TXN-019, TC-ST-TXN-024, TC-ST-TXN-025, TC-ST-TXN-026, TC-ST-REC-009 |
+| BP07 | TC-ST-ACC-006, TC-ST-ACC-004, TC-ST-ACC-005, TC-ST-CAT-006 |
+| BP08 | TC-ST-TXN-024, TC-ST-TXN-025, TC-ST-TXN-026, TC-ST-TXN-021, TC-ST-TXN-022, TC-ST-TXN-023 |
+| BP09 | TC-ST-REC-003, TC-ST-REC-004, TC-ST-REC-005, TC-ST-REC-006, TC-ST-REC-007, TC-ST-REC-008, TC-ST-REC-009, TC-ST-REC-010 |
+| BP10 | TC-ST-REC-015, TC-ST-REC-016, TC-ST-REC-017, TC-ST-REC-018 |
+| BP11 | TC-ST-BUD-001, TC-ST-BUD-002, TC-ST-BUD-003, TC-ST-BUD-004, TC-ST-BUD-005, TC-ST-BUD-006, TC-ST-BUD-007, TC-ST-BUD-008, TC-ST-BUD-016 |
+| BP12 | TC-ST-SAV-012, TC-ST-SAV-013, TC-ST-SAV-014, TC-ST-SAV-007, TC-ST-SAV-008, TC-ST-SAV-009, TC-ST-SAV-010, TC-ST-SAV-011, TC-ST-SAV-015 |
+| BP13 | TC-ST-SAV-016, TC-ST-SAV-017, TC-ST-SAV-018, TC-ST-SAV-019, TC-ST-SAV-020, TC-ST-SAV-021, TC-ST-SAV-022, TC-ST-SAV-023, TC-ST-SAV-024, TC-ST-SAV-025, TC-ST-SAV-026, TC-ST-SAV-027, TC-ST-USA-001 |
+| BP14 | TC-ST-RPT-001, TC-ST-RPT-002, TC-ST-RPT-003, TC-ST-RPT-004, TC-ST-RPT-005, TC-ST-RPT-006, TC-ST-RPT-007, TC-ST-RPT-008, TC-ST-RPT-009, TC-ST-RPT-010, TC-ST-RPT-011, TC-ST-RPT-012, TC-ST-RPT-013, TC-ST-RPT-014, TC-ST-RPT-015, TC-ST-RPT-016, TC-ST-RPT-017, TC-ST-RPT-018, TC-ST-RPT-019, TC-ST-RPT-020, TC-ST-RPT-021, TC-ST-RPT-022, TC-ST-RPT-023, TC-ST-RPT-024, TC-ST-RPT-025 |
+| BP15 | TC-ST-TXN-034, TC-ST-TXN-035, TC-ST-TXN-036, TC-ST-TXN-037, TC-ST-TXN-038, TC-ST-TXN-039 |
+| BP16 | TC-ST-AUT-011, TC-ST-AUT-012 |
+| BP17 | TC-ST-AUT-007, TC-ST-AUT-009, TC-ST-AUT-006 |
+| BP18 | TC-ST-ACC-001, TC-ST-ACC-002, TC-ST-ACC-003, TC-ST-ACC-006, TC-ST-ACC-007, TC-ST-ACC-008, TC-ST-ACC-009, TC-ST-ACC-010, TC-ST-RPT-001, TC-ST-RPT-024 |
+| BP19 | TC-ST-CAT-001, TC-ST-CAT-002, TC-ST-CAT-003, TC-ST-CAT-004, TC-ST-CAT-005 |
+| BP20 | TC-ST-TXN-028, TC-ST-TXN-029, TC-ST-TXN-030, TC-ST-TXN-031, TC-ST-TXN-032, TC-ST-TXN-033, TC-ST-USA-005 |
+| BP21 | TC-ST-REC-001, TC-ST-REC-002, TC-ST-REC-011, TC-ST-REC-012, TC-ST-REC-013, TC-ST-REC-014, TC-ST-REC-019, TC-ST-REC-020, TC-ST-REC-021, TC-ST-REC-022, TC-ST-REC-023, TC-ST-REC-024 |
+| BP22 | TC-ST-TXN-009, TC-ST-BUD-009, TC-ST-BUD-010, TC-ST-BUD-011, TC-ST-BUD-012, TC-ST-BUD-013, TC-ST-BUD-014, TC-ST-BUD-015 |
+| BP23 | TC-ST-SAV-001, TC-ST-SAV-002, TC-ST-SAV-003, TC-ST-SAV-004, TC-ST-SAV-005, TC-ST-SAV-006, TC-ST-SAV-012, TC-ST-SAV-013, TC-ST-SAV-014, TC-ST-SAV-028, TC-ST-SAV-029, TC-ST-SAV-030, TC-ST-SAV-031, TC-ST-SAV-032, TC-ST-SAV-033, TC-ST-SAV-034, TC-ST-USA-002 |
+
+Khoảng trống: BP20 chưa có ca sắp xếp riêng trong danh mục; BP16 và BP15 có thiết kế ST nhưng hoãn V2, không có kết quả ST; BP23 đề xuất điều chỉnh chỉ hoàn thành một phần theo FL. Các BP khác có TC thiết kế liên quan, không khẳng định đủ mọi nhánh BL/FL. Các kết quả thực thi xem tổng kết cuối tài liệu; cần kiểm tra assertion/evidence từng ca để xác nhận độ bao phủ thực tế.
+
 ## RTM — điều kiện ST
 Ánh xạ dự kiến, chưa xác nhận bao phủ thực thi. Các dòng có TC chỉ là ứng viên truy vết; cần assertion cụ thể. Không coi điều kiện bị chặn UI là chứng minh API từ chối. FR/BR/DC/NFR lấy nguyên từ bảng điều kiện hiện hành.
 
