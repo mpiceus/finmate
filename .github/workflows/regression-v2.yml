@@ -52,7 +52,7 @@ permissions:
   contents: read
 concurrency:
   group: finmate-regression-v2
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[st-only]') }}
 jobs:
   gate:
     runs-on: ubuntu-latest
@@ -627,11 +627,11 @@ jobs:
   system-tests:
     if: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_st) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[st-only]')) }}
     needs: gate
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 1
       matrix:
         module: ${{ fromJSON((github.event_name == 'push' || inputs.st_module == 'ALL') && '["AUT","ACC","CAT","TXN","REC","BUD","SAV","RPT"]' || format('["{0}"]', inputs.st_module)) }}
     env:
@@ -716,6 +716,17 @@ jobs:
           flutter pub get
           dart pub global activate junitreport
           [[ -z "$ST_FILTER" || "$ST_FILTER" =~ ^TC-ST-${ST_MODULE}-[0-9]{3}$ ]]
+      - name: Prepare Android toolchain and warm debug build before emulator
+        working-directory: frontend
+        run: |
+          set -euo pipefail
+          free -h
+          df -h
+          sdkmanager --install "ndk;28.2.13676358"
+          flutter build apk --debug --target-platform android-x64 --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+          (cd android && ./gradlew --stop)
+          free -h
+          df -h
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -732,6 +743,8 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disk-size: 2048M
+          cores: 2
+          ram-size: 2048M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: bash frontend/scripts/run-st-ci.sh
