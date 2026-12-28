@@ -711,6 +711,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.50.4'
           cache: true
       - name: Prepare Flutter and validate filter
         working-directory: frontend
@@ -727,6 +728,11 @@ jobs:
           set -euo pipefail
           free -h
           df -h
+          # CI-only compatibility patch for the pinned Flutter toolchain.
+          grep -F 'id("com.android.application") version "9.1.0"' android/settings.gradle.kts
+          sed -i 's/id("com.android.application") version "9.1.0"/id("com.android.application") version "9.1.1"/' android/settings.gradle.kts
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=768m -XX:ReservedCodeCacheSize=256m/' android/gradle.properties
+          printf '\norg.gradle.workers.max=2\norg.gradle.parallel=false\n' >> android/gradle.properties
           sdkmanager --version
           sdkmanager --install "ndk;28.2.13676358"
           df -h
