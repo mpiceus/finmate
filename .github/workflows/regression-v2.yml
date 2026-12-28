@@ -673,6 +673,14 @@ jobs:
           extensions: bcmath, curl, fileinfo, intl, mbstring, openssl, pdo_pgsql, pgsql, zip
           coverage: none
           tools: composer:v2
+      - name: Free runner disk for Android emulator
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/system-images
+          sudo apt-get clean
+          df -h
+          available=$(df -Pk "$HOME" | awk 'NR==2 {print $4}')
+          test "$available" -ge 18874368 || { echo "Insufficient disk for emulator image, userdata and Flutter build"; exit 2; }
       - name: Prepare isolated V2 backend and ST fixtures
         working-directory: backend
         run: |
@@ -713,6 +721,10 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          df -h
+          available=$(df -Pk "$HOME" | awk 'NR==2 {print $4}')
+          test "$available" -ge 12582912 || { echo 'Insufficient disk before emulator installation'; exit 2; }
       - name: Execute selected V2 system tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -721,6 +733,7 @@ jobs:
           profile: pixel_6
           disk-size: 2048M
           disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: bash frontend/scripts/run-st-ci.sh
       - uses: actions/upload-artifact@v4
         if: always()
