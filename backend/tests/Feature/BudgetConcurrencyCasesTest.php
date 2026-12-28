@@ -56,7 +56,7 @@ $kernel->terminate($request,$response);
 echo json_encode(['status'=>$response->getStatusCode(),'body'=>$response->getContent()]);
 PHP;
             file_put_contents($dir.'/worker.php',$script);
-            $env=['APP_ENV'=>'testing','DB_CONNECTION'=>'pgsql','DB_HOST'=>'127.0.0.1','DB_PORT'=>'55432','DB_DATABASE'=>'finmate_auth_test','DB_USERNAME'=>'finmate_test','DB_PASSWORD'=>'','DB_SSLMODE'=>'disable','DB_URL'=>'','MAIL_MAILER'=>'array','CACHE_STORE'=>'array','SESSION_DRIVER'=>'array','QUEUE_CONNECTION'=>'sync','AI_SERVICE_ENABLED'=>'false','BUD_TEST_TOKEN'=>$token];
+            $env=['APP_ENV'=>'testing','DB_CONNECTION'=>'pgsql','DB_HOST'=>'127.0.0.1','DB_PORT'=>(string) config('database.connections.pgsql.port'),'DB_DATABASE'=>'finmate_auth_test','DB_USERNAME'=>'finmate_test','DB_PASSWORD'=>'','DB_SSLMODE'=>'disable','DB_URL'=>'','MAIL_MAILER'=>'array','CACHE_STORE'=>'array','SESSION_DRIVER'=>'array','QUEUE_CONNECTION'=>'sync','AI_SERVICE_ENABLED'=>'false','BUD_TEST_TOKEN'=>$token];
             foreach($requests as $i=>$request){
                 $worker=new Process([PHP_BINARY,$dir.'/worker.php',json_encode($request),$dir,(string)$i],base_path(),$env,null,40);
                 $worker->start(); $workers[]=$worker;
