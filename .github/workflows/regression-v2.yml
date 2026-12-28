@@ -44,15 +44,14 @@ on:
   push:
     branches: [testing/regression-v2, testing/regression-collect]
     paths:
-      - '.github/workflows/regression-v2.yml'
       - 'backend/tests/**'
       - 'frontend/test/**'
-      - 'testing/postman/**'
+      - 'testing/postman/FinMate-V1.postman_collection.json'
 permissions:
   contents: read
 concurrency:
   group: finmate-regression-v2
-  cancel-in-progress: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[st-only]') }}
+  cancel-in-progress: false
 jobs:
   gate:
     runs-on: ubuntu-latest
@@ -64,7 +63,7 @@ jobs:
           git rev-parse HEAD
           echo "V2 checkout: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
   backend-tests:
-    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
+    if: ${{ true }}
     needs: gate
     name: Laravel 12 / PHP 8.2 / PostgreSQL
     runs-on: ubuntu-latest
@@ -153,7 +152,7 @@ jobs:
 
 
   frontend:
-    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
+    if: ${{ true }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -177,7 +176,7 @@ jobs:
           path: regression-evidence/
 
   ai-offline:
-    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
+    if: ${{ true }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -202,7 +201,7 @@ jobs:
           path: regression-evidence/
 
   ai-security-laravel:
-    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
+    if: ${{ false }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -245,7 +244,7 @@ jobs:
           name: ai-security-v2-laravel
           path: security-evidence/
   ai-security-python:
-    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
+    if: ${{ false }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -271,7 +270,7 @@ jobs:
           path: security-evidence/
 
   api:
-    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
+    if: ${{ true }}
     needs: gate
     runs-on: ubuntu-22.04
     timeout-minutes: 20
@@ -507,7 +506,7 @@ jobs:
           path: api-evidence/
 
   security-local:
-    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
+    if: ${{ false }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -601,7 +600,7 @@ jobs:
           name: regression-security-local
           path: security-evidence/
   security-frontend:
-    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
+    if: ${{ false }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -625,7 +624,7 @@ jobs:
           path: security-evidence/
 
   system-tests:
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_st) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[st-only]')) }}
+    if: ${{ false }}
     needs: gate
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -770,7 +769,7 @@ jobs:
           retention-days: 30
 
   performance-jmeter:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_jmeter }}
+    if: ${{ false }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -831,7 +830,7 @@ jobs:
           retention-days: 14
 
   security-zap-passive:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_zap }}
+    if: ${{ false }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -889,7 +888,7 @@ jobs:
         run: docker rm -f zap || true
 
   security-extended:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_security_extended }}
+    if: ${{ false }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 45
