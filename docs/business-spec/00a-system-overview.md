@@ -109,7 +109,7 @@ BP01–BP15 giữ nguyên mã trong tài liệu ST. Các mã BP16–BP23 bổ su
 
 BP14 bao gồm phân tích dòng tiền, cơ cấu thu chi và tiến độ tiết kiệm (B-RPT-01–03); BP23 bao gồm giải phóng khoản tích lũy. Các nghiệp vụ đồng bộ ngân hàng chưa triển khai không nằm trong bảng.
 
-Nguồn: [Business List v0.06](01-business-list.md), [Function List](02-function-list.md), [System Test Cases](11b-system-test-cases.md). Không đổi mã BP01–BP15 hoặc TC hiện có; các BP bổ sung có thể được bao phủ bởi TC hiện hành nhưng chưa xác nhận ánh xạ.
+Nguồn: [Business List v0.06](01-business-list.md), [Function List](02-function-list.md), [System Test Cases](11b-system-test-cases.md). Không đổi mã BP01–BP15 hoặc TC hiện có; xem [RTM BP ↔ TC-ST](11b-system-test-cases.md#rtm-bổ-sung--bp--tc-st-28122026) để đối chiếu ánh xạ thiết kế; chưa xác nhận bao phủ thực thi từng BP.
 
 Ví dụ quy trình chi tiêu:
 
