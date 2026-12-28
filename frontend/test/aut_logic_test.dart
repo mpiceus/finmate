@@ -41,6 +41,8 @@ class StubApiClient implements ApiClient {
   Future<Map<String, dynamic>> patch(String path, {Object? data}) =>
       throw UnsupportedError('patch');
   @override
+  Future<Map<String, dynamic>> postMultipart(String path, {required FormData data, required CancelToken cancelToken, required Duration timeout}) => throw UnsupportedError('postMultipart');
+  @override
   Future<void> delete(String path, {Object? data}) =>
       throw UnsupportedError('delete');
 }
@@ -58,6 +60,8 @@ class StubAuthRepository implements AuthRepository {
   Future<String> register({required String fullName, required String email,
     required String password, required String passwordConfirmation}) async =>
       throw error;
+  @override
+  Future<String> loginWithGoogle(String idToken) async => throw error;
   @override
   Future<void> logout() => throw UnsupportedError('logout');
 }
