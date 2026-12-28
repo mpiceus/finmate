@@ -1,0 +1,43 @@
+# Thiết kế kiểm thử hồi quy FinMate — 28/12/2026
+
+Trạng thái: thiết kế sơ bộ, NOT RUN. Không thay thế TC gốc hoặc kết quả lịch sử.
+Tham chiếu [Test Plan](10-test-plan.md), [Baseline](10b-test-baselines.md), [TC](11-test-cases.md), [IP](11a-integration-points.md), [RTM](12-traceability-matrix.md).
+
+## 1. Phạm vi và phân tích thay đổi
+- Đợt A: BL-01 → BL-02; IT Google BE hồi quy, Google FE và AI BE/FE kiểm thử lần đầu nếu chưa có evidence IT tương ứng; hồi quy chức năng cũ AUT/TXN và điểm liên quan.
+- Đợt B: sửa một defect nhỏ đã xác nhận, tái hiện trước sửa, retest sau sửa và hồi quy lân cận. Chưa chọn defect; tách nhánh và evidence.
+- V1 tham chiếu fbc98e78f0f35935d60596e8051456f697c251f5; testing/v2 hiện 83cf7aab9165687aa3c1a6ba41fea8d7c48b4944; frontend ed61ce1e45bb9494c0bd0807051466da09745c86.
+- Compare feature...testing/v2: 25 commit, thay đổi workflow, seeder, script AI; không có thay đổi mã FE sản phẩm. Compare testing/v2...frontend: diverged; thay đổi router, API client, auth repository/controller/screens, Google auth, profile, transaction form, scan model/repository, dependency và một số widget ACC/CAT/RPT; backend UserResource và test AUT/profile cũng thay đổi trên frontend. Chưa xác nhận baseline tích hợp; không suy diễn từ tên nhánh.
+- [Diff V2](https://github.com/mpiceus/finmate/compare/fbc98e7...83cf7aa), [diff frontend](https://github.com/mpiceus/finmate/compare/83cf7aa...ed61ce1).
+
+## 2. Thiết kế chọn ca hồi quy
+Các ID dưới đây là TC gốc đã ghi PASS V1 trong bảng TC; ánh xạ method là ứng viên, phải kiểm tra toàn bộ assertion trước khi công nhận verdict. Không tạo TC mới chỉ vì chạy lại.
+
+| TC gốc | IP / lý do | Dữ liệu và expected theo TC gốc | Script ứng viên | V1 | V2 |
+|---|---|---|---|---|---|
+| TC-IT-AUT-001 | IP-AUT-01; provisioning dùng chung | Đăng ký hợp lệ; 201, một user/CASH, 57 danh mục, token | AuthApiTest::test_register_creates_user_cash_categories_and_token_atomically | PASS | NOT RUN |
+| TC-IT-AUT-011 | IP-AUT-03; Google BE | Identity mới; 200, user/CASH/danh mục/token | AuthApiTest::test_google_login_creates_once_and_never_stores_id_token | PASS | NOT RUN |
+| TC-IT-AUT-012 | IP-AUT-03; chống trùng | Identity đã tồn tại; 200 đúng user, không trùng | cùng method 011 | PASS | NOT RUN |
+| TC-IT-AUT-013 | IP-AUT-03; xác thực | InvalidGoogleToken; 401 không tạo user/token | AuthApiTest::test_invalid_google_token_returns_401_and_creates_nothing | PASS | NOT RUN |
+| TC-IT-AUT-014 | IP-AUT-03; collision | Subject mới, email trùng; 409 không liên kết/tạo token | AuthApiTest::test_google_email_collision_returns_409_without_auto_linking | PASS | NOT RUN |
+| TC-IT-AUT-016 | IP-AUT-02; login cũ | Credentials hợp lệ; 200, token đúng user | AuthApiTest::test_login_me_and_logout_use_only_current_bearer_token | PASS | NOT RUN |
+| TC-IT-AUT-028 | IP-AUT-04; session | Token A1; logout 204, token xóa, GET me 401 | cùng method 016 | PASS | NOT RUN |
+| TC-IT-AUT-048 | IP-AUT-03; validation | Thiếu id_token; 422 id_token | AuthApiTest::test_google_login_requires_an_id_token | PASS | NOT RUN |
+
+## 3. Nhóm ứng viên cần ánh xạ TC trước chạy
+| Nhóm | Điểm tích hợp | Script hiện có / mục tiêu | Loại |
+|---|---|---|---|
+| TXN | IP-TXN-01/02/04 | TransactionApiTest: core money flow, CRUD, insufficient balance, transfer, category/ownership, cancel; đối chiếu TC gốc và PASS V1 | Regression |
+| ACC/CAT/BUD/RPT | Điểm tích hợp dùng chung với giao dịch và UI thay đổi | AccountApiTest, CategoryApiTest, BudgetApiTest, ReportsAnalyticsApiTest; chọn theo diff và assertion | Regression |
+| AI BE | API scan → category context → HTTP upstream → draft | TransactionScanApiTest: route, read-only, transport contract, invalid upload/response, upstream error; Http::fake và preventStrayRequests | IT lần đầu nếu chưa chạy |
+| Google FE | SDK → repository/controller → API/session | frontend/test/google_auth_test.dart trên frontend; audit mock và assertion | IT lần đầu nếu chưa chạy |
+| AI FE | Scan repository → draft → transaction form | frontend/test/scan_test.dart trên frontend; audit mock và assertion | IT lần đầu nếu chưa chạy |
+| AUT/TXN FE | API client/router/auth/transaction form | Script V1 từ các nhánh test tương ứng; chọn TC theo diff | Regression |
+
+Không chạy lại bộ ảnh AI thật trong đợt này; giữ evidence AIQ và nhãn mức kiểm thử gốc, không tự đổi IT thành ST. ST hồi quy không chọn trong đợt IT này; rủi ro còn lại: OAuth thực tế, chất lượng AI thật, UI/device và tích hợp end-to-end. REC/SAV và các ca extended chưa chọn cho đến khi hoàn tất phân tích ảnh hưởng; không coi là PASS.
+
+## 4. Môi trường và thực thi
+GitHub Actions riêng, PHP 8.2/Laravel 12/PostgreSQL 18 test DB; Flutter theo lockfile khi tích hợp FE. Fake GoogleIdTokenVerifier, HTTP Fake AI; không dùng production secrets, không gọi dịch vụ thật. Workflow guard nhánh test, không deploy/scheduler, lưu JUnit XML và metadata cả khi FAIL. Chốt source/test SHA và revision; chạy smoke trước suite. Phân biệt lỗi script/môi trường và lỗi sản phẩm. Không đổi expected để PASS.
+
+## 5. Kết quả và điều kiện đóng
+Chưa chạy. Ghi TC gốc, run ID, baseline, SHA, actual, verdict, evidence, defect/QA; chỉ PASS khi assertion đủ, thiếu coverage ghi PARTIAL/NOT RUN theo quy tắc. Tách thống kê IT lần đầu, regression, retest; không cộng trùng TC duy nhất. Đợt B bổ sung defect ID, diff sửa, evidence FAIL trước sửa và PASS/FAIL sau sửa, ca hồi quy lân cận. Chưa đóng thiết kế: cần chốt tích hợp FE, ánh xạ TXN/FE và đối soát evidence V1.
