@@ -217,3 +217,209 @@ jobs:
         with:
           name: ai-security-v2-python
           path: security-evidence/
+
+  api:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [AUT, ACC, CAT, TXN, REC, BUD, SAV, RPT]
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 55432
+      DB_DATABASE: finmate_auth_test
+      DB_USERNAME: finmate_test
+      DB_PASSWORD: ""
+      DB_SSLMODE: disable
+      DB_URL: ""
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: array
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: finmate_auth_test
+          POSTGRES_USER: finmate_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U finmate_test -d finmate_auth_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: bcmath, curl, fileinfo, intl, mbstring, openssl, pdo_pgsql, pgsql, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Read Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-php-8.2-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: ${{ runner.os }}-php-8.2-
+
+      - name: Validate Composer configuration
+        run: composer validate --no-check-publish --strict
+
+      - name: Install backend dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare Laravel environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+
+      - name: Run migrations on CI PostgreSQL
+        run: php artisan migrate --force --no-interaction
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run Newman against isolated V2 server
+        run: |
+          mkdir -p ../api-evidence
+          npm install -g newman@6.2.3
+          nohup php artisan serve --host=127.0.0.1 --port=8000 > /tmp/finmate-api.log 2>&1 < /dev/null &
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/api/health > /dev/null
+          printf 'source_sha=%s\nmodule=%s\nrun=%s\n' "$GITHUB_SHA" "${{ matrix.module }}" "$GITHUB_RUN_ID" > ../api-evidence/metadata.txt
+          newman run ../testing/postman/FinMate-V1.postman_collection.json --env-var baseUrl=http://127.0.0.1:8000 --folder "${{ matrix.module }}" --reporters junit --reporter-junit-export ../api-evidence/newman.xml --ignore-redirects --timeout-request 15000 --delay-request 1000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-api-${{ matrix.module }}
+          path: api-evidence/
+
+  security-local:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 55432
+      DB_DATABASE: finmate_auth_test
+      DB_USERNAME: finmate_test
+      DB_PASSWORD: ""
+      DB_SSLMODE: disable
+      DB_URL: ""
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: array
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: finmate_auth_test
+          POSTGRES_USER: finmate_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U finmate_test -d finmate_auth_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: bcmath, curl, fileinfo, intl, mbstring, openssl, pdo_pgsql, pgsql, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Read Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-php-8.2-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: ${{ runner.os }}-php-8.2-
+
+      - name: Validate Composer configuration
+        run: composer validate --no-check-publish --strict
+
+      - name: Install backend dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare Laravel environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+
+      - name: Run migrations on CI PostgreSQL
+        run: php artisan migrate --force --no-interaction
+
+      - name: Run security assertions
+        run: |
+          mkdir -p ../security-evidence
+          cp ../testing/security/ExtendedSecurityTest.php tests/Feature/
+          cp ../testing/security/GoogleClaimsSecurityTest.php tests/Unit/
+          vendor/bin/phpunit tests/Feature/ExtendedSecurityTest.php --log-junit ../security-evidence/extended.xml
+      - name: Run Google claims tests
+        if: always()
+        run: |
+          mkdir -p ../security-evidence
+          php -d auto_prepend_file=../testing/security/google-test-bootstrap.php vendor/bin/phpunit tests/Unit/GoogleClaimsSecurityTest.php --log-junit ../security-evidence/google-claims.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-security-local
+          path: security-evidence/
+  security-frontend:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Run frontend security assertions
+        working-directory: frontend
+        run: |
+          flutter pub get
+          cp ../testing/security/security_frontend_test.dart test/
+          mkdir -p ../security-evidence
+          set -o pipefail
+          flutter test test/security_frontend_test.dart --machine | tee ../security-evidence/frontend-security.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-security-frontend
+          path: security-evidence/
