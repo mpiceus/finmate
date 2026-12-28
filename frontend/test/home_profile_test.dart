@@ -197,7 +197,6 @@ void main() {
                   id: 2,
                   fullName: 'FinMate Tester',
                   email: 'tester@example.com',
-                hasPassword: false,
                   hasPassword: capability,
                 ),
               ),
