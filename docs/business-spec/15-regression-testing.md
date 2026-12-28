@@ -7,7 +7,7 @@ Tham chiếu [Test Plan](10-test-plan.md), [Baseline](10b-test-baselines.md), [T
 - Đợt A: BL-01 → BL-02; IT Google BE hồi quy, Google FE và AI BE/FE kiểm thử lần đầu nếu chưa có evidence IT tương ứng; hồi quy chức năng cũ AUT/TXN và điểm liên quan.
 - Đợt B: sửa một defect nhỏ đã xác nhận, tái hiện trước sửa, retest sau sửa và hồi quy lân cận. Chưa chọn defect; tách nhánh và evidence.
 - V1 tham chiếu fbc98e78f0f35935d60596e8051456f697c251f5; testing/v2 hiện 83cf7aab9165687aa3c1a6ba41fea8d7c48b4944; frontend ed61ce1e45bb9494c0bd0807051466da09745c86.
-- Compare feature...testing/v2: 25 commit, thay đổi workflow, seeder, script AI; không có thay đổi mã FE sản phẩm. Compare testing/v2...frontend: diverged; thay đổi router, API client, auth repository/controller/screens, Google auth, profile, transaction form, scan model/repository, dependency và một số widget ACC/CAT/RPT; backend UserResource và test AUT/profile cũng thay đổi trên frontend. Chưa xác nhận baseline tích hợp; không suy diễn từ tên nhánh.
+- Compare feature...testing/v2: 25 commit, thay đổi workflow, seeder, script AI; không có thay đổi mã FE sản phẩm. Compare testing/v2...frontend: diverged; thay đổi router, API client, auth repository/controller/screens, Google auth, profile, transaction form, scan model/repository, dependency và một số widget ACC/CAT/RPT; backend UserResource và test AUT/profile cũng thay đổi trên frontend. Baseline tích hợp: testing/regression-v2, merge PR #5, ab7fa3a654b6e4424af4c41008161dc21feae782. Đã xác nhận cây mã nguồn có bộ test BE/FE; chưa xác nhận build hoặc runtime.
 - [Diff V2](https://github.com/mpiceus/finmate/compare/fbc98e7...83cf7aa), [diff frontend](https://github.com/mpiceus/finmate/compare/83cf7aa...ed61ce1).
 
 ## 2. Thiết kế chọn ca hồi quy
@@ -40,4 +40,17 @@ Không chạy lại bộ ảnh AI thật trong đợt này; giữ evidence AIQ v
 GitHub Actions riêng, PHP 8.2/Laravel 12/PostgreSQL 18 test DB; Flutter theo lockfile khi tích hợp FE. Fake GoogleIdTokenVerifier, HTTP Fake AI; không dùng production secrets, không gọi dịch vụ thật. Workflow guard nhánh test, không deploy/scheduler, lưu JUnit XML và metadata cả khi FAIL. Chốt source/test SHA và revision; chạy smoke trước suite. Phân biệt lỗi script/môi trường và lỗi sản phẩm. Không đổi expected để PASS.
 
 ## 5. Kết quả và điều kiện đóng
-Chưa chạy. Ghi TC gốc, run ID, baseline, SHA, actual, verdict, evidence, defect/QA; chỉ PASS khi assertion đủ, thiếu coverage ghi PARTIAL/NOT RUN theo quy tắc. Tách thống kê IT lần đầu, regression, retest; không cộng trùng TC duy nhất. Đợt B bổ sung defect ID, diff sửa, evidence FAIL trước sửa và PASS/FAIL sau sửa, ca hồi quy lân cận. Chưa đóng thiết kế: cần chốt tích hợp FE, ánh xạ TXN/FE và đối soát evidence V1.
+Chưa chạy. Ghi TC gốc, run ID, baseline, SHA, actual, verdict, evidence, defect/QA; chỉ PASS khi assertion đủ, thiếu coverage ghi PARTIAL/NOT RUN theo quy tắc. Tách thống kê IT lần đầu, regression, retest; không cộng trùng TC duy nhất. Đợt B bổ sung defect ID, diff sửa, evidence FAIL trước sửa và PASS/FAIL sau sửa, ca hồi quy lân cận. Chưa đóng thiết kế: cần xác minh build, ánh xạ TXN/FE và đối soát evidence V1.
+
+## 6. Rà soát sau merge và lựa chọn sơ bộ
+Nguồn: commit ab7fa3a654b6e4424af4c41008161dc21feae782. PR #5 chỉ merge vào testing/regression-v2.
+
+| File | Số test phát hiện | Lựa chọn ưu tiên | Loại |
+|---|---:|---|---|
+| AuthApiTest.php | 12 | 6 methods ánh xạ 8 TC AUT tại mục 2; kiểm tra assertion | Regression ứng viên |
+| google_auth_test.dart | 6 | token exchange/session, cancel, missing token, backend conflict, pending double tap | IT chức năng mới ứng viên; loại render đơn thuần |
+| TransactionScanApiTest.php | 17 | route/auth, transport/read-only, invalid upload, partial draft, invalid upstream, upstream errors | IT chức năng mới ứng viên; HTTP fake, không gọi AI thật |
+| scan_test.dart | 10 | upload/interceptor, gateway/client errors, preview/removal, draft không ghi đè chỉnh sửa | IT ứng viên; loại parser/icon/image processor độc lập |
+| transactions_test.dart | 18 | create payload, stale filter, lỗi giữ draft, create về list, transfer form | Regression ứng viên; cần đối chiếu TC FE V1 |
+
+Tổng 63 test phát hiện, không phải 63 TC hồi quy. Bảng 11-test-cases.md tại thời điểm rà soát ghi V1 TXN là 'Chưa tổng hợp' ở các dòng TXN-001–029 đã đọc; không gán PASS V1 từ tên method. Cần tìm evidence/module result trên nhánh thực thi để xác minh. Các test AIQ đã có evidence giữ nguyên nhãn gốc, không đếm trùng. Mọi kết quả đợt này NOT RUN. Không chạy ST; rủi ro thiết bị và dịch vụ thật được chấp nhận trong phạm vi đợt này.
