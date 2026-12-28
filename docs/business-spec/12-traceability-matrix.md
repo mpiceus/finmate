@@ -1535,3 +1535,8 @@ PASS đầy đủ 45/65 = 69.23%; FAIL 13/65 = 20%; PARTIAL 7/65 = 10.77%; khôn
 | AUT — giữ ánh xạ điều kiện/yêu cầu gốc ở trên | TC-IT-AUT-001, 002, 003, 005, 011, 016 | Regression DEF-AUT-001 | 6 PASS | 6 PASS |
 | BUD — giữ ánh xạ điều kiện/yêu cầu gốc ở trên | TC-IT-BUD-001, 035, 036, 037, 038, 052 | Regression DEF-BUD-001 | 6 PASS | 6 PASS |
 Mã viết tắt trong từng nhóm có cùng tiền tố TC-IT-AUT-/TC-IT-BUD-. Không tạo TC mới, không ghi đè verdict V1. [Thiết kế và ma trận từng TC](15-regression-testing.md), [Defect Report](13-defect-report.md), [run BL-02](https://github.com/mpiceus/finmate/actions/runs/52213187697), [run BL-03](https://github.com/mpiceus/finmate/actions/runs/52214152187). Chỉ xác nhận phạm vi 15 TC IT Backend; ST/FE/AI không được xác minh lại.
+
+
+## Truy vết quy trình nghiệp vụ ST — 28/12/2026
+
+[RTM bổ sung BP ↔ TC-ST](11b-system-test-cases.md#rtm-bổ-sung--bp--tc-st-28122026) là bảng truy vết hai chiều cho 194 TC danh mục ST và BP01–BP23. 167 TC chức năng có BP; 6 TC phi chức năng có BP cụ thể, 21 TC phi chức năng còn lại truy vết theo NFR. Đây là ánh xạ thiết kế theo thao tác/expected, không thay thế RTM FR/BR/DC/NFR/condition hiện hành hoặc xác nhận bao phủ thực thi. Không đổi verdict hay số lượng TC.
