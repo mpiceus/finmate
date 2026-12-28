@@ -692,7 +692,8 @@ jobs:
           echo "ST_PASSWORD_A=$pw" >> "$GITHUB_ENV"
           echo "ST_PASSWORD_B=$pw" >> "$GITHUB_ENV"
           export ST_PASSWORD_A="$pw"
-          php artisan tinker --execute='foreach (["a","b"] as $suffix) { \\App\\Models\\User::create(["full_name"=>"ST CI User","email"=>"finmate.st.".$suffix."@example.com","password_hash"=>getenv("ST_PASSWORD_A")]); }'
+          php artisan config:clear
+          php artisan tinker --execute='foreach (["a","b"] as $suffix) { \App\Models\User::create(["full_name"=>"ST CI User","email"=>"finmate.st.".$suffix."@example.com","password_hash"=>getenv("ST_PASSWORD_A")]); }'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
