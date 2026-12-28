@@ -603,3 +603,14 @@ Minh chứng UT/IT/ST/API lưu local và sao lưu Drive theo [10d](10d-execution
 | Tổng danh mục ST | 194 | 65 | 45 | 13 | 7 | 129 |
 
 PASS đầy đủ 45/65 = 69.23%; FAIL 13/65 = 20%; PARTIAL 7/65 = 10.77%; không còn ERROR/BLOCKED cuối trong 65 TC. Phạm vi thực thi 65/167 = 38.92% thiết kế chức năng; 65/194 = 33.51% toàn danh mục. NOT RUN gồm không chọn và hoãn V2, không phải FAIL. PARTIAL: AUT-001/002/008 thiếu DB, REC-007 thiếu bổ sung tiền và xác nhận lại, BUD-015 thiếu UI, RPT-003/009 thiếu oracle tương lai trong kỳ/tỷ trọng tổng 0. REL/USA/COM chưa thực thi theo bảng ST; AI V2 và kiểm thử phi chức năng riêng không cộng vào đây. 13 FAIL liên kết 9 defect duy nhất: DEF-ACC-003/004, DEF-CAT-001/003/004, DEF-TXN-002, DEF-BUD-005/006, DEF-SAV-003. Giữ Open, không tạo trùng. SAV-023 PASS cuối XML 205719-892. Không sửa sản phẩm. Minh chứng theo nhật ký từng nhóm; XML local và artifact CI có giới hạn lưu trữ, chưa xác minh backup toàn bộ. V2 cần phân tích ảnh hưởng và retest defect; không tuyên bố đạt tiêu chí nghiệm thu khi còn lỗi mở.
+
+
+## Kế hoạch kiểm thử hồi quy — 28/12/2026
+Chi tiết thiết kế, phân tích diff, TC gốc và script ứng viên: [15-regression-testing.md](15-regression-testing.md).
+
+| Đợt | Mục tiêu | Phạm vi | Điều kiện bắt đầu | Điều kiện kết thúc |
+|---|---|---|---|---|
+| A | Hồi quy BL-01 → BL-02 sau bổ sung Google/AI | IT AUT/TXN và thành phần ảnh hưởng; Google BE hồi quy, Google FE/AI BE/FE kiểm thử lần đầu nếu chưa có evidence IT | Chốt SHA tích hợp, môi trường test, smoke, ánh xạ TC/script | Đối soát XML, verdict từng TC, RTM, defect, rủi ro còn lại |
+| B | Xác nhận sửa defect và hồi quy lân cận | Một defect đã xác nhận, nhóm chức năng chịu ảnh hưởng | Chọn defect, tái hiện FAIL, xác định diff sửa | Retest và regression có evidence; cập nhật defect |
+
+Hai đợt có thể độc lập nếu phân tích diff không chồng lấn; ưu tiên A trước. Dùng nhánh test riêng, không merge production. CI PHP 8.2/PostgreSQL 18 và Flutter khi cần; Google fake verifier, AI HTTP fake, không gọi dịch vụ thật. Không chạy lại bộ ảnh AI thật hoặc ST trong đợt IT này; ghi rõ giới hạn, không tuyên bố coverage ST hồi quy. Giữ TC gốc và lịch sử V1; thống kê riêng kiểm thử lần đầu, hồi quy và retest. Không đặt số ca cố định trước khi đối chiếu assertion và rủi ro. Hiện NOT RUN; testing/v2 chưa chứa thay đổi FE từ frontend theo diff 28/12, cần tích hợp trước khi xác nhận BL-02 đầy đủ. Không thay đổi logic sản phẩm trong đợt A.
