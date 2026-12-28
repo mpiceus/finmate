@@ -676,8 +676,10 @@ jobs:
       - name: Free runner disk for Android emulator
         run: |
           df -h
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/system-images
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/system-images /opt/hostedtoolcache/CodeQL /usr/local/share/chromium /usr/local/lib/android/sdk/ndk
           sudo apt-get clean
+          sudo docker image prune -af
+          sudo du -xhd1 /opt /usr/local/lib /usr/local/share 2>/dev/null | sort -h | tail -25 || true
           df -h
           available=$(df -Pk "$HOME" | awk 'NR==2 {print $4}')
           test "$available" -ge 18874368 || { echo "Insufficient disk for emulator image, userdata and Flutter build"; exit 2; }
@@ -716,13 +718,16 @@ jobs:
           flutter pub get
           dart pub global activate junitreport
           [[ -z "$ST_FILTER" || "$ST_FILTER" =~ ^TC-ST-${ST_MODULE}-[0-9]{3}$ ]]
+      - uses: android-actions/setup-android@v3
       - name: Prepare Android toolchain and warm debug build before emulator
         working-directory: frontend
         run: |
           set -euo pipefail
           free -h
           df -h
+          sdkmanager --version
           sdkmanager --install "ndk;28.2.13676358"
+          df -h
           flutter build apk --debug --target-platform android-x64 --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
           (cd android && ./gradlew --stop)
           free -h
