@@ -83,7 +83,7 @@ class EmailValidationDiagnosticTest extends TestCase
             ]).PHP_EOL);
         }
         foreach ([\Egulias\EmailValidator\Parser\LocalPart::class, RFCValidation::class, \Egulias\EmailValidator\Validation\NoRFCWarningsValidation::class] as $class) {
-            $lines = file((new \\ReflectionClass($class))->getFileName());
+            $lines = file((new \ReflectionClass($class))->getFileName());
             foreach ($lines as $i=>$line) {
                 fwrite(STDERR, 'LOCAL-SOURCE '.$class.' '.($i+1).': '.trim($line).PHP_EOL);
             }
