@@ -292,6 +292,302 @@ void main() {
       },
     );
   }
+
+  testWidgets('TC-IT-SAV-144 report UI after cancel and reload', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412,917));
+    addTearDown(()=>tester.binding.setSurfaceSize(null));
+    final repo=_RefreshProbe();
+    var reportCalls=0;
+    final reports=ApiReportsRepository(_client((options) {
+      if(options.path=='/reports/saving-goals') {
+        reportCalls++;
+        final cancelled=repo.cancelledId!=null;
+        return {'success':true,'data':{'goals':[{
+          ..._savReportGoal(),
+          if(cancelled) ...{'status':'CANCELLED','planning_status':'CANCELLED','saved_amount':'0.00','progress_percentage':'0.00'},
+        }]},'message':'ok'};
+      }
+      return _savReportResponse(options);
+    }));
+    final c=ProviderContainer(overrides:[
+      savingGoalsRepositoryProvider.overrideWithValue(repo),
+      reportsRepositoryProvider.overrideWithValue(reports),
+      budgetsControllerProvider.overrideWith(()=>_BudgetRefreshProbe()),
+      accountsControllerProvider.overrideWith(()=>_AccountRefreshProbe()),
+    ]);
+    addTearDown(c.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(container:c,child:MaterialApp(theme:FinMateTheme.light(),home:const AnalyticsScreen())));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Travel'),300,scrollable:find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(find.text('ON TRACK'),findsOneWidget);
+    expect(find.text('25.00%'),findsOneWidget);
+    expect(await c.read(goalMutationProvider.notifier).cancel(1),isTrue);
+    await tester.pumpAndSettle();
+    final stale=find.text('ON TRACK').evaluate().isNotEmpty;
+    final oldProgress=find.text('25.00%').evaluate().isNotEmpty;
+    print('Q-SAV-FE-02 UI after cancel stale=$stale oldProgress=$oldProgress reportCalls=$reportCalls');
+    final reload=c.read(analyticsControllerProvider.notifier).load(refresh:true);
+    await tester.pumpAndSettle();
+    await reload;
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Travel'),300,scrollable:find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(find.text('CANCELLED'),findsOneWidget);
+    expect(find.text('0.00%'),findsOneWidget);
+    print('Q-SAV-FE-02 UI after reload CANCELLED 0.00% reportCalls=$reportCalls');
+    expect(tester.takeException(),isNull);
+  });
+
+
+  testWidgets('TC-IT-SAV-147 UI pending edit reproduction', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412,1000));
+    addTearDown(()=>tester.binding.setSurfaceSize(null));
+    final repo=_ContributionProbe();
+    await tester.pumpWidget(ProviderScope(overrides:[
+      savingGoalsRepositoryProvider.overrideWithValue(repo),
+      goalReservationsProvider.overrideWith((_) async=>[ReservationAccount.fromJson(_reservation())]),
+      accountLookupProvider.overrideWith((_) async=><int,Account>{}),
+    ],child:MaterialApp(theme:FinMateTheme.light(),home:const GoalContributionScreen(goalId:1))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('goal-contribution-account-selector')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cash').last);
+    await tester.pumpAndSettle();
+    final amount=find.byType(TextFormField).first;
+    await tester.enterText(amount,'100.00');
+    await tester.ensureVisible(find.text('Reserve for Goal'));
+    await tester.tap(find.text('Reserve for Goal'));
+    await tester.pumpAndSettle();
+    expect(repo.payloads,hasLength(1));
+    expect(find.text('Reservingâ€¦'),findsOneWidget);
+    await tester.ensureVisible(amount);
+    await tester.enterText(amount,'200.00');
+    await tester.pumpAndSettle();
+    final unlocked=find.text('Reserve for Goal').evaluate().isNotEmpty;
+    if(unlocked){
+      await tester.ensureVisible(find.text('Reserve for Goal'));
+      await tester.tap(find.text('Reserve for Goal'));
+      await tester.pumpAndSettle();
+    });
+    print('Q-SAV-FE-04 UI unlocked=$unlocked requests=${repo.payloads.length}');
+    repo.pending.completeError(const NetworkApiException());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(),isNull);
+  });
+
+    test('TC-IT-SAV-134 PARTIAL name length rejection retains draft', () async {
+      final name = List.filled(101, 'a').join();
+      final repo = _FakeRepo(error: const ValidationApiException('Invalid name', {'name':['Maximum 100 characters']}));
+      final c = ProviderContainer(overrides:[savingGoalsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(goalMutationProvider.notifier);
+      m.setGoalDraft(SavingGoalDraft(name:name,targetAmount:'20000000.00',startDate:DateTime(2026,12,1)));
+      expect(await m.create(),isNull);
+      expect(repo.createCalls,1);
+      expect(c.read(goalMutationProvider).goalDraft.name,name);
+      expect(c.read(goalMutationProvider).validationErrors['name'],isNotEmpty);
+    });
+
+    test('TC-IT-SAV-139 PARTIAL excessive release rejection', () async {
+      final repo = _RejectionProbe();
+      final c = ProviderContainer(overrides:[savingGoalsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(goalMutationProvider.notifier);
+      expect(await m.release(1,2,const ReleaseDraft(amount:'5000000.01')),isNull);
+      expect(repo.releaseRequest,[1,2,{'amount':'5000000.01'}]);
+      expect(c.read(goalMutationProvider).validationErrors['amount'],isNotEmpty);
+    });
+
+    test('TC-IT-SAV-143 PARTIAL aggregate completion rejection', () async {
+      final repo = _RejectionProbe();
+      final c = ProviderContainer(overrides:[savingGoalsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(goalMutationProvider.notifier);
+      final allocations = [
+        const CompletionAllocation(accountId:4,categoryId:3,amount:'12000000.00'),
+        const CompletionAllocation(accountId:4,categoryId:3,amount:'9000000.00'),
+      ];
+      expect(await m.complete(1,allocations),isNull);
+      expect(repo.completionRequest,[1,{'expenses':[
+        {'account_id':4,'category_id':3,'amount':'12000000.00'},
+        {'account_id':4,'category_id':3,'amount':'9000000.00'},
+      ]}]);
+      expect(c.read(goalMutationProvider).validationErrors['expenses'],isNotEmpty);
+    });
+
+    test('TC-IT-SAV-133 PARTIAL create request and zero saved response', () async {
+      final draft = SavingGoalDraft(name: 'Mua laptop', targetAmount: '20000000.00',
+        startDate: DateTime(2026,12,1), deadline: DateTime(2027,12,31));
+      final repo = ApiSavingGoalsRepository(_client((o) {
+        expect(o.method, 'POST');
+        expect(o.path, '/saving-goals');
+        expect(o.data, {'name':'Mua laptop','target_amount':'20000000.00',
+          'start_date':'2026-12-01','deadline':'2027-12-31'});
+        return {'data': {'goal': {..._goalJson(), 'name':'Mua laptop',
+          'target_amount':'20000000.00', 'summary': {..._projection(),
+            'saved_amount':'0.00','remaining_amount':'20000000.00','progress_percentage':'0.00'}}}};
+      }));
+      final goal = await repo.createGoal(draft.createPayload());
+      expect(goal.name, 'Mua laptop');
+      expect(goal.summary.savedAmount, '0.00');
+    });
+
+    test('TC-IT-SAV-135 PARTIAL patch only changed target', () async {
+      final original = SavingGoal.fromJson({..._goalJson(), 'target_amount':'20000000.00'});
+      final draft = SavingGoalDraft.fromGoal(original).copyWith(targetAmount:'21000000.00');
+      final repo = ApiSavingGoalsRepository(_client((o) {
+        expect(o.method, 'PATCH');
+        expect(o.path, '/saving-goals/1');
+        expect(o.data, {'target_amount':'21000000.00'});
+        return {'data': {'goal': {..._goalJson(), 'target_amount':'21000000.00'}}};
+      }));
+      expect((await repo.updateGoal(original.id,draft.changedPayload(original))).targetAmount,'21000000.00');
+    });
+
+    test('TC-IT-SAV-136 PARTIAL contribution at available balance', () async {
+      final repo = ApiSavingGoalsRepository(_client((o) {
+        if (o.path.endsWith('/reservations')) {
+          return {'data': {'accounts': [{..._reservation(), 'current_balance':'12000000.00',
+            'reserved_balance':'12000000.00','available_balance':'0.00'}]}};
+        }
+        expect(o.method,'POST');
+        expect(o.path,'/saving-goals/1/contributions');
+        expect(o.data,{'account_id':4,'amount':'7000000.00'});
+        return {'data': {'contribution': {..._contribution(),'amount':'7000000.00'},
+          'goal_summary': {..._projection(),'saved_amount':'12000000.00',
+            'remaining_amount':'8000000.00','progress_percentage':'60.00'}}};
+      }));
+      final result = await repo.contribute(1,const ContributionDraft(accountId:4,amount:'7000000.00').payload());
+      expect(result.summary.savedAmount,'12000000.00');
+      expect(result.contribution?.accountId,4);
+      final account = (await repo.getReservations()).single;
+      expect(account.currentBalance,'12000000.00');
+      expect(account.availableBalance,'0.00');
+    });
+
+    test('TC-IT-SAV-138 PARTIAL release linked to original contribution', () async {
+      final repo = ApiSavingGoalsRepository(_client((o) {
+        final release = {..._contribution(type:'RELEASE',source:2),'contribution_id':3,'amount':'1000000.00'};
+        if (o.method == 'GET') {
+          expect(o.path,'/saving-goals/1/contributions');
+          return {'data':{'contributions':[{..._contribution(),'amount':'5000000.00'},release]}};
+        }
+        expect(o.method,'POST');
+        expect(o.path,'/saving-goals/1/contributions/2/releases');
+        expect(o.data,{'amount':'1000000.00'});
+        return {'data':{'release':release,'goal_summary':{..._projection(),'saved_amount':'4000000.00'}}};
+      }));
+      final result = await repo.release(1,2,const ReleaseDraft(amount:'1000000.00').payload());
+      expect(result.summary.savedAmount,'4000000.00');
+      expect(result.release?.sourceContributionId,2);
+      final history = await repo.getContributions(1);
+      expect(history.map((e)=>e.entryType),['CONTRIBUTION','RELEASE']);
+      expect(history.last.sourceContributionId,history.first.id);
+    });
+
+    test('TC-IT-SAV-142 PARTIAL completion sends two expenses', () async {
+      final expenses = [
+        const CompletionAllocation(accountId:4,categoryId:3,amount:'12000000.00'),
+        const CompletionAllocation(accountId:4,categoryId:3,amount:'7000000.00'),
+      ];
+      final repo = ApiSavingGoalsRepository(_client((o) {
+        expect(o.method,'POST');
+        expect(o.path,'/saving-goals/1/completion');
+        expect(o.data,{'expenses':[
+          {'account_id':4,'category_id':3,'amount':'12000000.00'},
+          {'account_id':4,'category_id':3,'amount':'7000000.00'},
+        ]});
+        return {'data':{'goal':{..._goalJson(status:'COMPLETED'),'target_amount':'20000000.00',
+          'summary':{..._projection(),'saved_amount':'0.00','remaining_amount':'0.00',
+            'progress_percentage':'100.00','target_reached':true,'planning_status':'COMPLETED'}},
+          'transactions':[{'transaction_id':9},{'transaction_id':10}]}};
+      }));
+      final result = await repo.complete(1,{'expenses':expenses.map((e)=>e.payload()).toList()});
+      expect(result.goal.status,SavingGoalStatus.completed);
+      expect(result.transactions.map((e)=>e['transaction_id']),[9,10]);
+    });
+
+    test('TC-UT-SAV-001 maximum decimal', () {
+      final goal = SavingGoal.fromJson({..._goalJson(), 'target_amount': '9999999999999.99'});
+      expect(goal.targetAmount, '9999999999999.99');
+      expect(SavingGoalDraft.fromGoal(goal).createPayload()['target_amount'], '9999999999999.99');
+    });
+
+    test('TC-UT-SAV-002 OBSERVED invalid date', () {
+      try {
+        final goal = SavingGoal.fromJson({..._goalJson(), 'deadline': '2026-02-30'});
+        print('Q-SAV-FE-01 parsed deadline: ${goal.deadline}');
+      } on FormatException {
+        print('Q-SAV-FE-01 rejected invalid date');
+      }
+    });
+
+    test('TC-UT-SAV-003 clear optional fields', () {
+      final goal = SavingGoal.fromJson({..._goalJson(), 'description': 'Laptop'});
+      final draft = SavingGoalDraft.fromGoal(goal).copyWith(clearDeadline: true, description: '');
+      expect(draft.changedPayload(goal), {'deadline': null, 'description': null});
+    });
+
+    test('TC-UT-SAV-004 completed goal cannot mutate', () {
+      expect(_goal(1, status: 'COMPLETED').canMutate, isFalse);
+    });
+
+    test('TC-IT-SAV-137 contribution rejection', () async {
+      final repo = _ContributionProbe(error: const ValidationApiException('Insufficient available balance', {'amount': ['Insufficient available balance']}));
+      final c = ProviderContainer(overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(goalMutationProvider.notifier);
+      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '7000000.01'));
+      expect(await m.contribute(1), isNull);
+      expect(repo.payloads.single, {'account_id': 4, 'amount': '7000000.01'});
+      expect(c.read(goalMutationProvider).validationErrors['amount'], isNotEmpty);
+      expect(c.read(goalMutationProvider).contributionDraft.amount, '7000000.01');
+    });
+
+    test('TC-IT-SAV-146 repeated submit', () async {
+      final repo = _ContributionProbe();
+      final c = ProviderContainer(overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(goalMutationProvider.notifier);
+      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '1000000.00'));
+      final first = m.contribute(1);
+      expect(c.read(goalMutationProvider).isSubmitting, isTrue);
+      expect(await m.contribute(1), isNull);
+      expect(repo.payloads, hasLength(1));
+      repo.pending.completeError(const NetworkApiException());
+      await first;
+    });
+
+    test('TC-IT-SAV-147 OBSERVED editing while pending', () async {
+      final repo = _ContributionProbe();
+      final c = ProviderContainer(overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(goalMutationProvider.notifier);
+      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '1000000.00'));
+      final first = m.contribute(1);
+      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '2000000.00'));
+      final locked = c.read(goalMutationProvider).isSubmitting;
+      final second = m.contribute(1);
+      print('Q-SAV-FE-04 locked=$locked requests=${repo.payloads.length}');
+      repo.pending.completeError(const NetworkApiException());
+      await Future.wait([first, second]);
+    });
+
+    test('TC-IT-SAV-148 OBSERVED timeout retry', () async {
+      final repo = _ContributionProbe(error: const NetworkApiException());
+      final c = ProviderContainer(overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final m = c.read(goalMutationProvider.notifier);
+      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '1000000.00'));
+      expect(await m.contribute(1), isNull);
+      expect(c.read(goalMutationProvider).isOutcomeUnknown, isTrue);
+      expect(repo.payloads, hasLength(1));
+      expect(c.read(goalMutationProvider).contributionDraft.amount, '1000000.00');
+      await m.contribute(1);
+      print('Q-SAV-FE-03 requests after retry: ${repo.payloads.length}');
+    });
+
 }
 
 ApiClient _client(Map<String, dynamic> Function(RequestOptions) response) {
@@ -449,300 +745,4 @@ class _DeferredRepo extends _FakeRepo {
     int page = 1,
     int perPage = 15,
   }) => calls++ == 0 ? first.future : second.future;
-
-  // Merged regression cases retained from the source test branch.
-  testWidgets('TC-IT-SAV-144 report UI after cancel and reload', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(412,917));
-    addTearDown(()=>tester.binding.setSurfaceSize(null));
-    final repo=_RefreshProbe();
-    var reportCalls=0;
-    final reports=ApiReportsRepository(_client((options) {
-      if(options.path=='/reports/saving-goals') {
-        reportCalls++;
-        final cancelled=repo.cancelledId!=null;
-        return {'success':true,'data':{'goals':[{
-          ..._savReportGoal(),
-          if(cancelled) ...{'status':'CANCELLED','planning_status':'CANCELLED','saved_amount':'0.00','progress_percentage':'0.00'},
-        }]},'message':'ok'};
-      }
-      return _savReportResponse(options);
-    }));
-    final c=ProviderContainer(overrides:[
-      savingGoalsRepositoryProvider.overrideWithValue(repo),
-      reportsRepositoryProvider.overrideWithValue(reports),
-      budgetsControllerProvider.overrideWith(()=>_BudgetRefreshProbe()),
-      accountsControllerProvider.overrideWith(()=>_AccountRefreshProbe()),
-    ]);
-    addTearDown(c.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(container:c,child:MaterialApp(theme:FinMateTheme.light(),home:const AnalyticsScreen())));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Travel'),300,scrollable:find.byType(Scrollable).first);
-    await tester.pumpAndSettle();
-    expect(find.text('ON TRACK'),findsOneWidget);
-    expect(find.text('25.00%'),findsOneWidget);
-    expect(await c.read(goalMutationProvider.notifier).cancel(1),isTrue);
-    await tester.pumpAndSettle();
-    final stale=find.text('ON TRACK').evaluate().isNotEmpty;
-    final oldProgress=find.text('25.00%').evaluate().isNotEmpty;
-    print('Q-SAV-FE-02 UI after cancel stale=$stale oldProgress=$oldProgress reportCalls=$reportCalls');
-    final reload=c.read(analyticsControllerProvider.notifier).load(refresh:true);
-    await tester.pumpAndSettle();
-    await reload;
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Travel'),300,scrollable:find.byType(Scrollable).first);
-    await tester.pumpAndSettle();
-    expect(find.text('CANCELLED'),findsOneWidget);
-    expect(find.text('0.00%'),findsOneWidget);
-    print('Q-SAV-FE-02 UI after reload CANCELLED 0.00% reportCalls=$reportCalls');
-    expect(tester.takeException(),isNull);
-  }
-
-
-  testWidgets('TC-IT-SAV-147 UI pending edit reproduction', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(412,1000));
-    addTearDown(()=>tester.binding.setSurfaceSize(null));
-    final repo=_ContributionProbe();
-    await tester.pumpWidget(ProviderScope(overrides:[
-      savingGoalsRepositoryProvider.overrideWithValue(repo),
-      goalReservationsProvider.overrideWith((_) async=>[ReservationAccount.fromJson(_reservation())]),
-      accountLookupProvider.overrideWith((_) async=><int,Account>{}),
-    ],child:MaterialApp(theme:FinMateTheme.light(),home:const GoalContributionScreen(goalId:1))));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('goal-contribution-account-selector')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Cash').last);
-    await tester.pumpAndSettle();
-    final amount=find.byType(TextFormField).first;
-    await tester.enterText(amount,'100.00');
-    await tester.ensureVisible(find.text('Reserve for Goal'));
-    await tester.tap(find.text('Reserve for Goal'));
-    await tester.pumpAndSettle();
-    expect(repo.payloads,hasLength(1));
-    expect(find.text('Reservingâ€¦'),findsOneWidget);
-    await tester.ensureVisible(amount);
-    await tester.enterText(amount,'200.00');
-    await tester.pumpAndSettle();
-    final unlocked=find.text('Reserve for Goal').evaluate().isNotEmpty;
-    if(unlocked){
-      await tester.ensureVisible(find.text('Reserve for Goal'));
-      await tester.tap(find.text('Reserve for Goal'));
-      await tester.pumpAndSettle();
-    }
-    print('Q-SAV-FE-04 UI unlocked=$unlocked requests=${repo.payloads.length}');
-    repo.pending.completeError(const NetworkApiException());
-    await tester.pumpAndSettle();
-    expect(tester.takeException(),isNull);
-  }
-
-    test('TC-IT-SAV-134 PARTIAL name length rejection retains draft', () async {
-      final name = List.filled(101, 'a').join();
-      final repo = _FakeRepo(error: const ValidationApiException('Invalid name', {'name':['Maximum 100 characters']}));
-      final c = ProviderContainer(overrides:[savingGoalsRepositoryProvider.overrideWithValue(repo)]);
-      addTearDown(c.dispose);
-      final m = c.read(goalMutationProvider.notifier);
-      m.setGoalDraft(SavingGoalDraft(name:name,targetAmount:'20000000.00',startDate:DateTime(2026,12,1)));
-      expect(await m.create(),isNull);
-      expect(repo.createCalls,1);
-      expect(c.read(goalMutationProvider).goalDraft.name,name);
-      expect(c.read(goalMutationProvider).validationErrors['name'],isNotEmpty);
-    }
-
-    test('TC-IT-SAV-139 PARTIAL excessive release rejection', () async {
-      final repo = _RejectionProbe();
-      final c = ProviderContainer(overrides:[savingGoalsRepositoryProvider.overrideWithValue(repo)]);
-      addTearDown(c.dispose);
-      final m = c.read(goalMutationProvider.notifier);
-      expect(await m.release(1,2,const ReleaseDraft(amount:'5000000.01')),isNull);
-      expect(repo.releaseRequest,[1,2,{'amount':'5000000.01'}]);
-      expect(c.read(goalMutationProvider).validationErrors['amount'],isNotEmpty);
-    }
-
-    test('TC-IT-SAV-143 PARTIAL aggregate completion rejection', () async {
-      final repo = _RejectionProbe();
-      final c = ProviderContainer(overrides:[savingGoalsRepositoryProvider.overrideWithValue(repo)]);
-      addTearDown(c.dispose);
-      final m = c.read(goalMutationProvider.notifier);
-      final allocations = [
-        const CompletionAllocation(accountId:4,categoryId:3,amount:'12000000.00'),
-        const CompletionAllocation(accountId:4,categoryId:3,amount:'9000000.00'),
-      ];
-      expect(await m.complete(1,allocations),isNull);
-      expect(repo.completionRequest,[1,{'expenses':[
-        {'account_id':4,'category_id':3,'amount':'12000000.00'},
-        {'account_id':4,'category_id':3,'amount':'9000000.00'},
-      ]}]);
-      expect(c.read(goalMutationProvider).validationErrors['expenses'],isNotEmpty);
-    }
-
-    test('TC-IT-SAV-133 PARTIAL create request and zero saved response', () async {
-      final draft = SavingGoalDraft(name: 'Mua laptop', targetAmount: '20000000.00',
-        startDate: DateTime(2026,12,1), deadline: DateTime(2027,12,31));
-      final repo = ApiSavingGoalsRepository(_client((o) {
-        expect(o.method, 'POST');
-        expect(o.path, '/saving-goals');
-        expect(o.data, {'name':'Mua laptop','target_amount':'20000000.00',
-          'start_date':'2026-12-01','deadline':'2027-12-31'});
-        return {'data': {'goal': {..._goalJson(), 'name':'Mua laptop',
-          'target_amount':'20000000.00', 'summary': {..._projection(),
-            'saved_amount':'0.00','remaining_amount':'20000000.00','progress_percentage':'0.00'}}}};
-      }));
-      final goal = await repo.createGoal(draft.createPayload());
-      expect(goal.name, 'Mua laptop');
-      expect(goal.summary.savedAmount, '0.00');
-    }
-
-    test('TC-IT-SAV-135 PARTIAL patch only changed target', () async {
-      final original = SavingGoal.fromJson({..._goalJson(), 'target_amount':'20000000.00'});
-      final draft = SavingGoalDraft.fromGoal(original).copyWith(targetAmount:'21000000.00');
-      final repo = ApiSavingGoalsRepository(_client((o) {
-        expect(o.method, 'PATCH');
-        expect(o.path, '/saving-goals/1');
-        expect(o.data, {'target_amount':'21000000.00'});
-        return {'data': {'goal': {..._goalJson(), 'target_amount':'21000000.00'}}};
-      }));
-      expect((await repo.updateGoal(original.id,draft.changedPayload(original))).targetAmount,'21000000.00');
-    }
-
-    test('TC-IT-SAV-136 PARTIAL contribution at available balance', () async {
-      final repo = ApiSavingGoalsRepository(_client((o) {
-        if (o.path.endsWith('/reservations')) {
-          return {'data': {'accounts': [{..._reservation(), 'current_balance':'12000000.00',
-            'reserved_balance':'12000000.00','available_balance':'0.00'}]}};
-        }
-        expect(o.method,'POST');
-        expect(o.path,'/saving-goals/1/contributions');
-        expect(o.data,{'account_id':4,'amount':'7000000.00'});
-        return {'data': {'contribution': {..._contribution(),'amount':'7000000.00'},
-          'goal_summary': {..._projection(),'saved_amount':'12000000.00',
-            'remaining_amount':'8000000.00','progress_percentage':'60.00'}}};
-      }));
-      final result = await repo.contribute(1,const ContributionDraft(accountId:4,amount:'7000000.00').payload());
-      expect(result.summary.savedAmount,'12000000.00');
-      expect(result.contribution?.accountId,4);
-      final account = (await repo.getReservations()).single;
-      expect(account.currentBalance,'12000000.00');
-      expect(account.availableBalance,'0.00');
-    }
-
-    test('TC-IT-SAV-138 PARTIAL release linked to original contribution', () async {
-      final repo = ApiSavingGoalsRepository(_client((o) {
-        final release = {..._contribution(type:'RELEASE',source:2),'contribution_id':3,'amount':'1000000.00'};
-        if (o.method == 'GET') {
-          expect(o.path,'/saving-goals/1/contributions');
-          return {'data':{'contributions':[{..._contribution(),'amount':'5000000.00'},release]}};
-        }
-        expect(o.method,'POST');
-        expect(o.path,'/saving-goals/1/contributions/2/releases');
-        expect(o.data,{'amount':'1000000.00'});
-        return {'data':{'release':release,'goal_summary':{..._projection(),'saved_amount':'4000000.00'}}};
-      }));
-      final result = await repo.release(1,2,const ReleaseDraft(amount:'1000000.00').payload());
-      expect(result.summary.savedAmount,'4000000.00');
-      expect(result.release?.sourceContributionId,2);
-      final history = await repo.getContributions(1);
-      expect(history.map((e)=>e.entryType),['CONTRIBUTION','RELEASE']);
-      expect(history.last.sourceContributionId,history.first.id);
-    }
-
-    test('TC-IT-SAV-142 PARTIAL completion sends two expenses', () async {
-      final expenses = [
-        const CompletionAllocation(accountId:4,categoryId:3,amount:'12000000.00'),
-        const CompletionAllocation(accountId:4,categoryId:3,amount:'7000000.00'),
-      ];
-      final repo = ApiSavingGoalsRepository(_client((o) {
-        expect(o.method,'POST');
-        expect(o.path,'/saving-goals/1/completion');
-        expect(o.data,{'expenses':[
-          {'account_id':4,'category_id':3,'amount':'12000000.00'},
-          {'account_id':4,'category_id':3,'amount':'7000000.00'},
-        ]});
-        return {'data':{'goal':{..._goalJson(status:'COMPLETED'),'target_amount':'20000000.00',
-          'summary':{..._projection(),'saved_amount':'0.00','remaining_amount':'0.00',
-            'progress_percentage':'100.00','target_reached':true,'planning_status':'COMPLETED'}},
-          'transactions':[{'transaction_id':9},{'transaction_id':10}]}};
-      }));
-      final result = await repo.complete(1,{'expenses':expenses.map((e)=>e.payload()).toList()});
-      expect(result.goal.status,SavingGoalStatus.completed);
-      expect(result.transactions.map((e)=>e['transaction_id']),[9,10]);
-    }
-
-    test('TC-UT-SAV-001 maximum decimal', () {
-      final goal = SavingGoal.fromJson({..._goalJson(), 'target_amount': '9999999999999.99'});
-      expect(goal.targetAmount, '9999999999999.99');
-      expect(SavingGoalDraft.fromGoal(goal).createPayload()['target_amount'], '9999999999999.99');
-    }
-
-    test('TC-UT-SAV-002 OBSERVED invalid date', () {
-      try {
-        final goal = SavingGoal.fromJson({..._goalJson(), 'deadline': '2026-02-30'});
-        print('Q-SAV-FE-01 parsed deadline: ${goal.deadline}');
-      } on FormatException {
-        print('Q-SAV-FE-01 rejected invalid date');
-      }
-    }
-
-    test('TC-UT-SAV-003 clear optional fields', () {
-      final goal = SavingGoal.fromJson({..._goalJson(), 'description': 'Laptop'});
-      final draft = SavingGoalDraft.fromGoal(goal).copyWith(clearDeadline: true, description: '');
-      expect(draft.changedPayload(goal), {'deadline': null, 'description': null});
-    }
-
-    test('TC-UT-SAV-004 completed goal cannot mutate', () {
-      expect(_goal(1, status: 'COMPLETED').canMutate, isFalse);
-    }
-
-    test('TC-IT-SAV-137 contribution rejection', () async {
-      final repo = _ContributionProbe(error: const ValidationApiException('Insufficient available balance', {'amount': ['Insufficient available balance']}));
-      final c = ProviderContainer(overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)]);
-      addTearDown(c.dispose);
-      final m = c.read(goalMutationProvider.notifier);
-      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '7000000.01'));
-      expect(await m.contribute(1), isNull);
-      expect(repo.payloads.single, {'account_id': 4, 'amount': '7000000.01'});
-      expect(c.read(goalMutationProvider).validationErrors['amount'], isNotEmpty);
-      expect(c.read(goalMutationProvider).contributionDraft.amount, '7000000.01');
-    }
-
-    test('TC-IT-SAV-146 repeated submit', () async {
-      final repo = _ContributionProbe();
-      final c = ProviderContainer(overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)]);
-      addTearDown(c.dispose);
-      final m = c.read(goalMutationProvider.notifier);
-      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '1000000.00'));
-      final first = m.contribute(1);
-      expect(c.read(goalMutationProvider).isSubmitting, isTrue);
-      expect(await m.contribute(1), isNull);
-      expect(repo.payloads, hasLength(1));
-      repo.pending.completeError(const NetworkApiException());
-      await first;
-    }
-
-    test('TC-IT-SAV-147 OBSERVED editing while pending', () async {
-      final repo = _ContributionProbe();
-      final c = ProviderContainer(overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)]);
-      addTearDown(c.dispose);
-      final m = c.read(goalMutationProvider.notifier);
-      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '1000000.00'));
-      final first = m.contribute(1);
-      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '2000000.00'));
-      final locked = c.read(goalMutationProvider).isSubmitting;
-      final second = m.contribute(1);
-      print('Q-SAV-FE-04 locked=$locked requests=${repo.payloads.length}');
-      repo.pending.completeError(const NetworkApiException());
-      await Future.wait([first, second]);
-    }
-
-    test('TC-IT-SAV-148 OBSERVED timeout retry', () async {
-      final repo = _ContributionProbe(error: const NetworkApiException());
-      final c = ProviderContainer(overrides: [savingGoalsRepositoryProvider.overrideWithValue(repo)]);
-      addTearDown(c.dispose);
-      final m = c.read(goalMutationProvider.notifier);
-      m.setContributionDraft(const ContributionDraft(accountId: 4, amount: '1000000.00'));
-      expect(await m.contribute(1), isNull);
-      expect(c.read(goalMutationProvider).isOutcomeUnknown, isTrue);
-      expect(repo.payloads, hasLength(1));
-      expect(c.read(goalMutationProvider).contributionDraft.amount, '1000000.00');
-      await m.contribute(1);
-      print('Q-SAV-FE-03 requests after retry: ${repo.payloads.length}');
-    }
 }
