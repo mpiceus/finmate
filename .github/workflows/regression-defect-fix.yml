@@ -1,0 +1,103 @@
+name: Selective regression AUT BUD
+on:
+  workflow_dispatch:
+  push:
+    branches: [testing/regression-defect-fix]
+    paths:
+      - '.github/workflows/regression-defect-fix.yml'
+      - 'backend/app/Http/Requests/**'
+      - 'backend/tests/Feature/BudgetSecurityCasesTest.php'
+permissions:
+  contents: read
+jobs:
+  backend-tests:
+    name: Laravel 12 / PHP 8.2 / PostgreSQL
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      APP_ENV: testing
+      TZ: Asia/Ho_Chi_Minh
+      APP_TIMEZONE: Asia/Ho_Chi_Minh
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: finmate_auth_test
+      DB_USERNAME: finmate_test
+      DB_PASSWORD: ""
+      DB_SSLMODE: disable
+      DB_URL: ""
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: array
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: finmate_auth_test
+          POSTGRES_USER: finmate_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432
+        options: >-
+          --health-cmd "pg_isready -U finmate_test -d finmate_auth_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Set isolated PostgreSQL port
+        run: echo 'DB_PORT=${{ job.services.postgres.ports[5432] }}' >> "$GITHUB_ENV"
+        working-directory: .
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: bcmath, curl, fileinfo, intl, mbstring, openssl, pdo_pgsql, pgsql, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Read Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-php-8.2-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: ${{ runner.os }}-php-8.2-
+
+      - name: Validate Composer configuration
+        run: composer validate --no-check-publish --strict
+
+      - name: Install backend dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare Laravel environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+
+      - name: Run migrations on CI PostgreSQL
+        run: php artisan migrate --force --no-interaction
+
+      - name: Run Laravel tests
+        run: |
+          mkdir -p ../regression-evidence
+          FILTER='test_tc_it_aut_00[2356]$|test_register_creates_user_cash_categories_and_token_atomically$|test_google_login_creates_once_and_never_stores_id_token$|test_login_me_and_logout_use_only_current_bearer_token$|TC-IT-BUD-(001|035|036|037|038|052|053|054)'
+          git rev-parse HEAD > ../regression-evidence/commit.txt
+          vendor/bin/phpunit --filter "$FILTER" --list-tests | tee ../regression-evidence/selected.txt
+          test "$(grep -c '^ - ' ../regression-evidence/selected.txt)" -eq 15
+          set -o pipefail
+          vendor/bin/phpunit --filter "$FILTER" --log-junit ../regression-evidence/backend.xml 2>&1 | tee ../regression-evidence/backend.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selective-regression-evidence
+          path: regression-evidence/
+

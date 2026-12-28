@@ -91,7 +91,7 @@ class BudgetSecurityCasesTest extends TestCase
         $response = $patch
             ? $this->patchJson('/api/v1/budgets/'.$budget->budget_id,[$field=>$value])
             : $this->postJson('/api/v1/budgets',[...$this->payload(),$field=>$value]);
-        $response->assertUnprocessable();
+        $response->assertUnprocessable()->assertJsonValidationErrors($field);
         $this->assertSame($before,$this->state());
         $this->assertSame($transactions,Transaction::query()->orderBy('transaction_id')->get()->toArray());
     }

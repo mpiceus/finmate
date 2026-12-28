@@ -29,7 +29,7 @@ class StoreBudgetRequest extends FormRequest
             'status' => ['prohibited'],
             'budget_id' => ['prohibited'],
             'user_id' => ['prohibited'],
-            'spent_amount' => ['prohibited'],
+            'spent_amount' => ['missing'],
         ];
     }
 }

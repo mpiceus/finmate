@@ -9,8 +9,11 @@ class RegisterRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {
+        if (is_string($this->input('full_name'))) {
+            $this->merge(['full_name' => trim($this->input('full_name'))]);
+        }
+
         $this->merge([
-            'full_name' => trim((string) $this->input('full_name')),
             'email' => strtolower(trim((string) $this->input('email'))),
         ]);
     }
