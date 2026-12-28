@@ -280,7 +280,7 @@ jobs:
       APP_TIMEZONE: Asia/Ho_Chi_Minh
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
-      DB_PORT: 55432
+      DB_PORT: ${{ job.services.postgres.ports[5432] }}
       DB_DATABASE: finmate_auth_test
       DB_USERNAME: finmate_test
       DB_PASSWORD: ""
@@ -298,7 +298,7 @@ jobs:
           POSTGRES_USER: finmate_test
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
-          - 55432:5432
+          - 5432
         options: >-
           --health-cmd "pg_isready -U finmate_test -d finmate_auth_test"
           --health-interval 5s
