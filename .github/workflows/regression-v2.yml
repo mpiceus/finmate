@@ -1,0 +1,219 @@
+name: FinMate V2 regression - automated core
+on:
+  workflow_dispatch:
+  push:
+    branches: [testing/regression-v2]
+    paths:
+      - '.github/workflows/regression-v2.yml'
+permissions:
+  contents: read
+concurrency:
+  group: finmate-regression-v2
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify test branch
+        run: |
+          test "$GITHUB_REF" = refs/heads/testing/regression-v2
+          git rev-parse HEAD
+          echo "V2 checkout: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+  backend-tests:
+    needs: gate
+    name: Laravel 12 / PHP 8.2 / PostgreSQL
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 55432
+      DB_DATABASE: finmate_auth_test
+      DB_USERNAME: finmate_test
+      DB_PASSWORD: ""
+      DB_SSLMODE: disable
+      DB_URL: ""
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: array
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: finmate_auth_test
+          POSTGRES_USER: finmate_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U finmate_test -d finmate_auth_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: bcmath, curl, fileinfo, intl, mbstring, openssl, pdo_pgsql, pgsql, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Read Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-php-8.2-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: ${{ runner.os }}-php-8.2-
+
+      - name: Validate Composer configuration
+        run: composer validate --no-check-publish --strict
+
+      - name: Install backend dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare Laravel environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+
+      - name: Run migrations on CI PostgreSQL
+        run: php artisan migrate --force --no-interaction
+
+      - name: Run Laravel tests
+        run: |
+          mkdir -p ../regression-evidence
+          vendor/bin/phpunit --log-junit ../regression-evidence/backend.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-backend
+          path: regression-evidence/
+
+
+  frontend:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Flutter tests
+        working-directory: frontend
+        run: |
+          flutter --version
+          flutter pub get
+          mkdir -p ../regression-evidence
+          set -o pipefail
+          flutter test --machine | tee ../regression-evidence/flutter.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-frontend
+          path: regression-evidence/
+
+  ai-offline:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: testing/ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m compileall -q .
+      - run: |
+          mkdir -p ../../regression-evidence
+          set -o pipefail
+          python -m unittest test_runner test_evaluator -v 2>&1 | tee ../../regression-evidence/ai-offline.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-ai-offline
+          path: regression-evidence/
+
+  ai-security-laravel:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, pdo_pgsql, mbstring, bcmath, dom
+      - name: Install dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Run existing security-related cases
+        working-directory: backend
+        run: |
+          mkdir -p ../security-evidence
+          vendor/bin/phpunit -c phpunit.ai-scan.xml --filter 'test_(route_is_authenticated|invalid_uploads|full_scan_with_transport|category_query_is_owned|rejects_unusable_category|label_matching_user_name|logs_contain_only_safe_metadata|mapping_logs_are_safe|upstream_errors_are_safe|rate_limit_is_per_user)' --log-junit ../security-evidence/laravel.xml
+      - name: Execute default quota variant in temporary test copy
+        if: always()
+        working-directory: backend
+        run: |
+          mkdir -p ../security-evidence
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('tests/Feature/TransactionScanApiTest.php')
+          s=p.read_text()
+          start=s.index('public function test_rate_limit_is_per_user_and_returns_retry_after')
+          end=s.index('public function test_label_matching_user_name_is_not_sent',start)
+          method=s[start:end]
+          assert "rate_per_minute' => 1" in method
+          method=method.replace("rate_per_minute' => 1","rate_per_minute' => 5")
+          method=method.replace('$this->scan($this->image())->assertOk();','for ($i = 0; $i < 5; $i++) { $this->scan($this->image())->assertOk(); }',1)
+          method=method.replace('Http::assertSentCount(2);','Http::assertSentCount(6);')
+          p.write_text(s[:start]+method+s[end:])
+          PY
+          vendor/bin/phpunit -c phpunit.ai-scan.xml --filter test_rate_limit_is_per_user_and_returns_retry_after --log-junit ../security-evidence/quota-five.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-security-v2-laravel
+          path: security-evidence/
+  ai-security-python:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        working-directory: ai-service
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Run isolated provider and security tests
+        working-directory: ai-service
+        env:
+          AI_PROVIDER_CALLS_ENABLED: 'false'
+        run: |
+          mkdir -p ../security-evidence
+          python -m pytest tests/test_auth.py tests/test_image_validation.py tests/test_cp2_providers.py tests/test_cp2_pipeline.py --junitxml=../security-evidence/python.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-security-v2-python
+          path: security-evidence/
