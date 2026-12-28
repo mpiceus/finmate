@@ -14,9 +14,9 @@ Trạng thái: PREPARATION; chưa tích hợp V2, chưa chạy kiểm thử V2.
 | G0 | Chốt UT/IT và ST V1, đối soát TC/RTM/defect, lưu evidence |
 | G1 | Tích hợp mã nguồn và script, audit workflow và cấu hình |
 | G2 | Build BE/FE, DB test độc lập, smoke đăng nhập và giao dịch |
-| G3 | Phân tích diff theo FR/BR/DC/IP, chọn hồi quy Core + Risk-based + Extended |
-| G4 | Thiết kế và thực thi Google FE, AI BE/FE, hồi quy, retest nếu có sửa lỗi |
-| G5 | ST hồi quy theo ảnh hưởng và ST chức năng mới trên app thật và backend test; tổng hợp kết quả, RTM, defect |
+| G3 | Phân tích diff theo FR/BR/DC/IP, ghi rủi ro nâng cấp; chọn hồi quy theo diff sửa lỗi BL-03 |
+| G4 | Kiểm thử chức năng nâng cao V2 theo evidence; retest và hồi quy sau sửa lỗi BL-03 |
+| G5 | Tổng hợp kết quả theo baseline, RTM, defect; ST V2 không bố trí riêng |
 
 ## 3. Quy tắc thực thi
 - Đọc docs/business-spec/11-test-cases.md, 10b-test-baselines.md và tài liệu nhóm chức năng mới nhất trước khi làm.
@@ -31,3 +31,6 @@ Trạng thái: PREPARATION; chưa tích hợp V2, chưa chạy kiểm thử V2.
 
 ## 4. Báo cáo
 Tài liệu chính ở docs/business-spec; cập nhật theo phiên bản, không ghi đè lịch sử. Chốt kết quả theo từng nhóm, đối soát SHA/evidence, RTM và defect trước khi đóng.
+
+## Quyết định chuẩn hóa phạm vi — 28/12/2026
+Áp dụng thay cho các đề xuất hồi quy V1 → V2 và ST V2 ở các mục lịch sử phía trên. BL-01 (V1): UT/IT/ST chức năng cơ bản, Google BE đã thuộc phạm vi V1; ST V1 đã đóng đợt thực thi theo 11b, không đồng nghĩa nghiệm thu. BL-02 (V2): Google FE và AI là phạm vi chức năng nâng cao; AIQ giữ nhãn IT gốc, bảo mật và hiệu năng theo evidence riêng. Không mặc định tất cả Google/AI IT đã chạy. Không bố trí đợt hồi quy nâng cấp riêng V1 → V2 trong phạm vi hiện tại; rủi ro ảnh hưởng chức năng cũ chưa được chứng minh đầy đủ, ghi giới hạn báo cáo. BL-03 (V2.1, nhãn kiểm thử dự kiến): V2 sau sửa defect; nhóm phụ trách gom script/sửa lỗi/thực thi hồi quy, chưa xác nhận nhánh, SHA, defect hoặc kết quả. Tái hiện trên V2, lấy đối chứng TC liên quan trước sửa, retest và regression sau sửa; phạm vi cuối theo diff, evidence và yêu cầu giảng viên. Không sửa lịch sử V1/V2, không suy PASS, không tạo mã TC trùng. Mốc tích hợp tham khảo PR #5 ab7fa3a654b6e4424af4c41008161dc21feae782 không mặc định là SHA chạy thực tế của nhóm. Kế hoạch có thể cập nhật nếu giảng viên yêu cầu hồi quy toàn bộ.
