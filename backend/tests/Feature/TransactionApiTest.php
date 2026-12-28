@@ -86,7 +86,7 @@ class TransactionApiTest extends TestCase
             'amount' => '2000000.00',
         ])->assertConflict();
         $this->assertAccountBalance($token, $cash->account_id, '1850000.00');
-        $this->assertDatabaseCount('transactions', 3);
+        $this->assertSame(3, DB::table('transactions')->whereIn('account_id', [$bidvId, $cash->account_id])->count());
     }
 
     public function test_crud_list_filter_and_detail_use_consistent_contract(): void
@@ -115,7 +115,7 @@ class TransactionApiTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->postTransaction($token, ['account_id' => $account->account_id, 'category_id' => $category->category_id, 'transaction_type' => 'EXPENSE', 'amount' => '200.00', 'transaction_date' => '2026-10-12 10:00:00'])
             ->assertConflict()->assertJsonPath('success', false);
-        $this->assertDatabaseCount('transactions', 1);
+        $this->assertSame(1, DB::table('transactions')->where('account_id', $account->account_id)->count());
     }
 
     public function test_future_transactions_are_validated_but_do_not_affect_current_balance(): void
@@ -263,7 +263,7 @@ class TransactionApiTest extends TestCase
             'amount' => '1.00',
             'transaction_date' => $timestamp,
         ])->assertConflict();
-        $this->assertDatabaseCount('transactions', 2);
+        $this->assertSame(2, DB::table('transactions')->where('account_id', $account->account_id)->count());
     }
 
     public function test_postgresql_advisory_lock_serializes_two_real_database_sessions(): void
