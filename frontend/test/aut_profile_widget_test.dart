@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:finmate_app/core/config/app_config.dart';
 import 'package:finmate_app/features/profile/data/user_profile.dart';
 import 'package:finmate_app/features/profile/presentation/providers/profile_controller.dart';
 import 'package:finmate_app/features/profile/presentation/screens/profile_screens.dart';
@@ -27,7 +26,7 @@ Future<void> mount(WidgetTester t, Widget screen, SpyProfile profile, SpyPasswor
   await t.binding.setSurfaceSize(const Size(412, 1100));
   addTearDown(() => t.binding.setSurfaceSize(null));
   await t.pumpWidget(ProviderScope(overrides: [
-    currentUserProvider.overrideWith((ref) async => const UserProfile(id: 1, fullName: 'An', email: 'a@example.com')),
+    currentUserProvider.overrideWith((ref) async => const UserProfile(id: 1, fullName: 'An', email: 'a@example.com', hasPassword: true)),
     profileMutationProvider.overrideWith(() => profile),
     passwordMutationProvider.overrideWith(() => password),
   ], child: MaterialApp(home: screen)));
@@ -57,7 +56,6 @@ void main() {
     ('035', 'OldPass1', 'NewPass1', 'NewPass2', 'Passwords do not match.'),
   ]) {
     testWidgets('TC-UT-AUT-$id password validation', (t) async {
-      expect(AppConfig.passwordChangeEnabled, isTrue, reason: 'Run with --dart-define=ENABLE_PASSWORD_CHANGE=true');
       final spy = SpyPassword();
       await mount(t, const ChangePasswordScreen(), SpyProfile(), spy);
       final values = [current, password, confirmation];
