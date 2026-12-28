@@ -1,12 +1,13 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidatePattern('^[A-Za-z]+$')][string]$Module,
+    [Parameter(Mandatory)][ValidateSet('AUT','ACC','CAT','TXN','REC','BUD','SAV','RPT')][string]$Module,
     [string]$Filter,
     [string]$Device = 'emulator-5554',
     [ValidateSet('V1','V2')][string]$Baseline = 'V2',
     [string]$EvidenceRoot = 'D:\finmate-evidence',
     [string]$ApiBaseUrl,
-    [switch]$NoDemo
+    [switch]$NoDemo,
+    [switch]$Demo
 )
 $ErrorActionPreference = 'Stop'
 $Module = $Module.ToUpperInvariant()
@@ -14,6 +15,8 @@ $frontend = Split-Path -Parent $PSScriptRoot
 Push-Location $frontend
 try {
     $test = "integration_test/system/$($Module.ToLowerInvariant())_system_test.dart"
+    if ($Demo -and $NoDemo) { throw 'Conflicting demo switches.' }
+    if ($Filter -and $Filter -notmatch "^TC-ST-$Module-[0-9]{3}$") { throw 'Use one exact TC ID matching the module.' }
     if (!(Test-Path $test)) { throw "Test file not found: $test" }
     if (!$env:ST_PASSWORD_A) { throw 'Set ST_PASSWORD_A locally before running.' }
     if ($Module -eq 'ACC' -and !$env:ST_PASSWORD_B) { throw 'Set ST_PASSWORD_B locally before running ACC.' }
@@ -49,7 +52,7 @@ try {
         android_api_level=(& adb -s $Device shell getprop ro.build.version.sdk | Out-String).Trim()
         flutter_version=(& flutter --version | Out-String).Trim()
         os=[Environment]::OSVersion.VersionString
-        test_file=$test; demo=(-not $NoDemo.IsPresent)
+        test_file=$test; demo=($Demo.IsPresent)
         fixture='ST user A/B as applicable'; database='Verify local finmate_test before execution'
     }
     $metadata | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 $meta
@@ -58,7 +61,7 @@ try {
         "--dart-define=ST_PASSWORD_A=$env:ST_PASSWORD_A",
         '--dart-define=ENABLE_PASSWORD_CHANGE=true',
         '--dart-define=ST_SAV_LOCAL=true',
-        "--dart-define=ST_DEMO=$((-not $NoDemo.IsPresent).ToString().ToLowerInvariant())")
+        "--dart-define=ST_DEMO=$(($Demo.IsPresent).ToString().ToLowerInvariant())")
     if ($env:ST_PASSWORD_B) { $argsList += "--dart-define=ST_PASSWORD_B=$env:ST_PASSWORD_B" }
     if ($Filter) { $argsList += @('--name',$Filter) }
     Write-Host "Running $runId on $Device"
@@ -72,7 +75,9 @@ try {
     if ($convertExit -eq 0 -and (Test-Path $xml)) {
         try {
             [xml]$report = Get-Content $xml -Raw
-            $valid = @($report.SelectNodes('//testcase')).Count -gt 0
+            $cases = @($report.SelectNodes('//testcase'))
+            $valid = $cases.Count -gt 0 -and @($report.SelectNodes('//testcase/failure | //testcase/error')).Count -eq 0
+            if ($Filter) { $valid = $valid -and @($cases | Where-Object { $_.name -like "*$Filter*" }).Count -gt 0 }
         } catch { $valid = $false }
     }
     $metadata['end'] = (Get-Date).ToString('o')
