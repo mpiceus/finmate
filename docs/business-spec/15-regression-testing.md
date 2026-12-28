@@ -136,3 +136,26 @@ Các tên PNG dưới đây là tên đề xuất, chưa phải file ảnh đã 
 | Bổ sung — REG_08_Evidence.png | Trang Summary hai run, phần Artifacts và tên selective-regression-evidence; có thể chia trước/sau | Hồ sơ minh chứng thực thi tự động — phụ lục |
 
 Không cần chụp toàn bộ log cài đặt, tất cả TC riêng lẻ hoặc chạy lại trên điện thoại/Postman chỉ để lấy ảnh. Nếu cần minh họa payload, mở script gốc AuthCoreCasesTest.php và BudgetSecurityCasesTest.php tại SHA BL-02, chụp đúng fixture và assertion, ghi là mã test chứ không phải ảnh response thực tế. Tải ZIP trước/sau để lưu lâu dài cùng ảnh; che token/email thật nếu xuất hiện. Kết quả V2.1 phải lấy từ log thực tế, không dùng kết quả kỳ vọng làm minh chứng.
+
+
+### 8.6. Kết quả thực tế BL-03 (V2.1) — 28/12/2026
+Thay thế trạng thái NOT RUN/chờ đối soát BL-03 tại các mục 8.1–8.5. SHA bb494b41a66e3589d0f58e33a92b32792c8360a1. [Run 52214152187](https://github.com/mpiceus/finmate/actions/runs/52214152187), job 161464730860: SUCCESS toàn bộ setup, migration, test, upload. Log đối chiếu đủ cùng 15 test, PHP 8.2.37/PHPUnit 11.5.57, 15/15 PASS, 112 assertions, 0 failure/error, 0.717 giây. [Artifact sau sửa 18017746999](https://github.com/mpiceus/finmate/actions/runs/52214152187/artifacts/18017746999), upload thành công 4 file; chưa tải ZIP/XML để đối chiếu độc lập.
+| TC | BL-02 | BL-03 actual / verdict |
+|---|---|---|
+| TC-IT-AUT-006 | 201 FAIL | 422 và assertion còn lại đạt / PASS |
+| TC-IT-BUD-053 | 201 FAIL | 422 và assertion còn lại đạt / PASS |
+| TC-IT-BUD-054 | 200 FAIL | 422 và assertion còn lại đạt / PASS |
+| TC-IT-AUT-001 | PASS | Đạt assertion / PASS |
+| TC-IT-AUT-002 | PASS | Đạt assertion / PASS |
+| TC-IT-AUT-003 | PASS | Đạt assertion / PASS |
+| TC-IT-AUT-005 | PASS | Đạt assertion / PASS |
+| TC-IT-AUT-011 | PASS | Đạt assertion / PASS |
+| TC-IT-AUT-016 | PASS | Đạt assertion / PASS |
+| TC-IT-BUD-001 | PASS | Đạt assertion / PASS |
+| TC-IT-BUD-035 | PASS | Đạt assertion / PASS |
+| TC-IT-BUD-036 | PASS | Đạt assertion / PASS |
+| TC-IT-BUD-037 | PASS | Đạt assertion / PASS |
+| TC-IT-BUD-038 | PASS | Đạt assertion / PASS |
+| TC-IT-BUD-052 | PASS | Đạt assertion / PASS |
+
+Retest 0/3 → 3/3; regression 12/12 → 12/12; tổng 80% → 100%. Đạt điều kiện thực thi chọn lọc; hai defect được xác nhận khắc phục trên nhánh riêng, không suy diễn đã merge/deploy hay toàn V2.1 đạt. Còn đối soát Defect Report/RTM và lưu ZIP dài hạn. Ảnh REG_07_V21_Summary.png chụp dòng thực tế OK (15 tests, 112 assertions), 15/15 (100%); REG_08 chụp artifact 18017746999. Không cần chạy lại.
