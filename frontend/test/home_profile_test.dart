@@ -381,4 +381,32 @@ Map<String, dynamic> _profileEnvelope() => {
     },
   },
   'message': 'ok',
+
+  // Merged regression cases retained from the source test branch.
+
+  testWidgets(
+    'Profile shows real user and password action stays disabled before deploy',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserProvider.overrideWith(
+              (ref) async => const UserProfile(
+                id: 2,
+                fullName: 'FinMate Tester',
+                email: 'tester@example.com',
+              ),
+            ),
+          ],
+          child: const MaterialApp(home: ProfileScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('FinMate Tester'), findsOneWidget);
+      expect(find.text('tester@example.com'), findsOneWidget);
+      expect(find.text('Change Password'), findsOneWidget);
+      await tester.drag(find.byType(Scrollable), const Offset(0, -350));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('disabled until'), findsOneWidget);
+    }
 };

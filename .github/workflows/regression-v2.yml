@@ -1,8 +1,48 @@
 name: FinMate V2 regression - automated core
 on:
   workflow_dispatch:
+    inputs:
+      run_st:
+        description: Run System Tests
+        type: boolean
+        default: false
+      st_module:
+        description: ST module (ALL runs all eight modules)
+        type: choice
+        options: [ALL, AUT, ACC, CAT, TXN, REC, BUD, SAV, RPT]
+        default: ALL
+      st_filter:
+        description: Optional single TC ID, e.g. TC-ST-REC-003
+        type: string
+        default: ''
+      st_tc:
+        description: Optional exact ST TC ID (takes priority over st_filter)
+        type: string
+        default: ''
+      run_jmeter:
+        description: Run bounded JMeter plan against isolated performance environment
+        type: boolean
+        default: false
+      jmeter_plan:
+        description: JMeter plan (AI and STRESS are excluded)
+        type: choice
+        options: [TXN, RPT, AUT, CASH, WRITE, MIX]
+        default: TXN
+      jmeter_users:
+        description: Virtual users (maximum 10)
+        type: choice
+        options: ['1', '5', '10']
+        default: '1'
+      run_zap:
+        description: Run passive ZAP checks against isolated performance environment
+        type: boolean
+        default: false
+      run_security_extended:
+        description: Run extended security checks with disposable fixtures on security-testing
+        type: boolean
+        default: false
   push:
-    branches: [testing/regression-v2]
+    branches: [testing/regression-v2, testing/regression-collect]
     paths:
       - '.github/workflows/regression-v2.yml'
 permissions:
@@ -17,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify test branch
         run: |
-          test "$GITHUB_REF" = refs/heads/testing/regression-v2
+          [[ "$GITHUB_REF" == refs/heads/testing/regression-v2 || "$GITHUB_REF" == refs/heads/testing/regression-collect ]]
           git rev-parse HEAD
           echo "V2 checkout: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
   backend-tests:
@@ -470,3 +510,287 @@ jobs:
         with:
           name: regression-security-frontend
           path: security-evidence/
+
+  system-tests:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_st }}
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        module: ${{ fromJSON(inputs.st_module == 'ALL' && '["AUT","ACC","CAT","TXN","REC","BUD","SAV","RPT"]' || format('["{0}"]', inputs.st_module)) }}
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 55432
+      DB_DATABASE: finmate_st_ci
+      DB_USERNAME: finmate_test
+      DB_PASSWORD: ''
+      DB_SSLMODE: disable
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      TZ: Asia/Ho_Chi_Minh
+      ST_MODULE: ${{ matrix.module }}
+      ST_FILTER: ${{ inputs.st_tc != '' && inputs.st_tc || inputs.st_filter }}
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: finmate_st_ci
+          POSTGRES_USER: finmate_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U finmate_test -d finmate_st_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: bcmath, curl, fileinfo, intl, mbstring, openssl, pdo_pgsql, pgsql, zip
+          coverage: none
+          tools: composer:v2
+      - name: Prepare isolated V2 backend and ST fixtures
+        working-directory: backend
+        run: |
+          mkdir -p ../evidence
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan migrate --force --no-interaction
+          nohup env PHP_CLI_SERVER_WORKERS=4 php -d opcache.enable_cli=0 -S 0.0.0.0:8000 -t public public/index.php > ../evidence/backend.log 2>&1 < /dev/null &
+          for i in {1..30}; do
+            if curl -fsS --max-time 5 http://127.0.0.1:8000/api/health > ../evidence/health.json; then break; fi
+            sleep 2
+          done
+          curl -fsS --retry 5 --retry-all-errors --max-time 10 http://127.0.0.1:8000/api/health > ../evidence/health.json
+          pw="St!$(openssl rand -hex 16)"
+          echo "::add-mask::$pw"
+          echo "ST_PASSWORD_A=$pw" >> "$GITHUB_ENV"
+          echo "ST_PASSWORD_B=$pw" >> "$GITHUB_ENV"
+          export ST_PASSWORD_A="$pw"
+          php artisan tinker --execute='foreach (["a","b"] as $suffix) { \\App\\Models\\User::create(["full_name"=>"ST CI User","email"=>"finmate.st.".$suffix."@example.com","password_hash"=>getenv("ST_PASSWORD_A")]); }'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Prepare Flutter and validate filter
+        working-directory: frontend
+        run: |
+          flutter pub get
+          dart pub global activate junitreport
+          [[ -z "$ST_FILTER" || "$ST_FILTER" =~ ^TC-ST-${ST_MODULE}-[0-9]{3}$ ]]
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Execute selected V2 system tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 2048M
+          disable-animations: true
+          script: bash frontend/scripts/run-st-ci.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-st-${{ matrix.module }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 30
+
+  performance-jmeter:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_jmeter }}
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: finmate-render-testing-per-remote
+      cancel-in-progress: false
+    environment: performance-testing
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact V2 regression baseline before remote access
+        run: |
+          test -n '${{ vars.RENDER_DEPLOY_SHA }}' || { echo 'Blocked: configure RENDER_DEPLOY_SHA to the deployed V2 commit.'; exit 2; }
+          [[ '${{ vars.RENDER_DEPLOY_SHA }}' =~ ^[0-9a-f]{40}$ ]] || { echo 'Blocked: RENDER_DEPLOY_SHA must be a full commit SHA.'; exit 2; }
+          printf 'tested_commit=%s\ndeployed_render_commit=%s\n' "$GITHUB_SHA" '${{ vars.RENDER_DEPLOY_SHA }}' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install JMeter
+        run: |
+          curl -fsSLo /tmp/apache-jmeter.tgz https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz
+          sudo tar -xzf /tmp/apache-jmeter.tgz -C /opt
+          echo 'JMETER=/opt/apache-jmeter-5.6.3/bin/jmeter' >> "$GITHUB_ENV"
+      - name: Confirm isolated target and require pre-created token fixture
+        env:
+          PER_CONFIRM: ${{ vars.PER_CONFIRM }}
+          PER_DB_HOST: ${{ vars.PER_DB_HOST }}
+          PER_USER_PASSWORD: ${{ secrets.PER_USER_PASSWORD }}
+        run: |
+          test "$PER_CONFIRM" = testing-per
+          test "$PER_DB_HOST" = ep-twilight-dawn-azbxop2m.c-3.ap-southeast-1.aws.neon.tech
+          test -f testing/performance/tokens.csv
+          ! git ls-files --error-unmatch testing/performance/tokens.csv >/dev/null 2>&1
+          if [[ '${{ inputs.jmeter_plan }}' == AUT ]]; then test -n "$PER_USER_PASSWORD"; fi
+          mkdir -p performance-evidence
+      - name: Run bounded JMeter plan
+        env:
+          PER_CONFIRM: ${{ vars.PER_CONFIRM }}
+          PER_DB_HOST: ${{ vars.PER_DB_HOST }}
+          PER_USER_PASSWORD: ${{ secrets.PER_USER_PASSWORD }}
+          HEAP: '-Xms128m -Xmx512m -XX:MaxMetaspaceSize=256m'
+        run: |
+          plan='${{ inputs.jmeter_plan }}'
+          users='${{ inputs.jmeter_users }}'
+          case "$plan" in AI|STRESS) echo 'Forbidden plan'; exit 2;; esac
+          csv=testing/performance/tokens.csv
+          mkdir -p testing/performance/results
+          out="testing/performance/results/${plan}-${users}-${GITHUB_RUN_ID}"
+          mkdir -p "$out"
+          date=$(date -u +%F); from=$(date -u -d '89 days ago' +%F)
+          timeout 50m "$JMETER" -n -t "testing/performance/${plan}.jmx" -Jcsv="$csv" -Jusers="$users" -Jramp=30 -Jduration=330 -Jrun="$GITHUB_RUN_ID" -Jdate="$date" -Jfrom="$from" -Jimage='' -Jhost=finmate-backend-per.onrender.com -Jprotocol=https -Jwarmup=false -Jjmeter.save.saveservice.output_format=csv -Jjmeter.save.saveservice.print_field_names=true -Jjmeter.save.saveservice.timestamp_format=ms -Jjmeter.save.saveservice.response_data=false -Jjmeter.save.saveservice.samplerData=false -Jjmeter.save.saveservice.requestHeaders=false -Jjmeter.save.saveservice.responseHeaders=false -l "$out/results.jtl" -j "$out/jmeter.log"
+          python3 testing/performance/summarize-results.py "$out/results.jtl" --json "$out/summary.json" --csv "$out/summary.csv"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-jmeter-${{ inputs.jmeter_plan }}-${{ github.run_id }}
+          path: performance-evidence/
+          retention-days: 14
+
+  security-zap-passive:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_zap }}
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: finmate-render-testing-per-remote
+      cancel-in-progress: false
+    environment: security-testing
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact V2 regression baseline before remote requests
+        run: |
+          test -n '${{ vars.RENDER_DEPLOY_SHA }}' || { echo 'Blocked: configure RENDER_DEPLOY_SHA to the deployed V2 commit.'; exit 2; }
+          [[ '${{ vars.RENDER_DEPLOY_SHA }}' =~ ^[0-9a-f]{40}$ ]] || { echo 'Blocked: RENDER_DEPLOY_SHA must be a full commit SHA.'; exit 2; }
+          printf 'tested_commit=%s\ndeployed_render_commit=%s\n' "$GITHUB_SHA" '${{ vars.RENDER_DEPLOY_SHA }}' >> "$GITHUB_STEP_SUMMARY"
+      - name: Start ZAP daemon
+        run: |
+          docker run -d --name zap -p 127.0.0.1:8090:8090 ghcr.io/zaproxy/zaproxy:stable zap.sh -daemon -host 0.0.0.0 -port 8090 -config api.disablekey=true -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:8090/JSON/core/view/version/; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Passive analysis of explicit GET requests
+        run: |
+          mkdir -p security-evidence
+          python3 - <<'PY'
+          import json, time, urllib.request, urllib.parse, subprocess
+          api='http://127.0.0.1:8090/JSON/'
+          base='https://finmate-backend-per.onrender.com'
+          def zap(path, **params):
+              with urllib.request.urlopen(api+path+'/?'+urllib.parse.urlencode(params),timeout=90) as r: return json.load(r)
+          results=[]
+          for path, expected in [('/api/health',200),('/api/v1/accounts',401),('/api/v1/transactions',401),('/api/v1/reports/overview',401)]:
+              p=subprocess.run(['curl','--silent','--show-error','--proxy','http://127.0.0.1:8090','--noproxy','','--insecure','--max-time','90','--header','Accept: application/json','--output','/dev/null','--write-out','%{http_code}',base+path],capture_output=True,text=True)
+              if p.returncode: raise RuntimeError('Proxy request failed: '+str(p.returncode))
+              status=int(p.stdout); results.append({'path':path,'status':status,'expected':expected})
+              with open('security-evidence/request-progress.json','w') as f: json.dump(results,f)
+          for _ in range(120):
+              if int(zap('pscan/view/recordsToScan')['recordsToScan'])==0: break
+              time.sleep(2)
+          else: raise RuntimeError('Passive scan queue did not drain')
+          alerts=zap('core/view/alerts',baseurl=base,start=0,count=1000)['alerts']
+          safe=[{k:a.get(k) for k in ('alert','pluginId','risk','confidence','url','method','param','description','solution','cweid')} for a in alerts]
+          with open('security-evidence/zap-passive.json','w') as f: json.dump({'mode':'passive-only','version':zap('core/view/version'),'requests':results,'alerts':safe},f,indent=2)
+          if any(r['status']!=r['expected'] for r in results): raise RuntimeError('Unexpected HTTP status')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-zap-passive-${{ github.run_id }}
+          path: security-evidence/
+          retention-days: 30
+      - name: Stop ZAP
+        if: always()
+        run: docker rm -f zap || true
+
+  security-extended:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_security_extended }}
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: finmate-render-testing-per-remote
+      cancel-in-progress: false
+    environment: security-testing
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify checkout is regression V2 and report local baseline separately
+        run: |
+          printf 'local_regression_baseline=720c6cd413e5397ef9cb6d41535a7b4272429d84\ncheckout_sha=%s\n' "$GITHUB_SHA" > security-evidence-baseline.txt
+          test -n '${{ vars.RENDER_DEPLOY_SHA }}' || { echo 'Blocked: configure RENDER_DEPLOY_SHA to the deployed V2 commit.'; exit 2; }
+          [[ '${{ vars.RENDER_DEPLOY_SHA }}' =~ ^[0-9a-f]{40}$ ]] || { echo 'Blocked: RENDER_DEPLOY_SHA must be a full commit SHA.'; exit 2; }
+          printf 'deployed_render_commit=%s\n' '${{ vars.RENDER_DEPLOY_SHA }}' >> security-evidence-baseline.txt
+      - name: Require isolated security environment and secrets
+        env:
+          SEC_DB_URL: ${{ secrets.SEC_DB_URL }}
+          SEC_DB_HOST: ${{ secrets.SEC_DB_HOST }}
+          SEC_FIXTURE_PASSWORD: ${{ secrets.SEC_FIXTURE_PASSWORD }}
+          SEC_FIXTURE_NEW_PASSWORD: ${{ secrets.SEC_FIXTURE_NEW_PASSWORD }}
+          SEC_RENDER_SERVICE: ${{ vars.SEC_RENDER_SERVICE }}
+          SEC_NEON_PROJECT: ${{ vars.SEC_NEON_PROJECT }}
+        run: |
+          test "$SEC_RENDER_SERVICE" = finmate-backend-per || { echo 'Blocked: SEC_RENDER_SERVICE must identify finmate-backend-per.'; exit 2; }
+          test "$SEC_NEON_PROJECT" = testing-per || { echo 'Blocked: SEC_NEON_PROJECT must identify testing-per.'; exit 2; }
+          test -n "$SEC_DB_URL" || { echo 'Blocked: missing SEC_DB_URL secret.'; exit 2; }
+          test -n "$SEC_DB_HOST" || { echo 'Blocked: missing SEC_DB_HOST secret.'; exit 2; }
+          test -n "$SEC_FIXTURE_PASSWORD" || { echo 'Blocked: missing SEC_FIXTURE_PASSWORD secret.'; exit 2; }
+          test -n "$SEC_FIXTURE_NEW_PASSWORD" || { echo 'Blocked: missing SEC_FIXTURE_NEW_PASSWORD secret.'; exit 2; }
+          python3 - <<'PY'
+          import os, urllib.parse
+          u=urllib.parse.urlsplit(os.environ['SEC_DB_URL'])
+          expected=os.environ['SEC_DB_HOST']
+          if u.hostname != expected or not expected.endswith('.neon.tech') or '-pooler' in expected or u.path != '/neondb':
+              raise SystemExit('Blocked: SEC_DB_URL is not the configured direct testing Neon endpoint.')
+          PY
+      - name: Install security helper dependencies
+        run: python -m pip install 'psycopg[binary]>=3.2,<4' 'bcrypt>=4,<6' 'requests>=2.32,<3'
+      - name: Prepare verified disposable fixture and run extended security suites
+        env:
+          SEC_DB_URL: ${{ secrets.SEC_DB_URL }}
+          SEC_DB_HOST: ${{ secrets.SEC_DB_HOST }}
+          SEC_FIXTURE_PASSWORD: ${{ secrets.SEC_FIXTURE_PASSWORD }}
+          SEC_FIXTURE_NEW_PASSWORD: ${{ secrets.SEC_FIXTURE_NEW_PASSWORD }}
+          SEC_BASE_URL: https://finmate-backend-per.onrender.com
+        run: |
+          mkdir -p security-evidence
+          set -euo pipefail
+          python testing/security/prepare-fixtures.py
+          python testing/security/run-core.py
+          python testing/security/run-risk-ownership.py
+          python testing/security/run-risk-validation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-extended-${{ github.run_id }}-${{ github.run_attempt }}
+          path: security-evidence/
+          if-no-files-found: warn
+          retention-days: 30

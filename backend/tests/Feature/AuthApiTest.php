@@ -234,6 +234,101 @@ class AuthApiTest extends TestCase
         $this->getJson('/api/v1/not-found')->assertNotFound()->assertExactJson(['success' => false, 'message' => 'Resource not found.']);
     }
 
+    public function test_tc_it_aut_017(): void
+    {
+        User::factory()->create(['email' => 'login@example.com', 'password_hash' => 'FinMate123!']);
+        $before = DB::table('personal_access_tokens')->count();
+        $this->postJson('/api/v1/auth/login', ['email' => 'login@example.com', 'password' => 'Wrong123'])->assertUnauthorized();
+        $this->assertDatabaseCount('personal_access_tokens', $before);
+    }
+
+    public function test_tc_it_aut_018(): void
+    {
+        User::factory()->create(['email' => 'login@example.com']);
+        $before = DB::table('personal_access_tokens')->count();
+        $this->postJson('/api/v1/auth/login', ['email' => 'absent@example.com', 'password' => 'FinMate123!'])->assertUnauthorized();
+        $this->assertDatabaseCount('personal_access_tokens', $before);
+    }
+
+    public function test_tc_it_aut_019(): void
+    {
+        User::factory()->create(['email' => 'login@example.com']);
+        $this->postJson('/api/v1/auth/login', ['email' => 'login@example.com', 'password' => 12345678])
+            ->assertUnprocessable()->assertJsonValidationErrors('password');
+    }
+
+    public function test_tc_it_aut_029(): void
+    {
+        $a = User::factory()->create();
+        $b = User::factory()->create();
+        $a1 = $a->createToken('a1');
+        $a2 = $a->createToken('a2');
+        $b1 = $b->createToken('b1');
+        $this->withToken($a1->plainTextToken)->postJson('/api/v1/auth/logout')->assertNoContent();
+        foreach ([[$a2, $a], [$b1, $b]] as [$token, $user]) {
+            $this->app['auth']->forgetGuards();
+            $this->withToken($token->plainTextToken)->getJson('/api/v1/auth/me')
+                ->assertOk()->assertJsonPath('data.user.user_id', $user->user_id);
+        }
+    }
+
+    public function test_tc_it_aut_030(): void
+    {
+        $user = User::factory()->create(['password_hash' => 'FinMate123!']);
+        $old = $user->createToken('old')->plainTextToken;
+        $this->withToken($old)->postJson('/api/v1/auth/logout')->assertNoContent();
+        $this->app['auth']->forgetGuards();
+        $new = $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'FinMate123!'])
+            ->assertOk()->json('data.token');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($new)->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('data.user.user_id', $user->user_id);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($old)->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
+
+    public function test_tc_it_aut_015(): void
+    {
+        $this->postJson('/api/v1/auth/google', ['id_token' => str_repeat('x', 8193)])
+            ->assertUnprocessable()->assertJsonValidationErrors('id_token');
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_tc_it_aut_049(): void
+    {
+        $this->postJson('/api/v1/auth/google', ['id_token' => ''])
+            ->assertUnprocessable()->assertJsonValidationErrors('id_token');
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_tc_it_aut_050(): void
+    {
+        $this->postJson('/api/v1/auth/google', ['id_token' => 123])
+            ->assertUnprocessable()->assertJsonValidationErrors('id_token');
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_tc_it_aut_058(): void
+    {
+        $this->fakeGoogleIdentity(new GoogleIdentity('subject-58', 'aut058@example.com', 'AUT 058'));
+        $this->postJson('/api/v1/auth/google', ['id_token' => str_repeat('x', 8192)])
+            ->assertOk()->assertJsonPath('data.user.email', 'aut058@example.com');
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('personal_access_tokens', 1);
+    }
+
+    public function test_tc_it_aut_071(): void
+    {
+        $verifier = \Mockery::mock(GoogleIdTokenVerifier::class);
+        $verifier->shouldReceive('verify')->once()->with(str_repeat('x', 8192))
+            ->andReturn(new GoogleIdentity('boundary-subject', 'boundary@example.com', 'Boundary User'));
+        $this->app->instance(GoogleIdTokenVerifier::class, $verifier);
+        $this->postJson('/api/v1/auth/google', ['id_token' => str_repeat('x', 8192)])
+            ->assertOk()->assertJsonPath('data.user.email', 'boundary@example.com');
+    }
+
     private function fakeGoogleIdentity(GoogleIdentity $identity): void
     {
         $this->app->instance(GoogleIdTokenVerifier::class, new class($identity) implements GoogleIdTokenVerifier

@@ -69,7 +69,7 @@ void main() {
     expect(await container.read(authControllerProvider.notifier).login('a@example.com','synthetic'),isTrue);
     expect((await api.get('/profile'))['data']['owner'],'A');
   });
-  test('TC-SEC-045 late C 401 must not clear A', () async {
+  test('TC-SEC-046 late C 401 must not clear A (source ID TC-SEC-045)', () async {
     await session.establish('synthetic-C');
     final api=container.read(apiClientProvider);
     final pending=expectLater(api.get('/late'),throwsA(anything));

@@ -237,4 +237,121 @@ Map<String, dynamic> _transaction() => {
   'image': null,
   'destination_account_id': null,
   'status': 'COMPLETED',
+
+  // Merged regression cases retained from the source test branch.
+    test('TC-IT-REC-771 maps HTTP 422 validation (partial FE)', () async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+        ..interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+          handler.reject(DioException(requestOptions: options,
+            type: DioExceptionType.badResponse,
+            response: Response(requestOptions: options, statusCode: 422,
+              data: <String,dynamic>{'message':'Invalid amount','errors':{'amount':['Must be positive']}})));
+        }));
+      final repo = ApiRecurringRepository(ApiClient(dio));
+      await expectLater(repo.createSchedule({'amount':'0'}),
+        throwsA(isA<ValidationApiException>().having((e) => e.errors, 'errors', {'amount':['Must be positive']})));
+    }
+
+
+    test('TC-IT-REC-770 create schedule HTTP contract (partial FE)', () async {
+      late RequestOptions request;
+      final repo = ApiRecurringRepository(_client((options) {
+        request = options;
+        return _envelope({'schedule': _schedule()});
+      }));
+      final payload = <String, dynamic>{
+        'name': 'Rent', 'transaction_type': 'EXPENSE',
+        'amount': '1000000.00', 'account_id': 1, 'category_id': 2,
+        'frequency': 'MONTHLY', 'start_date': '2026-11-30',
+      };
+      final result = await repo.createSchedule(payload);
+      expect(request.method, 'POST');
+      expect(request.path, '/recurring-schedules');
+      expect(request.data, payload);
+      expect((request.data as Map).containsKey('end_date'), isFalse);
+      expect(result.id, 3);
+      expect(result.endDate, isNull);
+    }
+
+
+    test('TC-IT-REC-772 update amount HTTP contract (partial FE)', () async {
+      late RequestOptions request;
+      final repo = ApiRecurringRepository(_client((options) {
+        request = options;
+        return _envelope({'schedule': _schedule()..['amount'] = '900000.00'});
+      }));
+      final result = await repo.updateSchedule(3, {'amount': '900000.00'});
+      expect(request.method, 'PATCH');
+      expect(request.path, '/recurring-schedules/3');
+      expect(request.data, {'amount': '900000.00'});
+      expect(result.amount, '900000.00');
+    }
+
+
+    test('TC-IT-REC-773 clear end date HTTP contract (partial FE)', () async {
+      late RequestOptions request;
+      final repo = ApiRecurringRepository(_client((options) {
+        request = options;
+        return _envelope({'schedule': _schedule()});
+      }));
+      final result = await repo.updateSchedule(3, {'end_date': null});
+      expect(request.method, 'PATCH');
+      expect(request.path, '/recurring-schedules/3');
+      expect(request.data, {'end_date': null});
+      expect(result.endDate, isNull);
+    }
+
+
+    test('TC-IT-REC-774 pause HTTP contract (partial FE)', () async {
+      late RequestOptions request;
+      final repo = ApiRecurringRepository(_client((options) {
+        request = options;
+        return _envelope({'schedule': _schedule()..['status'] = 'PAUSED'});
+      }));
+      final result = await repo.pause(3);
+      expect(request.method, 'POST');
+      expect(request.path, '/recurring-schedules/3/pause');
+      expect(result.status, RecurringScheduleStatus.paused);
+    }
+
+
+    test('TC-IT-REC-775 resume HTTP contract (partial FE)', () async {
+      late RequestOptions request;
+      final repo = ApiRecurringRepository(_client((options) {
+        request = options;
+        return _envelope({'schedule': _schedule()});
+      }));
+      final result = await repo.resume(3);
+      expect(request.method, 'POST');
+      expect(request.path, '/recurring-schedules/3/resume');
+      expect(result.status, RecurringScheduleStatus.active);
+    }
+
+
+    test('TC-IT-REC-777 skip HTTP contract (partial FE)', () async {
+      late RequestOptions request;
+      final repo = ApiRecurringRepository(_client((options) {
+        request = options;
+        return _envelope({'occurrence': _occurrence()
+          ..['status'] = 'SKIPPED'..['display_state'] = 'SKIPPED'});
+      }));
+      final result = await repo.skip(9);
+      expect(request.method, 'POST');
+      expect(request.path, '/recurring-occurrences/9/skip');
+      expect(result.status, RecurringOccurrenceStatus.skipped);
+      expect(result.transaction, isNull);
+    }
+
+
+    test('TC-IT-REC-778 reopen HTTP contract (partial FE)', () async {
+      late RequestOptions request;
+      final repo = ApiRecurringRepository(_client((options) {
+        request = options;
+        return _envelope({'occurrence': _occurrence()});
+      }));
+      final result = await repo.reopen(9);
+      expect(request.method, 'POST');
+      expect(request.path, '/recurring-occurrences/9/reopen');
+      expect(result.status, RecurringOccurrenceStatus.pending);
+    }
 };

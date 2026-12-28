@@ -1,0 +1,6 @@
+tokens.csv
+results/
+*.local.properties
+
+__pycache__/
+*.pyc

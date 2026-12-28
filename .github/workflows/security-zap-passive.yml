@@ -1,0 +1,68 @@
+name: Security ZAP Passive
+on:
+  workflow_dispatch:
+  push:
+    branches: [testing/security]
+    paths: ['.github/workflows/security-zap-passive.yml']
+permissions:
+  contents: read
+concurrency: finmate-security
+jobs:
+  passive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify V2 baseline before remote requests
+        run: |
+          git merge-base --is-ancestor origin/testing/regression-v2 HEAD
+          test "$(git rev-parse origin/testing/regression-v2)" = "$(git rev-parse HEAD)"
+      - name: Start ZAP daemon
+        run: |
+          docker run -d --name zap -p 127.0.0.1:8090:8090 ghcr.io/zaproxy/zaproxy:stable zap.sh -daemon -host 0.0.0.0 -port 8090 -config api.disablekey=true -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:8090/JSON/core/view/version/; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Passive analysis of explicit GET requests
+        run: |
+          mkdir -p security-evidence
+          python3 - <<'PY'
+          import json, time, urllib.request, urllib.parse, subprocess
+          api='http://127.0.0.1:8090/JSON/'
+          base='https://finmate-backend-per.onrender.com'
+          def zap(path, **params):
+              with urllib.request.urlopen(api+path+'/?'+urllib.parse.urlencode(params),timeout=90) as r:
+                  return json.load(r)
+          results=[]
+          print('Sending explicit GET requests through ZAP proxy',flush=True)
+          for path, expected in [('/api/health',200),('/api/v1/accounts',401),('/api/v1/transactions',401),('/api/v1/reports/overview',401)]:
+              url=base+path
+              p=subprocess.run(['curl','--silent','--show-error','--proxy','http://127.0.0.1:8090','--noproxy','','--insecure','--max-time','90','--header','Accept: application/json','--output','/dev/null','--write-out','%{http_code}',url],capture_output=True,text=True)
+              if p.returncode: raise RuntimeError('Proxy request failed for '+path+': '+str(p.returncode))
+              status=int(p.stdout)
+              results.append({'path':path,'status':status,'expected':expected})
+              print(path,status,flush=True)
+              with open('security-evidence/request-progress.json','w') as f: json.dump(results,f)
+          for i in range(120):
+              if int(zap('pscan/view/recordsToScan')['recordsToScan'])==0: break
+              time.sleep(2)
+          else: raise RuntimeError('Passive scan queue did not drain')
+          alerts=zap('core/view/alerts',baseurl=base,start=0,count=1000)['alerts']
+          safe=[{k:a.get(k) for k in ('alert','pluginId','risk','confidence','url','method','param','description','solution','cweid')} for a in alerts]
+          with open('security-evidence/zap-passive.json','w') as f:
+              json.dump({'mode':'passive-only','version':zap('core/view/version'),'requests':results,'alerts':safe},f,indent=2)
+          print(json.dumps({'requests':results,'alert_count':len(safe)},indent=2))
+          if any(r['status']!=r['expected'] for r in results): raise RuntimeError('Unexpected HTTP status; review environment')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-zap-passive
+          path: security-evidence/
+      - name: Stop ZAP
+        if: always()
+        run: |
+          docker logs --tail 80 zap || true
+          docker rm -f zap || true

@@ -1,58 +1,19 @@
-# FinMate — CI/CD Design
+﻿# FinMate V2 regression suites
 
-## 1. Project Overview
+## CI
 
-The project consists of a Laravel REST API backend and a Flutter mobile application.
+`regression-v2.yml` runs Backend PHPUnit, Frontend Flutter unit/widget tests, AI offline checks, Newman API modules and the existing local security jobs on push to `testing/regression-v2` or `testing/regression-collect`. System Tests are available from **Actions → FinMate V2 regression → Run workflow**: enable `run_st`, choose a module (or `ALL`), then optionally enter `st_tc` or `st_filter`. Select the matching module when running one TC. JMeter, ZAP and extended remote security each have a separate opt-in input and default off. Their jobs share a concurrency group so only one may use Render/Neon at a time.
 
-GitHub is used for source code management and collaboration. GitHub Actions is the planned CI/CD automation platform.
+Remote jobs require the configured `RENDER_DEPLOY_SHA` variable to record the deployed Render commit; it is separate from the checkout SHA under test and is not independently verified against Render by this workflow. JMeter also requires the `performance-testing` environment vars `PER_CONFIRM=testing-per`, pinned `PER_DB_HOST`, and a local untracked `testing/performance/tokens.csv`; AUT additionally needs `PER_USER_PASSWORD`. Extended Security requires the `security-testing` environment vars `SEC_RENDER_SERVICE=finmate-backend-per`, `SEC_NEON_PROJECT=testing-per`, and secrets `SEC_DB_URL`, `SEC_DB_HOST`, `SEC_FIXTURE_PASSWORD`, `SEC_FIXTURE_NEW_PASSWORD`. Missing settings block the selected job. ZAP is passive-only and sends explicit unauthenticated GET requests.
 
-## 2. Branching Strategy
+## Local
 
-- `main`: stable and release-ready code.
-- `develop`: integration branch for completed features.
-- `feature/*`: branches for individual features or tasks.
+- Backend: from `backend`, run `composer install`, configure local test DB in `.env`, then `vendor/bin/phpunit`.
+- Frontend UT/IT: from `frontend`, run `flutter pub get`, `flutter test`; integration/device tests require Android SDK/device. System tests use `frontend/scripts/run-st.ps1 -Module REC -Baseline V2 -Filter TC-ST-REC-003` against a local backend and local fixture passwords `ST_PASSWORD_A` and `ST_PASSWORD_B`.
+- AI offline: from `testing/ai`, install `requirements.txt`, then `python -m unittest test_runner test_evaluator`.
+- JMeter: use `testing/performance/run-per.ps1 -Plan TXN -Smoke` for a bounded local runner invocation. AI requires `-Plan AI -AllowAI -Image <path>`; stress requires `-Plan STRESS -AllowStress`. All remote plans require the explicit testing-per confirmation and pre-created ignored tokens. No runner in this consolidated workflow seeds or resets a database.
+- Extended Security and ZAP are CI opt-in; do not point them at Production.
 
-Changes are proposed through Pull Requests. Direct pushes to `main are avoided.
+## Known limitations
 
-## 3. Continuous Integration (CI)
-
-### Backend — Laravel
-
-1. Checkout source code.
-2. Set up the required PHP version.
-3. Install Composer dependencies.
-4. Run static checks or coding standards checks.
-5. Configure the test environment and database.
-6. Execute automated tests using PHPUnit or Pest.
-7. Report the result to the Pull Request.
-
-### Frontend — Flutter
-
-1. Checkout source code.
-2. Set up the Flutter SDK.
-3. Resolve dependencies using `flutter pub get`.
-4. Run `flutter analyze`.
-5. Run `flutter test`.
-6. Build the Android APK/AAB when required.
-7. Report the result to the Pull Request.
-
-## 4. Continuous Delivery / Deployment (CD)
-
-### Backend
-
-After CI passes and changes are approved, deploy the Laravel API to a staging environment. Verify the health endpoint and essential API functions before promoting the release to production.
-
-### Frontend
-
-Build the Flutter application and distribute the APK/AAB to testers or the selected release channel.
-
-## 5. Security
-
-- Store deployment credentials and API secrets in GitHub Actions Secrets or the hosting provider's secret manager.
-- Do not commit `.env` files or production credentials.
-- Use a separate test database.
-- Restrict production deployment permissions.
-
-## 6. Current Status
-
-The repository and CI/CD process are in the design stage. Automated tests and deployment workflows will be completed after the Laravel and Flutter source code and target deployment environments are available.
+Flutter is not available in the current PATH, so `pubspec.lock` has not been regenerated after adding `integration_test`. `RENDER_DEPLOY_SHA` is an operator-supplied declaration and this workflow does not verify the live Render deployment SHA. ZAP and remote suites remain opt-in. Never add `.env`, token CSVs, secrets, or old result/evidence folders to Git.
