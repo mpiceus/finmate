@@ -353,6 +353,8 @@ jobs:
         run: |
           mkdir -p ../api-evidence
           npm install -g newman@6.2.3
+          php artisan config:clear
+          php artisan tinker --execute='if (DB::connection()->getDatabaseName() !== "finmate_auth_test") { throw new RuntimeException("Unexpected test database"); } DB::select("select 1");'
           nohup php -d opcache.enable_cli=0 -S 127.0.0.1:8000 -t public public/index.php > /tmp/finmate-api.log 2>&1 < /dev/null &
           pid=$!
           ready=false
@@ -373,13 +375,22 @@ jobs:
           echo 'Backend health check passed'
           printf 'source_sha=%s\nmodule=%s\nrun=%s\n' "$GITHUB_SHA" "${{ matrix.module }}" "$GITHUB_RUN_ID" > ../api-evidence/metadata.txt
           set +e
-          newman run ../testing/postman/FinMate-V1.postman_collection.json --env-var baseUrl=http://127.0.0.1:8000 --folder "${{ matrix.module }}" --reporters junit --reporter-junit-export ../api-evidence/newman.xml --ignore-redirects --timeout-request 15000 --delay-request 1000
+          newman run ../testing/postman/FinMate-V1.postman_collection.json --env-var baseUrl=http://127.0.0.1:8000 --folder "${{ matrix.module }}" --reporters junit,json --reporter-json-export /tmp/finmate-newman.json --reporter-junit-export ../api-evidence/newman.xml --ignore-redirects --timeout-request 15000 --delay-request 1000
           rc=$?
           set -e
           printf 'newman_exit=%s\n' "$rc" >> ../api-evidence/status.txt
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
+          import json
           from pathlib import Path
+          raw = Path('/tmp/finmate-newman.json')
+          if raw.exists():
+              data = json.loads(raw.read_text())
+              for ex in data.get('run', {}).get('executions', []):
+                  name = ex.get('item', {}).get('name', '')
+                  if name.startswith('SETUP') or any(a.get('error') for a in ex.get('assertions', [])):
+                      print('REQUEST:', name, 'HTTP:', (ex.get('response') or {}).get('code', 'NO_RESPONSE'))
+              raw.unlink()
           p = Path('../api-evidence/newman.xml')
           if p.exists():
               root = ET.parse(p).getroot()
