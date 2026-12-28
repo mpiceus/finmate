@@ -76,7 +76,6 @@ jobs:
       APP_TIMEZONE: Asia/Ho_Chi_Minh
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
-      DB_PORT: 55432
       DB_DATABASE: finmate_auth_test
       DB_USERNAME: finmate_test
       DB_PASSWORD: ""
@@ -94,7 +93,7 @@ jobs:
           POSTGRES_USER: finmate_test
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
-          - 55432:5432
+          - 5432
         options: >-
           --health-cmd "pg_isready -U finmate_test -d finmate_auth_test"
           --health-interval 5s
@@ -102,6 +101,9 @@ jobs:
           --health-retries 10
 
     steps:
+      - name: Set isolated PostgreSQL port
+        run: echo 'DB_PORT=${{ job.services.postgres.ports[5432] }}' >> "$GITHUB_ENV"
+        working-directory: .
       - name: Checkout source code
         uses: actions/checkout@v4
 
@@ -280,7 +282,6 @@ jobs:
       APP_TIMEZONE: Asia/Ho_Chi_Minh
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
-      DB_PORT: ${{ job.services.postgres.ports[5432] }}
       DB_DATABASE: finmate_auth_test
       DB_USERNAME: finmate_test
       DB_PASSWORD: ""
@@ -306,6 +307,9 @@ jobs:
           --health-retries 10
 
     steps:
+      - name: Set isolated PostgreSQL port
+        run: echo 'DB_PORT=${{ job.services.postgres.ports[5432] }}' >> "$GITHUB_ENV"
+        working-directory: .
       - name: Checkout source code
         uses: actions/checkout@v4
 
@@ -421,7 +425,6 @@ jobs:
       APP_TIMEZONE: Asia/Ho_Chi_Minh
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
-      DB_PORT: 55432
       DB_DATABASE: finmate_auth_test
       DB_USERNAME: finmate_test
       DB_PASSWORD: ""
@@ -439,7 +442,7 @@ jobs:
           POSTGRES_USER: finmate_test
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
-          - 55432:5432
+          - 5432
         options: >-
           --health-cmd "pg_isready -U finmate_test -d finmate_auth_test"
           --health-interval 5s
@@ -447,6 +450,9 @@ jobs:
           --health-retries 10
 
     steps:
+      - name: Set isolated PostgreSQL port
+        run: echo 'DB_PORT=${{ job.services.postgres.ports[5432] }}' >> "$GITHUB_ENV"
+        working-directory: .
       - name: Checkout source code
         uses: actions/checkout@v4
 
@@ -536,7 +542,6 @@ jobs:
       APP_ENV: testing
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
-      DB_PORT: 55432
       DB_DATABASE: finmate_st_ci
       DB_USERNAME: finmate_test
       DB_PASSWORD: ''
@@ -555,13 +560,16 @@ jobs:
           POSTGRES_USER: finmate_test
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
-          - 55432:5432
+          - 5432
         options: >-
           --health-cmd "pg_isready -U finmate_test -d finmate_st_ci"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     steps:
+      - name: Set isolated PostgreSQL port
+        run: echo 'DB_PORT=${{ job.services.postgres.ports[5432] }}' >> "$GITHUB_ENV"
+        working-directory: .
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
