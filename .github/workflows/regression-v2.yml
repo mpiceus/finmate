@@ -717,6 +717,7 @@ jobs:
         working-directory: frontend
         run: |
           flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings integration_test/system
           dart pub global activate junitreport
           [[ -z "$ST_FILTER" || "$ST_FILTER" =~ ^TC-ST-${ST_MODULE}-[0-9]{3}$ ]]
       - uses: android-actions/setup-android@v3
@@ -736,7 +737,7 @@ jobs:
           sdkmanager --version
           sdkmanager --install "ndk;28.2.13676358"
           df -h
-          flutter build apk --debug --target-platform android-x64 --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+          flutter build apk --debug --target-platform android-x64 --target="integration_test/system/${ST_MODULE,,}_system_test.dart" --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1 "--dart-define=ST_PASSWORD_A=$ST_PASSWORD_A" "--dart-define=ST_PASSWORD_B=$ST_PASSWORD_B" --dart-define=ST_DEMO=false --dart-define=ENABLE_PASSWORD_CHANGE=true
           (cd android && ./gradlew --stop)
           free -h
           df -h
