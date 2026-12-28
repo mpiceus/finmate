@@ -41,6 +41,9 @@ dependencies:
   intl: ^0.20.3
   decimal: ^3.2.6
   flutter_svg: ^2.3.2
+  google_sign_in: ^7.2.0
+  image_picker: ^1.2.4
+  image: ^4.13.1
 
 dev_dependencies:
   flutter_test:
@@ -52,6 +55,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -63,6 +67,7 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
   assets:
     - assets/images/
   fonts:
@@ -108,3 +113,10 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/branding/finmate_icon.png
+  adaptive_icon_background: "#D9F0F7"
+  adaptive_icon_foreground: assets/branding/finmate_icon.png

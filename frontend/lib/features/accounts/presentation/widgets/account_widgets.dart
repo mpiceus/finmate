@@ -30,6 +30,7 @@ class AccountsHeader extends StatelessWidget {
             SizedBox(
               width: 44,
               child: IconButton(
+                tooltip: 'Back',
                 onPressed:
                     onBack ??
                     (Navigator.of(context).canPop()
@@ -38,6 +39,10 @@ class AccountsHeader extends StatelessWidget {
                 icon: SvgPicture.asset(
                   'assets/images/accounts_figma_1.svg',
                   width: 22,
+                  colorFilter: const ColorFilter.mode(
+                    FinMateColors.textPrimary,
+                    BlendMode.srcIn,
+                  ),
                 ),
               ),
             ),

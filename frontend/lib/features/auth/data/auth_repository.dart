@@ -43,6 +43,14 @@ class AuthRepository {
     await _client.post('/auth/logout');
   }
 
+  Future<String> loginWithGoogle(String idToken) async {
+    final response = await _client.post(
+      '/auth/google',
+      data: {'id_token': idToken},
+    );
+    return _token(response);
+  }
+
   String _token(Map<String, dynamic> response) {
     final data = response['data'];
     if (data is Map && data['token'] is String) return data['token'] as String;

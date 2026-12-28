@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/auth/app_session.dart';
 import '../../../core/network/api_exception.dart';
 import '../data/auth_repository.dart';
+import '../data/google_auth.dart';
 import '../../accounts/presentation/providers/accounts_controller.dart';
 import '../../budgets/presentation/providers/budgets_controller.dart';
 import '../../home/presentation/providers/home_controller.dart';
@@ -39,6 +40,49 @@ class AuthController extends Notifier<AuthFormState> {
     );
   }
 
+  Future<bool> loginWithGoogle() async {
+    if (state.isLoading) return false;
+    state = const AuthFormState(isLoading: true);
+    try {
+      final idToken = await ref.read(googleAuthProvider).getIdToken();
+      if (idToken == null) {
+        state = const AuthFormState();
+        return false;
+      }
+      final token = await ref
+          .read(authRepositoryProvider)
+          .loginWithGoogle(idToken);
+      await ref.read(appSessionProvider).establish(token);
+      state = const AuthFormState();
+      return true;
+    } on GoogleAuthException catch (error) {
+      state = AuthFormState(message: error.message);
+    } on UnauthorizedApiException {
+      state = const AuthFormState(
+        message: 'Xác thực Google thất bại. Vui lòng thử lại.',
+      );
+    } on ConflictApiException {
+      state = const AuthFormState(
+        message: 'Email này đã có tài khoản bằng phương thức khác. Vui lòng đăng nhập bằng phương thức đó.',
+      );
+    } on ValidationApiException {
+      state = const AuthFormState(
+        message: 'Dữ liệu xác thực Google không hợp lệ. Vui lòng thử lại.',
+      );
+    } on ApiException catch (error) {
+      state = AuthFormState(message: error.message);
+    } on FormatException {
+      state = const AuthFormState(
+        message: 'Phản hồi đăng nhập không hợp lệ. Vui lòng thử lại.',
+      );
+    } catch (_) {
+      state = const AuthFormState(
+        message: 'Không thể hoàn tất đăng nhập Google. Vui lòng thử lại.',
+      );
+    }
+    return false;
+  }
+
   Future<bool> register({
     required String fullName,
     required String email,
@@ -62,6 +106,11 @@ class AuthController extends Notifier<AuthFormState> {
     try {
       await ref.read(authRepositoryProvider).logout();
     } finally {
+      try {
+        await ref.read(googleAuthProvider).signOut();
+      } catch (_) {
+        // FinMate logout and local session cleanup must still complete.
+      }
       ref.invalidate(currentUserProvider);
       ref.invalidate(homeControllerProvider);
       ref.invalidate(accountsControllerProvider);
@@ -81,6 +130,7 @@ class AuthController extends Notifier<AuthFormState> {
   }
 
   Future<bool> _run(Future<String> Function() request) async {
+    if (state.isLoading) return false;
     state = const AuthFormState(isLoading: true);
     try {
       final token = await request();

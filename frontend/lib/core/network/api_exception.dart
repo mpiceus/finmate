@@ -5,6 +5,13 @@ sealed class ApiException implements Exception {
   String toString() => message;
 }
 
+final class ScanApiException extends ApiException {
+  const ScanApiException({this.statusCode, this.timeout = false})
+    : super('Không thể quét ảnh lúc này.');
+  final int? statusCode;
+  final bool timeout;
+}
+
 final class ValidationApiException extends ApiException {
   const ValidationApiException(super.message, this.errors);
   final Map<String, List<String>> errors;

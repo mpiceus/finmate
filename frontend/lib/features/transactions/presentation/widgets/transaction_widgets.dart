@@ -5,6 +5,7 @@ import '../../../../core/theme/finmate_tokens.dart';
 import '../../../../core/widgets/account_identity.dart';
 import '../../../accounts/data/models/account.dart';
 import '../../../categories/data/models/category.dart';
+import '../../../categories/presentation/widgets/category_widgets.dart';
 import '../../../categories/presentation/widgets/hierarchical_category_selector.dart';
 import '../../data/models/transaction.dart';
 import '../../data/models/transaction_filter.dart';
@@ -50,12 +51,14 @@ class TransactionCard extends StatelessWidget {
     required this.transaction,
     required this.accountLabel,
     required this.categoryLabel,
+    this.category,
     required this.onTap,
     super.key,
   });
   final Transaction transaction;
   final String accountLabel;
   final String? categoryLabel;
+  final Category? category;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
@@ -85,14 +88,18 @@ class TransactionCard extends StatelessWidget {
                   color: FinMateColors.babyBlue,
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: Icon(
-                  transaction.type == TransactionType.transfer
-                      ? Icons.swap_horiz
-                      : expense
-                      ? Icons.arrow_upward
-                      : Icons.arrow_downward,
-                  color: FinMateColors.textPrimary,
-                ),
+                child:
+                    category != null &&
+                        transaction.type != TransactionType.transfer
+                    ? CategoryIconTile(category: category!, size: 50)
+                    : Icon(
+                        transaction.type == TransactionType.transfer
+                            ? Icons.swap_horiz
+                            : expense
+                            ? Icons.arrow_upward
+                            : Icons.arrow_downward,
+                        color: FinMateColors.textPrimary,
+                      ),
               ),
               const SizedBox(width: 12),
               Expanded(

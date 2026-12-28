@@ -201,6 +201,40 @@ void main() {
       },
     );
 
+    testWidgets('chart reveals a non-zero bucket at the end of the period', (
+      tester,
+    ) async {
+      final points = List.generate(
+        31,
+        (index) => CashFlowPoint(
+          period: '2026-11-${(index + 1).toString().padLeft(2, '0')}',
+          income: index == 30 ? '3000000.00' : '0.00',
+          expense: index == 30 ? '225000.00' : '0.00',
+          net: index == 30 ? '2775000.00' : '0.00',
+        ),
+      );
+      await tester.binding.setSurfaceSize(const Size(393, 852));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: FinMateTheme.light(),
+          home: Scaffold(body: IncomeExpenseChart(points: points)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final scrollable = tester.state<ScrollableState>(
+        find.descendant(
+          of: find.byKey(const Key('cash-flow-chart-scroll')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(scrollable.position.pixels, greaterThan(0));
+      expect(scrollable.position.pixels, scrollable.position.maxScrollExtent);
+      expect(find.bySemanticsLabel(RegExp('3,000,000')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets(
       'category roots render aggregate once and show hierarchy metadata',
       (tester) async {
