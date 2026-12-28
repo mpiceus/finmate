@@ -1,6 +1,7 @@
 param([int]$Users=10)
 $ErrorActionPreference='Stop'
 if($Users -lt 1 -or $Users -gt 200 -or !$env:PER_USER_PASSWORD){throw 'Set fixture password and users 1..200'}
+if($env:PER_CONFIRM -ne 'testing-per' -or $env:PER_DB_HOST -ne 'ep-twilight-dawn-azbxop2m.c-3.ap-southeast-1.aws.neon.tech'){throw 'Pinned testing-per confirmation required.'}
 $base='https://finmate-backend-per.onrender.com/api/v1'
 $rows=@()
 for($i=1;$i -le $Users;$i++){
