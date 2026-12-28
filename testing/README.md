@@ -5,7 +5,7 @@ Nhánh tổng hợp: testing/regression-collect. Không bắt buộc chạy toà
 ## Chuẩn bị
 - Git, PHP 8.2, Composer, PostgreSQL 18, Flutter 3.50.4, JDK 17, Android SDK, Node 22, Python 3 và JMeter 5.6.3 theo suite cần chạy.
 - Tạo DB riêng, không dùng production. Backend PHPUnit dùng cấu hình phpunit.xml và guard TestCase.php (localhost, port 55432, DB finmate_auth_test*). API/ST dùng backend local với DB riêng đã migrate. Không dùng chung DB đang chạy suite khác.
-- Flutter 3.50.4 yêu cầu AGP >=9.1.1: checkout hiện dùng 9.1.0. Cần áp dụng tương thích Android trên máy local trước khi chạy device tests; không bỏ qua validation. Kiểm tra flutter analyze integration_test/system trước.
+- Flutter 3.50.4 yêu cầu AGP >=9.1.1: checkout hiện dùng 9.1.0. Từ frontend chạy .\scripts\prepare-st-local.ps1 để áp dụng AGP 9.1.1, flutter pub get và phân tích tĩnh toàn bộ ST. Script sửa cấu hình local có chủ đích; không commit thay đổi AGP/lockfile khi chưa duyệt. Không bỏ qua validation.
 - Không commit .env, token, ảnh riêng tư hoặc evidence.
 
 ## UT/IT
