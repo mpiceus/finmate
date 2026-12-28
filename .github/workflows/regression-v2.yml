@@ -382,6 +382,14 @@ jobs:
               cases = list(root.iter('testcase'))
               failed = sum(c.find('failure') is not None or c.find('error') is not None for c in cases)
               print(f'Newman JUnit: {len(cases)} cases, {failed} failures/errors')
+              import re
+              for c in cases:
+                  for tag in ('failure', 'error'):
+                      node = c.find(tag)
+                      if node is not None:
+                          msg = node.get('message', '')
+                          codes = re.findall(r'(?<!\d)[1-5]\d{2}(?!\d)', msg)
+                          print(f'FAILED: {c.get("classname", "")} / {c.get("name", "")} | numeric codes: {codes[:8]}')
           else:
               print('No Newman JUnit generated; inspect runner status')
           PY
