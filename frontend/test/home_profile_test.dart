@@ -197,6 +197,7 @@ void main() {
                   id: 2,
                   fullName: 'FinMate Tester',
                   email: 'tester@example.com',
+                hasPassword: false,
                   hasPassword: capability,
                 ),
               ),
@@ -286,7 +287,7 @@ void main() {
 
 
   testWidgets(
-    'Profile shows real user and password action stays disabled before deploy',
+    'Profile shows real user and password action stays disabled for passwordless account',
     (tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -308,7 +309,7 @@ void main() {
       expect(find.text('Change Password'), findsOneWidget);
       await tester.drag(find.byType(Scrollable), const Offset(0, -350));
       await tester.pumpAndSettle();
-      expect(find.textContaining('disabled until'), findsOneWidget);
+      expect(find.text('This account has no password to change'), findsOneWidget);
     });
 
 }
