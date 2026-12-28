@@ -45,6 +45,9 @@ on:
     branches: [testing/regression-v2, testing/regression-collect]
     paths:
       - '.github/workflows/regression-v2.yml'
+      - 'backend/tests/**'
+      - 'frontend/test/**'
+      - 'testing/postman/**'
 permissions:
   contents: read
 concurrency:
