@@ -159,3 +159,18 @@ Thay thế trạng thái NOT RUN/chờ đối soát BL-03 tại các mục 8.1�
 | TC-IT-BUD-052 | PASS | Đạt assertion / PASS |
 
 Retest 0/3 → 3/3; regression 12/12 → 12/12; tổng 80% → 100%. Đạt điều kiện thực thi chọn lọc; hai defect được xác nhận khắc phục trên nhánh riêng, không suy diễn đã merge/deploy hay toàn V2.1 đạt. Còn đối soát Defect Report/RTM và lưu ZIP dài hạn. Ảnh REG_07_V21_Summary.png chụp dòng thực tế OK (15 tests, 112 assertions), 15/15 (100%); REG_08 chụp artifact 18017746999. Không cần chạy lại.
+
+
+### 8.7. Cơ sở không lựa chọn System Testing (ST) sau sửa lỗi
+Quyết định phạm vi: không thực thi thêm ST trong đợt hồi quy chọn lọc BL-02 → BL-03. Căn cứ diff thực tế 4c05d527...bb494b4: chỉ ba file FormRequest backend thay đổi (+6/-3 dòng); không thay đổi mã frontend, giao diện, điều hướng, cấu trúc CSDL, công thức tính tổng chi, luồng nghiệp vụ, Google Login hoặc AI. Hợp đồng validation API được siết lại theo đặc tả gốc, không bổ sung chức năng.
+
+| Tiêu chí đánh giá | Cơ sở lựa chọn mức kiểm thử |
+|---|---|
+| DEF-AUT-001 | Lỗi kiểu dữ liệu JSON full_name tại API; ô nhập họ tên trên UI thông thường gửi chuỗi. IT Backend kiểm tra trực tiếp kiểu dữ liệu, validation, provisioning và xác thực liên quan. |
+| DEF-BUD-001 | spent_amount là trường hệ thống tính, không phải dữ liệu người dùng nhập trực tiếp. IT Backend kiểm tra POST/PATCH, từ chối trường cấm, snapshot DB và các ca tính toán ngân sách liên quan. |
+| Phạm vi ảnh hưởng | Không thay đổi UI, điều hướng hoặc trình tự nghiệp vụ; phụ thuộc backend chính đã được kiểm tra bằng 12 TC regression. |
+| Nguồn lực và rủi ro | Ưu tiên ca có khả năng phát hiện lỗi do diff; tránh chạy lại ST toàn hệ thống hoặc lặp kiểm thử không có mục tiêu. 3/3 retest và 12/12 regression đã PASS trên BL-03. |
+
+Giới hạn: chưa xác minh lại luồng đầu cuối FE–API–DB trên thiết bị sau sửa; chưa chứng minh ứng dụng khách luôn gửi payload phù hợp với validation mới, cách hiển thị lỗi trên UI, OAuth Google thật hoặc AI thật. IT với fake verifier không thay thế ST thực tế. Không gán PASS cho ST V2.1, không dùng ST V1 làm bằng chứng ST V2.1, không suy diễn toàn hệ thống không còn lỗi. Rủi ro còn lại được chấp nhận trong phạm vi đợt hồi quy chọn lọc này theo quyết định của nhóm; không phải kết luận ST nói chung là không cần thiết.
+
+Nếu sau này thay đổi FE/hợp đồng payload/luồng nghiệp vụ, phát hiện lỗi tích hợp hoặc giảng viên yêu cầu, đánh giá lại và ưu tiên hai luồng ST: đăng ký → đăng nhập → kiểm tra nguồn tiền/danh mục mặc định; tạo ngân sách → ghi nhận giao dịch chi → cập nhật ngân sách → xem tổng chi. Hai luồng này hiện không được chọn, không tính vào 15 TC đã thực thi. Phạm vi cuối: IT Backend 3 retest + 12 regression; UT, IT FE và ST không thực thi thêm trong đợt này.
