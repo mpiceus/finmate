@@ -350,6 +350,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install isolated FastCGI runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y nginx-light php8.2-fpm
+          php-fpm8.2 -v
+          nginx -v
       - name: Run Newman against isolated V2 server
         run: |
           mkdir -p ../api-evidence
@@ -359,13 +365,58 @@ jobs:
           api_port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')
           base_url="http://127.0.0.1:$api_port"
           echo "API_PORT=$api_port" >> "$GITHUB_ENV"
-          nohup php -d opcache.enable_cli=0 -S "127.0.0.1:$api_port" -t public public/index.php > /tmp/finmate-api.log 2>&1 < /dev/null &
+          fpm_dir=$(mktemp -d)
+          fpm_socket="$fpm_dir/php.sock"
+          cat > "$fpm_dir/fpm.conf" <<EOF
+          [global]
+          error_log = $fpm_dir/fpm.log
+          daemonize = no
+          [finmate]
+          listen = $fpm_socket
+          pm = static
+          pm.max_children = 2
+          clear_env = no
+          catch_workers_output = yes
+          php_admin_flag[opcache.enable] = off
+          EOF
+          cat > "$fpm_dir/nginx.conf" <<EOF
+          pid $fpm_dir/nginx.pid;
+          error_log $fpm_dir/nginx.log;
+          events { worker_connections 128; }
+          http {
+            access_log off;
+            server {
+              listen 127.0.0.1:$api_port;
+              root $PWD/public;
+              location / {
+                fastcgi_pass unix:$fpm_socket;
+                fastcgi_param SCRIPT_FILENAME $PWD/public/index.php;
+                fastcgi_param SCRIPT_NAME /index.php;
+                fastcgi_param REQUEST_METHOD \$request_method;
+                fastcgi_param REQUEST_URI \$request_uri;
+                fastcgi_param QUERY_STRING \$query_string;
+                fastcgi_param CONTENT_TYPE \$content_type;
+                fastcgi_param CONTENT_LENGTH \$content_length;
+                fastcgi_param SERVER_PROTOCOL \$server_protocol;
+                fastcgi_param SERVER_NAME localhost;
+                fastcgi_param SERVER_PORT $api_port;
+                fastcgi_param REMOTE_ADDR 127.0.0.1;
+                fastcgi_param HTTP_AUTHORIZATION \$http_authorization;
+                fastcgi_param HTTP_HOST \$http_host;
+                fastcgi_param REDIRECT_STATUS 200;
+              }
+            }
+          }
+          EOF
+          php-fpm8.2 -F -y "$fpm_dir/fpm.conf" > /tmp/finmate-api.log 2>&1 &
+          fpm_pid=$!
+          nginx -p "$fpm_dir/" -c "$fpm_dir/nginx.conf" -g 'daemon off;' >> /tmp/finmate-api.log 2>&1 &
           pid=$!
-          trap 'kill "$pid" 2>/dev/null || true' EXIT
-          echo "PHP server PID: $pid; port: $api_port"
+          trap 'kill "$pid" "$fpm_pid" 2>/dev/null || true; rm -f /tmp/finmate-newman.json' EXIT
+          echo "Nginx PID: $pid; PHP-FPM PID: $fpm_pid; port: $api_port"
           ready=false
           for i in {1..30}; do
-            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            if ! kill -0 "$pid" "$fpm_pid" 2>/dev/null; then break; fi
             if curl -fsS --max-time 5 "$base_url/api/health" > ../api-evidence/health.json 2>/dev/null; then
               ready=true
               break
@@ -385,6 +436,9 @@ jobs:
           rc=$?
           if kill -0 "$pid" 2>/dev/null; then echo 'PHP server still running'; else echo 'PHP server exited'; fi
           curl -sS --max-time 5 -o /dev/null -w 'Post-run health HTTP: %{http_code}\n' "$base_url/api/health" || true
+          if [[ -f "$fpm_dir/fpm.log" ]]; then
+            grep -Eo 'SIGSEGV|signal 11|exited on signal [0-9]+|ERROR|WARNING' "$fpm_dir/fpm.log" | sort | uniq -c | tee ../api-evidence/fpm-diagnostics.txt || true
+          fi
           set -e
           printf 'newman_exit=%s\n' "$rc" >> ../api-evidence/status.txt
           python3 - <<'PY'
