@@ -9,8 +9,9 @@ Quyết định phạm vi ngày 25/12/2026. Áp dụng cho mọi phiên thiết 
 
 | Mã | Phiên bản | Mã nguồn cơ sở | Trạng thái |
 |---|---|---|---|
-| BL-01 | V1 | feature; mốc tham chiếu fbc98e78f0f35935d60596e8051456f697c251f5 | Đang thực thi UT/IT; chuẩn bị ST |
-| BL-02 | V2 | BL-01 tích hợp thay đổi frontend (mốc tham chiếu ed61ce1e45bb9494c0bd0807051466da09745c86), giữ backend AI | Chưa tích hợp; SHA chưa xác định |
+| BL-01 | V1 | feature; mốc tham chiếu fbc98e78f0f35935d60596e8051456f697c251f5 | ST đã đóng đợt thực thi; UT/IT theo evidence từng nhóm |
+| BL-02 | V2 | BL-01 tích hợp thay đổi frontend (mốc tham chiếu ed61ce1e45bb9494c0bd0807051466da09745c86), giữ backend AI | Có mốc tích hợp tham khảo PR #5; SHA từng run theo evidence |
+| BL-03 | V2.1 | V2 sau sửa defect | Chưa nhận SHA/evidence |
 
 Mốc tham chiếu không thay thế SHA thực tế từng lần chạy. Xác minh source SHA, test commit SHA và phiên bản đặc tả từ evidence; nếu thiếu ghi chưa xác minh, không suy diễn. V1/V2 là nhãn kiểm thử, không phải bản phát hành production. Không merge vào feature/frontend/main hoặc triển khai production. ST V1 trên testing/system; tích hợp V2 trên testing/v2 sau kiểm tra CI/CD, xung đột và cấu hình test.
 
@@ -56,7 +57,7 @@ XML và metadata giữ minh chứng mỗi lần chạy riêng; bảng TC hiển 
 Nhánh testing/v2 đã tạo để chuẩn bị, thay cho dự kiến testing/system làm nhánh chung. Chưa tích hợp BL-02. Xem [quy trình V2](10c-v2-testing-workflow.md). Giữ các nhánh V1 theo nhóm chức năng.
 
 ## Quyết định ST V1 — 26/12/2026
-Thực thi ST V1 trước, sau gate môi trường và fixture; Google FE và AI hoãn BL-02. V2 hồi quy ST theo ảnh hưởng, kiểm thử lần đầu chức năng mới. Không suy PASS từ demo UT FE.
+Thực thi ST V1 trước, sau gate môi trường và fixture; Google FE và AI hoãn BL-02. ST V2 từng được đề xuất; không bố trí riêng theo phạm vi hiện tại. Không suy PASS từ demo UT FE.
 
 
 ### Quy tắc lưu kết quả thực thi và minh chứng chung
@@ -75,3 +76,6 @@ ENV-ST-V1-USB; viewport 360x640 xác nhận trong XML. 10/16 thực thi: 7 PASS,
 
 ### ST REC V1 — thực thi kết hợp CI và USB 27/12/2026
 CI #10/#11: runner Ubuntu, PostgreSQL 18 riêng từng job, PHP 8.2 development server 4 workers, Android API35 x86_64 Pixel 6 profile, API 10.0.2.2:8000/api/v1; ST_DEMO=false. 004/006/007/008 script PASS; 003/005 ERROR CI, retest USB PASS. USB XML và run IDs tại 11b; SHA local, DB metadata và backup chưa xác minh. CI artifacts retention 30 ngày. Không xác nhận nguyên nhân gốc lỗi CI. 5 PASS đầy đủ, 1 PARTIAL thiết kế, 18 Not Selected; đóng thực thi phạm vi đã chọn, giữ rủi ro chưa kiểm chứng.
+
+## Quyết định chuẩn hóa phạm vi — 28/12/2026
+Áp dụng thay cho các đề xuất hồi quy V1 → V2 và ST V2 ở các mục lịch sử phía trên. BL-01 (V1): UT/IT/ST chức năng cơ bản, Google BE đã thuộc phạm vi V1; ST V1 đã đóng đợt thực thi theo 11b, không đồng nghĩa nghiệm thu. BL-02 (V2): Google FE và AI là phạm vi chức năng nâng cao; AIQ giữ nhãn IT gốc, bảo mật và hiệu năng theo evidence riêng. Không mặc định tất cả Google/AI IT đã chạy. Không bố trí đợt hồi quy nâng cấp riêng V1 → V2 trong phạm vi hiện tại; rủi ro ảnh hưởng chức năng cũ chưa được chứng minh đầy đủ, ghi giới hạn báo cáo. BL-03 (V2.1, nhãn kiểm thử dự kiến): V2 sau sửa defect; nhóm phụ trách gom script/sửa lỗi/thực thi hồi quy, chưa xác nhận nhánh, SHA, defect hoặc kết quả. Tái hiện trên V2, lấy đối chứng TC liên quan trước sửa, retest và regression sau sửa; phạm vi cuối theo diff, evidence và yêu cầu giảng viên. Không sửa lịch sử V1/V2, không suy PASS, không tạo mã TC trùng. Mốc tích hợp tham khảo PR #5 ab7fa3a654b6e4424af4c41008161dc21feae782 không mặc định là SHA chạy thực tế của nhóm. Kế hoạch có thể cập nhật nếu giảng viên yêu cầu hồi quy toàn bộ.
