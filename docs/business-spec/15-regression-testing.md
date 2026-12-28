@@ -120,3 +120,19 @@ Thực hiện trên test DB độc lập, không dùng tài khoản/dữ liệu 
 Minh chứng tái hiện: run 52213187697 và artifact 18016103727 tại mục 8.3; log ghi rõ ba TC và expected/actual. Không suy diễn snapshot DB đã được kiểm tra khi assertion HTTP fail trước đó.
 Nguyên nhân: RegisterRequest ép full_name sang string trước validation; hai Budget Request dùng prohibited cho phép null. Sửa tại [bb494b4](https://github.com/mpiceus/finmate/commit/bb494b41a66e3589d0f58e33a92b32792c8360a1): chỉ trim full_name nếu string, đổi spent_amount sang missing ở POST/PATCH. [Diff trước/sau](https://github.com/mpiceus/finmate/compare/4c05d527d6d851bbfd7e76bbdf1e71f0934aca94...bb494b41a66e3589d0f58e33a92b32792c8360a1) xác nhận 3 file sản phẩm, +6/-3 dòng, không đổi test/expected/workflow.
 Sau sửa: [run 52214152187](https://github.com/mpiceus/finmate/actions/runs/52214152187), cùng 15 TC; kết quả cần đối soát log/XML trước khi đóng defect. Lưu run ID, artifact ID, SHA, TC, expected/actual/verdict trước và sau; phân biệt retest và regression. Artifact GitHub có thời hạn lưu, cần tải bản ZIP để lưu hồ sơ báo cáo lâu dài. Chưa xác nhận lưu bản ZIP ngoài Actions.
+
+
+### 8.5. Checklist ảnh minh chứng để viết báo cáo Word
+Các tên PNG dưới đây là tên đề xuất, chưa phải file ảnh đã chụp. Chụp màn hình thực tế, giữ run ID/SHA và mã TC; không dựng lại kết quả. Mở job Laravel 12 / PHP 8.2 / PostgreSQL, mở rộng bước Run Laravel tests.
+| Ưu tiên / tên ảnh | Nơi mở và nội dung cần chụp | Chú thích hình đề xuất / vị trí báo cáo |
+|---|---|---|
+| Bắt buộc — REG_01_Selected_TC.png | [Run V2](https://github.com/mpiceus/finmate/actions/runs/52213187697), phần Available tests: đủ 15 test, gồm AUT và BUD; nếu dài chia 01a/01b | Danh sách ca kiểm thử được lựa chọn theo phạm vi ảnh hưởng — phần thiết kế/thực thi |
+| Bắt buộc — REG_02_AUT_Reproduce.png | Run V2, failure 1: test_tc_it_aut_006, expected 422, actual 201 | Tái hiện DEF-AUT-001 trước sửa — phần tái hiện lỗi |
+| Bắt buộc — REG_03_BUD_Reproduce.png | Run V2, failures 2 và 3: TC-IT-BUD-053/054, expected 422, actual 201/200 | Tái hiện DEF-BUD-001 trên API tạo và cập nhật ngân sách — phần tái hiện lỗi |
+| Bắt buộc — REG_04_V2_Summary.png | Run V2, dòng Tests: 15, Assertions: 101, Failures: 3 và tiến trình 15/15 | Kết quả thực thi trước sửa trên V2 — phần kết quả cơ sở |
+| Bắt buộc — REG_05_AUT_Fix.png | [Commit sửa](https://github.com/mpiceus/finmate/commit/bb494b41a66e3589d0f58e33a92b32792c8360a1), diff RegisterRequest.php, giữ dòng đỏ/xanh | Khắc phục ép kiểu họ tên trước validation — phần sửa lỗi |
+| Bắt buộc — REG_06_BUD_Fix.png | Cùng commit, diff StoreBudgetRequest.php và UpdateBudgetRequest.php, prohibited → missing; chia 06a/06b nếu cần | Khắc phục validation tổng chi ở POST/PATCH — phần sửa lỗi |
+| Bắt buộc — REG_07_V21_Summary.png | [Run V2.1](https://github.com/mpiceus/finmate/actions/runs/52214152187), Run Laravel tests: danh sách TC, dòng tổng kết PHPUnit và verdict thực tế; chỉ chụp sau khi hoàn thành | Kết quả kiểm thử xác nhận và hồi quy sau sửa — phần kết quả V2.1 |
+| Bổ sung — REG_08_Evidence.png | Trang Summary hai run, phần Artifacts và tên selective-regression-evidence; có thể chia trước/sau | Hồ sơ minh chứng thực thi tự động — phụ lục |
+
+Không cần chụp toàn bộ log cài đặt, tất cả TC riêng lẻ hoặc chạy lại trên điện thoại/Postman chỉ để lấy ảnh. Nếu cần minh họa payload, mở script gốc AuthCoreCasesTest.php và BudgetSecurityCasesTest.php tại SHA BL-02, chụp đúng fixture và assertion, ghi là mã test chứ không phải ảnh response thực tế. Tải ZIP trước/sau để lưu lâu dài cùng ảnh; che token/email thật nếu xuất hiện. Kết quả V2.1 phải lấy từ log thực tế, không dùng kết quả kỳ vọng làm minh chứng.
