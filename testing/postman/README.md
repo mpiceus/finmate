@@ -1,0 +1,2 @@
+# Postman local
+Import FinMate-V1.postman_collection.json and Local.postman_environment.json into Postman. Use only an isolated local backend; baseUrl is http://127.0.0.1:8000 (without /api/v1). Run one folder AUT/ACC/CAT/TXN/REC/BUD/SAV/RPT at a time. Alternatively use run-api.ps1 -Module AUT -ConfirmIsolatedDatabase. See ../README.md for prerequisites. Preserve historical V1 evidence and record actual checkout for new runs. Do not export populated tokens or private data.
