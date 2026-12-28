@@ -267,7 +267,7 @@ jobs:
 
   api:
     needs: gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 20
     defaults:
       run:
@@ -353,7 +353,12 @@ jobs:
       - name: Install isolated FastCGI runtime
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y nginx-light php8.2-fpm
+          sudo apt-get install -y software-properties-common
+          sudo add-apt-repository -y ppa:ondrej/php
+          sudo apt-get update -qq
+          apt-cache policy php8.2-fpm
+          sudo apt-get install -y nginx-light php8.2-fpm php8.2-pgsql php8.2-mbstring php8.2-xml php8.2-curl php8.2-bcmath php8.2-intl php8.2-zip
+          php-fpm8.2 -m | grep -x pdo_pgsql
           php-fpm8.2 -v
           nginx -v
       - name: Run Newman against isolated V2 server
@@ -372,6 +377,8 @@ jobs:
           error_log = $fpm_dir/fpm.log
           daemonize = no
           [finmate]
+          user = $(id -un)
+          group = $(id -gn)
           listen = $fpm_socket
           pm = static
           pm.max_children = 2
@@ -408,6 +415,8 @@ jobs:
             }
           }
           EOF
+          php-fpm8.2 -t -y "$fpm_dir/fpm.conf"
+          nginx -t -p "$fpm_dir/" -c "$fpm_dir/nginx.conf"
           php-fpm8.2 -F -y "$fpm_dir/fpm.conf" > /tmp/finmate-api.log 2>&1 &
           fpm_pid=$!
           nginx -p "$fpm_dir/" -c "$fpm_dir/nginx.conf" -g 'daemon off;' >> /tmp/finmate-api.log 2>&1 &
@@ -434,7 +443,7 @@ jobs:
           set +e
           newman run ../testing/postman/FinMate-V1.postman_collection.json --env-var "baseUrl=$base_url" --folder "${{ matrix.module }}" --reporters junit,json --reporter-json-export /tmp/finmate-newman.json --reporter-junit-export ../api-evidence/newman.xml --ignore-redirects --timeout-request 45000 --delay-request 1000
           rc=$?
-          if kill -0 "$pid" 2>/dev/null; then echo 'PHP server still running'; else echo 'PHP server exited'; fi
+          if kill -0 "$pid" "$fpm_pid" 2>/dev/null; then echo 'HTTP and FPM processes still running'; else echo 'HTTP or FPM process exited'; fi
           curl -sS --max-time 5 -o /dev/null -w 'Post-run health HTTP: %{http_code}\n' "$base_url/api/health" || true
           if [[ -f "$fpm_dir/fpm.log" ]]; then
             grep -Eo 'SIGSEGV|signal 11|exited on signal [0-9]+|ERROR|WARNING' "$fpm_dir/fpm.log" | sort | uniq -c | tee ../api-evidence/fpm-diagnostics.txt || true
