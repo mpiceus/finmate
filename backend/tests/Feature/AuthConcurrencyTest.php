@@ -32,7 +32,7 @@ class AuthConcurrencyTest extends TestCase
         $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
         $kernel->bootstrap();
         $db = config('database.connections.pgsql');
-        if (config('database.default') !== 'pgsql' || $db['host'] !== '127.0.0.1' || (string) $db['port'] !== '55432' || $db['database'] !== 'finmate_auth_test' || config('app.env') !== 'testing') {
+        if (config('database.default') !== 'pgsql' || $db['host'] !== '127.0.0.1' || (string) $db['port'] !== (getenv('GITHUB_ACTIONS') === 'true' ? (string) getenv('DB_PORT') : '55432') || $db['database'] !== 'finmate_auth_test' || config('app.env') !== 'testing') {
             throw new RuntimeException('Unsafe test environment');
         }
         [$dir, $slot, $email] = array_slice($argv, 1);
@@ -55,7 +55,7 @@ class AuthConcurrencyTest extends TestCase
         $processes = [];
         try {
             foreach ([1, 2] as $slot) {
-                $process = new Process([PHP_BINARY, '-r', $worker, $dir, (string) $slot, $email], base_path(), ['APP_ENV'=>'testing','DB_CONNECTION'=>'pgsql','DB_HOST'=>'127.0.0.1','DB_PORT'=>'55432','DB_DATABASE'=>'finmate_auth_test','DB_USERNAME'=>'finmate_test','DB_PASSWORD'=>'','DB_URL'=>'','DB_SSLMODE'=>'disable','CACHE_STORE'=>'array','SESSION_DRIVER'=>'array','QUEUE_CONNECTION'=>'sync','MAIL_MAILER'=>'array','AI_SERVICE_ENABLED'=>'false']);
+                $process = new Process([PHP_BINARY, '-r', $worker, $dir, (string) $slot, $email], base_path(), ['APP_ENV'=>'testing','DB_CONNECTION'=>'pgsql','DB_HOST'=>'127.0.0.1','DB_PORT'=>(string) config('database.connections.pgsql.port'),'DB_DATABASE'=>'finmate_auth_test','DB_USERNAME'=>'finmate_test','DB_PASSWORD'=>'','DB_URL'=>'','DB_SSLMODE'=>'disable','CACHE_STORE'=>'array','SESSION_DRIVER'=>'array','QUEUE_CONNECTION'=>'sync','MAIL_MAILER'=>'array','AI_SERVICE_ENABLED'=>'false']);
                 $process->setTimeout(30);
                 $processes[] = $process;
                 $process->start();
