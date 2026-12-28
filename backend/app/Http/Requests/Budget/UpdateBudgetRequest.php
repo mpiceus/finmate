@@ -30,7 +30,7 @@ class UpdateBudgetRequest extends FormRequest
             'status' => ['sometimes', Rule::in(['ACTIVE', 'INACTIVE'])],
             'budget_id' => ['prohibited'],
             'user_id' => ['prohibited'],
-            'spent_amount' => ['prohibited'],
+            'spent_amount' => ['missing'],
         ];
     }
 }
