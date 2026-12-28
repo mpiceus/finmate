@@ -11,7 +11,7 @@ Quyết định phạm vi ngày 25/12/2026. Áp dụng cho mọi phiên thiết 
 |---|---|---|---|
 | BL-01 | V1 | feature; mốc tham chiếu fbc98e78f0f35935d60596e8051456f697c251f5 | ST đã đóng đợt thực thi; UT/IT theo evidence từng nhóm |
 | BL-02 | V2 | BL-01 tích hợp thay đổi frontend (mốc tham chiếu ed61ce1e45bb9494c0bd0807051466da09745c86), giữ backend AI | Có mốc tích hợp tham khảo PR #5; SHA từng run theo evidence |
-| BL-03 | V2.1 | V2 sau sửa defect | Chưa nhận SHA/evidence |
+| BL-03 | V2.1 | V2 sau sửa defect | bb494b41; run 52214152187, phạm vi chọn lọc |
 
 Mốc tham chiếu không thay thế SHA thực tế từng lần chạy. Xác minh source SHA, test commit SHA và phiên bản đặc tả từ evidence; nếu thiếu ghi chưa xác minh, không suy diễn. V1/V2 là nhãn kiểm thử, không phải bản phát hành production. Không merge vào feature/frontend/main hoặc triển khai production. ST V1 trên testing/system; tích hợp V2 trên testing/v2 sau kiểm tra CI/CD, xung đột và cấu hình test.
 
@@ -79,3 +79,10 @@ CI #10/#11: runner Ubuntu, PostgreSQL 18 riêng từng job, PHP 8.2 development 
 
 ## Quyết định chuẩn hóa phạm vi — 28/12/2026
 Áp dụng thay cho các đề xuất hồi quy V1 → V2 và ST V2 ở các mục lịch sử phía trên. BL-01 (V1): UT/IT/ST chức năng cơ bản, Google BE đã thuộc phạm vi V1; ST V1 đã đóng đợt thực thi theo 11b, không đồng nghĩa nghiệm thu. BL-02 (V2): Google FE và AI là phạm vi chức năng nâng cao; AIQ giữ nhãn IT gốc, bảo mật và hiệu năng theo evidence riêng. Không mặc định tất cả Google/AI IT đã chạy. Không bố trí đợt hồi quy nâng cấp riêng V1 → V2 trong phạm vi hiện tại; rủi ro ảnh hưởng chức năng cũ chưa được chứng minh đầy đủ, ghi giới hạn báo cáo. BL-03 (V2.1, nhãn kiểm thử dự kiến): V2 sau sửa defect; nhóm phụ trách gom script/sửa lỗi/thực thi hồi quy, chưa xác nhận nhánh, SHA, defect hoặc kết quả. Tái hiện trên V2, lấy đối chứng TC liên quan trước sửa, retest và regression sau sửa; phạm vi cuối theo diff, evidence và yêu cầu giảng viên. Không sửa lịch sử V1/V2, không suy PASS, không tạo mã TC trùng. Mốc tích hợp tham khảo PR #5 ab7fa3a654b6e4424af4c41008161dc21feae782 không mặc định là SHA chạy thực tế của nhóm. Kế hoạch có thể cập nhật nếu giảng viên yêu cầu hồi quy toàn bộ.
+
+## Baseline hồi quy chọn lọc đã xác minh — 28/12/2026
+| Baseline | Nhánh / SHA thực thi | Evidence |
+|---|---|---|
+| BL-02 V2 trước sửa | testing/regression-defect-fix / 4c05d527d6d851bbfd7e76bbdf1e71f0934aca94 | [Run 52213187697](https://github.com/mpiceus/finmate/actions/runs/52213187697), 12 PASS/3 FAIL |
+| BL-03 V2.1 sau sửa | testing/regression-defect-fix / bb494b41a66e3589d0f58e33a92b32792c8360a1 | [Run 52214152187](https://github.com/mpiceus/finmate/actions/runs/52214152187), 15 PASS |
+Hai SHA là baseline riêng của đợt hồi quy AUT/BUD, không thay thế baseline của AIQ, hiệu năng, bảo mật hoặc ST V1. Cùng môi trường GitHub Actions, PHP 8.2.37, PHPUnit 11.5.57, PostgreSQL 18 test DB; không Render. BL-03 đã xác minh trong phạm vi chọn lọc, chưa merge/deploy. Thay thế trạng thái chưa nhận SHA/evidence của BL-03 tại phần lịch sử. Chi tiết [15-regression-testing.md](15-regression-testing.md).

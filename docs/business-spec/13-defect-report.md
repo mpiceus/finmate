@@ -27,7 +27,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 
 | Defect ID | Module | Tên lỗi | Test Case | Severity | Priority | Status | Rủi ro/Ảnh hưởng nghiệp vụ |
 |---|---|---|---|---|---|---| --- |
-| DEF-AUT-001 | AUT | Đăng ký chấp nhận họ tên kiểu số | TC-IT-AUT-006 | S2 Major | P2 High | Open | Hồ sơ sai kiểu dữ liệu, giảm tính toàn vẹn thông tin. |
+| DEF-AUT-001 | AUT | Đăng ký chấp nhận họ tên kiểu số | TC-IT-AUT-006 | S2 Major | P2 High | Fixed/Verified BL-03 (nhánh riêng) | Hồ sơ sai kiểu dữ liệu, giảm tính toàn vẹn thông tin. |
 | DEF-AUT-002 | AUT | Từ chối email hợp lệ có nhãn DNS 63 octet sau dấu chấm | TC-IT-AUT-061, TC-IT-AUT-072 | S3 Minor | P3 Medium | Open | Người có email hợp lệ ở biên không thể đăng ký. |
 | DEF-AUT-003 | AUT | Validation chấp nhận email vượt 254 octet | TC-IT-AUT-073 | S3 Minor | P3 Medium | Open | Có thể lưu email vượt chuẩn SMTP; chưa kiểm chứng gửi thư. |
 | DEF-AUT-004 | AUT | HTTP 500 khi đăng ký đồng thời cùng email | TC-IT-AUT-074 | S3 Minor | P3 Medium | Open | Đăng ký đồng thời nhận lỗi máy chủ thay vì thông báo email trùng; dữ liệu vẫn duy nhất. |
@@ -44,7 +44,7 @@ Ba lỗi email kiểm tra các ràng buộc độc lập: độ dài nhãn tên 
 | DEF-CAT-004 | CAT | Thẻ danh mục tràn dọc | TC-ST-CAT-002, TC-ST-CAT-005, TC-ST-CAT-006 | S3 Minor (đề xuất) | P3 Medium (đề xuất) | Open | Nội dung thẻ danh mục vượt vùng hiển thị, giảm khả năng đọc. |
 | DEF-REC-001 | REC | Dự báo sai số dư khi xác nhận/hủy kỳ đồng thời | TC-IT-REC-761–764 | S2 Major (đề xuất) | P1 | Open | Dự báo số dư sai có thể dẫn đến quyết định chi tiêu không phù hợp. |
 | DEF-REC-002 | REC | Hiển thị sai trạng thái kỳ sau khi khôi phục kết quả xác nhận | TC-IT-REC-784 | S2 Major (đề xuất) | P1 (đề xuất) | Open | Người dùng tưởng kỳ đã bị vô hiệu hóa vẫn đang chờ xác nhận và có thể bấm xác nhận lại; chưa chứng minh phát sinh giao dịch sai. |
-| DEF-BUD-001 | BUD | API chấp nhận spent_amount=null | TC-IT-BUD-053, TC-IT-BUD-054 | S3 Minor (đề xuất) | P2 High (đề xuất) | Open | Giá trị chi tiêu null có thể làm dữ liệu ngân sách thiếu nhất quán. |
+| DEF-BUD-001 | BUD | API chấp nhận spent_amount=null | TC-IT-BUD-053, TC-IT-BUD-054 | S3 Minor (đề xuất) | P2 High (đề xuất) | Fixed/Verified BL-03 (nhánh riêng) | Giá trị chi tiêu null có thể làm dữ liệu ngân sách thiếu nhất quán. |
 | DEF-BUD-002 | BUD | FE chấp nhận ngày không tồn tại | TC-UT-BUD-020 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Ngày sai có thể bị chuẩn hóa thành ngày khác; BE validate ngày, chỉ mock response. |
 | DEF-BUD-003 | BUD | FE mất khóa gửi khi sửa draft | TC-IT-BUD-148 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Hai request; BE khóa và chặn trùng kỳ, chưa chứng minh ghi trùng. |
 | DEF-BUD-004 | BUD | FE không đối chiếu ID summary | TC-IT-BUD-174 | S3 Minor (đề xuất) | P2 (đề xuất) | Open | Có thể hiển thị nhầm số liệu nếu response sai; BE truy vấn đúng ID. |
@@ -485,3 +485,11 @@ DEF-SAV-003 — tái hiện local 27/12/2026: TC-ST-SAV-017, `SAV-V1-20261227-20
 | Tổng danh mục ST | 194 | 65 | 45 | 13 | 7 | 129 |
 
 PASS đầy đủ 45/65 = 69.23%; FAIL 13/65 = 20%; PARTIAL 7/65 = 10.77%; không còn ERROR/BLOCKED cuối trong 65 TC. Phạm vi thực thi 65/167 = 38.92% thiết kế chức năng; 65/194 = 33.51% toàn danh mục. NOT RUN gồm không chọn và hoãn V2, không phải FAIL. PARTIAL: AUT-001/002/008 thiếu DB, REC-007 thiếu bổ sung tiền và xác nhận lại, BUD-015 thiếu UI, RPT-003/009 thiếu oracle tương lai trong kỳ/tỷ trọng tổng 0. REL/USA/COM chưa thực thi theo bảng ST; AI V2 và kiểm thử phi chức năng riêng không cộng vào đây. 13 FAIL liên kết 9 defect duy nhất: DEF-ACC-003/004, DEF-CAT-001/003/004, DEF-TXN-002, DEF-BUD-005/006, DEF-SAV-003. Giữ Open, không tạo trùng. SAV-023 PASS cuối XML 205719-892. Không sửa sản phẩm. Minh chứng theo nhật ký từng nhóm; XML local và artifact CI có giới hạn lưu trữ, chưa xác minh backup toàn bộ. V2 cần phân tích ảnh hưởng và retest defect; không tuyên bố đạt tiêu chí nghiệm thu khi còn lỗi mở.
+
+## Xác nhận sửa lỗi BL-03 — 28/12/2026
+Cập nhật trạng thái theo phiên bản, giữ nguyên lịch sử phát hiện V1. Hai lỗi dưới đây Fixed/Verified trên nhánh testing/regression-defect-fix, chưa merge/deploy; không tuyên bố đóng trên production.
+| Defect | TC gốc | BL-02 trước sửa | BL-03 sau sửa | Trạng thái |
+|---|---|---|---|---|
+| DEF-AUT-001 | TC-IT-AUT-006 | 201 thay vì 422, FAIL | 422, assertion đạt, PASS | Fixed/Verified BL-03 |
+| DEF-BUD-001 | TC-IT-BUD-053/054 | 201/200 thay vì 422, FAIL | 422 cả hai, assertion đạt, PASS | Fixed/Verified BL-03 |
+[Run trước](https://github.com/mpiceus/finmate/actions/runs/52213187697), [commit sửa](https://github.com/mpiceus/finmate/commit/bb494b41a66e3589d0f58e33a92b32792c8360a1), [run sau](https://github.com/mpiceus/finmate/actions/runs/52214152187), [artifact sau](https://github.com/mpiceus/finmate/actions/runs/52214152187/artifacts/18017746999). 3 retest và 12 regression PASS sau sửa. Quy trình, môi trường, giới hạn và ảnh minh chứng: [15-regression-testing.md](15-regression-testing.md). Trạng thái này thay thế Open đối với BL-03 riêng, không sửa verdict lịch sử.

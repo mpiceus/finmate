@@ -174,3 +174,17 @@ Quyết định phạm vi: không thực thi thêm ST trong đợt hồi quy ch�
 Giới hạn: chưa xác minh lại luồng đầu cuối FE–API–DB trên thiết bị sau sửa; chưa chứng minh ứng dụng khách luôn gửi payload phù hợp với validation mới, cách hiển thị lỗi trên UI, OAuth Google thật hoặc AI thật. IT với fake verifier không thay thế ST thực tế. Không gán PASS cho ST V2.1, không dùng ST V1 làm bằng chứng ST V2.1, không suy diễn toàn hệ thống không còn lỗi. Rủi ro còn lại được chấp nhận trong phạm vi đợt hồi quy chọn lọc này theo quyết định của nhóm; không phải kết luận ST nói chung là không cần thiết.
 
 Nếu sau này thay đổi FE/hợp đồng payload/luồng nghiệp vụ, phát hiện lỗi tích hợp hoặc giảng viên yêu cầu, đánh giá lại và ưu tiên hai luồng ST: đăng ký → đăng nhập → kiểm tra nguồn tiền/danh mục mặc định; tạo ngân sách → ghi nhận giao dịch chi → cập nhật ngân sách → xem tổng chi. Hai luồng này hiện không được chọn, không tính vào 15 TC đã thực thi. Phạm vi cuối: IT Backend 3 retest + 12 regression; UT, IT FE và ST không thực thi thêm trong đợt này.
+
+### 8.8. Hồ sơ môi trường, phiên bản và phương pháp thực thi chính thức
+| Hạng mục | Cấu hình / phạm vi |
+|---|---|
+| Đối tượng | FinMate ứng dụng quản lý chi tiêu cá nhân; backend Laravel 12 Web API, frontend Flutter thuộc hệ thống nhưng không thực thi trong đợt này |
+| BL-02 / V2 | Phiên bản tích hợp có Google Login và AI; nhánh testing/regression-defect-fix, SHA 4c05d527d6d851bbfd7e76bbdf1e71f0934aca94, trước sửa |
+| BL-03 / V2.1 | Cùng V2 sau sửa DEF-AUT-001 và DEF-BUD-001; SHA bb494b41a66e3589d0f58e33a92b32792c8360a1; nhãn baseline kiểm thử, không phải bản phát hành production |
+| Hạ tầng | GitHub Actions, job Laravel 12 / PHP 8.2 / PostgreSQL; PHP 8.2.37, PHPUnit 11.5.57, PostgreSQL 18; Composer; database migrate trước test |
+| Dữ liệu | Fixture tự động, DB finmate_auth_test, user finmate_test, host 127.0.0.1, cổng động 32768 ở hai run; APP_ENV=testing, TZ Asia/Ho_Chi_Minh, cache/session array, queue sync; không dùng DB production hoặc Render |
+| Công cụ | PHPUnit Feature tests, Laravel HTTP test client, GitHub Actions, Git diff, JUnit XML/log; Google verifier giả lập, không gọi OAuth thật |
+| Mức và phương pháp | IT Backend tự động; kiểm thử xác nhận lỗi và hồi quy chọn lọc dựa trên phân tích thay đổi, ràng buộc, phụ thuộc, rủi ro và nguồn lực. Kỹ thuật hộp đen theo đặc tả API, phân vùng tương đương (kiểu hợp lệ/sai, trường vắng mặt/null/giá trị), giá trị biên (101 ký tự), kết hợp kiểm tra trạng thái DB và tích hợp nghiệp vụ; đọc mã nguồn để phân tích ảnh hưởng, không tuyên bố bao phủ cấu trúc toàn bộ |
+| Kiểm soát thực nghiệm | Cùng workflow, test script, filter, fixture, môi trường và expected; chỉ thay đổi ba file validation; 15 TC duy nhất, 30 lượt thực thi |
+| Tiêu chí | Trước sửa tái hiện đúng 3 FAIL, 12 đối chứng PASS; sau sửa 3/3 retest và 12/12 regression PASS, không error; thực tế đạt |
+Quy trình: chọn defect và TC gốc → phân tích ràng buộc/phụ thuộc/rủi ro → chốt BL-02 và môi trường → tái hiện và lưu evidence → sửa đúng phạm vi → chốt BL-03 và đối chiếu diff → chạy lại cùng TC → đối chiếu log, truy vết và kết luận. Các mục 1–6 là lịch sử, mục 8 là hồ sơ chính thức. Kết thúc thực thi chọn lọc, không nghiệm thu toàn hệ thống; chưa merge/deploy. Artifact chưa lưu bản dài hạn, XML chưa đối chiếu độc lập; ảnh chỉ có checklist. Không yêu cầu chạy lại toàn bộ.

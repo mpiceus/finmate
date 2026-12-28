@@ -1526,3 +1526,12 @@ TC-ST-SAV-001/005/007/009/012/023 PASS; 016/017 FAIL DEF-SAV-003; 26 Not Selecte
 | Tổng danh mục ST | 194 | 65 | 45 | 13 | 7 | 129 |
 
 PASS đầy đủ 45/65 = 69.23%; FAIL 13/65 = 20%; PARTIAL 7/65 = 10.77%; không còn ERROR/BLOCKED cuối trong 65 TC. Phạm vi thực thi 65/167 = 38.92% thiết kế chức năng; 65/194 = 33.51% toàn danh mục. NOT RUN gồm không chọn và hoãn V2, không phải FAIL. PARTIAL: AUT-001/002/008 thiếu DB, REC-007 thiếu bổ sung tiền và xác nhận lại, BUD-015 thiếu UI, RPT-003/009 thiếu oracle tương lai trong kỳ/tỷ trọng tổng 0. REL/USA/COM chưa thực thi theo bảng ST; AI V2 và kiểm thử phi chức năng riêng không cộng vào đây. 13 FAIL liên kết 9 defect duy nhất: DEF-ACC-003/004, DEF-CAT-001/003/004, DEF-TXN-002, DEF-BUD-005/006, DEF-SAV-003. Giữ Open, không tạo trùng. SAV-023 PASS cuối XML 205719-892. Không sửa sản phẩm. Minh chứng theo nhật ký từng nhóm; XML local và artifact CI có giới hạn lưu trữ, chưa xác minh backup toàn bộ. V2 cần phân tích ảnh hưởng và retest defect; không tuyên bố đạt tiêu chí nghiệm thu khi còn lỗi mở.
+
+## Truy vết hồi quy chọn lọc BL-02 → BL-03 — 28/12/2026
+| Điều kiện / yêu cầu | TC gốc | Defect / mục đích | BL-02 | BL-03 |
+|---|---|---|---|---|
+| COND-AUT-011, FR-AUT-01, DC-AUT-01 | TC-IT-AUT-006 | DEF-AUT-001 retest | FAIL | PASS |
+| COND-BUD-067, FR-BUD-06, BR-BUD-09, DC-BUD-06, NFR-REL-02 | TC-IT-BUD-053, TC-IT-BUD-054 | DEF-BUD-001 retest | FAIL cả hai | PASS cả hai |
+| AUT — giữ ánh xạ điều kiện/yêu cầu gốc ở trên | TC-IT-AUT-001, 002, 003, 005, 011, 016 | Regression DEF-AUT-001 | 6 PASS | 6 PASS |
+| BUD — giữ ánh xạ điều kiện/yêu cầu gốc ở trên | TC-IT-BUD-001, 035, 036, 037, 038, 052 | Regression DEF-BUD-001 | 6 PASS | 6 PASS |
+Mã viết tắt trong từng nhóm có cùng tiền tố TC-IT-AUT-/TC-IT-BUD-. Không tạo TC mới, không ghi đè verdict V1. [Thiết kế và ma trận từng TC](15-regression-testing.md), [Defect Report](13-defect-report.md), [run BL-02](https://github.com/mpiceus/finmate/actions/runs/52213187697), [run BL-03](https://github.com/mpiceus/finmate/actions/runs/52214152187). Chỉ xác nhận phạm vi 15 TC IT Backend; ST/FE/AI không được xác minh lại.
