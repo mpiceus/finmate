@@ -1,6 +1,6 @@
 # Thiết kế kiểm thử hồi quy FinMate — 28/12/2026
 
-Trạng thái: thiết kế sơ bộ lịch sử; đợt A không chọn theo phạm vi hiện tại, đợt B chờ evidence nhóm phụ trách. Không thay thế TC gốc hoặc kết quả lịch sử.
+Trạng thái: thiết kế sơ bộ lịch sử; đợt A không chọn theo phạm vi hiện tại, đợt B có evidence trước sửa tại mục 8. Không thay thế TC gốc hoặc kết quả lịch sử.
 Tham chiếu [Test Plan](10-test-plan.md), [Baseline](10b-test-baselines.md), [TC](11-test-cases.md), [IP](11a-integration-points.md), [RTM](12-traceability-matrix.md).
 
 ## 1. Phạm vi và phân tích thay đổi
@@ -67,3 +67,43 @@ Chưa nhận dữ liệu thực thi; không gán kết quả. Không yêu cầu 
 
 ## Quyết định chuẩn hóa phạm vi — 28/12/2026
 Áp dụng thay cho các đề xuất hồi quy V1 → V2 và ST V2 ở các mục lịch sử phía trên. BL-01 (V1): UT/IT/ST chức năng cơ bản, Google BE đã thuộc phạm vi V1; ST V1 đã đóng đợt thực thi theo 11b, không đồng nghĩa nghiệm thu. BL-02 (V2): Google FE và AI là phạm vi chức năng nâng cao; AIQ giữ nhãn IT gốc, bảo mật và hiệu năng theo evidence riêng. Không mặc định tất cả Google/AI IT đã chạy. Không bố trí đợt hồi quy nâng cấp riêng V1 → V2 trong phạm vi hiện tại; rủi ro ảnh hưởng chức năng cũ chưa được chứng minh đầy đủ, ghi giới hạn báo cáo. BL-03 (V2.1, nhãn kiểm thử dự kiến): V2 sau sửa defect; nhóm phụ trách gom script/sửa lỗi/thực thi hồi quy, chưa xác nhận nhánh, SHA, defect hoặc kết quả. Tái hiện trên V2, lấy đối chứng TC liên quan trước sửa, retest và regression sau sửa; phạm vi cuối theo diff, evidence và yêu cầu giảng viên. Không sửa lịch sử V1/V2, không suy PASS, không tạo mã TC trùng. Mốc tích hợp tham khảo PR #5 ab7fa3a654b6e4424af4c41008161dc21feae782 không mặc định là SHA chạy thực tế của nhóm. Kế hoạch có thể cập nhật nếu giảng viên yêu cầu hồi quy toàn bộ.
+
+
+## 8. Thiết kế chính thức hồi quy chọn lọc BL-02 → BL-03
+Thay thế trạng thái chờ tại mục 7. Nhánh testing/regression-defect-fix tách từ testing/regression-collect tại 5c416326b1d8da47507709d503132aebad6219d4. Chưa sửa sản phẩm, chưa merge. Chọn theo thay đổi, ràng buộc, phụ thuộc, rủi ro và nguồn lực, không chạy toàn bộ.
+
+| Defect | Ràng buộc / thay đổi dự kiến | Phụ thuộc và rủi ro |
+|---|---|---|
+| DEF-AUT-001 | FR-AUT-01, DC-AUT-01; RegisterRequest chỉ trim full_name nếu là chuỗi, giữ kiểu gốc để rule string từ chối số; giữ required/max100 và chuẩn hóa email | User, Account, Category, Token; rủi ro từ chối đăng ký hợp lệ, sai chuẩn hóa hoặc ảnh hưởng provisioning dùng chung |
+| DEF-BUD-001 | FR-BUD-06, BR-BUD-09, DC-BUD-06; StoreBudgetRequest/UpdateBudgetRequest đổi spent_amount từ prohibited sang missing, từ chối cả null; tổng chi do hệ thống tính | Budget, Transaction, Summary; rủi ro từ chối POST/PATCH hợp lệ, sai tổng chi, hạn mức, kỳ |
+
+### 8.1. Ma trận lựa chọn và kết quả
+R: retest; G: regression. Tái sử dụng TC gốc, không tạo ID mới. BL-03 chưa chạy.
+
+| TC | Loại | Ràng buộc / lý do chọn | Expected | BL-02 actual / verdict |
+|---|---|---|---|---|
+| TC-IT-AUT-006 | R | full_name số 123 | 422 full_name, DB không đổi | 201 / FAIL |
+| TC-IT-AUT-001 | G | Chuỗi hợp lệ, trim, provisioning | 201, user/CASH/57 danh mục/token | Đạt assertion / PASS |
+| TC-IT-AUT-002 | G | Email duy nhất | 422 email, DB không đổi | Đạt assertion / PASS |
+| TC-IT-AUT-003 | G | Chuẩn hóa email có khoảng trắng | 422 email, DB không đổi | Đạt assertion / PASS |
+| TC-IT-AUT-005 | G | Biên không hợp lệ 101 ký tự | 422 full_name, DB không đổi | Đạt assertion / PASS |
+| TC-IT-AUT-011 | G | Google dùng chung provisioning | 200, user/CASH/danh mục/token | Đạt assertion / PASS |
+| TC-IT-AUT-016 | G | Xác thực thông thường | 200, token đúng user | Đạt assertion / PASS |
+| TC-IT-BUD-053 | R | POST spent_amount=null | 422 spent_amount, DB không đổi | 201 / FAIL |
+| TC-IT-BUD-054 | R | PATCH spent_amount=null | 422 spent_amount, DB không đổi | 200 / FAIL |
+| TC-IT-BUD-001 | G | POST hợp lệ không có spent_amount | 201 ACTIVE, GET 200, threshold 80 | Đạt assertion / PASS |
+| TC-IT-BUD-035 | G | PATCH tên hợp lệ | 200, tên mới | Đạt assertion / PASS |
+| TC-IT-BUD-036 | G | Hạn mức 1 triệu, đã chi 2 triệu | 200, còn -1 triệu, 200%, EXCEEDED | Đạt assertion / PASS |
+| TC-IT-BUD-037 | G | Đổi kỳ 05–25/12 | 200, tổng chi 1 triệu | Đạt assertion / PASS |
+| TC-IT-BUD-038 | G | Đổi tên/hạn mức 6 triệu/ngưỡng 80 | 200, còn 4 triệu | Đạt assertion / PASS |
+| TC-IT-BUD-052 | G | POST spent_amount=1000000 | 422 spent_amount, DB không đổi | Đạt assertion / PASS |
+
+### 8.2. Đánh giá loại trừ
+Giữ 3 retest vì đủ ba tình huống tái hiện hai defect đã xác nhận. 12 regression theo đường xử lý trực tiếp và phụ thuộc. Không chạy toàn bộ UT/IT/ST, FE, Postman, AI, hiệu năng, bảo mật vì diff dự kiến giới hạn validation BE; tránh chạy trùng mức. Các biên tên 1/100 ký tự, thiếu/rỗng, PATCH spent_amount khác null và kiểu dữ liệu khác chưa chọn; rủi ro còn lại là chưa xác minh riêng từng biên. Google dùng fake verifier, không xác minh OAuth thật, UI/device, AI thật. Không gán PASS cho TC không chọn. Nếu diff mở rộng hoặc có fail mới, đánh giá lại phạm vi.
+
+### 8.3. Minh chứng BL-02
+- SHA 4c05d527d6d851bbfd7e76bbdf1e71f0934aca94; assertion validation BUD bổ sung tại 6b7d9bba4033963c61c7196d83c4efc0ae2cf8c1. BUD protected kiểm tra HTTP, lỗi trường, snapshot DB; chưa kiểm tra trực tiếp summary tổng chi.
+- Workflow regression-defect-fix.yml; PHP 8.2.37, PHPUnit 11.5.57, PostgreSQL 18 độc lập, không Render.
+- [Run 52213187697](https://github.com/mpiceus/finmate/actions/runs/52213187697), [artifact 18016103727](https://github.com/mpiceus/finmate/actions/runs/52213187697/artifacts/18016103727): backend.xml, backend.log, selected.txt, commit.txt. Log: 15 test, 101 assertions, 3 failures, 0 error, 0.951 giây. Setup/migration/upload thành công.
+- Retest trước sửa: 0/3 PASS, 3 FAIL đúng defect. Regression đối chứng: 12/12 PASS. Tổng 12/15 (80%). Không cộng AUT-012/028 dù method dùng chung có assertion liên quan.
+- BL-03: NOT RUN cả 15 TC. Dùng cùng script/filter/môi trường; ghi SHA/diff/run/artifact/actual. Điều kiện đóng: 3/3 retest PASS, 12/12 regression PASS, không lỗi môi trường, đối soát defect/RTM. Không suy diễn nghiệm thu toàn V2.1.
