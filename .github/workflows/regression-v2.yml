@@ -719,6 +719,8 @@ jobs:
           dart pub global activate junitreport
           [[ -z "$ST_FILTER" || "$ST_FILTER" =~ ^TC-ST-${ST_MODULE}-[0-9]{3}$ ]]
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - name: Prepare Android toolchain and warm debug build before emulator
         working-directory: frontend
         run: |
