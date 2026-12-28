@@ -107,3 +107,16 @@ Giữ 3 retest vì đủ ba tình huống tái hiện hai defect đã xác nhậ
 - [Run 52213187697](https://github.com/mpiceus/finmate/actions/runs/52213187697), [artifact 18016103727](https://github.com/mpiceus/finmate/actions/runs/52213187697/artifacts/18016103727): backend.xml, backend.log, selected.txt, commit.txt. Log: 15 test, 101 assertions, 3 failures, 0 error, 0.951 giây. Setup/migration/upload thành công.
 - Retest trước sửa: 0/3 PASS, 3 FAIL đúng defect. Regression đối chứng: 12/12 PASS. Tổng 12/15 (80%). Không cộng AUT-012/028 dù method dùng chung có assertion liên quan.
 - BL-03: NOT RUN cả 15 TC. Dùng cùng script/filter/môi trường; ghi SHA/diff/run/artifact/actual. Điều kiện đóng: 3/3 retest PASS, 12/12 regression PASS, không lỗi môi trường, đối soát defect/RTM. Không suy diễn nghiệm thu toàn V2.1.
+
+
+### 8.4. Quy trình tái hiện và sửa lỗi có minh chứng
+Thực hiện trên test DB độc lập, không dùng tài khoản/dữ liệu production. Checkout BL-02 4c05d527d6d851bbfd7e76bbdf1e71f0934aca94, cài Composer, cấu hình test DB, migrate, chạy workflow chọn lọc. Dữ liệu còn lại theo fixture của TC gốc.
+| Bug / TC | Các bước tái hiện | Expected | Actual BL-02 |
+|---|---|---|---|
+| DEF-AUT-001 / TC-IT-AUT-006 | Chuẩn bị email mới và mật khẩu hợp lệ; gửi request đăng ký với full_name là JSON number 123 (không phải chuỗi); kiểm tra HTTP, lỗi full_name và snapshot DB | 422, lỗi full_name, không tạo dữ liệu | 201; assertion HTTP fail |
+| DEF-BUD-001 / TC-IT-BUD-053 | Tạo user/token test; gửi POST tạo ngân sách với các trường hợp lệ và thêm spent_amount:null; kiểm tra HTTP, lỗi trường và snapshot DB | 422, lỗi spent_amount, DB không đổi | 201; assertion HTTP fail |
+| DEF-BUD-001 / TC-IT-BUD-054 | Tạo user/token và ngân sách thuộc user; gửi PATCH ngân sách với payload fixture hợp lệ và spent_amount:null; kiểm tra HTTP, lỗi trường và snapshot DB | 422, lỗi spent_amount, DB không đổi | 200; assertion HTTP fail |
+
+Minh chứng tái hiện: run 52213187697 và artifact 18016103727 tại mục 8.3; log ghi rõ ba TC và expected/actual. Không suy diễn snapshot DB đã được kiểm tra khi assertion HTTP fail trước đó.
+Nguyên nhân: RegisterRequest ép full_name sang string trước validation; hai Budget Request dùng prohibited cho phép null. Sửa tại [bb494b4](https://github.com/mpiceus/finmate/commit/bb494b41a66e3589d0f58e33a92b32792c8360a1): chỉ trim full_name nếu string, đổi spent_amount sang missing ở POST/PATCH. [Diff trước/sau](https://github.com/mpiceus/finmate/compare/4c05d527d6d851bbfd7e76bbdf1e71f0934aca94...bb494b41a66e3589d0f58e33a92b32792c8360a1) xác nhận 3 file sản phẩm, +6/-3 dòng, không đổi test/expected/workflow.
+Sau sửa: [run 52214152187](https://github.com/mpiceus/finmate/actions/runs/52214152187), cùng 15 TC; kết quả cần đối soát log/XML trước khi đóng defect. Lưu run ID, artifact ID, SHA, TC, expected/actual/verdict trước và sau; phân biệt retest và regression. Artifact GitHub có thời hạn lưu, cần tải bản ZIP để lưu hồ sơ báo cáo lâu dài. Chưa xác nhận lưu bản ZIP ngoài Actions.
