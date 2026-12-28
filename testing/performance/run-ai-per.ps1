@@ -1,7 +1,10 @@
-param([string]$Dataset='D:\Testing\FinMate-AI-V2-Dataset',[switch]$AllowAI,[string]$ResumeFrom="")
+param([Parameter(Mandatory)][string]$Dataset,[switch]$AllowAI,[string]$ResumeFrom="",[string]$JMeterPath=$env:JMETER_PATH)
 $ErrorActionPreference='Stop'
 if(!$AllowAI){throw 'Explicit -AllowAI required'}
-$jmeter='D:\Tools\apache-jmeter-5.6.3\bin\jmeter.bat'
+if($env:PER_CONFIRM -ne 'testing-per' -or $env:PER_DB_HOST -ne 'ep-twilight-dawn-azbxop2m.c-3.ap-southeast-1.aws.neon.tech'){throw 'Pinned testing-per confirmation required.'}
+$jmeter=$JMeterPath
+if (!$jmeter) { $cmd=Get-Command jmeter.bat -ErrorAction SilentlyContinue; if ($cmd) { $jmeter=$cmd.Source } }
+if (!$jmeter) { throw 'Set JMETER_PATH or add JMeter to PATH.' }
 $csv=Join-Path $PSScriptRoot 'tokens.csv'
 if(!(Test-Path $jmeter) -or !(Test-Path $csv)){throw 'JMeter and fixture tokens required'}
 $token=@(Import-Csv $csv)[0]
