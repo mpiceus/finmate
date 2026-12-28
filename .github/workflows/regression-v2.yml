@@ -64,6 +64,7 @@ jobs:
           git rev-parse HEAD
           echo "V2 checkout: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
   backend-tests:
+    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
     needs: gate
     name: Laravel 12 / PHP 8.2 / PostgreSQL
     runs-on: ubuntu-latest
@@ -152,6 +153,7 @@ jobs:
 
 
   frontend:
+    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -175,6 +177,7 @@ jobs:
           path: regression-evidence/
 
   ai-offline:
+    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -199,6 +202,7 @@ jobs:
           path: regression-evidence/
 
   ai-security-laravel:
+    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -241,6 +245,7 @@ jobs:
           name: ai-security-v2-laravel
           path: security-evidence/
   ai-security-python:
+    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -266,6 +271,7 @@ jobs:
           path: security-evidence/
 
   api:
+    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
     needs: gate
     runs-on: ubuntu-22.04
     timeout-minutes: 20
@@ -501,6 +507,7 @@ jobs:
           path: api-evidence/
 
   security-local:
+    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -594,6 +601,7 @@ jobs:
           name: regression-security-local
           path: security-evidence/
   security-frontend:
+    if: ${{ !contains(github.event.head_commit.message, '[st-only]') }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -617,7 +625,7 @@ jobs:
           path: security-evidence/
 
   system-tests:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_st }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_st) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[st-only]')) }}
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -625,7 +633,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        module: ${{ fromJSON(inputs.st_module == 'ALL' && '["AUT","ACC","CAT","TXN","REC","BUD","SAV","RPT"]' || format('["{0}"]', inputs.st_module)) }}
+        module: ${{ fromJSON((github.event_name == 'push' || inputs.st_module == 'ALL') && '["AUT","ACC","CAT","TXN","REC","BUD","SAV","RPT"]' || format('["{0}"]', inputs.st_module)) }}
     env:
       APP_ENV: testing
       DB_CONNECTION: pgsql
@@ -639,7 +647,7 @@ jobs:
       QUEUE_CONNECTION: sync
       TZ: Asia/Ho_Chi_Minh
       ST_MODULE: ${{ matrix.module }}
-      ST_FILTER: ${{ inputs.st_tc != '' && inputs.st_tc || inputs.st_filter }}
+      ST_FILTER: ${{ github.event_name == 'workflow_dispatch' && (inputs.st_tc != '' && inputs.st_tc || inputs.st_filter) || '' }}
     services:
       postgres:
         image: postgres:18
