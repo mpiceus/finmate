@@ -3,7 +3,6 @@ import 'package:finmate_app/features/auth/presentation/auth_screens.dart';
 import 'package:finmate_app/features/home/presentation/screens/home_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
-import 'package:finmate_app/core/config/app_config.dart';
 import 'package:finmate_app/features/auth/presentation/auth_controller.dart';
 import 'package:finmate_app/features/profile/presentation/screens/profile_screens.dart';
 import 'package:integration_test/integration_test.dart';
@@ -131,9 +130,6 @@ void main() {
   for (final valid in [true, false]) {
     testWidgets(valid ? 'TC-ST-AUT-007 - Change password' :
         'TC-ST-AUT-009 - Wrong current password', (t) async {
-      if (!AppConfig.passwordChangeEnabled) {
-        fail('ST precondition: ENABLE_PASSWORD_CHANGE=true required');
-      }
       final c = await startStApp(t);
       final email = 'st.aut${valid ? "007" : "009"}.${DateTime.now().microsecondsSinceEpoch}@example.com';
       const oldPassword = 'TestFinMate123!';
