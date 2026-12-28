@@ -76,9 +76,9 @@ Nguồn: [Kiến trúc](06-architecture.md), [Database](07-database.md), [API](0
 
 AI là nhóm kiểm thử chuyên biệt thuộc TXN (FR-TXN-07/08, NFR-AIQ-01/02), không phải nhóm nghiệp vụ thứ chín trong BRS. Google thuộc AUT (FR-AUT-02/06). Facebook/Apple chưa triển khai; đồng bộ ngân hàng, thanh toán thật và đầu tư ngoài phạm vi. Chi tiết tại [BL](01-business-list.md), [FL](02-function-list.md), [BR](03-business-rules.md), [DC](04-data-constraints.md), [FR/NFR](05-requirements.md).
 
-## 6. Quy trình nghiệp vụ cần kiểm thử
+## 6. Quy trình nghiệp vụ chính
 
-Bảng tổng quan dùng đúng mã BP trong tài liệu ST; expected chi tiết theo BR/DC/FR và TC, không thay thế chúng.
+BP01–BP15 giữ nguyên mã trong tài liệu ST. Các mã BP16–BP23 bổ sung ở mức tổng quan sản phẩm, gộp các nghiệp vụ gần nhau theo BL/FL; không mặc định là phạm vi ST đã thiết kế hoặc thực thi. Expected chi tiết theo BR/DC/FR và TC.
 
 | BP | Quy trình | Thành phần / trọng tâm |
 |---|---|---|
@@ -97,6 +97,19 @@ Bảng tổng quan dùng đúng mã BP trong tài liệu ST; expected chi tiết
 | BP13 | Hoàn thành/hủy mục tiêu | SAV–ACC: trạng thái và xử lý dự trữ |
 | BP14 | Báo cáo | RPT–TXN–ACC: tổng hợp và đối chiếu dữ liệu |
 | BP15 | AI | TXN–AI–ACC–CAT: trích xuất, gợi ý, người dùng kiểm tra trước khi ghi nhận |
+
+| BP16 | Xác thực Google | AUT: đăng ký/đăng nhập Google (F-AUT-02, F-AUT-06), giao diện V2 |
+| BP17 | Cập nhật hồ sơ và mật khẩu | AUT: B-AUT-03, B-AUT-04; F-AUT-09, F-AUT-10, F-AUT-12 |
+| BP18 | Khai báo, tra cứu và điều chỉnh nguồn tiền | ACC: B-ACC-01–04; F-ACC-02–08 |
+| BP19 | Xây dựng và tra cứu danh mục | CAT: B-CAT-01–04; F-CAT-02–07 |
+| BP20 | Tra cứu lịch sử giao dịch | TXN: B-TXN-05; F-TXN-11–14 |
+| BP21 | Thiết lập lịch, xử lý kỳ và dự báo định kỳ | REC–ACC–RPT: B-REC-01, B-REC-02, B-REC-05; F-REC-01, F-REC-04–05, F-REC-09–13 |
+| BP22 | Điều chỉnh ngân sách và lập kế hoạch chi tiêu | BUD–SAV–TXN: B-BUD-03–05; F-BUD-10–14 |
+| BP23 | Lập và đánh giá kế hoạch tiết kiệm | SAV–ACC–BUD: B-SAV-01–06; F-SAV-01–13 (F-SAV-13 hoàn thành một phần theo FL) |
+
+BP14 bao gồm phân tích dòng tiền, cơ cấu thu chi và tiến độ tiết kiệm (B-RPT-01–03); BP23 bao gồm giải phóng khoản tích lũy. Các nghiệp vụ đồng bộ ngân hàng chưa triển khai không nằm trong bảng.
+
+Nguồn: [Business List v0.06](01-business-list.md), [Function List](02-function-list.md), [System Test Cases](11b-system-test-cases.md). Không đổi mã BP01–BP15 hoặc TC hiện có; các BP bổ sung có thể được bao phủ bởi TC hiện hành nhưng chưa xác nhận ánh xạ.
 
 Ví dụ quy trình chi tiêu:
 
