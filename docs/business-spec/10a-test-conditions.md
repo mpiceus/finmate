@@ -122,6 +122,8 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-AUT-086 | AUT | Biên email | Local-part 63 octet hợp lệ được chấp nhận | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
 | COND-AUT-087 | AUT | Biên email | Local-part 64 octet hợp lệ được chấp nhận | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
 | COND-AUT-088 | AUT | Biên email | Local-part 65 octet bị từ chối | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-089 | AUT | Đăng ký thất bại | Lỗi cấp dữ liệu mặc định không để lại user, account, category hoặc token | FR-AUT-01 | — | — | — | RSK-AUT-01 | P2 | I | REL |
+| COND-AUT-090 | AUT | Đổi mật khẩu | Tài khoản Google không có mật khẩu hiện tại bị từ chối đổi mật khẩu | FR-AUT-12 | BR-AUT-05 | DC-AUT-08 | — | RSK-AUT-01 | P2 | I | FUN |
 
 ### ACC
 
