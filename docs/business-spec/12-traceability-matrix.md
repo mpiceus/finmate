@@ -3018,3 +3018,46 @@ Nguồn 11b-system-test-cases.md, TC-ST-TXN-001–025. Chỉ đánh giá expecte
 | COND-TXN-187 | TC-ST-TXN-039 | ST | FULL | Timeout báo lỗi, không tạo TXN |
 
 TC 027 chưa kết luận truy vết bổ sung; cần đối chiếu điều kiện khả dụng. Các ca 026, 028–039 chưa chạy theo catalog; không suy diễn PASS từ thiết kế.
+
+### Rà soát ST REC và TXN-027
+
+Nguồn: 11b-system-test-cases.md. FULL/PARTIAL chỉ về thiết kế. REC-009,011,015,019,021,024 chưa chạy; REC-007 thực thi PARTIAL. Không suy quyền sở hữu thành kiểm tra đúng lịch cùng chủ.
+
+| Condition | TC | Mức | Thiết kế | Căn cứ |
+|---|---|---|---|---|
+| COND-REC-078 | TC-ST-REC-009 | ST | FULL | Hủy hoàn số dư, PENDING, xác nhận lại đúng một TXN hiệu lực |
+| COND-REC-079 | TC-ST-REC-009 | ST | FULL | Hủy hoàn số dư, PENDING, xác nhận lại đúng một TXN hiệu lực |
+| COND-TXN-082 | TC-ST-REC-009 | ST | FULL | Hủy hoàn số dư, PENDING, xác nhận lại đúng một TXN hiệu lực |
+| COND-REC-079 | TC-ST-REC-010 | ST | FULL | Một TXN hiệu lực sau xác nhận lại |
+| COND-REC-058 | TC-ST-REC-011 | ST | FULL | SKIPPED không TXN, mở lại PENDING |
+| COND-REC-061 | TC-ST-REC-011 | ST | FULL | SKIPPED không TXN, mở lại PENDING |
+| COND-REC-059 | TC-ST-REC-012 | ST | FULL | Không skip CONFIRMED |
+| COND-REC-060 | TC-ST-REC-013 | ST | FULL | Không skip SUPPRESSED |
+| COND-REC-061 | TC-ST-REC-014 | ST | FULL | Mở lại SKIPPED về PENDING |
+| COND-REC-063 | TC-ST-REC-015 | ST | FULL | Kỳ tương lai phản ánh sửa lịch, giữ snapshot đến hạn và lịch sử |
+| COND-REC-064 | TC-ST-REC-015 | ST | FULL | Kỳ tương lai phản ánh sửa lịch, giữ snapshot đến hạn và lịch sử |
+| COND-REC-134 | TC-ST-REC-015 | ST | FULL | Kỳ tương lai phản ánh sửa lịch, giữ snapshot đến hạn và lịch sử |
+| COND-REC-065 | TC-ST-REC-015 | ST | PARTIAL | Giữ lịch sử nhưng không nêu đối chiếu giao dịch đã ghi hoặc snapshot CONFIRMED cụ thể |
+| COND-REC-067 | TC-ST-REC-015 | ST | PARTIAL | Giữ lịch sử nhưng không nêu đối chiếu giao dịch đã ghi hoặc snapshot CONFIRMED cụ thể |
+| COND-REC-066 | TC-ST-REC-015 | ST | PARTIAL | Kiểm tra loại nếu UI cho thử |
+| COND-REC-066 | TC-ST-REC-016 | ST | FULL | Đổi loại không cho phép |
+| COND-REC-068 | TC-ST-REC-017 | ST | FULL | Pause giữ kỳ đến hạn quá hạn |
+| COND-REC-131 | TC-ST-REC-017 | ST | FULL | Pause giữ kỳ đến hạn quá hạn |
+| COND-REC-132 | TC-ST-REC-017 | ST | PARTIAL | Suppress tương lai, chưa nêu riêng trạng thái PENDING |
+| COND-REC-070 | TC-ST-REC-018 | ST | FULL | Resume không tạo bù |
+| COND-REC-133 | TC-ST-REC-018 | ST | FULL | Resume không tạo bù |
+| COND-REC-073 | TC-ST-REC-019 | ST | FULL | Danh sách B không chứa A, truy cập trực tiếp bị từ chối |
+| COND-REC-074 | TC-ST-REC-019 | ST | FULL | Danh sách B không chứa A, truy cập trực tiếp bị từ chối |
+| COND-REC-075 | TC-ST-REC-019 | ST | PARTIAL | Kiểm tra chủ nhưng chưa phân biệt hai lịch cùng chủ |
+| COND-REC-080 | TC-ST-REC-020 | ST | FULL | Thu chi riêng, không đổi số dư |
+| COND-REC-083 | TC-ST-REC-020 | ST | FULL | Thu chi riêng, không đổi số dư |
+| COND-REC-082 | TC-ST-REC-021 | ST | FULL | Không trùng kỳ và TXN, cảnh báo đúng nguồn, số dư thật không đổi |
+| COND-REC-083 | TC-ST-REC-021 | ST | FULL | Không trùng kỳ và TXN, cảnh báo đúng nguồn, số dư thật không đổi |
+| COND-REC-084 | TC-ST-REC-021 | ST | FULL | Không trùng kỳ và TXN, cảnh báo đúng nguồn, số dư thật không đổi |
+| COND-REC-085 | TC-ST-REC-021 | ST | FULL | Không trùng kỳ và TXN, cảnh báo đúng nguồn, số dư thật không đổi |
+| COND-REC-084 | TC-ST-REC-022 | ST | FULL | Thiếu tiền cảnh báo |
+| COND-REC-085 | TC-ST-REC-023 | ST | FULL | Đủ tiền không cảnh báo |
+| COND-REC-081 | TC-ST-REC-003 | ST | FULL | PENDING, không TXN, số dư giữ nguyên |
+| COND-REC-082 | TC-ST-REC-024 | ST | FULL | Forecast nhất quán theo commit, không cộng trùng |
+| COND-SAV-183 | TC-ST-TXN-027 | ST | FULL | Chi 5 triệu, dành riêng giữ 6 triệu |
+| COND-SAV-184 | TC-ST-TXN-027 | ST | FULL | Khả dụng âm 1 triệu từ số dư 5 triệu trừ dành riêng 6 triệu |
