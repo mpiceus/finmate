@@ -2626,3 +2626,51 @@ Tổng Condition: 1512; có liên kết: 1423; chưa có: 89. Các số liệu t
 Đếm mã duy nhất ở bảng danh mục chi tiết 05-requirements, 03-business-rules, 04-data-constraints: 105 FR + 50 NFR + 158 BR + 97 DC = 410. Số 347 trong đoạn tổng hợp 05 là số cũ, không dùng làm mẫu số RTM. Không thay đổi yêu cầu gốc. 383/410 mã có ít nhất một liên kết TC (93,41%); 27 chưa có liên kết. Đây là tỷ lệ truy vết, không phải bao phủ đầy đủ. Các yêu cầu chưa triển khai vẫn nằm trong mẫu số.
 
 Không công bố tỷ lệ FULL/PARTIAL hoặc thực thi theo mức khi chưa có đối soát oracle và minh chứng từng cặp. Các kết quả V1/V2/V2.1 lịch sử giữ nguyên. Không suy PASS từ liên kết. Số liệu cấu trúc ở mục ngay trên là số liệu chính thức cho phạm vi rà soát liên kết; 97 đề xuất 11i không thuộc phạm vi.
+
+## Đối soát ngược thiết kế lịch sử — đợt 2.8
+
+Mức IT tại biên API/DB; SEC giữ loại bảo mật. FULL chỉ áp dụng nội dung Condition tại IT, không suy kết quả thực thi. Google mock và endpoint có điều kiện giữ PARTIAL.
+
+| Condition | TC | Mức | Thiết kế | Căn cứ | Nguồn |
+|---|---|---|---|---|---|
+| COND-AUT-005 | TC-IT-AUT-074 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-test-cases.md:113 |
+| COND-AUT-031 | TC-SEC-001 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:74 |
+| COND-AUT-036 | TC-SEC-001 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:74 |
+| COND-ACC-084 | TC-SEC-002 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:75 |
+| COND-TXN-156 | TC-SEC-002 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:75 |
+| COND-RPT-093 | TC-SEC-002 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:75 |
+| COND-ACC-085 | TC-SEC-003 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:76 |
+| COND-TXN-157 | TC-SEC-003 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:76 |
+| COND-RPT-094 | TC-SEC-003 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:76 |
+| COND-AUT-032 | TC-SEC-005 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:78 |
+| COND-AUT-051 | TC-SEC-007 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:80 |
+| COND-AUT-052 | TC-SEC-007 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:80 |
+| COND-ACC-086 | TC-SEC-007 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:80 |
+| COND-CAT-044 | TC-SEC-009 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:82 |
+| COND-TXN-085 | TC-SEC-010 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:83 |
+| COND-TXN-086 | TC-SEC-019 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:97 |
+| COND-TXN-087 | TC-SEC-020 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:98 |
+| COND-TXN-022 | TC-SEC-021 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:99 |
+| COND-TXN-034 | TC-SEC-022 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:100 |
+| COND-TXN-041 | TC-SEC-023 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:101 |
+| COND-BUD-111 | TC-SEC-024 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:102 |
+| COND-BUD-148 | TC-SEC-025 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:103 |
+| COND-BUD-149 | TC-SEC-025 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:103 |
+| COND-SAV-085 | TC-SEC-026 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:104 |
+| COND-SAV-076 | TC-SEC-026 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:104 |
+| COND-REC-076 | TC-SEC-028 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:106 |
+| COND-REC-077 | TC-SEC-028 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:106 |
+| COND-RPT-015 | TC-SEC-030 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:108 |
+| COND-ACC-048 | TC-SEC-030 | IT | PARTIAL | Mock verifier hoặc endpoint có điều kiện; chưa đủ phạm vi | 11-sec-test-cases.md:108 |
+| COND-TXN-147 | TC-SEC-031 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:109 |
+| COND-TXN-148 | TC-SEC-031 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:109 |
+| COND-TXN-150 | TC-SEC-031 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:109 |
+| COND-TXN-151 | TC-SEC-031 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:109 |
+| COND-TXN-011 | TC-SEC-032 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:110 |
+| COND-TXN-012 | TC-SEC-032 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:110 |
+| COND-TXN-013 | TC-SEC-032 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:110 |
+| COND-TXN-015 | TC-SEC-032 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:110 |
+| COND-AUT-043 | TC-SEC-038 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:116 |
+| COND-AUT-027 | TC-SEC-041 | IT | PARTIAL | Mock verifier hoặc endpoint có điều kiện; chưa đủ phạm vi | 11-sec-test-cases.md:124 |
+| COND-SEC-021 | TC-SEC-046 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:129 |
+| COND-SEC-022 | TC-SEC-047 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:130 |
