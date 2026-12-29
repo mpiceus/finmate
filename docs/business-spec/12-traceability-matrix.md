@@ -3061,3 +3061,33 @@ Nguồn: 11b-system-test-cases.md. FULL/PARTIAL chỉ về thiết kế. REC-009
 | COND-REC-082 | TC-ST-REC-024 | ST | FULL | Forecast nhất quán theo commit, không cộng trùng |
 | COND-SAV-183 | TC-ST-TXN-027 | ST | FULL | Chi 5 triệu, dành riêng giữ 6 triệu |
 | COND-SAV-184 | TC-ST-TXN-027 | ST | FULL | Khả dụng âm 1 triệu từ số dư 5 triệu trừ dành riêng 6 triệu |
+
+### Rà soát ST BUD
+
+Nguồn: 11b-system-test-cases.md. FULL/PARTIAL về thiết kế; BUD-001/004 FAIL, BUD-015 PARTIAL (API PASS, UI chưa xác minh). BUD-110/144–146/150 chưa đủ oracle từ nhóm này; giữ để đối chiếu SAV và các luồng khác.
+
+| Condition | TC | Mức | Thiết kế | Căn cứ |
+|---|---|---|---|---|
+| COND-BUD-055 | TC-ST-BUD-001 | ST | FULL | Còn 5 triệu, tỷ lệ 0% |
+| COND-BUD-027 | TC-ST-BUD-003 | ST | FULL | Kỳ liền kề thành công |
+| COND-BUD-056 | TC-ST-BUD-004 | ST | FULL | Chi 3 triệu, 60%, còn 2 triệu, không cảnh báo |
+| COND-BUD-068 | TC-ST-BUD-004 | ST | FULL | Chi 3 triệu, 60%, còn 2 triệu, không cảnh báo |
+| COND-BUD-069 | TC-ST-BUD-005 | ST | FULL | 80% cảnh báo |
+| COND-BUD-070 | TC-ST-BUD-006 | ST | FULL | 90% cảnh báo |
+| COND-BUD-057 | TC-ST-BUD-007 | ST | FULL | 100% cảnh báo vượt |
+| COND-BUD-071 | TC-ST-BUD-007 | ST | FULL | 100% cảnh báo vượt |
+| COND-BUD-058 | TC-ST-BUD-008 | ST | FULL | 120%, còn âm 1 triệu |
+| COND-BUD-072 | TC-ST-BUD-008 | ST | PARTIAL | 120% nhưng expected không nêu cảnh báo |
+| COND-BUD-112 | TC-ST-BUD-009 | ST | PARTIAL | Sửa tên hạn mức, expected chỉ nêu giữ chi thực tế |
+| COND-BUD-113 | TC-ST-BUD-009 | ST | PARTIAL | Sửa tên hạn mức, expected chỉ nêu giữ chi thực tế |
+| COND-BUD-115 | TC-ST-BUD-011 | ST | FULL | INACTIVE giữ lịch sử và số dư |
+| COND-BUD-117 | TC-ST-BUD-011 | ST | FULL | INACTIVE giữ lịch sử và số dư |
+| COND-BUD-118 | TC-ST-BUD-011 | ST | FULL | INACTIVE giữ lịch sử và số dư |
+| COND-BUD-086 | TC-ST-BUD-012 | ST | FULL | Phân bổ 2 triệu, chi 1 triệu, khả dụng 3 triệu còn 2 triệu |
+| COND-BUD-087 | TC-ST-BUD-012 | ST | FULL | Phân bổ 2 triệu, chi 1 triệu, khả dụng 3 triệu còn 2 triệu |
+| COND-BUD-085 | TC-ST-BUD-013 | ST | FULL | Phân bổ 6 triệu, khả dụng âm 1 triệu |
+| COND-BUD-088 | TC-ST-BUD-014 | ST | FULL | Còn 0, không cảnh báo mất cân đối chỉ vì 0 |
+| COND-BUD-105 | TC-ST-BUD-014 | ST | FULL | Còn 0, không cảnh báo mất cân đối chỉ vì 0 |
+| COND-BUD-089 | TC-ST-BUD-015 | ST | FULL | Còn âm 1 triệu, cảnh báo |
+| COND-BUD-104 | TC-ST-BUD-015 | ST | FULL | Còn âm 1 triệu, cảnh báo |
+| COND-BUD-109 | TC-ST-BUD-016 | ST | PARTIAL | Hai user tra cứu đúng chủ, chưa nêu tập danh sách cụ thể |
