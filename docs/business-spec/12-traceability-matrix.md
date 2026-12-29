@@ -3248,3 +3248,20 @@ Nguồn: 11b-system-test-cases.md, gồm bảng thiết kế chi tiết AUT. Kh�
 | COND-SAV-123 | TC-ST-SAV-017 | ST | FULL | Hoàn thành chi đúng 3 triệu |
 | COND-SAV-074 | TC-ST-SAV-012 | ST | PARTIAL | Giữ gốc và liên kết, chưa nêu hiển thị |
 | COND-SAV-115 | TC-ST-SAV-029 | ST | PARTIAL | AT_RISK, chưa nêu hiển thị cảnh báo |
+
+### Khoảng trống ST bảo mật và hiệu năng
+
+Nguồn: 11-sec-test-cases.md và 14-performance-v2-design.md. Không thêm cặp ST khi chưa đủ ranh giới hệ thống. UNCOVERED ở đây chỉ mức ST, không phủ nhận thiết kế API/IT. SEC giữ UNVERIFIED chờ đối chiếu script và môi trường; không đổi kết quả lịch sử.
+
+| Condition | Đánh giá ST | Lý do |
+|---|---|---|
+| COND-SEC-016 | UNVERIFIED | SEC-043 source/mock; chưa xác minh thiết kế và minh chứng trên thiết bị thật |
+| COND-SEC-017 | UNVERIFIED | SEC-044 thiết kế thiết bị nhưng evidence Flutter PARTIAL; cần xác minh ranh giới test script |
+| COND-SEC-018 | UNVERIFIED | SEC-045 Flutter integration stub/API ISO; chưa xác minh ST toàn hệ thống |
+| COND-PER-001 | UNCOVERED | SYS-001 chỉ API; không đo đầu cuối |
+| COND-PER-003 | UNCOVERED | RPT-001 chỉ API overview; không đo từ xác thực đến UI |
+| COND-PER-004 | UNCOVERED | TXN-002 chỉ API; không đo refresh UI |
+| COND-PER-006 | UNCOVERED | AIQ-001 chỉ API; không đo UI ST |
+| COND-PER-007 | UNCOVERED | TXN-001 chỉ API danh sách |
+| COND-PER-008 | UNCOVERED | TXN-002 chỉ API ghi |
+| COND-PER-009 | UNCOVERED | RPT-002 chỉ API cash-flow |
