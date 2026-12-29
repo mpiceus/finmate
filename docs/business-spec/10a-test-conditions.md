@@ -1096,6 +1096,23 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-BUD-152 | BUD | Snapshot | Snapshot tương ứng kỳ mới; ngày tham chiếu kỳ quá khứ chưa chốt | FR-BUD-10, FR-BUD-12 | BR-BUD-20 | — | — | RSK-BUD-02 | P2 | I | FUN |
 | COND-BUD-153 | BUD | Snapshot | Kỳ mở lại tính động và chốt lại đúng phân bổ | FR-BUD-12 | BR-BUD-20 | — | — | RSK-BUD-02 | P2 | I | FUN |
 | COND-BUD-154 | BUD | Toàn vẹn | Sửa kỳ không đổi giao dịch, số dư, tiền tiết kiệm thực tế | FR-BUD-10 | BR-BUD-21 | — | NFR-REL-02 | RSK-REL-01 | P2 | I | FUN,REL |
+| COND-BUD-155 | BUD | Kiểm tra bổ sung | còn khả dụng 100, 3 ngày — daily 33.33 | FR-BUD-13 | BR-BUD-12 | — | — | — | P2 | U | FUN |
+| COND-BUD-156 | BUD | Kiểm tra bổ sung | name 101 ký tự — 422; errors.name | FR-BUD-10 | BR-BUD-01 | DC-BUD-01 | — | — | P2 | I | FUN |
+| COND-BUD-157 | BUD | Kiểm tra bổ sung | limit 10000000000000 — 422; errors.limit_amount | FR-BUD-10 | BR-BUD-01 | DC-BUD-02 | — | — | P2 | I | FUN |
+| COND-BUD-158 | BUD | Kiểm tra bổ sung | end trước start hiện tại — 422; errors.end_date | FR-BUD-10 | BR-BUD-02 | DC-BUD-04 | — | — | P2 | I | FUN |
+| COND-BUD-159 | BUD | Kiểm tra bổ sung | start 20/12, end 10/12 — 422 | FR-BUD-10 | BR-BUD-02 | DC-BUD-04 | — | — | P2 | I | FUN |
+| COND-BUD-160 | BUD | Kiểm tra bổ sung | G1 của B — allocation 0 | FR-BUD-12 | — | — | — | — | P2 | I | FUN |
+| COND-BUD-161 | BUD | Kiểm tra bổ sung | budget 21–31/12 — allocation 0 | FR-BUD-12 | BR-BUD-10 | — | — | — | P2 | I | FUN |
+| COND-BUD-162 | BUD | Khảo sát hành vi | budget hết kỳ thiếu snapshot; thay đổi goal — Characterization: ghi allocation trước/sau, snapshot DB; chưa có oracle | FR-BUD-12 | BR-BUD-18 | — | — | — | P2 | I | FUN |
+| COND-BUD-163 | BUD | Khảo sát hành vi | rút ngắn kỳ đã chốt — Characterization: ghi kỳ và snapshot trước/sau | FR-BUD-10, FR-BUD-12 | — | — | — | — | P2 | I | FUN |
+| COND-BUD-164 | BUD | Khảo sát hành vi | kéo dài kỳ đã chốt sang hiện tại — Characterization: ghi kỳ, historical flag, snapshot trước/sau | FR-BUD-10, FR-BUD-12 | BR-BUD-20 | — | — | — | P2 | I | FUN |
+| COND-BUD-165 | BUD | Kiểm tra bổ sung | lọc ACTIVE rồi INACTIVE — 200; đúng trạng thái | FR-BUD-07 | — | — | — | — | P2 | I | FUN |
+| COND-BUD-166 | BUD | Kiểm tra bổ sung | lọc 15–25/12; budget 01–20 và 01–10 — 200; chỉ 01–20 | FR-BUD-07 | — | — | — | — | P2 | I | FUN |
+| COND-BUD-167 | BUD | Kiểm tra bổ sung | sort limit_amount asc; 100,2,10 — 200; 2,10,100 | FR-BUD-07 | — | — | — | — | P2 | I | FUN |
+| COND-BUD-168 | BUD | Khảo sát hành vi | start 2026-12-01, end 12/31/2026 — Characterization: ghi HTTP, validation, ngày lưu | FR-BUD-01 | — | — | — | — | P2 | I | FUN |
+| COND-BUD-169 | BUD | Khảo sát hành vi | end 12/31/2026 — Characterization: ghi HTTP, ngày lưu, overlap | FR-BUD-10 | — | — | — | — | P2 | I | FUN |
+| COND-BUD-170 | BUD | Kiểm tra bổ sung | limit 9999999999999.99; hai chi 6000000000000 từ hai nguồn đủ tiền; 10 ngày — spent 12000000000000; remaining -2000000000000.01; usage 120.00; EXCEEDED; daily -200000000000.00 | FR-BUD-06, FR-BUD-13 | BR-BUD-12 | — | — | — | P2 | I | FUN |
+| COND-BUD-171 | BUD | Kiểm tra bổ sung | kỳ 01–30/11, goal 3 triệu đến 30/12; xóa snapshot sau hết kỳ — Phân bổ ngay trước/sau PATCH bằng nhau; snapshot được chốt; ghi sai lệch so với 1,5 triệu ban đầu | FR-BUD-12 | BR-BUD-18 | — | — | — | P2 | I | FUN |
 
 ### SAV
 
