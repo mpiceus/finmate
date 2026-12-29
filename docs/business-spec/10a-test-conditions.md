@@ -657,6 +657,98 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-TXN-186 | TXN | An toàn phân tích AI | Phản hồi AI sai cấu trúc bị từ chối | FR-TXN-07 | BR-TXN-32 | — | NFR-REL-11 | RSK-TXN-07 | P2 | I | FUN,REL |
 | COND-TXN-187 | TXN | An toàn phân tích AI | Timeout không tạo giao dịch | FR-TXN-09 | BR-TXN-18 | — | NFR-REL-11 | RSK-PER-03, RSK-TXN-09 | P2 | I,S | FUN,REL |
 | COND-TXN-188 | TXN | An toàn phân tích AI | Giới hạn lượt phân tích độc lập theo người dùng | FR-TXN-06 | BR-TXN-18 | — | NFR-SEC-16 | RSK-SEC-03 | P2 | I | SEC |
+| COND-TXN-189 | TXN | Biên số dư | chi A 1000000 — A=0 | FR-TXN-02, FR-TXN-04 | BR-TXN-07, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-TXN-190 | TXN | Biên số dư | chi A 1000000.01 — 409 | FR-TXN-02, FR-TXN-04 | BR-TXN-07, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-TXN-191 | TXN | Trường nguồn đích | INCOME có destination_account_id — 422 | FR-TXN-01 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-192 | TXN | Trường nguồn đích | EXPENSE có destination_account_id — 422 | FR-TXN-02 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-193 | TXN | Chuỗi chuyển tiền | chuyển A B rồi B C mỗi lần 100000 — A=900000 B=500000 C=300000 | FR-TXN-03, FR-TXN-04 | BR-TXN-10, BR-TXN-11, BR-TXN-12 | — | — | — | P2 | I | FUN |
+| COND-TXN-194 | TXN | Kiểm tra đầu vào | amount rỗng — 422 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | — | P2 | I | FUN |
+| COND-TXN-195 | TXN | Kiểm tra đầu vào | amount null — 422 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | — | P2 | I | FUN |
+| COND-TXN-196 | TXN | Kiểm tra đầu vào | amount mảng — 422 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | BR-TXN-02 | DC-TXN-03 | — | — | P2 | I | FUN |
+| COND-TXN-197 | TXN | Dòng thời gian | A=100 thu50 ngày10 thêm chi120 ngày11 — A=30 | FR-TXN-02, FR-TXN-15 | BR-TXN-13, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-TXN-198 | TXN | Dòng thời gian | A=100 chi tương lai80 thêm chi hiện tại20 — 201 | FR-TXN-02, FR-TXN-15 | BR-TXN-13, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-TXN-199 | TXN | Dòng thời gian | A=100 thu tương lai100 rồi chi150 sau thu — 201 hiện tại A=100 | FR-TXN-02, FR-TXN-15 | BR-TXN-13, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-TXN-200 | TXN | Dòng thời gian | A=100 thu tương lai100 rồi chi150 trước thu — 409 | FR-TXN-02, FR-TXN-15 | BR-TXN-13, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-TXN-201 | TXN | Sửa giao dịch | chuyển A B200000 đổi đích C — A=800000 B=500000 C=400000 | FR-TXN-10 | BR-TXN-15, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-TXN-202 | TXN | Sửa giao dịch | chi A200000 đổi danh mục hợp lệ — A=800000 danh mục mới | FR-TXN-10 | BR-TXN-15, BR-TXN-25 | DC-TXN-06 | — | — | P2 | I | FUN |
+| COND-TXN-203 | TXN | Sửa giao dịch | chi A200000 sửa note — A=800000 note mới | FR-TXN-10 | BR-TXN-15, BR-TXN-25 | DC-TXN-09 | — | — | P2 | I | FUN |
+| COND-TXN-204 | TXN | Hủy giao dịch | hủy rồi GET chi tiết — giữ lịch sử | FR-TXN-17 | BR-TXN-16, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-TXN-205 | TXN | Hủy giao dịch | hủy chi rồi GET báo cáo — không tính khoản chi | FR-TXN-17 | BR-TXN-16, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-TXN-206 | TXN | Hủy giao dịch | hủy chi rồi GET ngân sách — không tính khoản chi | FR-TXN-17 | BR-TXN-16, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-TXN-207 | TXN | Hủy giao dịch | A100 B0 chuyển100 B chi80 hủy chuyển — 409 A0 B20 | FR-TXN-17 | BR-TXN-16, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-TXN-208 | TXN | Hủy giao dịch | A100 B0 chuyển tương lai100 B chi tương lai80 hủy chuyển — 409 | FR-TXN-17 | BR-TXN-16, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-TXN-209 | TXN | Kiểm tra đầu vào | account_id abc — 422 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-01 | — | — | P2 | I | FUN |
+| COND-TXN-210 | TXN | Kiểm tra đầu vào | account_id null — 422 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-01 | — | — | P2 | I | FUN |
+| COND-TXN-211 | TXN | Kiểm tra đầu vào | đích không tồn tại — 422 | FR-TXN-03 | BR-TXN-08 | DC-TXN-07 | — | — | P2 | I | FUN |
+| COND-TXN-212 | TXN | Kiểm tra đầu vào | đích abc — 422 | FR-TXN-03 | BR-TXN-08 | DC-TXN-07 | — | — | P2 | I | FUN |
+| COND-TXN-213 | TXN | Kiểm tra đầu vào | đích null — 422 | FR-TXN-03 | BR-TXN-08 | DC-TXN-07 | — | — | P2 | I | FUN |
+| COND-TXN-214 | TXN | Kiểm tra đầu vào | type null — 422 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-02 | — | — | P2 | I | FUN |
+| COND-TXN-215 | TXN | Kiểm tra đầu vào | category_id abc — 422 | FR-TXN-01, FR-TXN-02 | — | DC-TXN-05, DC-TXN-06 | — | — | P2 | I | FUN |
+| COND-TXN-216 | TXN | Kiểm tra đầu vào | EXPENSE category_id null — 422 | FR-TXN-01, FR-TXN-02 | — | DC-TXN-05, DC-TXN-06 | — | — | P2 | I | FUN |
+| COND-TXN-217 | TXN | Nguồn hoặc danh mục ngừng | PATCH note nguồn INACTIVE — khảo sát 422 | FR-TXN-10 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-218 | TXN | Nguồn hoặc danh mục ngừng | PATCH note danh mục INACTIVE — khảo sát 422 | FR-TXN-10 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-219 | TXN | Nguồn hoặc danh mục ngừng | PATCH note tổ tiên INACTIVE — khảo sát 422 | FR-TXN-10 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-220 | TXN | Nguồn hoặc danh mục ngừng | PATCH thay nguồn INACTIVE bằng ACTIVE — khảo sát chấp nhận nếu timeline hợp lệ | FR-TXN-10 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-221 | TXN | Nguồn hoặc danh mục ngừng | PATCH thay danh mục INACTIVE bằng khả dụng — khảo sát chấp nhận | FR-TXN-10 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-222 | TXN | Hủy giao dịch lịch sử | DELETE giao dịch nguồn INACTIVE — chấp nhận nếu timeline hợp lệ | FR-TXN-17 | BR-TXN-16, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-TXN-223 | TXN | Hủy giao dịch lịch sử | DELETE giao dịch danh mục INACTIVE — chấp nhận nếu timeline hợp lệ | FR-TXN-17 | BR-TXN-16, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-TXN-224 | TXN | Lịch sử | GET giao dịch nguồn và danh mục INACTIVE — giữ lịch sử | FR-TXN-12 | — | — | NFR-REL-04 | — | P2 | I | FUN |
+| COND-TXN-225 | TXN | Trường hệ thống | POST recurring_occurrence_id tự gán — không liên kết trái phép | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-COM-07 | — | — | P2 | I | FUN |
+| COND-TXN-226 | TXN | Trường hệ thống | PATCH recurring_occurrence_id tự gán — không đổi liên kết | FR-TXN-10 | — | DC-COM-07 | — | — | P2 | I | FUN |
+| COND-TXN-227 | TXN | Thời điểm | transaction_date null — 422 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | — | P2 | I | FUN |
+| COND-TXN-228 | TXN | Thời điểm | hai biểu diễn timezone cùng thời điểm — hiệu lực giống nhau | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | DC-TXN-04 | — | — | P2 | I | FUN |
+| COND-TXN-229 | TXN | Kiểm tra đầu vào | location mảng — 422 | FR-TXN-05 | — | DC-TXN-10 | — | — | P2 | I | FUN |
+| COND-TXN-230 | TXN | Trường image API | image null — 201 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-231 | TXN | Trường image API | image 2048 ký tự — 201 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-232 | TXN | Trường image API | image 2049 ký tự — 422 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-233 | TXN | Trường image API | image số — 422 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-234 | TXN | Trường image API | image mảng — 422 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-235 | TXN | Tra cứu chi tiết | GET ID không tồn tại — 404 | FR-TXN-12 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-236 | TXN | Lọc | account_id A — nguồn đi hoặc đến A | FR-TXN-13 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-237 | TXN | Lọc | category_id hợp lệ — chỉ danh mục đó | FR-TXN-13 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-238 | TXN | Lọc | account_id khác chủ — không lộ dữ liệu | FR-TXN-13 | — | — | NFR-SEC-02 | — | P2 | I | FUN |
+| COND-TXN-239 | TXN | Lọc | category_id khác chủ — không lộ dữ liệu | FR-TXN-13 | — | — | NFR-SEC-02 | — | P2 | I | FUN |
+| COND-TXN-240 | TXN | Lọc | account_id 0 — 422 | FR-TXN-13 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-241 | TXN | Lọc | category_id 0 — 422 | FR-TXN-13 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-242 | TXN | Lọc | ID lọc không tồn tại — rỗng | FR-TXN-13 | — | — | — | — | P2 | I | FUN |
+| COND-TXN-243 | TXN | Lọc | date_from abc — 422 | FR-TXN-13 | — | DC-TXN-16 | — | — | P2 | I | FUN |
+| COND-TXN-244 | TXN | Lọc | date_to abc — 422 | FR-TXN-13 | — | DC-TXN-16 | — | — | P2 | I | FUN |
+| COND-TXN-245 | TXN | Lọc | chỉ date_from — đúng cận dưới | FR-TXN-13 | — | DC-TXN-16 | — | — | P2 | I | FUN |
+| COND-TXN-246 | TXN | Lọc | chỉ date_to — đúng cận trên | FR-TXN-13 | — | DC-TXN-16 | — | — | P2 | I | FUN |
+| COND-TXN-247 | TXN | Lọc | hai cận chỉ ngày — khảo sát cận cuối ngày | FR-TXN-13 | — | DC-TXN-16 | — | — | P2 | I | FUN |
+| COND-TXN-248 | TXN | Sắp xếp | bỏ sort direction — ngày giảm ID giảm | FR-TXN-14 | — | DC-TXN-17, DC-TXN-18 | — | — | P2 | I | FUN |
+| COND-TXN-249 | TXN | Sắp xếp | trùng ngày — thứ tự ID ổn định | FR-TXN-14 | — | DC-TXN-17, DC-TXN-18 | — | — | P2 | I | FUN |
+| COND-TXN-250 | TXN | Sắp xếp | trùng amount — thứ tự ID ổn định | FR-TXN-14 | — | DC-TXN-17, DC-TXN-18 | — | — | P2 | I | FUN |
+| COND-TXN-251 | TXN | Phân trang | page3 per_page50 — 5 bản ghi | FR-TXN-11 | — | DC-COM-04, DC-COM-05 | — | — | P2 | I | FUN |
+| COND-TXN-252 | TXN | Phân trang | lọc rồi phân trang — total last_page đúng | FR-TXN-11 | — | DC-COM-04, DC-COM-05 | — | — | P2 | I | FUN |
+| COND-TXN-253 | TXN | Xác thực | POST không token — 401 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | — | — | NFR-SEC-01 | — | P2 | I | SEC |
+| COND-TXN-254 | TXN | Xác thực | PATCH không token — 401 | FR-TXN-10 | — | — | NFR-SEC-01 | — | P2 | I | SEC |
+| COND-TXN-255 | TXN | Xác thực | DELETE không token — 401 | FR-TXN-17 | — | — | NFR-SEC-01 | — | P2 | I | SEC |
+| COND-TXN-256 | TXN | Xác thực | GET detail không token — 401 | FR-TXN-12 | — | — | NFR-SEC-01 | — | P2 | I | SEC |
+| COND-TXN-257 | TXN | Đồng thời và rollback | A100 hai chi60 — một thành công A40 | FR-TXN-04 | BR-TXN-25 | — | NFR-REL-08 | — | P1 | I | REL |
+| COND-TXN-258 | TXN | Đồng thời và rollback | A100 hai chi50 — cả hai thành công A0 | FR-TXN-04 | BR-TXN-25 | — | NFR-REL-08 | — | P1 | I | REL |
+| COND-TXN-259 | TXN | Đồng thời và rollback | A100 hai thu50 — cả hai thành công A200 | FR-TXN-01 | BR-TXN-25 | — | NFR-REL-08 | — | P1 | I | REL |
+| COND-TXN-260 | TXN | Đồng thời và rollback | A=B100 chuyển ngược chiều50 — A=B100 không deadlock | FR-TXN-03 | BR-TXN-25 | — | NFR-REL-08 | — | P1 | I | REL |
+| COND-TXN-261 | TXN | Đồng thời và rollback | A100 chi60 và chuyển60 — một thành công | FR-TXN-04 | BR-TXN-25 | — | NFR-REL-08 | — | P1 | I | REL |
+| COND-TXN-262 | TXN | Đồng thời và rollback | hai hủy cùng giao dịch — một204 một409 | FR-TXN-17 | BR-TXN-25 | — | NFR-REL-08 | — | P1 | I | REL |
+| COND-TXN-263 | TXN | Đồng thời và rollback | sửa và hủy cùng giao dịch — kết quả tương ứng thứ tự hợp lệ | FR-TXN-10, FR-TXN-17 | BR-TXN-25 | — | NFR-REL-08 | — | P1 | I | REL |
+| COND-TXN-264 | TXN | Đồng thời và rollback | hai sửa cùng giao dịch — không tính trùng | FR-TXN-10 | BR-TXN-25 | — | NFR-REL-08 | — | P1 | I | REL |
+| COND-TXN-265 | TXN | Đồng thời và rollback | fault sau insert — rollback không còn bản ghi | FR-TXN-04 | BR-TXN-25 | — | NFR-REL-08 | — | P1 | I | REL |
+| COND-TXN-266 | TXN | Đồng thời và rollback | advisory lock và row lock — có khóa khi ghi | FR-TXN-04 | BR-TXN-25 | — | NFR-REL-08 | — | P1 | I | REL |
+| COND-TXN-267 | TXN | Đồng thời và rollback | hai kết nối tranh chấp khóa — giải phóng sau transaction | FR-TXN-04 | BR-TXN-25 | — | NFR-REL-08 | — | P1 | I | REL |
+| COND-TXN-268 | TXN | Đồng thời và rollback | mất mạng trước commit rồi retry — chỉ một giao dịch | FR-TXN-04 | BR-TXN-25 | — | NFR-REL-08 | — | P1 | I | REL |
+| COND-TXN-269 | TXN | Đồng thời và rollback | commit mất response rồi retry — khảo sát số bản ghi | FR-TXN-04 | BR-TXN-25 | — | NFR-REL-08 | — | P1 | I | REL |
+| COND-TXN-270 | TXN | Đồng thời và rollback | chuyển commit mất response rồi retry — khảo sát hai số dư và số bản ghi | FR-TXN-04 | BR-TXN-25 | — | NFR-REL-08 | — | P1 | I | REL |
+| COND-TXN-271 | TXN | Tiền dành riêng và thiếu hụt | chi300000 — A700000 khả dụng100000 thiếu0 | FR-TXN-02, FR-ACC-04 | BR-ACC-12, BR-SAV-33 | — | — | — | P1 | I | FUN |
+| COND-TXN-272 | TXN | Tiền dành riêng và thiếu hụt | chi400000 — A600000 khả dụng0 thiếu0 | FR-TXN-02, FR-ACC-04 | BR-ACC-12, BR-SAV-33 | — | — | — | P1 | I | FUN |
+| COND-TXN-273 | TXN | Tiền dành riêng và thiếu hụt | chi400000.01 — A599999.99 khả dụng-0.01 thiếu0.01 | FR-TXN-02, FR-ACC-04 | BR-ACC-12, BR-SAV-33 | — | — | — | P1 | I | FUN |
+| COND-TXN-274 | TXN | Tiền dành riêng và thiếu hụt | chi800000 — A200000 khả dụng-400000 thiếu400000 | FR-TXN-02, FR-ACC-04 | BR-ACC-12, BR-SAV-33 | — | — | — | P1 | I | FUN |
+| COND-TXN-275 | TXN | Tiền dành riêng và thiếu hụt | chi1000000.01 — 409 A1000000 khả dụng400000 thiếu0 | FR-TXN-02, FR-ACC-04 | BR-ACC-12, BR-SAV-33 | — | — | — | P1 | I | FUN |
+| COND-TXN-276 | TXN | Tiền dành riêng và thiếu hụt | chuyển B800000 — A200000 B1300000 khả dụng-400000 thiếu400000 tổng không đổi | FR-TXN-03, FR-ACC-04 | BR-ACC-12, BR-SAV-33 | — | — | — | P1 | I | FUN |
+| COND-TXN-277 | TXN | Tiền dành riêng và thiếu hụt | sửa chi300000 thành800000 — A200000 khả dụng-400000 thiếu400000 | FR-TXN-10, FR-ACC-04 | BR-ACC-12, BR-SAV-33 | — | — | — | P1 | I | FUN |
+| COND-TXN-278 | TXN | Tiền dành riêng và thiếu hụt | hủy chi800000 — A1000000 khả dụng400000 thiếu0 | FR-TXN-17, FR-ACC-04 | BR-ACC-12, BR-SAV-33 | — | — | — | P1 | I | FUN |
+| COND-TXN-279 | TXN | Tiền dành riêng và thiếu hụt | sau chi800000 thu400000 — A600000 khả dụng0 thiếu0 | FR-TXN-01, FR-ACC-04 | BR-ACC-12, BR-SAV-33 | — | — | — | P1 | I | FUN |
+| COND-TXN-280 | TXN | Tiền dành riêng và thiếu hụt | chi tương lai800000 rồi đến hạn — A1000000 khả dụng400000 thiếu0 rồi A200000 khả dụng-400000 thiếu400000 | FR-TXN-15, FR-TXN-16, FR-ACC-04 | BR-ACC-12, BR-SAV-33 | — | — | — | P1 | I | FUN |
 
 ### REC
 
