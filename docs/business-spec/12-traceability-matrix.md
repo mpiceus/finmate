@@ -2267,3 +2267,42 @@ Căn cứ [thiết kế hiệu năng V2](14-performance-v2-design.md), bảng ex
 | COND-PER-017 | TC-PER-TXN-002, TC-PER-SYS-001 | FULL | Đối soát số lượng giao dịch thành công |
 | COND-PER-018 | TC-PER-TXN-002 | FULL | ID duy nhất và số lượng khớp |
 | COND-PER-019 | TC-PER-TXN-002 | FULL | Expected số dư tăng đúng tổng ghi thành công; chưa đủ evidence thực thi |
+
+
+## Đối soát thiết kế ST phi chức năng REL/USA/COM — 29/12/2026
+
+Đối chiếu nội dung điều kiện với thao tác và expected trong [danh mục ST](11b-system-test-cases.md). Chỉ đánh giá mức ST cho các dòng này; không suy ra UT/IT hoặc kết quả thực thi. Các điều kiện khác tiếp tục rà soát ở bộ TC chức năng và FE/BE.
+
+| Condition | TC | Bao phủ thiết kế ST | Căn cứ |
+|---|---|---|---|
+| COND-REL-001 | TC-ST-REL-001 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-REL-002 | TC-ST-REL-002 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-REL-003 | TC-ST-REL-003 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-REL-004 | TC-ST-REL-003 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-REL-012 | TC-ST-REL-004 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-REL-013 | TC-ST-REL-005 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-REL-014 | TC-ST-REL-006 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-REL-015 | TC-ST-REL-007 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-REL-016 | TC-ST-REL-008 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-REL-020 | TC-ST-REL-009 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-USA-013 | TC-ST-USA-001 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-USA-015 | TC-ST-USA-002 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-USA-017 | TC-ST-USA-003 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-USA-018 | TC-ST-USA-004 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-USA-020 | TC-ST-USA-005 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-USA-021 | TC-ST-USA-006 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-USA-024 | TC-ST-USA-007 | PARTIAL | Expected chưa nêu đủ tiêu chí hiển thị/nhất quán |
+| COND-USA-012 | TC-ST-USA-001 | PARTIAL | Expected chưa nêu đủ tiêu chí hiển thị/nhất quán |
+| COND-USA-014 | TC-ST-USA-002 | PARTIAL | Expected chưa nêu đủ tiêu chí hiển thị/nhất quán |
+| COND-COM-001 | TC-ST-COM-001 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-COM-002 | TC-ST-COM-002 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-COM-003 | TC-ST-COM-003 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-COM-004 | TC-ST-COM-004 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-COM-005 | TC-ST-COM-005 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-COM-014 | TC-ST-COM-006 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-COM-015 | TC-ST-COM-007 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-COM-016 | TC-ST-COM-008 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-COM-017 | TC-ST-COM-009 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-COM-018 | TC-ST-COM-010 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
+| COND-USA-022 | TC-ST-REL-002 | FULL | Expected UI thông báo chưa xác định |
+| COND-USA-023 | TC-ST-REL-002, TC-ST-REL-003 | FULL | Hướng dẫn đối chiếu trước gửi lại |
