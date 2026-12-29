@@ -2795,3 +2795,55 @@ Nguồn 11f-frontend-txn-risk-cases.md và 11c-rec-frontend-test-cases.md. Đón
 | COND-REC-005 | TC-IT-REC-771 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
 | COND-REC-063 | TC-IT-REC-772 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
 | COND-REC-066 | TC-IT-REC-772 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
+
+## Đối soát Frontend BUD/SAV — truy vết ngược (lô 1)
+
+Nguồn 11g-frontend-bud-test-cases.md và 11h-frontend-sav-test-cases.md. Đóng góp FE, không kết luận FULL. Không chấp nhận BUD-020/026/034 cho Condition gốc vì oracle khác; SAV-142 không xác minh giải phóng dư, SAV-144 không xác minh giải phóng toàn bộ. BUD-016/031/032 và SAV-133/138 (071) cần xác minh thêm fixture/oracle. NOT RUN không loại khỏi thiết kế.
+
+| Condition | TC | Mức | Đóng góp | Căn cứ |
+|---|---|---|---|---|
+| COND-BUD-058 | TC-UT-BUD-017 | UT | PARTIAL | Giữ dấu âm và tỷ lệ vượt hạn mức |
+| COND-BUD-094 | TC-UT-BUD-018 | UT | PARTIAL | Parse daily null, chưa xác minh thời điểm |
+| COND-BUD-039 | TC-UT-BUD-024 | UT | PARTIAL | Bỏ threshold và spent_amount trong payload |
+| COND-BUD-067 | TC-UT-BUD-024 | UT | PARTIAL | Bỏ threshold và spent_amount trong payload |
+| COND-BUD-013 | TC-UT-BUD-028 | UT | PARTIAL | Serialize ngày nhuận |
+| COND-BUD-087 | TC-UT-BUD-029 | UT | PARTIAL | Phân đoạn từ summary có remaining 500 |
+| COND-BUD-074 | TC-UT-BUD-030 | UT | PARTIAL | Phân đoạn allocation zero từ fixture |
+| COND-BUD-001 | TC-IT-BUD-113 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-002 | TC-IT-BUD-114 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-004 | TC-IT-BUD-115 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-005 | TC-IT-BUD-116 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-004 | TC-IT-BUD-117 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-006 | TC-IT-BUD-118 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-007 | TC-IT-BUD-119 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-008 | TC-IT-BUD-120 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-009 | TC-IT-BUD-121 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-010 | TC-IT-BUD-122 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-011 | TC-IT-BUD-123 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-012 | TC-IT-BUD-124 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-014 | TC-IT-BUD-126 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-018 | TC-IT-BUD-127 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-016 | TC-IT-BUD-128 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-019 | TC-IT-BUD-129 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-032 | TC-IT-BUD-130 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-BUD-034 | TC-IT-BUD-131 | IT | PARTIAL | Form và spy HTTP; chưa xác minh lưu trữ server |
+| COND-SAV-016 | TC-UT-SAV-003 | UT | PARTIAL | Payload xóa deadline và description |
+| COND-SAV-021 | TC-UT-SAV-003 | UT | PARTIAL | Payload xóa deadline và description |
+| COND-SAV-090 | TC-UT-SAV-004 | UT | PARTIAL | canMutate false với COMPLETED |
+| COND-SAV-005 | TC-IT-SAV-134 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-086 | TC-IT-SAV-135 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-087 | TC-IT-SAV-135 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-037 | TC-IT-SAV-136 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-043 | TC-IT-SAV-136 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-038 | TC-IT-SAV-137 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-063 | TC-IT-SAV-138 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-075 | TC-IT-SAV-138 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-065 | TC-IT-SAV-139 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-044 | TC-IT-SAV-140 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-081 | TC-IT-SAV-141 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-090 | TC-IT-SAV-141 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-124 | TC-IT-SAV-142 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-127 | TC-IT-SAV-143 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-043 | TC-IT-SAV-145 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-045 | TC-IT-SAV-146 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+| COND-SAV-045 | TC-IT-SAV-147 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
