@@ -1,6 +1,6 @@
 # Ca kiểm thử bổ sung truy vết — 29/12/2026
 
-Các ca mới dành cho biến thể phân trang chưa có liên kết. Không thay thế ca cũ; chưa thực thi, chưa chọn vào baseline lịch sử. Đường dẫn SAV cần đối chiếu với hợp đồng API trước chạy.
+Các ca mới dành cho biến thể phân trang chưa có liên kết. Không thay thế ca cũ; chưa thực thi, chưa chọn vào baseline lịch sử. API prefix /api/v1; route SAV /saving-goals theo 11-sav-test-cases.md.
 
 | TC ID | Condition | Requirement | Tiền điều kiện | Thao tác | Expected | Execution |
 |---|---|---|---|---|---|---|
@@ -13,8 +13,20 @@ Các ca mới dành cho biến thể phân trang chưa có liên kết. Không t
 | TC-IT-BUD-1030 | COND-BUD-130 | FR-BUD-07, DC-COM-05 | A có 60 bản ghi hợp lệ, B có 2; token A; chụp snapshot DB trước request | GET /budgets?per_page=-1 | HTTP 422; lỗi trường per_page; DB không đổi | NOT RUN — bổ sung thiết kế, chưa có script |
 | TC-IT-BUD-1032 | COND-BUD-132 | FR-BUD-07, DC-COM-05 | A có 60 bản ghi hợp lệ, B có 2; token A; chụp snapshot DB trước request | GET /budgets?per_page=1.5 | HTTP 422; lỗi trường per_page; DB không đổi | NOT RUN — bổ sung thiết kế, chưa có script |
 | TC-IT-BUD-1033 | COND-BUD-133 | FR-BUD-07, DC-COM-05 | A có 60 bản ghi hợp lệ, B có 2; token A; chụp snapshot DB trước request | GET /budgets?per_page=abc | HTTP 422; lỗi trường per_page; DB không đổi | NOT RUN — bổ sung thiết kế, chưa có script |
-| TC-IT-SAV-1059 | COND-SAV-159 | FR-SAV-06, DC-COM-04 | A có 60 bản ghi hợp lệ, B có 2; token A; chụp snapshot DB trước request | GET /savings-goals?page=-1 | HTTP 422; lỗi trường page; DB không đổi | NOT RUN — bổ sung thiết kế, chưa có script |
-| TC-IT-SAV-1061 | COND-SAV-161 | FR-SAV-06, DC-COM-04 | A có 60 bản ghi hợp lệ, B có 2; token A; chụp snapshot DB trước request | GET /savings-goals?page=abc | HTTP 422; lỗi trường page; DB không đổi | NOT RUN — bổ sung thiết kế, chưa có script |
-| TC-IT-SAV-1064 | COND-SAV-164 | FR-SAV-06, DC-COM-05 | A có 60 bản ghi hợp lệ, B có 2; token A; chụp snapshot DB trước request | GET /savings-goals?per_page=50 | HTTP 200; per_page=50; đúng 50 bản ghi thuộc A; total=60; DB không đổi | NOT RUN — bổ sung thiết kế, chưa có script |
-| TC-IT-SAV-1067 | COND-SAV-167 | FR-SAV-06, DC-COM-05 | A có 60 bản ghi hợp lệ, B có 2; token A; chụp snapshot DB trước request | GET /savings-goals?per_page=-1 | HTTP 422; lỗi trường per_page; DB không đổi | NOT RUN — bổ sung thiết kế, chưa có script |
-| TC-IT-SAV-1070 | COND-SAV-170 | FR-SAV-06, DC-COM-05 | A có 60 bản ghi hợp lệ, B có 2; token A; chụp snapshot DB trước request | GET /savings-goals?per_page=abc | HTTP 422; lỗi trường per_page; DB không đổi | NOT RUN — bổ sung thiết kế, chưa có script |
+| TC-IT-SAV-1059 | COND-SAV-159 | FR-SAV-06, DC-COM-04 | A có 60 bản ghi hợp lệ, B có 2; token A; chụp snapshot DB trước request | GET /saving-goals?page=-1 | HTTP 422; lỗi trường page; DB không đổi | NOT RUN — bổ sung thiết kế, chưa có script |
+| TC-IT-SAV-1061 | COND-SAV-161 | FR-SAV-06, DC-COM-04 | A có 60 bản ghi hợp lệ, B có 2; token A; chụp snapshot DB trước request | GET /saving-goals?page=abc | HTTP 422; lỗi trường page; DB không đổi | NOT RUN — bổ sung thiết kế, chưa có script |
+| TC-IT-SAV-1064 | COND-SAV-164 | FR-SAV-06, DC-COM-05 | A có 60 bản ghi hợp lệ, B có 2; token A; chụp snapshot DB trước request | GET /saving-goals?per_page=50 | HTTP 200; per_page=50; đúng 50 bản ghi thuộc A; total=60; DB không đổi | NOT RUN — bổ sung thiết kế, chưa có script |
+| TC-IT-SAV-1067 | COND-SAV-167 | FR-SAV-06, DC-COM-05 | A có 60 bản ghi hợp lệ, B có 2; token A; chụp snapshot DB trước request | GET /saving-goals?per_page=-1 | HTTP 422; lỗi trường per_page; DB không đổi | NOT RUN — bổ sung thiết kế, chưa có script |
+| TC-IT-SAV-1070 | COND-SAV-170 | FR-SAV-06, DC-COM-05 | A có 60 bản ghi hợp lệ, B có 2; token A; chụp snapshot DB trước request | GET /saving-goals?per_page=abc | HTTP 422; lỗi trường per_page; DB không đổi | NOT RUN — bổ sung thiết kế, chưa có script |
+
+| TC-IT-BUD-1123 | COND-BUD-023 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | A có budget ACTIVE 10–20/12/2026 | POST /budgets kỳ 05–25/12 | 409; không thêm budget; DB giữ nguyên | NOT RUN — chưa có script |
+| TC-IT-BUD-1125 | COND-BUD-025 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | A có budget ACTIVE 10–20/12/2026 | POST /budgets kỳ 15–25/12 | 409; không thêm budget; DB giữ nguyên | NOT RUN — chưa có script |
+| TC-IT-BUD-1196 | COND-BUD-096 | FR-BUD-13, BR-BUD-12, NFR-REL-06 | Clock 30/12/2026; kỳ 30/12–02/01/2027; limit 400; không chi/goal | GET /budgets/{id}/summary | 4 ngày; daily 100 | NOT RUN — chưa có script |
+| TC-IT-BUD-1203 | COND-BUD-103 | FR-BUD-14, BR-BUD-13 | limit 1000; goal phân bổ đúng 1000; chi 0 | GET /budgets/{id}/summary | effective=0; không cảnh báo GOAL_ALLOCATION_EXCEEDS_BUDGET | NOT RUN — chưa có script |
+| TC-IT-SAV-1124 | COND-SAV-024 | FR-SAV-01, DC-SAV-05 | Payload tạo goal hợp lệ; snapshot DB | Thay description bằng ["x"] rồi POST /saving-goals | 422; lỗi description; không thêm goal | NOT RUN — chưa có script |
+| TC-IT-SAV-1152 | COND-SAV-052 | FR-SAV-02, FR-SAV-03, DC-SAV-09 | Goal active; nguồn đủ tiền; payload góp hợp lệ | Thay note bằng ["x"] rồi gửi contribution | 422; lỗi note; ledger, goal, số dư không đổi | NOT RUN — chưa có script |
+| TC-IT-SAV-1255 | COND-SAV-155 | FR-SAV-14, DC-SAV-18 | Goal đủ tiền; payload completion hợp lệ | Thay note của khoản chi bằng ["x"] rồi gửi completion | 422; không TXN/release; goal và số dư không đổi | NOT RUN — chưa có script |
+| TC-IT-RPT-1135 | COND-RPT-035 | FR-RPT-08, BR-RPT-12, DC-RPT-01, DC-RPT-02 | Kỳ 07–13/12/2026; không giao dịch; clock trong kỳ; Asia/Ho_Chi_Minh | GET /reports/cash-flow với kỳ trên; group_by=day | 200; 7 điểm ngày liên tiếp đúng ranh giới; tất cả 0; DB không đổi | NOT RUN — chưa có script |
+| TC-IT-RPT-1136 | COND-RPT-036 | FR-RPT-08, BR-RPT-12, DC-RPT-01, DC-RPT-02 | Kỳ 01–28/02/2026; không giao dịch; clock trong kỳ; Asia/Ho_Chi_Minh | GET /reports/cash-flow với kỳ trên; group_by=day | 200; 28 điểm ngày liên tiếp đúng ranh giới; tất cả 0; DB không đổi | NOT RUN — chưa có script |
+| TC-IT-RPT-1138 | COND-RPT-038 | FR-RPT-08, BR-RPT-12, DC-RPT-01, DC-RPT-02 | Kỳ 01–30/04/2026; không giao dịch; clock trong kỳ; Asia/Ho_Chi_Minh | GET /reports/cash-flow với kỳ trên; group_by=day | 200; 30 điểm ngày liên tiếp đúng ranh giới; tất cả 0; DB không đổi | NOT RUN — chưa có script |
+| TC-IT-RPT-1139 | COND-RPT-039 | FR-RPT-08, BR-RPT-12, DC-RPT-01, DC-RPT-02 | Kỳ 01–31/01/2026; không giao dịch; clock trong kỳ; Asia/Ho_Chi_Minh | GET /reports/cash-flow với kỳ trên; group_by=day | 200; 31 điểm ngày liên tiếp đúng ranh giới; tất cả 0; DB không đổi | NOT RUN — chưa có script |
