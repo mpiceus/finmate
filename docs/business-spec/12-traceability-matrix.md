@@ -2945,3 +2945,54 @@ Nguồn 11b-system-test-cases.md. FULL là oracle thiết kế; ACC-005 thực t
 | COND-CAT-039 | TC-ST-CAT-006 | ST | FULL | Giữ lịch sử và không dùng mới |
 | COND-CAT-040 | TC-ST-CAT-006 | ST | FULL | Giữ lịch sử và không dùng mới |
 | COND-CAT-041 | TC-ST-CAT-007 | ST | FULL | Chặn danh mục sai loại |
+
+## Đối soát ST TXN liên chức năng — lô 1
+
+Nguồn 11b-system-test-cases.md, TC-ST-TXN-001–025. Chỉ đánh giá expected thiết kế; NOT RUN và FAIL giữ nguyên. Không suy số bản ghi từ số dư, không suy kiểm tra SAV từ BUD/RPT.
+
+| Condition | TC | Mức | Thiết kế | Căn cứ |
+|---|---|---|---|---|
+| COND-ACC-040 | TC-ST-TXN-001 | ST | FULL | Thu 8 triệu, bank 18 triệu, một giao dịch |
+| COND-TXN-001 | TC-ST-TXN-001 | ST | FULL | Thu 8 triệu, bank 18 triệu, một giao dịch |
+| COND-TXN-002 | TC-ST-TXN-001 | ST | FULL | Thu 8 triệu, bank 18 triệu, một giao dịch |
+| COND-ACC-041 | TC-ST-TXN-002 | ST | FULL | Chi 500k, bank 9.5 triệu, BUD/RPT tăng 500k |
+| COND-TXN-004 | TC-ST-TXN-002 | ST | FULL | Chi 500k, bank 9.5 triệu, BUD/RPT tăng 500k |
+| COND-BUD-060 | TC-ST-TXN-002 | ST | FULL | Chi 500k, bank 9.5 triệu, BUD/RPT tăng 500k |
+| COND-RPT-007 | TC-ST-TXN-002 | ST | FULL | Chi 500k, bank 9.5 triệu, BUD/RPT tăng 500k |
+| COND-TXN-003 | TC-ST-TXN-002 | ST | PARTIAL | Có hiệu lực chi nhưng không nêu đếm bản ghi |
+| COND-ACC-042 | TC-ST-TXN-003 | ST | FULL | Hai số dư, tổng không đổi, không danh mục |
+| COND-ACC-043 | TC-ST-TXN-003 | ST | FULL | Hai số dư, tổng không đổi, không danh mục |
+| COND-ACC-047 | TC-ST-TXN-003 | ST | FULL | Hai số dư, tổng không đổi, không danh mục |
+| COND-TXN-006 | TC-ST-TXN-003 | ST | FULL | Hai số dư, tổng không đổi, không danh mục |
+| COND-TXN-044 | TC-ST-TXN-003 | ST | FULL | Hai số dư, tổng không đổi, không danh mục |
+| COND-TXN-047 | TC-ST-TXN-003 | ST | FULL | Hai số dư, tổng không đổi, không danh mục |
+| COND-TXN-005 | TC-ST-TXN-003 | ST | PARTIAL | Không nêu đếm bản ghi |
+| COND-TXN-045 | TC-ST-TXN-004 | ST | FULL | Chuyển hết, nguồn đi 0 |
+| COND-TXN-046 | TC-ST-TXN-005 | ST | FULL | Vượt 0.01 bị từ chối |
+| COND-TXN-048 | TC-ST-TXN-005 | ST | PARTIAL | Hai nguồn không đổi, chưa nêu đếm bản ghi |
+| COND-TXN-048 | TC-ST-TXN-007 | ST | FULL | Không TXN, số dư không đổi khi cùng nguồn |
+| COND-TXN-068 | TC-ST-TXN-009 | ST | FULL | Sửa 500k thành 800k, số dư và mức mỗi ngày |
+| COND-BUD-061 | TC-ST-TXN-009 | ST | FULL | Sửa 500k thành 800k, số dư và mức mỗi ngày |
+| COND-BUD-101 | TC-ST-TXN-009 | ST | FULL | Sửa 500k thành 800k, số dư và mức mỗi ngày |
+| COND-TXN-069 | TC-ST-TXN-010 | ST | FULL | Giảm chi còn 200k, bank và BUD/RPT đúng |
+| COND-BUD-062 | TC-ST-TXN-010 | ST | FULL | Giảm chi còn 200k, bank và BUD/RPT đúng |
+| COND-TXN-070 | TC-ST-TXN-011 | ST | FULL | Đổi nguồn, cả hai số dư đúng |
+| COND-TXN-073 | TC-ST-TXN-012 | ST | FULL | Từ chối đổi loại |
+| COND-TXN-074 | TC-ST-TXN-013 | ST | FULL | Từ chối sửa giao dịch hủy |
+| COND-TXN-076 | TC-ST-TXN-014 | ST | FULL | Hủy thu, hoàn số dư |
+| COND-ACC-045 | TC-ST-TXN-014 | ST | FULL | Hủy thu, hoàn số dư |
+| COND-TXN-077 | TC-ST-TXN-015 | ST | FULL | Hủy chi, bank và BUD/RPT về 0 |
+| COND-BUD-065 | TC-ST-TXN-015 | ST | FULL | Hủy chi, bank và BUD/RPT về 0 |
+| COND-RPT-010 | TC-ST-TXN-015 | ST | FULL | Hủy chi, bank và BUD/RPT về 0 |
+| COND-TXN-078 | TC-ST-TXN-016 | ST | FULL | Hủy chuyển, hoàn hai nguồn |
+| COND-TXN-080 | TC-ST-TXN-019 | ST | FULL | Hủy lần hai không đổi |
+| COND-TXN-054 | TC-ST-TXN-020 | ST | FULL | Thu quá khứ có hiệu lực |
+| COND-TXN-056 | TC-ST-TXN-021 | ST | FULL | Thu tương lai không đổi số dư |
+| COND-ACC-044 | TC-ST-TXN-021 | ST | FULL | Thu tương lai không đổi số dư |
+| COND-TXN-056 | TC-ST-TXN-022 | ST | FULL | Chi tương lai không đổi số dư |
+| COND-ACC-044 | TC-ST-TXN-022 | ST | FULL | Chi tương lai không đổi số dư |
+| COND-TXN-057 | TC-ST-TXN-023 | ST | FULL | Đến hạn chi, giảm đúng một lần |
+| COND-TXN-071 | TC-ST-TXN-024 | ST | FULL | Đổi ngày ra tương lai ngoài kỳ, hoàn hiệu lực |
+| COND-BUD-063 | TC-ST-TXN-024 | ST | FULL | Đổi ngày ra tương lai ngoài kỳ, hoàn hiệu lực |
+| COND-TXN-072 | TC-ST-TXN-025 | ST | FULL | Đổi ngày vào hiện tại trong kỳ, áp dụng hiệu lực |
+| COND-BUD-064 | TC-ST-TXN-025 | ST | FULL | Đổi ngày vào hiện tại trong kỳ, áp dụng hiệu lực |
