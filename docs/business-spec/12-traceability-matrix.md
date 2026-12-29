@@ -232,6 +232,84 @@ Run [51252386506-1](https://github.com/mpiceus/finmate/actions/runs/51252386506)
 | COND-ACC-086 | FR-ACC-03, NFR-SEC-01, NFR-SEC-05 | TC-IT-ACC-150 | Đã ánh xạ | — |
 | COND-ACC-087 | FR-ACC-02, DC-ACC-04 | TC-UT-ACC-003 | Đầy đủ ở mức Unit | Assertion assertSame chuỗi 00123; không chứng minh lưu DB; kết quả thực thi chưa tổng hợp |
 | COND-ACC-088 | FR-ACC-06, DC-ACC-04 | TC-UT-ACC-009 | Đầy đủ ở mức Unit | Assertion assertSame chuỗi 00123; không chứng minh lưu DB; kết quả thực thi chưa tổng hợp |
+| COND-ACC-089 | FR-ACC-02, DC-ACC-01 | TC-UT-ACC-001 | Đã ánh xạ thiết kế | Kiểm tra ở mức Unit trước validation; không chứng minh lưu DB. |
+| COND-ACC-090 | FR-ACC-02, DC-ACC-03 | TC-UT-ACC-002 | Đã ánh xạ thiết kế | Kiểm tra ở mức Unit trước validation; không chứng minh lưu DB. |
+| COND-ACC-091 | FR-ACC-02, DC-ACC-01 | TC-UT-ACC-004 | Đã ánh xạ thiết kế | Kiểm tra ở mức Unit trước validation; không chứng minh lưu DB. |
+| COND-ACC-092 | FR-ACC-02, DC-ACC-03 | TC-UT-ACC-005 | Đã ánh xạ thiết kế | Kiểm tra ở mức Unit trước validation; không chứng minh lưu DB. |
+| COND-ACC-093 | FR-ACC-02, DC-ACC-04 | TC-UT-ACC-006 | Đã ánh xạ thiết kế | Kiểm tra ở mức Unit trước validation; không chứng minh lưu DB. |
+| COND-ACC-094 | FR-ACC-06, DC-ACC-01 | TC-UT-ACC-007 | Đã ánh xạ thiết kế | Kiểm tra ở mức Unit trước validation; không chứng minh lưu DB. |
+| COND-ACC-095 | FR-ACC-06, DC-ACC-03 | TC-UT-ACC-008 | Đã ánh xạ thiết kế | Kiểm tra ở mức Unit trước validation; không chứng minh lưu DB. |
+| COND-ACC-096 | FR-ACC-06, DC-ACC-01 | TC-UT-ACC-010 | Đã ánh xạ thiết kế | Kiểm tra ở mức Unit trước validation; không chứng minh lưu DB. |
+| COND-ACC-097 | FR-ACC-06, DC-ACC-03 | TC-UT-ACC-011 | Đã ánh xạ thiết kế | Kiểm tra ở mức Unit trước validation; không chứng minh lưu DB. |
+| COND-ACC-098 | FR-ACC-06, DC-ACC-04 | TC-UT-ACC-012 | Đã ánh xạ thiết kế | Kiểm tra ở mức Unit trước validation; không chứng minh lưu DB. |
+| COND-ACC-099 | FR-ACC-02, DC-ACC-03 | TC-IT-ACC-018 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-100 | FR-ACC-02, DC-ACC-04 | TC-IT-ACC-024 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-101 | FR-ACC-02, DC-ACC-04 | TC-IT-ACC-025 | Đã ánh xạ thiết kế | Giữ số 0 đầu theo thiết kế kiểu chuỗi; chính sách ký tự ngân hàng còn mở. |
+| COND-ACC-102 | FR-ACC-02, BR-ACC-04, DC-ACC-05 | TC-IT-ACC-031 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-103 | FR-ACC-02, BR-ACC-04, DC-ACC-05 | TC-IT-ACC-032 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-104 | FR-ACC-02, BR-ACC-04, DC-ACC-05 | TC-IT-ACC-033 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-105 | FR-ACC-02, BR-ACC-04, DC-ACC-05 | TC-IT-ACC-034 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-106 | FR-ACC-02, DC-ACC-06 | TC-IT-ACC-042 | Đã ánh xạ thiết kế | Mặc định 0 theo thiết kế TC; DC-ACC-06 chỉ quy định không bắt buộc. |
+| COND-ACC-107 | FR-ACC-03, FR-ACC-04, BR-ACC-05, NFR-REL-02 | TC-IT-ACC-059 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-108 | FR-ACC-03, FR-ACC-04, BR-ACC-05, NFR-REL-02 | TC-IT-ACC-060 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-109 | FR-ACC-06, BR-ACC-07 | TC-IT-ACC-069 | Characterization | Characterization: ghi nhận hành vi, không xác lập quy tắc mới. |
+| COND-ACC-110 | FR-ACC-06, BR-ACC-04 | TC-IT-ACC-072 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-111 | FR-ACC-06, BR-ACC-04 | TC-IT-ACC-073 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-112 | FR-ACC-06, BR-ACC-04 | TC-IT-ACC-074 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-113 | FR-ACC-06, BR-ACC-03 | TC-IT-ACC-075 | Đã ánh xạ thiết kế | Thiết kế từ chối trường ngân hàng trên CASH; BR-ACC-03 chỉ quy định nguồn ngân hàng phải có thông tin. |
+| COND-ACC-114 | FR-ACC-06, BR-ACC-03 | TC-IT-ACC-076 | Đã ánh xạ thiết kế | Thiết kế từ chối trường ngân hàng trên CASH; BR-ACC-03 chỉ quy định nguồn ngân hàng phải có thông tin. |
+| COND-ACC-115 | FR-ACC-06, DC-ACC-01 | TC-IT-ACC-077 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-116 | FR-ACC-06, DC-ACC-01 | TC-IT-ACC-078 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-117 | FR-ACC-06, DC-ACC-01 | TC-IT-ACC-079 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-118 | FR-ACC-06, DC-ACC-01 | TC-IT-ACC-080 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-119 | FR-ACC-06, DC-ACC-01 | TC-IT-ACC-081 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-120 | FR-ACC-06, DC-ACC-03 | TC-IT-ACC-082 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-121 | FR-ACC-06, DC-ACC-03 | TC-IT-ACC-083 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-122 | FR-ACC-06, DC-ACC-03 | TC-IT-ACC-084 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-123 | FR-ACC-06, DC-ACC-04 | TC-IT-ACC-085 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-124 | FR-ACC-06, DC-ACC-04 | TC-IT-ACC-086 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-125 | FR-ACC-06, DC-ACC-04 | TC-IT-ACC-087 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-126 | FR-ACC-06, DC-ACC-06 | TC-IT-ACC-088 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-127 | FR-ACC-06, DC-ACC-06 | TC-IT-ACC-089 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-128 | FR-ACC-06, DC-ACC-06 | TC-IT-ACC-090 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-129 | FR-ACC-06, DC-ACC-06 | TC-IT-ACC-091 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-130 | FR-ACC-06, DC-ACC-06 | TC-IT-ACC-092 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-131 | FR-ACC-06, DC-ACC-06 | TC-IT-ACC-093 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-132 | FR-ACC-06, DC-ACC-06 | TC-IT-ACC-094 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-133 | FR-ACC-06, DC-ACC-09 | TC-IT-ACC-095 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-134 | FR-ACC-06, NFR-SEC-06 | TC-IT-ACC-096 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-135 | FR-ACC-06, NFR-SEC-06 | TC-IT-ACC-097 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-136 | FR-ACC-03, DC-COM-04, DC-COM-05 | TC-IT-ACC-124 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-137 | FR-ACC-03, DC-COM-04, DC-COM-05 | TC-IT-ACC-125 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-138 | FR-ACC-03, DC-COM-04, DC-COM-05 | TC-IT-ACC-126 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-139 | FR-ACC-03 | TC-IT-ACC-127 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-140 | FR-ACC-03 | TC-IT-ACC-128 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-141 | FR-ACC-03 | TC-IT-ACC-129 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-142 | FR-ACC-03 | TC-IT-ACC-130 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-143 | FR-ACC-03 | TC-IT-ACC-131 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-144 | FR-ACC-03 | TC-IT-ACC-132 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-145 | FR-ACC-03 | TC-IT-ACC-133 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-146 | FR-ACC-03 | TC-IT-ACC-134 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-147 | FR-ACC-03 | TC-IT-ACC-135 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-148 | FR-ACC-03 | TC-IT-ACC-136 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-149 | FR-ACC-03 | TC-IT-ACC-137 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-150 | FR-ACC-03 | TC-IT-ACC-138 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-151 | FR-ACC-03 | TC-IT-ACC-139 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-152 | FR-ACC-03 | TC-IT-ACC-140 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-153 | FR-ACC-03 | TC-IT-ACC-141 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-154 | FR-ACC-03 | TC-IT-ACC-142 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-155 | FR-ACC-03 | TC-IT-ACC-143 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-156 | FR-ACC-03 | TC-IT-ACC-144 | Đã ánh xạ thiết kế | Chi tiết hành vi lọc/sort theo thiết kế TC; FR-ACC-03 chỉ đặc tả danh sách thuộc người dùng. |
+| COND-ACC-157 | FR-ACC-03, NFR-SEC-02 | TC-IT-ACC-145 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-158 | FR-ACC-04, NFR-SEC-02 | TC-IT-ACC-146 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-159 | FR-ACC-06, NFR-SEC-02 | TC-IT-ACC-147 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-160 | FR-ACC-02, NFR-SEC-01 | TC-IT-ACC-151 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-161 | FR-ACC-06, NFR-SEC-01 | TC-IT-ACC-152 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-162 | FR-ACC-04, NFR-SEC-01 | TC-IT-ACC-153 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-163 | FR-ACC-05, NFR-SEC-01 | TC-IT-ACC-154 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-164 | FR-ACC-04, FR-ACC-06, BR-ACC-12 | TC-IT-ACC-155 | Characterization | Characterization: ghi nhận hành vi, không xác lập quy tắc mới. |
+| COND-ACC-165 | FR-ACC-04, FR-ACC-05, BR-ACC-05 | TC-IT-ACC-156 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-ACC-166 | FR-ACC-05, BR-ACC-06 | TC-IT-ACC-157 | Characterization | Characterization: ghi nhận hành vi, không xác lập quy tắc mới. |
 
 82/86 đã ánh xạ, 4/86 chờ SAV. Chưa thực thi. Không coi ánh xạ là PASS. System Test theo dõi riêng.
 
