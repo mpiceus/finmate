@@ -367,6 +367,103 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-CAT-065 | CAT | Xác thực API | Không token bị từ chối | FR-CAT-06 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-CAT-066 | CAT | Xác thực API | Token không hợp lệ bị từ chối | FR-CAT-06 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-CAT-067 | CAT | Xác thực API | Token thu hồi bị từ chối | FR-CAT-06 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-CAT-068 | CAT | Đường dẫn tổ tiên khả dụng | A ACTIVE gốc — [] | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-069 | CAT | Đường dẫn tổ tiên khả dụng | A INACTIVE — null | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-070 | CAT | Đường dẫn tổ tiên khả dụng | B ACTIVE dưới A ACTIVE — [A] | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-071 | CAT | Đường dẫn tổ tiên khả dụng | C ACTIVE dưới B,A ACTIVE — [A,B] | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-072 | CAT | Đường dẫn tổ tiên khả dụng | C INACTIVE — null | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-073 | CAT | Đường dẫn tổ tiên khả dụng | B INACTIVE, C ACTIVE — null | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-074 | CAT | Đường dẫn tổ tiên khả dụng | A INACTIVE, B,C ACTIVE — null | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-075 | CAT | Đường dẫn tổ tiên khả dụng | D nhánh khác INACTIVE; kiểm tra C — [A,B] | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-076 | CAT | Đường dẫn tổ tiên khả dụng | A ACTIVE có con — [] | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-077 | CAT | Đường dẫn tổ tiên khả dụng | ID không tồn tại — null | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-078 | CAT | Đường dẫn tổ tiên khả dụng | cha thiếu trong collection — null | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-079 | CAT | Đường dẫn tổ tiên khả dụng | A tự tham chiếu — null | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-080 | CAT | Đường dẫn tổ tiên khả dụng | A→B→A — null | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-081 | CAT | Đường dẫn tổ tiên khả dụng | A→B→C→A — null | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-082 | CAT | Đường dẫn tổ tiên khả dụng | collection rỗng — null | FR-CAT-06, FR-CAT-05 | BR-CAT-06 | — | — | — | P2 | U | FUN |
+| COND-CAT-083 | CAT | Chuẩn hóa trước validation | name ' Ăn uống ' — Ăn uống | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | — | P2 | U | FUN |
+| COND-CAT-084 | CAT | Chuẩn hóa trước validation | icon ' food ' — food | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | — | P2 | U | FUN |
+| COND-CAT-085 | CAT | Chuẩn hóa trước validation | name số — giữ số | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | — | P2 | U | FUN |
+| COND-CAT-086 | CAT | Chuẩn hóa trước validation | icon số — giữ số | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | — | P2 | U | FUN |
+| COND-CAT-087 | CAT | Chuẩn hóa trước validation | icon null — null | FR-CAT-02, FR-CAT-03 | — | DC-CAT-03 | — | — | P2 | U | FUN |
+| COND-CAT-088 | CAT | Chuẩn hóa trước validation | name ' Ăn uống ' — Ăn uống | FR-CAT-04 | — | DC-CAT-01 | — | — | P2 | U | FUN |
+| COND-CAT-089 | CAT | Chuẩn hóa trước validation | icon ' food ' — food | FR-CAT-04 | — | DC-CAT-03 | — | — | P2 | U | FUN |
+| COND-CAT-090 | CAT | Chuẩn hóa trước validation | name số — giữ số | FR-CAT-04 | — | DC-CAT-01 | — | — | P2 | U | FUN |
+| COND-CAT-091 | CAT | Chuẩn hóa trước validation | icon số — giữ số | FR-CAT-04 | — | DC-CAT-03 | — | — | P2 | U | FUN |
+| COND-CAT-092 | CAT | Chuẩn hóa trước validation | icon null — null | FR-CAT-04 | — | DC-CAT-03 | — | — | P2 | U | FUN |
+| COND-CAT-093 | CAT | Chuẩn hóa tree | true — true | FR-CAT-06 | — | — | — | — | P2 | U | FUN |
+| COND-CAT-094 | CAT | Chuẩn hóa tree | false — false | FR-CAT-06 | — | — | — | — | P2 | U | FUN |
+| COND-CAT-095 | CAT | Chuẩn hóa tree | 'true' — true | FR-CAT-06 | — | — | — | — | P2 | U | FUN |
+| COND-CAT-096 | CAT | Chuẩn hóa tree | 'false' — false | FR-CAT-06 | — | — | — | — | P2 | U | FUN |
+| COND-CAT-097 | CAT | Chuẩn hóa tree | '1' — true | FR-CAT-06 | — | — | — | — | P2 | U | FUN |
+| COND-CAT-098 | CAT | Chuẩn hóa tree | '0' — false | FR-CAT-06 | — | — | — | — | P2 | U | FUN |
+| COND-CAT-099 | CAT | Chuẩn hóa tree | 'abc' — null | FR-CAT-06 | — | — | — | — | P2 | U | FUN |
+| COND-CAT-100 | CAT | Chuẩn hóa tree | thiếu tree — không bổ sung | FR-CAT-06 | — | — | — | — | P2 | U | FUN |
+| COND-CAT-101 | CAT | Tạo và cấu trúc danh mục | ngừng một danh mục mặc định — 57 bản ghi giữ nguyên, một INACTIVE | FR-CAT-01, FR-CAT-05 | BR-CAT-01 | — | — | — | P2 | I | FUN |
+| COND-CAT-102 | CAT | Tạo và cấu trúc danh mục | name ' Ăn uống ' — 201; lưu Ăn uống | FR-CAT-02, FR-CAT-03 | — | DC-CAT-01 | — | — | P2 | I | FUN |
+| COND-CAT-103 | CAT | Tạo và cấu trúc danh mục | cha ID 0 — 422 | FR-CAT-03 | — | DC-CAT-05 | — | — | P2 | I | FUN |
+| COND-CAT-104 | CAT | Tạo và cấu trúc danh mục | cha ID -1 — 422 | FR-CAT-03 | — | DC-CAT-05 | — | — | P2 | I | FUN |
+| COND-CAT-105 | CAT | Tạo và cấu trúc danh mục | cha ID 1.5 — 422 | FR-CAT-03 | — | DC-CAT-05 | — | — | P2 | I | FUN |
+| COND-CAT-106 | CAT | Tạo và cấu trúc danh mục | cha ID abc — 422 | FR-CAT-03 | — | DC-CAT-05 | — | — | P2 | I | FUN |
+| COND-CAT-107 | CAT | Tạo và cấu trúc danh mục | patch parent=null — 200; thành gốc | FR-CAT-04 | BR-CAT-09 | — | — | — | P2 | I | FUN |
+| COND-CAT-108 | CAT | Nghi vấn nghiệp vụ chưa duyệt | hai gốc cùng tên loại chủ — từ chối bản ghi thứ hai | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-109 | CAT | Nghi vấn nghiệp vụ chưa duyệt | hai con cùng tên cùng cha — từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-110 | CAT | Nghi vấn nghiệp vụ chưa duyệt | khác hoa thường — từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-111 | CAT | Nghi vấn nghiệp vụ chưa duyệt | khác khoảng trắng đầu cuối — từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-112 | CAT | Nghi vấn nghiệp vụ chưa duyệt | trùng tên INACTIVE — từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-113 | CAT | Nghi vấn nghiệp vụ chưa duyệt | cùng tên khác cha — chấp nhận | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-114 | CAT | Nghi vấn nghiệp vụ chưa duyệt | cùng tên khác loại — chấp nhận | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-115 | CAT | Nghi vấn nghiệp vụ chưa duyệt | cùng tên khác user — chấp nhận | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-116 | CAT | Nghi vấn nghiệp vụ chưa duyệt | rename trùng — từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-117 | CAT | Nghi vấn nghiệp vụ chưa duyệt | reparent gây trùng — từ chối | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-118 | CAT | Nghi vấn nghiệp vụ chưa duyệt | giữ tên chính nó — chấp nhận | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-119 | CAT | Nghi vấn nghiệp vụ chưa duyệt | hai create đồng thời cùng tên — chỉ một bản ghi | FR-CAT-02, FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-120 | CAT | Nghi vấn nghiệp vụ chưa duyệt | tạo con dưới cha INACTIVE — từ chối | FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-121 | CAT | Nghi vấn nghiệp vụ chưa duyệt | tạo con dưới cha ACTIVE ông INACTIVE — từ chối | FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-122 | CAT | Nghi vấn nghiệp vụ chưa duyệt | reparent sang cha INACTIVE — từ chối | FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-123 | CAT | Nghi vấn nghiệp vụ chưa duyệt | reparent sang cha ACTIVE tổ tiên INACTIVE — từ chối | FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-124 | CAT | Nghi vấn nghiệp vụ chưa duyệt | reactivate toàn tổ tiên rồi tạo con — chấp nhận | FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-125 | CAT | Nghi vấn nghiệp vụ chưa duyệt | rename con dưới cha INACTIVE, không đổi cha — chấp nhận; vẫn unavailable | FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | FUN |
+| COND-CAT-126 | CAT | Đồng thời | ngừng cha đồng thời tạo con — kết quả tương ứng một thứ tự hợp lệ | FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | REL |
+| COND-CAT-127 | CAT | Đồng thời | ngừng cha đồng thời reparent — kết quả tương ứng một thứ tự hợp lệ | FR-CAT-03, FR-CAT-04 | — | — | — | — | P1 | I | REL |
+| COND-CAT-128 | CAT | Đồng thời | ngừng danh mục đồng thời tạo giao dịch — kết quả nhất quán thứ tự, không mất dữ liệu | FR-CAT-05 | BR-CAT-06 | — | NFR-REL-04 | — | P1 | I | REL |
+| COND-CAT-129 | CAT | Cập nhật và trạng thái | status INVALID — 422 | FR-CAT-04 | — | DC-CAT-09 | — | — | P2 | I | FUN |
+| COND-CAT-130 | CAT | Cập nhật và trạng thái | user_id B — 422 | FR-CAT-04 | — | — | NFR-SEC-06 | — | P2 | I | FUN |
+| COND-CAT-131 | CAT | Cập nhật và trạng thái | category_id khác — 422 | FR-CAT-04 | — | — | NFR-SEC-06 | — | P2 | I | FUN |
+| COND-CAT-132 | CAT | Cập nhật và trạng thái | ngừng lại INACTIVE — 204; giữ bản ghi | FR-CAT-05 | BR-CAT-07 | — | — | — | P2 | I | FUN |
+| COND-CAT-133 | CAT | Cập nhật và trạng thái | reactivate ACTIVE — 200; giữ trạng thái | FR-CAT-05 | — | DC-CAT-09 | — | — | P2 | I | FUN |
+| COND-CAT-134 | CAT | Tra cứu cây | tree=abc — 422 | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-135 | CAT | Tra cứu cây | tree=true status=ACTIVE cha INACTIVE — ghi nhận con lên gốc kết quả; giữ parent ID, unavailable | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-136 | CAT | Tra cứu cây | tree=true parent_id=A — ghi nhận con trực tiếp, giữ parent ID | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-137 | CAT | Tra cứu cây | tree=true per_page=1 — ghi nhận bỏ qua pagination | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-138 | CAT | Phân trang | page3 per_page50 — 5 records total105 | FR-CAT-06 | — | DC-COM-05 | — | — | P2 | I | FUN |
+| COND-CAT-139 | CAT | Phân trang | nhiều giá trị sort bằng nhau — ổn định, không trùng/mất ID | FR-CAT-06 | — | DC-COM-04 | — | — | P2 | I | FUN |
+| COND-CAT-140 | CAT | Lọc danh sách | type=INCOME — chỉ INCOME | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-141 | CAT | Lọc danh sách | type=EXPENSE — chỉ EXPENSE | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-142 | CAT | Lọc danh sách | type=TRANSFER — 422 | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-143 | CAT | Lọc danh sách | status=ACTIVE — chỉ ACTIVE, gồm con unavailable | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-144 | CAT | Lọc danh sách | status=INACTIVE — chỉ INACTIVE | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-145 | CAT | Lọc danh sách | status=INVALID — 422 | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-146 | CAT | Lọc danh sách | parent_id=A — chỉ con trực tiếp | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-147 | CAT | Lọc danh sách | parent_id null (query rỗng chuẩn hóa null) — chỉ gốc | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-148 | CAT | Lọc danh sách | parent_id không tồn tại — rỗng | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-149 | CAT | Lọc danh sách | parent_id=0 — 422 | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-150 | CAT | Lọc danh sách | parent_id=abc — 422 | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-151 | CAT | Lọc danh sách | type=EXPENSE&status=ACTIVE — thỏa cả hai | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-152 | CAT | Sắp xếp | sort=category_name&direction=asc — tên tăng | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-153 | CAT | Sắp xếp | sort=category_name&direction=desc — tên giảm | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-154 | CAT | Sắp xếp | sort=category_id&direction=desc — ID giảm | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-155 | CAT | Sắp xếp | sort=category_type — loại tăng | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-156 | CAT | Sắp xếp | sort=status — status tăng | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-157 | CAT | Sắp xếp | sort=INVALID — 422 | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-158 | CAT | Sắp xếp | direction=INVALID — 422 | FR-CAT-06 | — | — | — | — | P2 | I | FUN |
+| COND-CAT-159 | CAT | Cô lập dữ liệu | A PATCH B — 404; không đổi | FR-CAT-04 | — | — | NFR-SEC-02 | — | P2 | I | SEC |
+| COND-CAT-160 | CAT | Cô lập dữ liệu | A DELETE B — 404; không đổi | FR-CAT-05 | — | — | NFR-SEC-02 | — | P2 | I | SEC |
+| COND-CAT-161 | CAT | Xác thực API | POST không token — 401 | FR-CAT-02, FR-CAT-03 | — | — | NFR-SEC-01 | — | P2 | I | SEC |
+| COND-CAT-162 | CAT | Xác thực API | PATCH không token — 401 | FR-CAT-04 | — | — | NFR-SEC-01 | — | P2 | I | SEC |
+| COND-CAT-163 | CAT | Xác thực API | DELETE không token — 401 | FR-CAT-05 | — | — | NFR-SEC-01 | — | P2 | I | SEC |
+| COND-CAT-164 | CAT | Xác thực API | GET detail không token — 401 | FR-CAT-07 | — | — | NFR-SEC-01 | — | P2 | I | SEC |
 
 ### TXN
 
