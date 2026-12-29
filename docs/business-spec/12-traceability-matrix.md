@@ -3290,3 +3290,12 @@ Nguồn 11b-system-test-cases.md, danh mục và bảng BP. Các liên kết PAR
 | COND-RPT-062 | Không đối chiếu trực tiếp màn hình ngân sách |
 | COND-RPT-103 | Không đo số kỳ đến hạn/quá hạn trước sau đổi kỳ |
 | COND-RPT-104 | Không đối chiếu forecast trước sau đổi kỳ |
+
+### Chuẩn hóa mức thiết kế SEC-043–045
+
+Giữ loại SEC và ID lịch sử. SEC-043 là kiểm tra source + UT mock (không xác minh mã hóa vật lý); SEC-044 thiết kế ST trên thiết bị và API sau logout; SEC-045 IT Frontend với stub/API ISO. Không nâng kết quả thực thi PARTIAL/PARTIAL/FAIL. Chưa xác minh script thiết bị thật; ST SEC-016/018 vẫn UNVERIFIED.
+
+| Condition | Mức | TC | Thiết kế | Căn cứ |
+|---|---|---|---|---|---|
+| COND-SEC-017 | ST | TC-SEC-044 | FULL | Thiết kế logout trên thiết bị, xóa token, mở lại app, API phiên cũ 401; thực thi PARTIAL |
+| COND-SEC-018 | IT | TC-SEC-045 | FULL | Stub/API ISO, 401 phiên hiện tại và phản hồi muộn; thực thi FAIL |
