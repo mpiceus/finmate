@@ -2380,3 +2380,86 @@ Nguồn [RTM ST riêng](11b-system-test-cases.md). Giữ nguyên trạng thái d
 | COND-USA-016 | TC-ST-TXN-033 | Dự kiến; cần xác nhận assertion |
 | COND-USA-019 | TC-ST-TXN-002 | Dự kiến; cần xác nhận assertion |
 | COND-COM-006 | TC-ST-COM-001, TC-ST-COM-002, TC-ST-COM-003, TC-ST-COM-004 | Dự kiến; cần xác nhận assertion |
+
+
+## Danh sách điều kiện còn thiếu liên kết xác nhận — 29/12/2026
+
+Đây là kết quả rà soát sơ bộ phần còn lại: PARTIAL khi có oracle trực tiếp cho một phần; REVIEW_REQUIRED khi chưa tìm được TC đủ căn cứ trong các bảng đã đọc. REVIEW_REQUIRED không đồng nghĩa UNCOVERED cuối cùng; giữ trong mẫu số và không tính FULL. Không tự tạo TC hoặc verdict. Cần tiếp tục kiểm tra script và các tài liệu riêng.
+
+| Condition | TC | Trạng thái | Nội dung điều kiện | Căn cứ / việc còn thiếu |
+|---|---|---|---|---|
+| COND-TXN-107 | — | REVIEW_REQUIRED | Ảnh chọn thư viện: JPEG — chấp nhận | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-108 | — | REVIEW_REQUIRED | Ảnh chọn thư viện: PNG — chấp nhận | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-111 | — | REVIEW_REQUIRED | Kích thước sau xử lý: 999999 byte — chấp nhận | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-112 | — | REVIEW_REQUIRED | Kích thước sau xử lý: 1000000 byte — chấp nhận | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-114 | — | REVIEW_REQUIRED | Số pixel: 12000000 — chấp nhận | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-123 | — | REVIEW_REQUIRED | Lỗi AI không thay đổi dữ liệu | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-166 | — | REVIEW_REQUIRED | Không nhầm phí, số dư, giảm giá với số tiền giao dịch | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-167 | — | REVIEW_REQUIRED | Số tiền mâu thuẫn: không tự chọn | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-168 | — | REVIEW_REQUIRED | Không điền số tiền thiếu căn cứ | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-169 | — | REVIEW_REQUIRED | Ngoại tệ không tự quy đổi VND | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-170 | — | REVIEW_REQUIRED | Ngày không hợp lệ không tự sửa | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-171 | — | REVIEW_REQUIRED | Chỉ có ngày không tự tạo giờ | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-173 | — | REVIEW_REQUIRED | Hướng dòng tiền thiếu căn cứ trả UNKNOWN | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-175 | — | REVIEW_REQUIRED | Danh mục trùng tên phân biệt theo key và ID | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-176 | — | REVIEW_REQUIRED | Không đề xuất danh mục sai loại | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-177 | — | REVIEW_REQUIRED | Tổ tiên INACTIVE không đề xuất | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-178 | — | REVIEW_REQUIRED | Danh mục thay đổi hoặc xóa trong lúc phân tích được kiểm tra lại | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-179 | — | REVIEW_REQUIRED | Danh mục rỗng vẫn trả trường có căn cứ | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-180 | — | REVIEW_REQUIRED | Phân loại ngữ nghĩa không cần khớp nguyên văn tên | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-184 | — | REVIEW_REQUIRED | OCR thất bại không gọi Gemini | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-185 | — | REVIEW_REQUIRED | Gemini lỗi tạm thời trả trường đáng tin cậy nếu có | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-TXN-186 | — | REVIEW_REQUIRED | Phản hồi AI sai cấu trúc bị từ chối | Chưa xác định fixture và oracle riêng cho biến thể ảnh/AI này; 11 mẫu AI không tự chứng minh điều kiện |
+| COND-BUD-023 | — | REVIEW_REQUIRED | Kỳ bao phủ kỳ khác bị từ chối | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-BUD-025 | — | REVIEW_REQUIRED | Giao một phần cuối bị từ chối | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-BUD-096 | — | REVIEW_REQUIRED | Kỳ qua năm | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-BUD-103 | — | REVIEW_REQUIRED | Phân bổ bằng hạn mức không vượt | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-BUD-122 | — | REVIEW_REQUIRED | page: -1 — từ chối, không đổi dữ liệu | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-BUD-123 | — | REVIEW_REQUIRED | page: 1.5 — từ chối, không đổi dữ liệu | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-BUD-124 | — | REVIEW_REQUIRED | page: abc — từ chối, không đổi dữ liệu | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-BUD-126 | — | REVIEW_REQUIRED | per_page: 1 — chấp nhận | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-BUD-127 | — | REVIEW_REQUIRED | per_page: 50 — chấp nhận | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-BUD-129 | — | REVIEW_REQUIRED | per_page: 0 — từ chối, không đổi dữ liệu | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-BUD-130 | — | REVIEW_REQUIRED | per_page: -1 — từ chối, không đổi dữ liệu | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-BUD-132 | — | REVIEW_REQUIRED | per_page: 1.5 — từ chối, không đổi dữ liệu | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-BUD-133 | — | REVIEW_REQUIRED | per_page: abc — từ chối, không đổi dữ liệu | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-SAV-024 | — | REVIEW_REQUIRED | Mô tả: mảng — từ chối, không đổi dữ liệu | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-SAV-052 | — | REVIEW_REQUIRED | Ghi chú tích lũy: mảng — từ chối, không đổi dữ liệu | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-SAV-111 | — | REVIEW_REQUIRED | Đánh giá có xét thu nhập dự kiến | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-SAV-112 | — | REVIEW_REQUIRED | Đánh giá có xét chi phí định kỳ | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-SAV-155 | — | REVIEW_REQUIRED | Ghi chú chi hoàn thành: mảng — từ chối, không đổi dữ liệu | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-SAV-159 | — | REVIEW_REQUIRED | page: -1 — từ chối, không đổi dữ liệu | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-SAV-161 | — | REVIEW_REQUIRED | page: abc — từ chối, không đổi dữ liệu | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-SAV-164 | — | REVIEW_REQUIRED | per_page: 50 — chấp nhận | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-SAV-167 | — | REVIEW_REQUIRED | per_page: -1 — từ chối, không đổi dữ liệu | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-SAV-170 | — | REVIEW_REQUIRED | per_page: abc — từ chối, không đổi dữ liệu | Chưa xác định TC cùng module có dữ liệu và expected đúng biến thể; không dùng TC module khác thay thế |
+| COND-RPT-035 | — | REVIEW_REQUIRED | Tuần thứ Hai đến Chủ nhật | Chưa xác định oracle đúng ranh giới lịch này trong bảng thiết kế RPT |
+| COND-RPT-036 | — | REVIEW_REQUIRED | Tháng 28 ngày | Chưa xác định oracle đúng ranh giới lịch này trong bảng thiết kế RPT |
+| COND-RPT-038 | — | REVIEW_REQUIRED | Tháng 30 ngày | Chưa xác định oracle đúng ranh giới lịch này trong bảng thiết kế RPT |
+| COND-RPT-039 | — | REVIEW_REQUIRED | Tháng 31 ngày | Chưa xác định oracle đúng ranh giới lịch này trong bảng thiết kế RPT |
+| COND-REL-005 | — | REVIEW_REQUIRED | Sau tạo giao dịch đối chiếu số dư ngân sách mục tiêu báo cáo | Chưa xác định kịch bản đồng thời/khôi phục/đối soát đầy đủ theo điều kiện |
+| COND-REL-006 | — | REVIEW_REQUIRED | Sau sửa giao dịch đối chiếu các chỉ tiêu liên quan | Chưa xác định kịch bản đồng thời/khôi phục/đối soát đầy đủ theo điều kiện |
+| COND-REL-007 | — | REVIEW_REQUIRED | Sau hủy giao dịch đối chiếu các chỉ tiêu liên quan | Chưa xác định kịch bản đồng thời/khôi phục/đối soát đầy đủ theo điều kiện |
+| COND-REL-008 | — | REVIEW_REQUIRED | Hai giao dịch chi tiêu đồng thời vượt tổng số dư không được cùng thành công | Chưa xác định kịch bản đồng thời/khôi phục/đối soát đầy đủ theo điều kiện |
+| COND-REL-009 | — | REVIEW_REQUIRED | Hai giao dịch chuyển tiền đồng thời không làm sai số dư nguồn và đích | Chưa xác định kịch bản đồng thời/khôi phục/đối soát đầy đủ theo điều kiện |
+| COND-REL-010 | — | REVIEW_REQUIRED | Ghi nhận giao dịch đồng thời với đóng góp tiết kiệm không làm sai dữ liệu tài chính | Chưa xác định kịch bản đồng thời/khôi phục/đối soát đầy đủ theo điều kiện |
+| COND-REL-011 | TC-PER-TXN-002 | PARTIAL | Các giao dịch đồng thời hợp lệ không làm mất bản ghi | Đối soát ghi đồng thời INCOME; chưa bao quát loại giao dịch khác |
+| COND-REL-017 | — | REVIEW_REQUIRED | Scheduler lỗi giữa quá trình xử lý nhiều người dùng, chạy lại sinh đủ kỳ và không trùng | Chưa xác định kịch bản đồng thời/khôi phục/đối soát đầy đủ theo điều kiện |
+| COND-REL-018 | — | REVIEW_REQUIRED | Hai lượt scheduler chạy đồng thời không sinh kỳ trùng | Chưa xác định kịch bản đồng thời/khôi phục/đối soát đầy đủ theo điều kiện |
+| COND-REL-019 | — | REVIEW_REQUIRED | Cộng trừ nhiều khoản tiền thập phân không tích lũy sai số | Chưa xác định kịch bản đồng thời/khôi phục/đối soát đầy đủ theo điều kiện |
+| COND-COM-007 | TC-IT-AUT-084, TC-IT-TXN-250, TC-IT-TXN-274 | PARTIAL | Flutter gửi đúng hợp đồng request | Có oracle payload/query cụ thể; chưa bao quát hợp đồng REST |
+| COND-COM-008 | — | REVIEW_REQUIRED | Flutter nhận response hợp lệ | Cần kiểm tra TC FE hoặc cấu hình APK tương ứng; chưa xác định oracle đầy đủ |
+| COND-COM-009 | TC-UT-AUT-015 | PARTIAL | Flutter xử lý response sai cấu trúc | Thiếu token bị FormatException; chưa bao quát cấu trúc sai khác |
+| COND-COM-010 | — | REVIEW_REQUIRED | Flutter xử lý lỗi HTTP | Cần kiểm tra TC FE hoặc cấu hình APK tương ứng; chưa xác định oracle đầy đủ |
+| COND-COM-011 | — | REVIEW_REQUIRED | Flutter xử lý trường sai kiểu | Cần kiểm tra TC FE hoặc cấu hình APK tương ứng; chưa xác định oracle đầy đủ |
+| COND-COM-012 | — | REVIEW_REQUIRED | APK có minSdk đúng yêu cầu | Cần kiểm tra TC FE hoặc cấu hình APK tương ứng; chưa xác định oracle đầy đủ |
+| COND-COM-013 | — | REVIEW_REQUIRED | APK có targetSdk đúng yêu cầu | Cần kiểm tra TC FE hoặc cấu hình APK tương ứng; chưa xác định oracle đầy đủ |
+| COND-COM-019 | — | REVIEW_REQUIRED | Flutter xử lý đúng trường nullable theo hợp đồng API | Cần kiểm tra TC FE hoặc cấu hình APK tương ứng; chưa xác định oracle đầy đủ |
+| COND-COM-020 | — | REVIEW_REQUIRED | Flutter xử lý đúng giá trị enum theo hợp đồng API | Cần kiểm tra TC FE hoặc cấu hình APK tương ứng; chưa xác định oracle đầy đủ |
+| COND-COM-021 | — | REVIEW_REQUIRED | Flutter xử lý đúng cấu trúc phân trang | Cần kiểm tra TC FE hoặc cấu hình APK tương ứng; chưa xác định oracle đầy đủ |
+| COND-COM-022 | — | REVIEW_REQUIRED | Flutter và Laravel tương thích khi kết nối API thực tế | Cần kiểm tra TC FE hoặc cấu hình APK tương ứng; chưa xác định oracle đầy đủ |
+| COND-COM-023 | — | REVIEW_REQUIRED | Parse số tiền lớn và số thập phân không mất độ chính xác | Cần kiểm tra TC FE hoặc cấu hình APK tương ứng; chưa xác định oracle đầy đủ |
+| COND-COM-024 | TC-IT-TXN-274 | PARTIAL | Chuyển đổi ngày giao dịch đúng múi giờ nghiệp vụ | Có oracle chuyển ranh giới ngày lọc TXN sang UTC; chưa chứng minh mọi thao tác ngày nghiệp vụ |
+| COND-COM-025 | — | REVIEW_REQUIRED | Payload tạo mới không chứa trường bị cấm | Cần kiểm tra TC FE hoặc cấu hình APK tương ứng; chưa xác định oracle đầy đủ |
+| COND-COM-026 | TC-UT-TXN-001, TC-IT-AUT-104, TC-IT-TXN-262 | PARTIAL | Payload cập nhật chỉ chứa trường được phép thay đổi | Kiểm tra payload cập nhật TXN/profile; chưa bao quát mọi endpoint |
+| COND-COM-027 | — | REVIEW_REQUIRED | Xác định chính xác ranh giới ngày, tuần, tháng, năm của kỳ báo cáo | Cần kiểm tra TC FE hoặc cấu hình APK tương ứng; chưa xác định oracle đầy đủ |
