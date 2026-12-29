@@ -2504,100 +2504,100 @@ Theo quyết định nhóm, không bổ sung TC mới trong đợt rà soát. 97
 
 | Condition | TC | Status | Priority | Lý do |
 |---|---|---|---|---|
-| COND-BUD-122 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-BUD-123 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-BUD-124 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-BUD-126 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-BUD-127 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-BUD-129 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-BUD-130 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-BUD-132 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-BUD-133 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-SAV-159 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-SAV-161 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-SAV-164 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-SAV-167 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-SAV-170 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-BUD-023 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-BUD-025 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-BUD-096 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-BUD-103 | — | UNCOVERED_PENDING_REVIEW | P3 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-SAV-024 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-SAV-052 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-SAV-155 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-RPT-035 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-RPT-036 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-RPT-038 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-RPT-039 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-107 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-108 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-111 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-112 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-114 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-123 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-166 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-167 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-168 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-169 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-170 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-171 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-173 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-175 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-176 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-177 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-178 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-179 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-180 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-184 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-185 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-TXN-186 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-PER-001 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-PER-003 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-PER-004 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-PER-007 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-PER-008 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-PER-009 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-PER-013 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-PER-014 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-PER-015 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-REL-005 | — | UNCOVERED_PENDING_REVIEW | P1 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-REL-006 | — | UNCOVERED_PENDING_REVIEW | P1 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-REL-007 | — | UNCOVERED_PENDING_REVIEW | P1 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-REL-008 | — | UNCOVERED_PENDING_REVIEW | P1 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-REL-009 | — | UNCOVERED_PENDING_REVIEW | P1 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-REL-010 | — | UNCOVERED_PENDING_REVIEW | P1 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-REL-017 | — | UNCOVERED_PENDING_REVIEW | P1 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-REL-018 | — | UNCOVERED_PENDING_REVIEW | P1 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-REL-019 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-COM-008 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-COM-010 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-COM-011 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-COM-012 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-COM-013 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-COM-019 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-COM-020 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-COM-021 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-COM-022 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-COM-023 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-COM-025 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-COM-027 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-001 | — | UNCOVERED_PENDING_REVIEW | P3 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-002 | — | UNCOVERED_PENDING_REVIEW | P3 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-003 | — | UNCOVERED_PENDING_REVIEW | P3 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-004 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-005 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-006 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-007 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-008 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-009 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-010 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-011 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-012 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-013 | — | UNCOVERED_PENDING_REVIEW | P1 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-014 | — | UNCOVERED_PENDING_REVIEW | P1 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-015 | — | UNCOVERED_PENDING_REVIEW | P3 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-016 | — | UNCOVERED_PENDING_REVIEW | P3 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-017 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-018 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-019 | — | UNCOVERED_PENDING_REVIEW | P2 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
-| COND-MAI-020 | — | UNCOVERED_PENDING_REVIEW | P1 | Chưa xác nhận TC lịch sử phù hợp; không bổ sung thiết kế trong đợt rà soát |
+| COND-BUD-122 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể biên hoặc phân trang chưa có TC đúng dữ liệu; không suy từ endpoint khác |
+| COND-BUD-123 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể biên hoặc phân trang chưa có TC đúng dữ liệu; không suy từ endpoint khác |
+| COND-BUD-124 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể biên hoặc phân trang chưa có TC đúng dữ liệu; không suy từ endpoint khác |
+| COND-BUD-126 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể biên hoặc phân trang chưa có TC đúng dữ liệu; không suy từ endpoint khác |
+| COND-BUD-127 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể biên hoặc phân trang chưa có TC đúng dữ liệu; không suy từ endpoint khác |
+| COND-BUD-129 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể biên hoặc phân trang chưa có TC đúng dữ liệu; không suy từ endpoint khác |
+| COND-BUD-130 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể biên hoặc phân trang chưa có TC đúng dữ liệu; không suy từ endpoint khác |
+| COND-BUD-132 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể biên hoặc phân trang chưa có TC đúng dữ liệu; không suy từ endpoint khác |
+| COND-BUD-133 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể biên hoặc phân trang chưa có TC đúng dữ liệu; không suy từ endpoint khác |
+| COND-SAV-159 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể validation/phân trang chưa có TC đúng dữ liệu |
+| COND-SAV-161 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể validation/phân trang chưa có TC đúng dữ liệu |
+| COND-SAV-164 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể validation/phân trang chưa có TC đúng dữ liệu |
+| COND-SAV-167 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể validation/phân trang chưa có TC đúng dữ liệu |
+| COND-SAV-170 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể validation/phân trang chưa có TC đúng dữ liệu |
+| COND-BUD-023 | TC-IT-BUD-028, TC-IT-BUD-029 | PARTIAL | P2 | Cùng quy tắc overlap nhưng không có kỳ bao phủ |
+| COND-BUD-025 | TC-IT-BUD-029, TC-IT-BUD-030 | PARTIAL | P2 | Overlap đầu và chạm cuối; thiếu giao phần cuối |
+| COND-BUD-096 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể biên hoặc phân trang chưa có TC đúng dữ liệu; không suy từ endpoint khác |
+| COND-BUD-103 | — | UNCOVERED_NO_CONFIRMED_TC | P3 | Biến thể biên hoặc phân trang chưa có TC đúng dữ liệu; không suy từ endpoint khác |
+| COND-SAV-024 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể validation/phân trang chưa có TC đúng dữ liệu |
+| COND-SAV-052 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể validation/phân trang chưa có TC đúng dữ liệu |
+| COND-SAV-155 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Biến thể validation/phân trang chưa có TC đúng dữ liệu |
+| COND-RPT-035 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận đúng kỳ lịch cụ thể |
+| COND-RPT-036 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận đúng kỳ lịch cụ thể |
+| COND-RPT-038 | TC-IT-RPT-061 | FULL_IT_DESIGN | P2 | 01–30/10; 30 điểm ngày, NOT RUN |
+| COND-RPT-039 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận đúng kỳ lịch cụ thể |
+| COND-TXN-107 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-108 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-111 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-112 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-114 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-123 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-166 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-167 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-168 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-169 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-170 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-171 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-173 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-175 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-176 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-177 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-178 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-179 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-180 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-184 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-185 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-TXN-186 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận oracle đúng biến thể ảnh/AI; giữ giới hạn kiểm thử lịch sử |
+| COND-PER-001 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa đo đúng endpoint hoặc thời gian UI đầu cuối |
+| COND-PER-003 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa đo đúng endpoint hoặc thời gian UI đầu cuối |
+| COND-PER-004 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa đo đúng endpoint hoặc thời gian UI đầu cuối |
+| COND-PER-007 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa đo đúng endpoint hoặc thời gian UI đầu cuối |
+| COND-PER-008 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa đo đúng endpoint hoặc thời gian UI đầu cuối |
+| COND-PER-009 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa đo đúng endpoint hoặc thời gian UI đầu cuối |
+| COND-PER-013 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa đo đúng endpoint hoặc thời gian UI đầu cuối |
+| COND-PER-014 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa đo đúng endpoint hoặc thời gian UI đầu cuối |
+| COND-PER-015 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa đo đúng endpoint hoặc thời gian UI đầu cuối |
+| COND-REL-005 | TC-ST-TXN-009, TC-IT-BUD-069 | PARTIAL | P1 | Có số dư, ngân sách, báo cáo; thiếu mục tiêu |
+| COND-REL-006 | TC-ST-TXN-009, TC-IT-BUD-069 | PARTIAL | P1 | Có sửa và đối chiếu số dư, ngân sách, báo cáo; thiếu mục tiêu |
+| COND-REL-007 | TC-IT-BUD-069 | PARTIAL | P1 | Hủy và kiểm tra spent; thiếu đối chiếu đầy đủ liên module |
+| COND-REL-008 | — | UNCOVERED_NO_CONFIRMED_TC | P1 | Chưa xác nhận kịch bản đồng thời/đối soát tương ứng |
+| COND-REL-009 | — | UNCOVERED_NO_CONFIRMED_TC | P1 | Chưa xác nhận kịch bản đồng thời/đối soát tương ứng |
+| COND-REL-010 | — | UNCOVERED_NO_CONFIRMED_TC | P1 | Chưa xác nhận kịch bản đồng thời/đối soát tương ứng |
+| COND-REL-017 | — | UNCOVERED_NO_CONFIRMED_TC | P1 | Chưa xác nhận kịch bản đồng thời/đối soát tương ứng |
+| COND-REL-018 | — | UNCOVERED_NO_CONFIRMED_TC | P1 | Chưa xác nhận kịch bản đồng thời/đối soát tương ứng |
+| COND-REL-019 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận kịch bản đồng thời/đối soát tương ứng |
+| COND-COM-008 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận hợp đồng hoặc cấu hình cụ thể |
+| COND-COM-010 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận hợp đồng hoặc cấu hình cụ thể |
+| COND-COM-011 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận hợp đồng hoặc cấu hình cụ thể |
+| COND-COM-012 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận hợp đồng hoặc cấu hình cụ thể |
+| COND-COM-013 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận hợp đồng hoặc cấu hình cụ thể |
+| COND-COM-019 | TC-UT-SAV-005 | PARTIAL | P2 | deadline null; chưa đủ trường nullable |
+| COND-COM-020 | TC-UT-BUD-021 | PARTIAL | P2 | Enum status DELETED bị từ chối; chưa đủ các enum |
+| COND-COM-021 | TC-IT-TXN-274, TC-IT-BUD-157 | PARTIAL | P2 | Query phân trang và dedup; chưa đủ metadata |
+| COND-COM-022 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận hợp đồng hoặc cấu hình cụ thể |
+| COND-COM-023 | TC-UT-SAV-001 | PARTIAL | P2 | Parse giá trị tiền lớn chính xác; chưa đủ biến thể |
+| COND-COM-025 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận hợp đồng hoặc cấu hình cụ thể |
+| COND-COM-027 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Chưa xác nhận hợp đồng hoặc cấu hình cụ thể |
+| COND-MAI-001 | — | UNCOVERED_NO_CONFIRMED_TC | P3 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-002 | — | UNCOVERED_NO_CONFIRMED_TC | P3 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-003 | — | UNCOVERED_NO_CONFIRMED_TC | P3 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-004 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-005 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-006 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-007 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-008 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-009 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-010 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-011 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-012 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-013 | — | UNCOVERED_NO_CONFIRMED_TC | P1 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-014 | — | UNCOVERED_NO_CONFIRMED_TC | P1 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-015 | — | UNCOVERED_NO_CONFIRMED_TC | P3 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-016 | — | UNCOVERED_NO_CONFIRMED_TC | P3 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-017 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-018 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-019 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+| COND-MAI-020 | — | UNCOVERED_NO_CONFIRMED_TC | P1 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
