@@ -2188,3 +2188,55 @@ Các dòng dưới đây đồng bộ tham chiếu thiết kế đã ghi tại R
 | COND-RPT-112 | TC-IT-RPT-001 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
 | COND-RPT-113 | TC-IT-RPT-003 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
 | COND-RPT-114 | TC-IT-RPT-049 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+
+
+## Bổ sung truy vết tường minh từ bảng thiết kế TC — 29/12/2026
+
+Các liên kết dưới đây được trích từ dòng TC có trường điều kiện/căn cứ và expected. Đây là liên kết thiết kế khai báo, chưa xác nhận mức bao phủ ngữ nghĩa hoặc assertion thực thi; không tính FULL chỉ vì có liên kết. Không thay đổi verdict.
+
+| Condition | TC | Trạng thái rà soát | Nguồn |
+|---|---|---|---|
+| COND-SEC-024 | TC-UT-AUT-006, TC-SEC-042 | Có liên kết khai báo; cần xác minh coverage | [TC-UT-AUT-006](11-test-cases.md#L102), [TC-SEC-042](11-sec-test-cases.md#L125) |
+| COND-SEC-025 | TC-UT-AUT-007, TC-SEC-042 | Có liên kết khai báo; cần xác minh coverage | [TC-UT-AUT-007](11-test-cases.md#L103), [TC-SEC-042](11-sec-test-cases.md#L125) |
+| COND-SEC-026 | TC-UT-AUT-008, TC-SEC-042 | Có liên kết khai báo; cần xác minh coverage | [TC-UT-AUT-008](11-test-cases.md#L104), [TC-SEC-042](11-sec-test-cases.md#L125) |
+| COND-SEC-035 | TC-SEC-004 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-004](11-sec-test-cases.md#L77) |
+| COND-SEC-027 | TC-SEC-006 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-006](11-sec-test-cases.md#L79) |
+| COND-SEC-028 | TC-SEC-008, TC-SEC-017 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-008](11-sec-test-cases.md#L81), [TC-SEC-017](11-sec-test-cases.md#L95) |
+| COND-SEC-004 | TC-SEC-011, TC-SEC-053 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-011](11-sec-test-cases.md#L84), [TC-SEC-053](11-sec-test-cases.md#L136) |
+| COND-SEC-005 | TC-SEC-012, TC-SEC-053 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-012](11-sec-test-cases.md#L85), [TC-SEC-053](11-sec-test-cases.md#L136) |
+| COND-SEC-006 | TC-SEC-013, TC-SEC-053 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-013](11-sec-test-cases.md#L86), [TC-SEC-053](11-sec-test-cases.md#L136) |
+| COND-SEC-001 | TC-SEC-014 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-014](11-sec-test-cases.md#L87) |
+| COND-SEC-003 | TC-SEC-014, TC-SEC-039 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-014](11-sec-test-cases.md#L87), [TC-SEC-039](11-sec-test-cases.md#L117) |
+| COND-SEC-015 | TC-SEC-015 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-015](11-sec-test-cases.md#L88) |
+| COND-SEC-029 | TC-SEC-016 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-016](11-sec-test-cases.md#L94) |
+| COND-SEC-030 | TC-SEC-018 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-018](11-sec-test-cases.md#L96) |
+| COND-SEC-031 | TC-SEC-027 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-027](11-sec-test-cases.md#L105) |
+| COND-SEC-032 | TC-SEC-029 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-029](11-sec-test-cases.md#L107) |
+| COND-SEC-007 | TC-SEC-033 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-033](11-sec-test-cases.md#L111) |
+| COND-SEC-008 | TC-SEC-034 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-034](11-sec-test-cases.md#L112) |
+| COND-SEC-009 | TC-SEC-035 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-035](11-sec-test-cases.md#L113) |
+| COND-SEC-010 | TC-SEC-036 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-036](11-sec-test-cases.md#L114) |
+| COND-SEC-011 | TC-SEC-036 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-036](11-sec-test-cases.md#L114) |
+| COND-SEC-012 | TC-SEC-036 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-036](11-sec-test-cases.md#L114) |
+| COND-SEC-014 | TC-SEC-037 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-037](11-sec-test-cases.md#L115) |
+| COND-SEC-002 | TC-SEC-039 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-039](11-sec-test-cases.md#L117) |
+| COND-SEC-019 | TC-SEC-039 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-039](11-sec-test-cases.md#L117) |
+| COND-SEC-020 | TC-SEC-039 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-039](11-sec-test-cases.md#L117) |
+| COND-SEC-013 | TC-SEC-040 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-040](11-sec-test-cases.md#L123) |
+| COND-SEC-016 | TC-SEC-043 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-043](11-sec-test-cases.md#L126) |
+| COND-SEC-017 | TC-SEC-044 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-044](11-sec-test-cases.md#L127) |
+| COND-SEC-018 | TC-SEC-045 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-045](11-sec-test-cases.md#L128) |
+| COND-SEC-023 | TC-SEC-048 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-048](11-sec-test-cases.md#L131) |
+| COND-TXN-109 | TC-SEC-049 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-049](11-sec-test-cases.md#L132) |
+| COND-TXN-110 | TC-SEC-049 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-049](11-sec-test-cases.md#L132) |
+| COND-TXN-113 | TC-SEC-049 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-049](11-sec-test-cases.md#L132) |
+| COND-TXN-115 | TC-SEC-049 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-049](11-sec-test-cases.md#L132) |
+| COND-SEC-033 | TC-SEC-049 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-049](11-sec-test-cases.md#L132) |
+| COND-TXN-122 | TC-SEC-050 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-050](11-sec-test-cases.md#L133) |
+| COND-TXN-174 | TC-SEC-050 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-050](11-sec-test-cases.md#L133) |
+| COND-TXN-181 | TC-SEC-050 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-050](11-sec-test-cases.md#L133) |
+| COND-TXN-182 | TC-SEC-051 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-051](11-sec-test-cases.md#L134) |
+| COND-TXN-183 | TC-SEC-051 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-051](11-sec-test-cases.md#L134) |
+| COND-TXN-188 | TC-SEC-052 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-052](11-sec-test-cases.md#L135) |
+| COND-SEC-034 | TC-SEC-054 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-054](11-sec-test-cases.md#L137) |
+| COND-CAT-034 | TC-IT-CAT-187 | Có liên kết khai báo; cần xác minh coverage | [TC-IT-CAT-187](11d-frontend-cat-risk-cases.md#L22) |
