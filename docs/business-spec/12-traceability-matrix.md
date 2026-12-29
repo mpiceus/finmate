@@ -2590,3 +2590,7 @@ Các liên kết dưới đây là thiết kế mới, NOT RUN, chưa có script
 | FR-TXN-20 | — | UNCOVERED | NOT_IMPLEMENTED | Bổ sung thông tin giao dịch đồng bộ |
 | FR-BUD-02 | — | UNCOVERED | NOT_IMPLEMENTED | Ngân sách theo danh mục |
 | FR-RPT-07 | — | UNCOVERED | NOT_IMPLEMENTED | Biểu đồ biến động số dư theo thời gian |
+
+## Kiểm tra tồn tại mã TC đích — 29/12/2026
+
+Đối chiếu 1.503 mã TC duy nhất trong CSV với 11 tài liệu thiết kế: 1.449 tìm thấy ở sáu tài liệu chính (11-test-cases, 11b-frontend-test-cases, 11b-system-test-cases, 11-sav-test-cases, 11-rpt-test-cases, 11i-rtm-gap-test-cases); 54 còn lại tìm thấy trong 11-aiq-test-cases (11), 11-sec-test-cases (31), 14-performance-v2-design (7), 11d-frontend-cat-risk-cases (1), 11f-frontend-txn-risk-cases (4). Không còn mã đích chưa tìm thấy theo đối chiếu này. Đây là kiểm tra tồn tại mã, không xác nhận oracle, tính duy nhất của định nghĩa, script hay thực thi.
