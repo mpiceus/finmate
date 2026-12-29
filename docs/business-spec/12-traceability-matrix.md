@@ -2711,3 +2711,29 @@ Các liên kết dưới đây xác nhận phần FE; PARTIAL là đánh giá đ
 | COND-AUT-036 | TC-IT-AUT-102 | IT | PARTIAL | Parse hồ sơ từ envelope |
 | COND-AUT-041 | TC-IT-AUT-105 | IT | PARTIAL | Chỉ payload đổi mật khẩu |
 | COND-AUT-045 | TC-IT-AUT-105 | IT | PARTIAL | Chỉ payload đổi mật khẩu |
+
+## Đối soát Frontend ACC/CAT — truy vết ngược
+
+Nguồn 11c-frontend-acc-risk-cases.md và 11d-frontend-cat-risk-cases.md. PARTIAL là đóng góp FE, không phải kết luận tổng hợp. Không liên kết ACC-013 với ACC-078 vì kiểm tra response cũ sau đổi filter, không kiểm tra trùng bản ghi; CAT-035 với CAT-025 vì sửa cha không phải tạo gốc; CAT-197 với CAT-039 vì DELETE 204 không kiểm tra lịch sử giao dịch.
+
+| Condition | TC | Mức | Đóng góp | Căn cứ |
+|---|---|---|---|---|
+| COND-CAT-022 | TC-UT-CAT-034 | UT | PARTIAL | Payload need_type null |
+| COND-CAT-042 | TC-UT-CAT-040 | UT | PARTIAL | Điều hướng cây ba cấp |
+| COND-CAT-007 | TC-IT-CAT-182 | IT | PARTIAL | Chặn POST tên rỗng |
+| COND-CAT-005 | TC-IT-CAT-183 | IT | PARTIAL | POST tên 100 ký tự |
+| COND-CAT-008 | TC-IT-CAT-184 | IT | PARTIAL | Giới hạn input 101 ký tự |
+| COND-CAT-011 | TC-IT-CAT-185 | IT | PARTIAL | POST EXPENSE WANT không cha |
+| COND-CAT-021 | TC-IT-CAT-185 | IT | PARTIAL | POST EXPENSE WANT không cha |
+| COND-CAT-025 | TC-IT-CAT-185 | IT | PARTIAL | POST EXPENSE WANT không cha |
+| COND-CAT-010 | TC-IT-CAT-186 | IT | PARTIAL | POST INCOME không need_type |
+| COND-CAT-035 | TC-IT-CAT-186 | IT | PARTIAL | POST INCOME không need_type |
+| COND-CAT-037 | TC-IT-CAT-188 | IT | PARTIAL | Chỉ đổi icon, thiếu đổi tên; FAIL lịch sử |
+| COND-CAT-032 | TC-IT-CAT-190 | IT | PARTIAL | POST cha cấp hai cùng type |
+| COND-CAT-030 | TC-IT-CAT-191 | IT | PARTIAL | Loại bản thân và hậu duệ khỏi picker |
+| COND-CAT-031 | TC-IT-CAT-191 | IT | PARTIAL | Loại bản thân và hậu duệ khỏi picker |
+| COND-CAT-034 | TC-IT-CAT-191 | IT | PARTIAL | Loại bản thân và hậu duệ khỏi picker |
+| COND-CAT-042 | TC-IT-CAT-192 | IT | PARTIAL | Picker và breadcrumb ba cấp |
+| COND-CAT-040 | TC-IT-CAT-194 | IT | PARTIAL | Picker không chọn unavailable; consumer chưa xác minh |
+| COND-CAT-043 | TC-IT-CAT-199 | IT | PARTIAL | Xử lý lỗi tải cha, thiếu oracle loại; FAIL lịch sử |
+| COND-CAT-040 | TC-IT-CAT-202 | IT | PARTIAL | Hiển thị INACTIVE/unavailable, thiếu thử tạo giao dịch |
