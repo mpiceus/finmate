@@ -2334,3 +2334,49 @@ Các điều kiện MAI dưới đây cần kiểm tra tài liệu/cấu hình h
 | COND-MAI-018 | — | PARTIAL | [Tài liệu](15-regression-testing.md) | Hai lần chạy khác SHA; chưa chứng minh lặp cùng SHA |
 | COND-MAI-019 | — | OBSERVED | [Tài liệu](15-regression-testing.md) | Run ID, SHA, kết quả; cần đối chiếu timestamp artifact |
 | COND-MAI-020 | — | DOCUMENTED | [Tài liệu](10-test-plan.md) | Workflow không deploy theo tài liệu; chưa kiểm tra YAML trực tiếp |
+
+
+## Đồng bộ liên kết ST dự kiến còn thiếu — 29/12/2026
+
+Nguồn [RTM ST riêng](11b-system-test-cases.md). Giữ nguyên trạng thái dự kiến, không tính FULL hoặc PASS nếu chưa kiểm chứng expected/assertion.
+
+| Condition | TC | Trạng thái nguồn |
+|---|---|---|
+| COND-TXN-124 | TC-ST-TXN-034 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-125 | TC-ST-TXN-035 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-126 | TC-ST-TXN-036 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-127 | TC-ST-TXN-036 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-128 | TC-ST-TXN-037 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-129 | TC-ST-TXN-038 | Dự kiến; cần xác nhận assertion |
+| COND-TXN-187 | TC-ST-TXN-039 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-116 | TC-ST-SAV-033 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-117 | TC-ST-SAV-033 | Dự kiến; cần xác nhận assertion |
+| COND-SAV-118 | TC-ST-SAV-033 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-064 | TC-ST-RPT-015 | Chưa xác nhận đầy đủ condition — xem nhật ký RPT |
+| COND-RPT-066 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-067 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-068 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-069 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-070 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-071 | TC-ST-RPT-017 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-072 | TC-ST-RPT-017 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-073 | TC-ST-RPT-017 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-074 | TC-ST-RPT-017 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-075 | TC-ST-RPT-017 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-106 | TC-ST-RPT-023 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-108 | TC-ST-RPT-016 | Dự kiến; cần xác nhận assertion |
+| COND-RPT-109 | TC-ST-RPT-017 | Dự kiến; cần xác nhận assertion |
+| COND-USA-001 | TC-ST-REL-004 | Dự kiến; cần xác nhận assertion |
+| COND-USA-002 | TC-ST-TXN-002 | Dự kiến; cần xác nhận assertion |
+| COND-USA-003 | TC-ST-REL-007 | Dự kiến; cần xác nhận assertion |
+| COND-USA-004 | TC-ST-AUT-010 | Dự kiến; cần xác nhận assertion |
+| COND-USA-005 | TC-ST-TXN-017 | Dự kiến; cần xác nhận assertion |
+| COND-USA-006 | TC-ST-TXN-029 | Dự kiến; cần xác nhận assertion |
+| COND-USA-007 | TC-ST-RPT-003 | Dự kiến; cần xác nhận assertion |
+| COND-USA-008 | TC-ST-REC-009 | Dự kiến; cần xác nhận assertion |
+| COND-USA-009 | TC-ST-REL-009 | Dự kiến; cần xác nhận assertion |
+| COND-USA-010 | TC-ST-TXN-015 | Dự kiến; cần xác nhận assertion |
+| COND-USA-011 | TC-ST-TXN-018 | Dự kiến; cần xác nhận assertion |
+| COND-USA-016 | TC-ST-TXN-033 | Dự kiến; cần xác nhận assertion |
+| COND-USA-019 | TC-ST-TXN-002 | Dự kiến; cần xác nhận assertion |
+| COND-COM-006 | TC-ST-COM-001, TC-ST-COM-002, TC-ST-COM-003, TC-ST-COM-004 | Dự kiến; cần xác nhận assertion |
