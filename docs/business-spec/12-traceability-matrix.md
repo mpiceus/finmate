@@ -2737,3 +2737,61 @@ Nguồn 11c-frontend-acc-risk-cases.md và 11d-frontend-cat-risk-cases.md. PARTI
 | COND-CAT-040 | TC-IT-CAT-194 | IT | PARTIAL | Picker không chọn unavailable; consumer chưa xác minh |
 | COND-CAT-043 | TC-IT-CAT-199 | IT | PARTIAL | Xử lý lỗi tải cha, thiếu oracle loại; FAIL lịch sử |
 | COND-CAT-040 | TC-IT-CAT-202 | IT | PARTIAL | Hiển thị INACTIVE/unavailable, thiếu thử tạo giao dịch |
+
+## Đối soát Frontend TXN/REC — truy vết ngược (lô 1)
+
+Nguồn 11f-frontend-txn-risk-cases.md và 11c-rec-frontend-test-cases.md. Đóng góp FE không đồng nghĩa FULL. Không chấp nhận TXN-265/267 cho hoàn lại hiệu lực (không hủy thành công); REC-032/044/048/767 cho đúng chủ/lịch (không kiểm tra ownership); REC-036/037/038 chỉ OBSERVED; REC-047 không kiểm tra retry tạo trùng; REC-766 không kiểm tra owner; REC-768 không có biến thể đổi loại/danh mục. Các liên kết này cần tìm Condition phù hợp khác nếu có.
+
+| Condition | TC | Mức | Đóng góp | Căn cứ |
+|---|---|---|---|---|
+| COND-TXN-060 | TC-UT-TXN-002 | UT | PARTIAL | PATCH note null |
+| COND-TXN-064 | TC-UT-TXN-003 | UT | PARTIAL | PATCH location null |
+| COND-TXN-001 | TC-IT-TXN-249 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-005 | TC-IT-TXN-251 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-044 | TC-IT-TXN-251 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-007 | TC-IT-TXN-252 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-011 | TC-IT-TXN-253 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-013 | TC-IT-TXN-254 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-014 | TC-IT-TXN-255 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-017 | TC-IT-TXN-256 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-030 | TC-IT-TXN-257 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-038 | TC-IT-TXN-258 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-035 | TC-IT-TXN-259 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-043 | TC-IT-TXN-260 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-023 | TC-IT-TXN-261 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-077 | TC-IT-TXN-266 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-075 | TC-IT-TXN-268 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-056 | TC-IT-TXN-269 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-084 | TC-IT-TXN-269 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-070 | TC-IT-TXN-271 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-077 | TC-IT-TXN-272 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-082 | TC-IT-TXN-273 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-099 | TC-IT-TXN-275 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-081 | TC-IT-TXN-276 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-TXN-010 | TC-IT-TXN-277 | IT | PARTIAL | Kiểm tra payload, validation hoặc state FE; không xác minh DB thật |
+| COND-REC-048 | TC-UT-REC-031 | UT | PARTIAL | Kiểm tra model, form hoặc controller; không xác minh nghiệp vụ server |
+| COND-REC-075 | TC-UT-REC-031 | UT | PARTIAL | Kiểm tra model, form hoặc controller; không xác minh nghiệp vụ server |
+| COND-REC-011 | TC-UT-REC-033 | UT | PARTIAL | Kiểm tra model, form hoặc controller; không xác minh nghiệp vụ server |
+| COND-REC-034 | TC-UT-REC-033 | UT | PARTIAL | Kiểm tra model, form hoặc controller; không xác minh nghiệp vụ server |
+| COND-REC-004 | TC-UT-REC-034 | UT | PARTIAL | Kiểm tra model, form hoặc controller; không xác minh nghiệp vụ server |
+| COND-REC-016 | TC-UT-REC-035 | UT | PARTIAL | Kiểm tra model, form hoặc controller; không xác minh nghiệp vụ server |
+| COND-REC-040 | TC-UT-REC-039 | UT | PARTIAL | Kiểm tra model, form hoặc controller; không xác minh nghiệp vụ server |
+| COND-REC-021 | TC-UT-REC-040 | UT | PARTIAL | Kiểm tra model, form hoặc controller; không xác minh nghiệp vụ server |
+| COND-REC-027 | TC-UT-REC-041 | UT | PARTIAL | Kiểm tra model, form hoặc controller; không xác minh nghiệp vụ server |
+| COND-REC-025 | TC-UT-REC-042 | UT | PARTIAL | Kiểm tra model, form hoặc controller; không xác minh nghiệp vụ server |
+| COND-REC-066 | TC-UT-REC-043 | UT | PARTIAL | Kiểm tra model, form hoặc controller; không xác minh nghiệp vụ server |
+| COND-REC-101 | TC-UT-REC-045 | UT | PARTIAL | Kiểm tra model, form hoặc controller; không xác minh nghiệp vụ server |
+| COND-REC-053 | TC-UT-REC-046 | UT | PARTIAL | Kiểm tra model, form hoặc controller; không xác minh nghiệp vụ server |
+| COND-REC-087 | TC-IT-REC-766 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
+| COND-REC-051 | TC-IT-REC-768 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
+| COND-REC-080 | TC-IT-REC-769 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
+| COND-REC-084 | TC-IT-REC-769 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
+| COND-REC-007 | TC-IT-REC-770 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
+| COND-REC-017 | TC-IT-REC-770 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
+| COND-REC-022 | TC-IT-REC-770 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
+| COND-REC-030 | TC-IT-REC-770 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
+| COND-REC-034 | TC-IT-REC-770 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
+| COND-REC-037 | TC-IT-REC-770 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
+| COND-REC-005 | TC-IT-REC-771 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
+| COND-REC-063 | TC-IT-REC-772 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
+| COND-REC-066 | TC-IT-REC-772 | IT | PARTIAL | Kiểm tra hợp đồng request/response giả lập; chưa xác minh DB |
