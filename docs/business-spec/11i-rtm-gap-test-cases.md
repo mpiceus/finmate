@@ -103,3 +103,37 @@ Các ca REL sử dụng DB kiểm thử riêng, fixture độc lập; kiểm tra
 | TC-UT-COM-1523 | COND-COM-023 | NFR-COM-02, NFR-REL-06 | Giá trị tiền lớn trong miền DC và số thập phân 0.01 | Parse và serialize qua model tiền | Giữ chính xác giá trị theo miền và scale hợp đồng | NOT RUN — chưa có script; xác nhận fixture/hợp đồng trước chạy |
 | TC-IT-COM-1525 | COND-COM-025 | NFR-COM-02, NFR-SEC-06 | Model tạo giao dịch hợp lệ; có dữ liệu read-only ID và owner | Serialize payload tạo mới | Không chứa trường bị cấm theo DC-COM-07; trường được phép giữ đúng | NOT RUN — chưa có script; xác nhận fixture/hợp đồng trước chạy |
 | TC-UT-COM-1527 | COND-COM-027 | NFR-COM-02 | Clock Asia/Ho_Chi_Minh tại 01/01/2027; fixture ngày cuối năm và đầu năm | Tính ranh giới ngày, tuần, tháng, năm | Ngày 01/01; tuần 28/12–03/01; tháng 01/01–31/01; năm 01/01–31/12/2027 | NOT RUN — chưa có script; xác nhận fixture/hợp đồng trước chạy |
+
+## MAI — kiểm tra khả năng bảo trì và tái lập
+
+Kiểm tra tĩnh không tính vào UT/IT/ST. MAI-014 cần cả kiểm tra cấu hình và xác nhận runtime; không truy cập production. Các thao tác CI chỉ thực hiện trên nhánh test cô lập, không merge/deploy. Không suy diễn PASS từ tài liệu lịch sử.
+
+| TC ID | Condition | Requirement | Tiền điều kiện | Thao tác | Expected | Execution |
+|---|---|---|---|---|---|---|
+| TC-STATIC-MAI-1601 | COND-MAI-001 | NFR-MAI-01 | Baseline và run log | Đối chiếu SHA checkout với SHA ghi trong log | SHA đầy đủ trùng khớp | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-STATIC-MAI-1602 | COND-MAI-002 | NFR-MAI-01 | APK và metadata build | Đọc versionName/versionCode và đối chiếu SHA hoặc hash APK | Xác định duy nhất APK đã test | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-STATIC-MAI-1603 | COND-MAI-003 | NFR-MAI-01 | Run log và cấu hình | Đối chiếu OS, thiết bị, DB, API, biến môi trường không bí mật | Đủ thông tin tái lập | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-STATIC-MAI-1604 | COND-MAI-004 | NFR-MAI-02 | Repo và hướng dẫn chạy | Kiểm tra script, lệnh, dependencies, fixture | Có lệnh và tiền điều kiện đủ để chạy lại | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-STATIC-MAI-1605 | COND-MAI-005 | NFR-MAI-02 | Run đã hoàn tất | Kiểm tra artifact hoặc file kết quả | Có kết quả truy cập được | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-STATIC-MAI-1606 | COND-MAI-006 | NFR-MAI-02 | Artifact và baseline | Đối chiếu SHA/version/run ID | Kết quả liên kết duy nhất baseline | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-IT-MAI-1607 | COND-MAI-007 | NFR-MAI-02 | Workflow test có workflow_dispatch | Chạy thủ công trên nhánh test cô lập | Run được tạo đúng ref | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-IT-MAI-1608 | COND-MAI-008 | NFR-MAI-02 | Workflow có push filter | Push commit vô hại trên nhánh test phù hợp | Run tự khởi chạy đúng SHA | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-IT-MAI-1609 | COND-MAI-009 | NFR-MAI-02 | Workflow có PR filter | Tạo/cập nhật PR test không merge | Run tự khởi chạy đúng PR | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-IT-MAI-1610 | COND-MAI-010 | NFR-MAI-02 | Workflow test cô lập | Chạy fixture cố ý fail không sửa sản phẩm | Job báo failure; không nuốt exit code | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-STATIC-MAI-1611 | COND-MAI-011 | NFR-MAI-03 | Lock file và workflow | Kiểm tra lệnh cài dependency và chế độ lock | Không tự cập nhật lock; dùng phiên bản khóa | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-STATIC-MAI-1612 | COND-MAI-012 | NFR-MAI-03 | Run log | Đọc phiên bản PHP Flutter PostgreSQL | Có phiên bản cụ thể cho thành phần áp dụng | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-IT-MAI-1613 | COND-MAI-013 | NFR-MAI-05 | DB test riêng | Chạy migration trên DB test; kiểm tra schema | Migration thành công đúng DB test | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-STATIC-MAI-1614 | COND-MAI-014 | NFR-MAI-05 | Cấu hình DB test và production | Kiểm tra cấu hình; xác nhận DB đích trước chạy test | Không trùng DB production; không kết nối production | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-STATIC-MAI-1615 | COND-MAI-015 | NFR-MAI-04 | PHP source và cấu hình Pint | Kiểm tra log hoặc chạy Pint --test | Có kết quả kiểm tra và exit code | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-STATIC-MAI-1616 | COND-MAI-016 | NFR-MAI-04 | Dart source và cấu hình analyzer | Kiểm tra log hoặc chạy flutter analyze | Có kết quả kiểm tra và exit code | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-IT-MAI-1617 | COND-MAI-017 | NFR-MAI-03 | Dockerfile và môi trường build | Build image backend không deploy | Build thành công; ghi image ID | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-IT-MAI-1618 | COND-MAI-018 | NFR-MAI-02 | Baseline cố định và fixture reset | Chạy lại bộ test cùng SHA và cấu hình | Kết quả tái lập; sai khác được ghi rõ | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-STATIC-MAI-1619 | COND-MAI-019 | NFR-MAI-02 | Báo cáo thực thi | Kiểm tra SHA, timestamp, kết quả và run ID | Đủ trường và đối chiếu được | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+| TC-STATIC-MAI-1620 | COND-MAI-020 | NFR-MAI-05 | Workflow test và workflow được gọi | Kiểm tra toàn bộ job và reusable workflow | Không có bước tự deploy production | NOT RUN — kiểm tra bổ sung chưa thực hiện |
+
+## Khoảng trống chưa triển khai
+
+| Condition | Requirement | Design | Scope | Lý do |
+|---|---|---|---|---|
+| COND-SAV-111 | FR-SAV-11, FR-SAV-12, BR-SAV-19, BR-SAV-20 | UNCOVERED | NOT_IMPLEMENTED | BR-SAV-19 xác nhận chưa xét thu nhập dự kiến |
+| COND-SAV-112 | FR-SAV-11, FR-SAV-12, BR-SAV-19, BR-SAV-20 | UNCOVERED | NOT_IMPLEMENTED | BR-SAV-19 xác nhận chưa xét chi phí định kỳ |
