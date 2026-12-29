@@ -3383,3 +3383,15 @@ Nguồn 11b-frontend-test-cases.md, 11c-rec-frontend-test-cases.md, 11h-frontend
 | COND-SAV-084 | TC-IT-SAV-149 | IT | PARTIAL | Detail fixture đúng tên |
 | COND-SAV-171 | TC-IT-SAV-152 | IT | PARTIAL | Deduplicate goal IDs trên FE |
 | COND-SAV-025 | TC-IT-SAV-154 | IT | PARTIAL | Join nguồn và giá trị fixture |
+
+### Đối soát cuối các liên kết rõ ràng
+
+Nguồn 11b-system-test-cases.md và 11-rpt-test-cases.md. FULL chỉ thiết kế; không thay đổi thực thi.
+
+| Condition | TC | Mức | Thiết kế | Căn cứ |
+|---|---|---|---|---|
+| COND-ACC-025 | TC-ST-ACC-008 | ST | FULL | Trùng ngân hàng và số tài khoản, chỉ một nguồn |
+| COND-TXN-011 | TC-ST-TXN-008 | ST | FULL | Chi 0 bị từ chối, không đổi dữ liệu |
+| COND-AUT-005 | TC-ST-REL-010 | ST | PARTIAL | Nhấn liên tục, không trùng user; chưa xác minh hai request đồng thời |
+| COND-RPT-004 | TC-IT-RPT-007 | IT | FULL | Đổi kỳ, ba chỉ tiêu snapshot không đổi |
+| COND-RPT-017 | TC-IT-RPT-012 | IT | FULL | Thu 200 chi 500, net -300 |
