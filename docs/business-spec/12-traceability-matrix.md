@@ -2496,7 +2496,7 @@ Các liên kết dưới đây là thiết kế mới, NOT RUN, chưa có script
 
 ## Kiểm tra tồn tại mã TC đích — 29/12/2026
 
-Đối chiếu 1.503 mã TC duy nhất trong CSV với 11 tài liệu thiết kế: 1.449 tìm thấy ở sáu tài liệu chính (11-test-cases, 11b-frontend-test-cases, 11b-system-test-cases, 11-sav-test-cases, 11-rpt-test-cases, 11i-rtm-gap-test-cases); 54 còn lại tìm thấy trong 11-aiq-test-cases (11), 11-sec-test-cases (31), 14-performance-v2-design (7), 11d-frontend-cat-risk-cases (1), 11f-frontend-txn-risk-cases (4). Không còn mã đích chưa tìm thấy theo đối chiếu này. Đây là kiểm tra tồn tại mã, không xác nhận oracle, tính duy nhất của định nghĩa, script hay thực thi.
+Đối chiếu danh mục chính thức: 1.411 mã TC đích duy nhất trong RTM, tất cả tìm thấy trong danh mục lịch sử. Không tính 97 đề xuất lưu trữ. Kiểm tra tồn tại mã không đồng nghĩa xác nhận oracle hoặc thực thi.
 
 ## Phạm vi RTM chính thức — 29/12/2026
 
@@ -2601,3 +2601,22 @@ Theo quyết định nhóm, không bổ sung TC mới trong đợt rà soát. 97
 | COND-MAI-018 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
 | COND-MAI-019 | — | UNCOVERED_NO_CONFIRMED_TC | P2 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
 | COND-MAI-020 | — | UNCOVERED_NO_CONFIRMED_TC | P1 | Đánh giá bằng tài liệu/cấu hình/minh chứng riêng; chưa có TC chính thức |
+
+## Số liệu cấu trúc RTM chính thức — 29/12/2026
+
+Danh mục lịch sử: 1.878 mã duy nhất (182 UT, 1.440 IT, 194 ST theo mã; 54 SEC và 8 PER chưa phân mức theo nội dung). 1.411 mã có liên kết Condition trong RTM trung tâm; 467 chưa có liên kết theo phép trích xuất này. Không cộng Postman, regression hoặc retesting như TC mới.
+
+| Mức | Condition yêu cầu mức | Có liên kết cùng mức theo mã | Chưa có liên kết cùng mức |
+|---|---:|---:|---:|
+| UT | 121 | 83 | 38 |
+| IT | 1393 | 1228 | 165 |
+| ST | 358 | 79 | 279 |
+
+| Loại yêu cầu | Tổng ID danh mục | Có Condition | Có TC |
+|---|---:|---:|---:|
+| FR | 105 | 94 | 94 |
+| NFR | 50 | 50 | 41 |
+| BR | 158 | 155 | 151 |
+| DC | 97 | 97 | 97 |
+
+Tổng Condition: 1512; có liên kết: 1423; chưa có: 89. Các số liệu trên là độ truy vết cấu trúc, không phải FULL thiết kế hay PASS thực thi. Chưa đủ dữ liệu chuẩn hóa để xác nhận tỷ lệ FULL hoặc thực thi theo mức; không suy diễn từ mã TC hay kết quả tổng hợp.
