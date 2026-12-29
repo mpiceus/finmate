@@ -1,3 +1,5 @@
+> **ARCHIVED PROPOSALS — Không thuộc bộ TC chính thức. Không tính vào RTM, coverage hoặc execution.**
+
 # Ca kiểm thử bổ sung truy vết — 29/12/2026
 
 Các ca mới dành cho biến thể phân trang chưa có liên kết. Không thay thế ca cũ; chưa thực thi, chưa chọn vào baseline lịch sử. API prefix /api/v1; route SAV /saving-goals theo 11-sav-test-cases.md.
