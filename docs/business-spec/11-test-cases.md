@@ -94,17 +94,17 @@ UT: mock Google SDK, config client_id test-client; payload chuẩn sub subject-1
 
 | TC | Yêu cầu | Mức/loại | Condition | Dữ liệu | Bước | Expected | Ưu tiên | Kỹ thuật | KQ V1 | Phương án V2 | KQ V2 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| TC-UT-AUT-001 | FR-AUT-02, FR-AUT-06 | U/FUN | — | payload hợp lệ | Gọi GoogleTokenVerifier với fixture UT | GoogleIdentity đúng | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
-| TC-UT-AUT-002 | NFR-SEC-09 | U/FUN | — | SDK trả false | Gọi GoogleTokenVerifier với fixture UT | InvalidGoogleToken | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
-| TC-UT-AUT-003 | NFR-SEC-09 | U/FUN | — | SDK ném RuntimeException | Gọi GoogleTokenVerifier với fixture UT | InvalidGoogleToken | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-001 | FR-AUT-02, FR-AUT-06 | U/FUN | COND-AUT-025, COND-AUT-026 | payload hợp lệ | Gọi GoogleTokenVerifier với fixture UT | GoogleIdentity đúng | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-002 | NFR-SEC-09 | U/FUN | COND-AUT-027 | SDK trả false | Gọi GoogleTokenVerifier với fixture UT | InvalidGoogleToken | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-003 | NFR-SEC-09 | U/FUN | COND-AUT-027 | SDK ném RuntimeException | Gọi GoogleTokenVerifier với fixture UT | InvalidGoogleToken | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-UT-AUT-004 | NFR-SEC-09 | U/FUN | COND-AUT-029 | aud khác client_id | Gọi GoogleTokenVerifier với fixture UT | InvalidGoogleToken | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-UT-AUT-005 | NFR-SEC-09 | U/FUN | COND-AUT-028 | exp = time()-1 | Gọi GoogleTokenVerifier với fixture UT | InvalidGoogleToken | P2 | BVA | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-UT-AUT-006 | NFR-SEC-09 | U/FUN | COND-SEC-024 | iss invalid | Gọi GoogleTokenVerifier với fixture UT | InvalidGoogleToken | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-UT-AUT-007 | NFR-SEC-09 | U/FUN | COND-SEC-025 | email_verified false | Gọi GoogleTokenVerifier với fixture UT | InvalidGoogleToken | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-UT-AUT-008 | NFR-SEC-09 | U/FUN | COND-SEC-026 | bỏ sub | Gọi GoogleTokenVerifier với fixture UT | InvalidGoogleToken | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
-| TC-UT-AUT-009 | DC-AUT-04 | U/FUN | — | email ' USER@Example.com ' | Gọi RegisterRequest với fixture UT | user@example.com | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-009 | DC-AUT-04 | U/FUN | COND-AUT-003, COND-AUT-004 | email ' USER@Example.com ' | Gọi RegisterRequest với fixture UT | user@example.com | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-UT-AUT-010 | DC-AUT-01 | U/FUN | — | full_name ' Nguyen Van A ' | Gọi RegisterRequest với fixture UT | Nguyen Van A | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
-| TC-UT-AUT-011 | DC-AUT-04 | U/FUN | — | email ' USER@Example.com ' | Gọi LoginRequest với fixture UT | user@example.com | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
+| TC-UT-AUT-011 | DC-AUT-04 | U/FUN | COND-AUT-031 | email ' USER@Example.com ' | Gọi LoginRequest với fixture UT | user@example.com | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-UT-AUT-012 | DC-AUT-01 | U/FUN | — | full_name số 123 | Gọi UpdateProfileRequest với fixture UT | giữ kiểu số trước validation | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-IT-AUT-001 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04, FR-AUT-01, DC-AUT-02, FR-AUT-01, DC-AUT-06 | I/FUN | COND-AUT-001, COND-AUT-012, COND-AUT-022 | mặc định | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 201; một user, CASH, 57 danh mục, token | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
 | TC-IT-AUT-002 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04 | I/FUN | COND-AUT-002 | email đã tồn tại | Chuẩn bị fixture R; gửi request R; kiểm tra response và DB | 422 email | P2 | EP/WB | PASS | Chờ phân tích ảnh hưởng | NOT RUN |
