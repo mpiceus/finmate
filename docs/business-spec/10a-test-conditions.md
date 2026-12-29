@@ -893,6 +893,50 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-REC-137 | REC | Dự báo | Dự báo loại kỳ SKIPPED | FR-REC-12 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
 | COND-REC-138 | REC | Dự báo | Cảnh báo thiếu hụt dự kiến không ngăn giao dịch thực tế hợp lệ | FR-REC-13 | BR-REC-15 | — | — | RSK-REC-05 | P2 | I | FUN |
 | COND-REC-139 | REC | Dự báo | Cùng ngày xử lý giao dịch thực tế tương lai trước, rồi thu dự kiến trước chi dự kiến | FR-REC-12 | BR-REC-18 | — | — | RSK-REC-05 | P2 | I | FUN |
+| COND-REC-140 | REC | Khảo sát hành vi | nextOnOrAfter HOURLY anchor 2026-01-01, from 2025-12-31 — Characterization: ghi nhận trả anchor hay exception; chưa có contract nội bộ | FR-REC-02 | — | — | — | — | P2 | U | FUN |
+| COND-REC-141 | REC | Khảo sát hành vi | nextOnOrAfter HOURLY anchor 2026-01-01, from 2026-01-02 — Characterization: ghi nhận InvalidArgumentException hay kết quả khác | FR-REC-02 | — | — | — | — | P2 | U | FUN |
+| COND-REC-142 | REC | Kiểm tra bổ sung | category_id=C2 (chi hợp lệ của A) — Kỳ tương lai hợp lệ dùng C2 | FR-REC-06 | BR-REC-11 | — | — | — | P2 | I | FUN |
+| COND-REC-143 | REC | Kiểm tra bổ sung | name=Lịch B — Kỳ tương lai hợp lệ dùng Lịch B | FR-REC-06 | BR-REC-11 | — | — | — | P2 | I | FUN |
+| COND-REC-144 | REC | Kiểm tra bổ sung | end_date=2026-11-25 — Không có PENDING sau 25/11 | FR-REC-06 | BR-REC-11 | — | — | — | P2 | I | FUN |
+| COND-REC-145 | REC | Khảo sát hành vi | Tạo lịch DAILY bắt đầu/kết thúc 20/11, horizon 30 — C: ghi nhận COMPLETED khi kỳ vẫn PENDING | FR-REC-01, FR-REC-02 | — | — | — | — | P2 | I | FUN |
+| COND-REC-146 | REC | Khảo sát hành vi | Fixture 146, pause trước 20/11 — C: ghi nhận 409 hay cho pause; không mất kỳ | FR-REC-01, FR-REC-02 | — | — | — | — | P2 | I | FUN |
+| COND-REC-147 | REC | Khảo sát hành vi | Fixture 146, confirm kỳ 20/11 — C: ghi nhận khả năng confirm và số giao dịch | FR-REC-01, FR-REC-02 | — | — | — | — | P2 | I | FUN |
+| COND-REC-148 | REC | Khảo sát hành vi | Tạo DAILY anchor 01/11 tại 15/11 — C: ghi nhận có sinh kỳ 01–14/11 hay không | FR-REC-01, FR-REC-02 | — | — | — | — | P2 | I | FUN |
+| COND-REC-149 | REC | Khảo sát hành vi | Tạo DAILY anchor 01/11 end 10/11 tại 15/11 — C: ghi nhận trạng thái và tập kỳ | FR-REC-01, FR-REC-02 | — | — | — | — | P2 | I | FUN |
+| COND-REC-150 | REC | Khảo sát hành vi | PATCH name trên lịch COMPLETED — C: ghi nhận trạng thái và tập kỳ trước/sau | FR-REC-06 | — | — | — | — | P2 | I | FUN |
+| COND-REC-151 | REC | Khảo sát hành vi | PATCH end_date=null trên lịch COMPLETED — C: ghi nhận tái kích hoạt và tập kỳ | FR-REC-06 | — | — | — | — | P2 | I | FUN |
+| COND-REC-152 | REC | Khảo sát hành vi | PATCH end_date=2026-12-31 trên lịch COMPLETED — C: ghi nhận tái kích hoạt và tập kỳ | FR-REC-06 | — | — | — | — | P2 | I | FUN |
+| COND-REC-153 | REC | Khảo sát hành vi | PATCH {} trên lịch ACTIVE revision=1 — C: ghi nhận revision và snapshot trước/sau | FR-REC-06 | — | — | — | — | P2 | I | FUN |
+| COND-REC-154 | REC | Khảo sát hành vi | PATCH amount bằng 100000 hiện tại — C: ghi nhận revision và snapshot trước/sau | FR-REC-06 | — | — | — | — | P2 | I | FUN |
+| COND-REC-155 | REC | Khảo sát hành vi | PATCH unknown_field=1 — C: ghi nhận response, revision, snapshot | FR-REC-06 | — | — | — | — | P2 | I | FUN |
+| COND-REC-156 | REC | Khảo sát hành vi | Sau 492 confirm kỳ 21/11 — C: ghi nhận response, số dư và transaction | FR-REC-03 | — | — | — | — | P2 | I | FUN |
+| COND-REC-157 | REC | Khảo sát hành vi | Sau 492 PATCH amount=200000 — C: ghi nhận trạng thái kỳ và snapshot | FR-REC-06 | — | — | — | — | P2 | I | FUN |
+| COND-REC-158 | REC | Khảo sát hành vi | Sau 498 đọc trạng thái lịch — C: ghi nhận COMPLETED hay trạng thái khác | FR-REC-07, FR-REC-08 | — | — | — | — | P2 | I | FUN |
+| COND-REC-159 | REC | Khảo sát hành vi | ACTIVE cursor 15/11 end 15/11, pause 15/11 — C: ghi nhận trạng thái cuối; giữ kỳ 15/11 | FR-REC-07, FR-REC-08 | — | — | — | — | P2 | I | FUN |
+| COND-REC-160 | REC | Khảo sát hành vi | ACTIVE cursor 14/11 end 14/11, pause 15/11 — C: ghi nhận trạng thái cuối; giữ kỳ 14/11 | FR-REC-07, FR-REC-08 | — | — | — | — | P2 | I | FUN |
+| COND-REC-161 | REC | Khảo sát hành vi | Sau 502 resume 20/11 — C: ghi nhận response; không sinh kỳ sau end | FR-REC-07, FR-REC-08 | — | — | — | — | P2 | I | FUN |
+| COND-REC-162 | REC | Khảo sát hành vi | GET occurrences?date_to=2026-11-15 không date_from — C: ghi nhận 200 lọc đến 15/11 hay 422 | FR-REC-11 | — | — | — | — | P2 | I | FUN |
+| COND-REC-163 | REC | Khảo sát hành vi | Scheduler trễ, GET occurrences trước materialize — C: ghi nhận kỳ thiếu; GET không thay đổi DB | FR-REC-11 | — | — | — | — | P2 | I | FUN |
+| COND-REC-164 | REC | Kiểm tra bổ sung | GET occurrences hai lần — Không thay đổi DB, tập kết quả ổn định | FR-REC-11 | — | — | — | — | P2 | I | FUN |
+| COND-REC-165 | REC | Khảo sát hành vi | Hai giao dịch ACTUAL cùng ngày, ID ngược thứ tự giờ — C: ghi nhận thứ tự và số dư trung gian | FR-REC-12, FR-REC-13 | — | — | — | — | P2 | I | FUN |
+| COND-REC-166 | REC | Khảo sát hành vi | Đảo ID fixture 751 — C: so sánh thứ tự, tổng cuối ngày không đổi | FR-REC-12, FR-REC-13 | — | — | — | — | P2 | I | FUN |
+| COND-REC-167 | REC | Khảo sát hành vi | PENDING expense quá hạn 100000 ngày 14/11 — C: ghi nhận có tính vào dự báo hay không | FR-REC-12, FR-REC-13 | — | — | — | — | P2 | I | FUN |
+| COND-REC-168 | REC | Khảo sát hành vi | PENDING income quá hạn 100000 ngày 14/11 — C: ghi nhận có tính vào dự báo hay không | FR-REC-12, FR-REC-13 | — | — | — | — | P2 | I | FUN |
+| COND-REC-169 | REC | Khảo sát hành vi | PENDING trên nguồn inactive — C: ghi nhận event và warning | FR-REC-12, FR-REC-13 | — | — | — | — | P2 | I | FUN |
+| COND-REC-170 | REC | Khảo sát hành vi | Lọc forecast theo nguồn inactive của A — C: ghi nhận response và event | FR-REC-12, FR-REC-13 | — | — | — | — | P2 | I | FUN |
+| COND-REC-171 | REC | Khảo sát hành vi | ACTIVE schedule trên nguồn inactive, kỳ chưa materialize — C: ghi nhận virtual event | FR-REC-12, FR-REC-13 | — | — | — | — | P2 | I | FUN |
+| COND-REC-172 | REC | Khảo sát hành vi | Hai chi cùng ngày 600000 và 500000, balance 1000000, trước materialize — C: ghi nhận event nào mang warning; tổng -100000 | FR-REC-12, FR-REC-13 | — | — | — | — | P2 | I | FUN |
+| COND-REC-173 | REC | Khảo sát hành vi | Materialize fixture 758 rồi forecast — C: so sánh warning attribution; tổng -100000 | FR-REC-12, FR-REC-13 | — | — | — | — | P2 | I | FUN |
+| COND-REC-174 | REC | Khảo sát hành vi | Đảo thứ tự tạo lịch fixture 758 — C: so sánh warning attribution; tổng -100000 | FR-REC-12, FR-REC-13 | — | — | — | — | P2 | I | FUN |
+| COND-REC-175 | REC | Kiểm tra bổ sung | Confirm income 100000 trên nguồn 0; chi 100000 sau đó; cancel income — 409, income vẫn hiệu lực, occurrence CONFIRMED, balance 0 | FR-REC-03 | BR-REC-14, BR-TXN-25 | — | — | — | P2 | I | FUN |
+| COND-REC-176 | REC | Kiểm tra bổ sung | Confirm override account_id thuộc B — Từ chối, không transaction, PENDING, số dư A/B không đổi | FR-REC-03 | BR-REC-04 | — | — | — | P2 | I | FUN |
+| COND-REC-177 | REC | Kiểm tra bổ sung | Confirm override account_id inactive A — Từ chối, không transaction, PENDING | FR-REC-03 | BR-REC-04 | — | — | — | P2 | I | FUN |
+| COND-REC-178 | REC | Kiểm tra bổ sung | Confirm không override khi snapshot account inactive — Từ chối, không transaction, PENDING | FR-REC-03 | BR-REC-04 | — | — | — | P2 | I | FUN |
+| COND-REC-179 | REC | Kiểm tra bổ sung | Confirm khi snapshot category unavailable — Từ chối, không transaction, PENDING | FR-REC-03 | BR-REC-04 | — | — | — | P2 | I | FUN |
+| COND-REC-180 | REC | Kiểm tra bổ sung | B gọi skip kỳ của A — 404, kỳ và số dư không đổi | FR-REC-04 | — | — | — | — | P2 | I | FUN |
+| COND-REC-181 | REC | Kiểm tra bổ sung | Skip PENDING trên lịch PAUSED — 200 SKIPPED, lịch PAUSED không đổi | FR-REC-04 | BR-REC-09 | — | — | — | P2 | I | FUN |
+| COND-REC-182 | REC | Kiểm tra bổ sung | Skip PENDING trên lịch COMPLETED — 200 SKIPPED, lịch COMPLETED không đổi | FR-REC-04 | BR-REC-09 | — | — | — | P2 | I | FUN |
+| COND-REC-183 | REC | Kiểm tra bổ sung | DAILY amount 100000 rev1; PATCH amount 200000 ngày 15/11 — Kỳ 15/11 giữ 100000 rev1 | FR-REC-06 | BR-REC-11 | — | — | — | P2 | I | FUN |
 
 ### BUD
 
