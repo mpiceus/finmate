@@ -3334,3 +3334,33 @@ Nguồn 11c-frontend-acc-risk-cases.md và 10a-test-conditions.md. Chỉ đóng 
 | COND-ACC-147 | TC-IT-ACC-189 | IT | PARTIAL | Empty state khi filter INACTIVE rỗng |
 | COND-ACC-072 | TC-IT-ACC-192 | IT | PARTIAL | Lookup per_page 100 |
 | COND-ACC-087 | TC-UT-ACC-016 | UT | PARTIAL | Giữ chuỗi 00123, chưa thử trim |
+
+### Rà ngược BUD Frontend
+
+Nguồn 11g-frontend-bud-test-cases.md. Chỉ đóng góp FE; không suy stub thành oracle server. UT026 không chứng minh tự xung đột; UT034 không đo daily null; IT138/141 không cô lập trùng toàn kỳ; IT149/151 không nêu độ dài 101; IT176 response sai không tương đương từ chối input. Các TC còn lại chưa đủ căn cứ Condition cụ thể.
+
+| Condition | TC | Mức | Thiết kế | Căn cứ |
+|---|---|---|---|---|
+| COND-BUD-013 | TC-UT-BUD-016 | UT | PARTIAL | Parse ngày hợp lệ, không kiểm tra tạo |
+| COND-BUD-017 | TC-UT-BUD-016 | UT | PARTIAL | Parse ngày hợp lệ, không kiểm tra tạo |
+| COND-BUD-015 | TC-UT-BUD-020 | UT | PARTIAL | Parse ngày không tồn tại |
+| COND-BUD-113 | TC-UT-BUD-025 | UT | PARTIAL | Payload chỉ hạn mức |
+| COND-BUD-089 | TC-UT-BUD-031 | UT | PARTIAL | Segment overAllocated với spent 800 goal 400 limit 1000 |
+| COND-BUD-104 | TC-UT-BUD-031 | UT | PARTIAL | Segment overAllocated với spent 800 goal 400 limit 1000 |
+| COND-BUD-007 | TC-UT-BUD-032 | UT | PARTIAL | Hiển thị biên tiền không overflow |
+| COND-BUD-143 | TC-IT-BUD-146 | IT | PARTIAL | Stub 409 khi reactivate |
+| COND-BUD-120 | TC-IT-BUD-152 | IT | PARTIAL | GET filter ACTIVE và ID |
+| COND-BUD-165 | TC-IT-BUD-152 | IT | PARTIAL | GET filter ACTIVE và ID |
+| COND-BUD-165 | TC-IT-BUD-153 | IT | PARTIAL | GET INACTIVE và ID |
+| COND-BUD-056 | TC-IT-BUD-161 | IT | PARTIAL | Render fixture metric và ID, không tính server |
+| COND-BUD-068 | TC-IT-BUD-161 | IT | PARTIAL | Render fixture metric và ID, không tính server |
+| COND-BUD-086 | TC-IT-BUD-161 | IT | PARTIAL | Render fixture metric và ID, không tính server |
+| COND-BUD-087 | TC-IT-BUD-161 | IT | PARTIAL | Render fixture metric và ID, không tính server |
+| COND-BUD-092 | TC-IT-BUD-161 | IT | PARTIAL | Render fixture metric và ID, không tính server |
+| COND-BUD-110 | TC-IT-BUD-161 | IT | PARTIAL | Render fixture metric và ID, không tính server |
+| COND-BUD-079 | TC-IT-BUD-168 | IT | PARTIAL | Hiển thị hai mục tiêu, chưa xác minh tổng |
+| COND-BUD-110 | TC-IT-BUD-174 | IT | PARTIAL | Response ID sai không được hiển thị |
+| COND-BUD-007 | TC-IT-BUD-175 | IT | PARTIAL | Render tiền tối đa |
+| COND-BUD-061 | TC-IT-BUD-178 | IT | PARTIAL | Refresh sau sửa chi, stub summary |
+| COND-BUD-146 | TC-IT-BUD-181 | IT | PARTIAL | Refresh sau sửa goal, stub allocation |
+| COND-BUD-110 | TC-IT-BUD-186 | IT | PARTIAL | Route đúng ID |
