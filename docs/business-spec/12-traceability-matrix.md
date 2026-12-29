@@ -2306,3 +2306,31 @@ Căn cứ [thiết kế hiệu năng V2](14-performance-v2-design.md), bảng ex
 | COND-COM-018 | TC-ST-COM-010 | FULL | Thao tác và expected ST trực tiếp kiểm tra điều kiện |
 | COND-USA-022 | TC-ST-REL-002 | FULL | Expected UI thông báo chưa xác định |
 | COND-USA-023 | TC-ST-REL-002, TC-ST-REL-003 | FULL | Hướng dẫn đối chiếu trước gửi lại |
+
+
+## Rà soát minh chứng khả năng bảo trì MAI — 29/12/2026
+
+Các điều kiện MAI dưới đây cần kiểm tra tài liệu/cấu hình hoặc tái lập thực nghiệm. Chưa tìm được TC có ID tương ứng trong lượt này; không tạo ID giả. Cột trạng thái là mức bằng chứng tài liệu, không phải verdict TC hoặc FULL/PARTIAL thiết kế. OBSERVED là quan sát được trong tài liệu tổng kết, chưa xác minh raw artifact; DOCUMENTED là mô tả cấu hình; PARTIAL là thiếu một phần bằng chứng; UNVERIFIED là chưa xác minh. Giữ tất cả trong mẫu số điều kiện.
+
+| Condition | TC | Minh chứng | Nguồn | Giới hạn |
+|---|---|---|---|---|
+| COND-MAI-001 | — | OBSERVED | [Tài liệu](10b-test-baselines.md) | SHA BL-02/03 ghi rõ; một số ST local thiếu SHA |
+| COND-MAI-002 | — | PARTIAL | [Tài liệu](10-test-plan.md) | APK 1.0.0 versionCode 1; chưa đối soát từng run |
+| COND-MAI-003 | — | OBSERVED | [Tài liệu](15-regression-testing.md) | Môi trường hồi quy ghi rõ |
+| COND-MAI-004 | — | OBSERVED | [Tài liệu](15-regression-testing.md) | 15 TC chạy trước/sau; không chứng minh toàn bộ suite |
+| COND-MAI-005 | — | OBSERVED | [Tài liệu](15-regression-testing.md) | Có chỉ mục XML/log/artifact |
+| COND-MAI-006 | — | OBSERVED | [Tài liệu](15-regression-testing.md) | Run gắn baseline |
+| COND-MAI-007 | — | DOCUMENTED | [Tài liệu](10-test-plan.md) | workflow_dispatch được mô tả; chưa kiểm tra event run |
+| COND-MAI-008 | — | DOCUMENTED | [Tài liệu](10-test-plan.md) | push trigger được mô tả |
+| COND-MAI-009 | — | DOCUMENTED | [Tài liệu](10-test-plan.md) | pull_request trigger được mô tả |
+| COND-MAI-010 | — | PARTIAL | [Tài liệu](15-regression-testing.md) | Có 3 failures; chưa kiểm tra conclusion của job trực tiếp |
+| COND-MAI-011 | — | PARTIAL | [Tài liệu](15-regression-testing.md) | Composer/Flutter lockfile được mô tả; chưa kiểm tra lệnh thực tế |
+| COND-MAI-012 | — | PARTIAL | [Tài liệu](15-regression-testing.md) | PHP/PostgreSQL rõ; Flutter version chưa đủ |
+| COND-MAI-013 | — | OBSERVED | [Tài liệu](15-regression-testing.md) | Migration test DB thành công theo log tóm tắt |
+| COND-MAI-014 | — | OBSERVED | [Tài liệu](15-regression-testing.md) | DB độc lập, APP_ENV testing trong đợt hồi quy |
+| COND-MAI-015 | — | DOCUMENTED | [Tài liệu](10-test-plan.md) | Pint trong CI gốc; chưa kiểm tra log riêng |
+| COND-MAI-016 | — | UNVERIFIED | [Tài liệu](10-test-plan.md) | CI gốc không có job Flutter; cần kiểm tra nhánh FE |
+| COND-MAI-017 | — | DOCUMENTED | [Tài liệu](10-test-plan.md) | CI gốc mô tả build Docker và thành công; chưa kiểm tra log build |
+| COND-MAI-018 | — | PARTIAL | [Tài liệu](15-regression-testing.md) | Hai lần chạy khác SHA; chưa chứng minh lặp cùng SHA |
+| COND-MAI-019 | — | OBSERVED | [Tài liệu](15-regression-testing.md) | Run ID, SHA, kết quả; cần đối chiếu timestamp artifact |
+| COND-MAI-020 | — | DOCUMENTED | [Tài liệu](10-test-plan.md) | Workflow không deploy theo tài liệu; chưa kiểm tra YAML trực tiếp |
