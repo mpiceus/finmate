@@ -2914,3 +2914,34 @@ Nguồn 11b-system-test-cases.md, bảng danh mục ST. FULL ở đây là oracl
 | COND-AUT-053 | TC-ST-AUT-008 | ST | FULL | Thu hồi phiên cũ, đăng nhập lại |
 | COND-AUT-025 | TC-ST-AUT-011 | ST | FULL | Google đăng ký đúng một user |
 | COND-AUT-026 | TC-ST-AUT-012 | ST | FULL | Google login đúng user |
+
+## Đối soát ST ACC/CAT — thiết kế
+
+Nguồn 11b-system-test-cases.md. FULL là oracle thiết kế; ACC-005 thực thi dừng ở picker TXN, REC/SAV chưa thực thi; ACC-006 và CAT FAIL giữ nguyên. Không suy số dư tổng, chuyển khoản hoặc dành riêng từ ca tạo nguồn.
+
+| Condition | TC | Mức | Thiết kế | Căn cứ |
+|---|---|---|---|---|
+| COND-ACC-039 | TC-ST-ACC-001 | ST | FULL | Số dư đầu và khả dụng 10 triệu |
+| COND-ACC-059 | TC-ST-ACC-001 | ST | FULL | Số dư đầu và khả dụng 10 triệu |
+| COND-ACC-049 | TC-ST-ACC-002 | ST | FULL | Sửa tên và số dư trước giao dịch |
+| COND-ACC-050 | TC-ST-ACC-002 | ST | FULL | Sửa tên và số dư trước giao dịch |
+| COND-ACC-051 | TC-ST-ACC-003 | ST | FULL | Từ chối sửa số dư sau giao dịch |
+| COND-ACC-054 | TC-ST-ACC-004 | ST | FULL | Từ chối ngừng CASH |
+| COND-ACC-053 | TC-ST-ACC-005 | ST | FULL | Expected giữ lịch sử và không dùng TXN REC SAV mới; thực thi dừng ở picker TXN |
+| COND-ACC-055 | TC-ST-ACC-005 | ST | FULL | Expected giữ lịch sử và không dùng TXN REC SAV mới; thực thi dừng ở picker TXN |
+| COND-ACC-056 | TC-ST-ACC-005 | ST | FULL | Expected giữ lịch sử và không dùng TXN REC SAV mới; thực thi dừng ở picker TXN |
+| COND-ACC-057 | TC-ST-ACC-005 | ST | FULL | Expected giữ lịch sử và không dùng TXN REC SAV mới; thực thi dừng ở picker TXN |
+| COND-ACC-058 | TC-ST-ACC-006 | ST | FULL | Kích hoạt lại và sử dụng; FAIL lịch sử |
+| COND-ACC-039 | TC-ST-ACC-007 | ST | FULL | Số dư và khả dụng 5 triệu |
+| COND-ACC-059 | TC-ST-ACC-007 | ST | FULL | Số dư và khả dụng 5 triệu |
+| COND-CAT-032 | TC-ST-CAT-001 | ST | FULL | Tạo cây ba cấp đúng cha và cây |
+| COND-CAT-042 | TC-ST-CAT-001 | ST | FULL | Tạo cây ba cấp đúng cha và cây |
+| COND-CAT-026 | TC-ST-CAT-001 | ST | PARTIAL | Đúng cha và loại, không nêu kiểm tra chủ |
+| COND-CAT-033 | TC-ST-CAT-002 | ST | FULL | Chuyển gốc dưới gốc khác giữ cây con |
+| COND-CAT-031 | TC-ST-CAT-003 | ST | FULL | Từ chối chu trình |
+| COND-CAT-034 | TC-ST-CAT-003 | ST | PARTIAL | Chặn cha tạo chu trình, chưa đủ mọi cha không hợp lệ |
+| COND-CAT-037 | TC-ST-CAT-004 | ST | FULL | Lưu tên và icon |
+| COND-CAT-038 | TC-ST-CAT-005 | ST | FULL | Từ chối đổi loại |
+| COND-CAT-039 | TC-ST-CAT-006 | ST | FULL | Giữ lịch sử và không dùng mới |
+| COND-CAT-040 | TC-ST-CAT-006 | ST | FULL | Giữ lịch sử và không dùng mới |
+| COND-CAT-041 | TC-ST-CAT-007 | ST | FULL | Chặn danh mục sai loại |
