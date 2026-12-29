@@ -724,12 +724,12 @@ Kết quả tạm thời theo Test Execution: 81 PASS, 2 FAIL; 12 test cũ đã 
 | COND-TXN-144 | FR-TXN-11, —, DC-COM-05, — | TC-IT-TXN-199 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-145 | FR-TXN-11, —, DC-COM-04, DC-COM-05, — | TC-IT-TXN-200 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-146 | FR-TXN-11, —, DC-COM-04, DC-COM-05, — | TC-IT-TXN-201 | Đã ánh xạ | Chưa thực thi |
-| COND-TXN-147 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-02, NFR-SEC-06 | TC-IT-TXN-204 | Đã ánh xạ | Chưa thực thi |
-| COND-TXN-148 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-06, NFR-SEC-06 | TC-IT-TXN-205 | Đã ánh xạ | Chưa thực thi |
-| COND-TXN-149 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-03, NFR-SEC-06 | TC-IT-TXN-206 | Đã ánh xạ | Chưa thực thi |
-| COND-TXN-150 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-07, NFR-SEC-06 | TC-IT-TXN-207 | Đã ánh xạ | Chưa thực thi |
-| COND-TXN-151 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-07, NFR-SEC-06 | TC-IT-TXN-208 | Đã ánh xạ | Chưa thực thi |
-| COND-TXN-152 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-07, NFR-SEC-06 | TC-IT-TXN-209 | Đã ánh xạ | Chưa thực thi |
+| COND-TXN-147 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-02, NFR-SEC-06 | TC-IT-TXN-204, TC-IT-TXN-210 | Đã ánh xạ | Chưa thực thi |
+| COND-TXN-148 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-06, NFR-SEC-06 | TC-IT-TXN-205, TC-IT-TXN-211 | Đã ánh xạ | Chưa thực thi |
+| COND-TXN-149 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-03, NFR-SEC-06 | TC-IT-TXN-206, TC-IT-TXN-212 | Đã ánh xạ | Chưa thực thi |
+| COND-TXN-150 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-07, NFR-SEC-06 | TC-IT-TXN-207, TC-IT-TXN-213 | Đã ánh xạ | Chưa thực thi |
+| COND-TXN-151 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-07, NFR-SEC-06 | TC-IT-TXN-208, TC-IT-TXN-214 | Đã ánh xạ | Chưa thực thi |
+| COND-TXN-152 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-07, NFR-SEC-06 | TC-IT-TXN-209, TC-IT-TXN-215 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-153 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-01, — | TC-IT-TXN-083, TC-IT-TXN-097 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-154 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-01, — | TC-IT-TXN-084, TC-IT-TXN-098 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-155 | FR-TXN-01, FR-TXN-02, FR-TXN-03, —, DC-COM-01, — | TC-IT-TXN-089, TC-IT-TXN-099 | Đã ánh xạ | Chưa thực thi |
@@ -740,9 +740,9 @@ Kết quả tạm thời theo Test Execution: 81 PASS, 2 FAIL; 12 test cũ đã 
 | COND-TXN-160 | FR-TXN-02, FR-TXN-03, BR-TXN-25, —, — | TC-IT-TXN-024 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-161 | FR-TXN-02, FR-TXN-15, BR-TXN-25, —, — | TC-IT-TXN-026 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-162 | FR-TXN-10, BR-TXN-15, BR-TXN-25, —, — | TC-IT-TXN-065 | Đã ánh xạ | Chưa thực thi |
-| COND-TXN-163 | FR-TXN-17, BR-TXN-16, BR-TXN-25, —, — | TC-IT-TXN-061 | Đã ánh xạ | Chưa thực thi |
+| COND-TXN-163 | FR-TXN-17, BR-TXN-16, BR-TXN-25, —, — | TC-IT-TXN-061, TC-IT-TXN-068 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-164 | FR-TXN-01, FR-TXN-02, FR-TXN-03, BR-TXN-25, —, — | TC-IT-TXN-070, TC-IT-TXN-071, TC-IT-TXN-072 | Đã ánh xạ | Chưa thực thi |
-| COND-TXN-165 | FR-TXN-10, BR-TXN-15, BR-TXN-25, —, — | TC-IT-TXN-063, TC-IT-TXN-064, TC-IT-TXN-066, TC-IT-TXN-067 | Đã ánh xạ | Chưa thực thi |
+| COND-TXN-165 | FR-TXN-10, BR-TXN-15, BR-TXN-25, —, — | TC-IT-TXN-063, TC-IT-TXN-064, TC-IT-TXN-066, TC-IT-TXN-067, TC-IT-TXN-044 | Đã ánh xạ | Chưa thực thi |
 | COND-TXN-166 | FR-TXN-07, BR-TXN-26, —, — | — | Chờ AI | Phạm vi AI |
 | COND-TXN-167 | FR-TXN-07, BR-TXN-26, —, — | — | Chờ AI | Phạm vi AI |
 | COND-TXN-168 | FR-TXN-07, BR-TXN-26, —, — | — | Chờ AI | Phạm vi AI |
@@ -766,6 +766,98 @@ Kết quả tạm thời theo Test Execution: 81 PASS, 2 FAIL; 12 test cũ đã 
 | COND-TXN-186 | FR-TXN-07, BR-TXN-32, —, NFR-REL-11 | — | Chờ AI | Phạm vi AI |
 | COND-TXN-187 | FR-TXN-09, BR-TXN-18, —, NFR-REL-11 | — | Chờ AI | Phạm vi AI |
 | COND-TXN-188 | FR-TXN-06, BR-TXN-18, —, NFR-SEC-16 | — | Chờ AI | Phạm vi AI |
+| COND-TXN-189 | FR-TXN-02, FR-TXN-04, BR-TXN-07, BR-TXN-25 | TC-IT-TXN-006 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-190 | FR-TXN-02, FR-TXN-04, BR-TXN-07, BR-TXN-25 | TC-IT-TXN-007 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-191 | FR-TXN-01 | TC-IT-TXN-009 | Chi tiết thiết kế; cần đối chiếu | Chi tiết hợp đồng API hoặc kỹ thuật theo thiết kế TC; chưa xác nhận thành BR/DC riêng. |
+| COND-TXN-192 | FR-TXN-02 | TC-IT-TXN-010 | Chi tiết thiết kế; cần đối chiếu | Chi tiết hợp đồng API hoặc kỹ thuật theo thiết kế TC; chưa xác nhận thành BR/DC riêng. |
+| COND-TXN-193 | FR-TXN-03, FR-TXN-04, BR-TXN-10, BR-TXN-11, BR-TXN-12 | TC-IT-TXN-011 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-194 | FR-TXN-01, FR-TXN-02, FR-TXN-03, BR-TXN-02, DC-TXN-03 | TC-IT-TXN-021 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-195 | FR-TXN-01, FR-TXN-02, FR-TXN-03, BR-TXN-02, DC-TXN-03 | TC-IT-TXN-022 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-196 | FR-TXN-01, FR-TXN-02, FR-TXN-03, BR-TXN-02, DC-TXN-03 | TC-IT-TXN-023 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-197 | FR-TXN-02, FR-TXN-15, BR-TXN-13, BR-TXN-25 | TC-IT-TXN-025 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-198 | FR-TXN-02, FR-TXN-15, BR-TXN-13, BR-TXN-25 | TC-IT-TXN-027 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-199 | FR-TXN-02, FR-TXN-15, BR-TXN-13, BR-TXN-25 | TC-IT-TXN-029 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-200 | FR-TXN-02, FR-TXN-15, BR-TXN-13, BR-TXN-25 | TC-IT-TXN-030 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-201 | FR-TXN-10, BR-TXN-15, BR-TXN-25 | TC-IT-TXN-039 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-202 | FR-TXN-10, BR-TXN-15, BR-TXN-25, DC-TXN-06 | TC-IT-TXN-041 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-203 | FR-TXN-10, BR-TXN-15, BR-TXN-25, DC-TXN-09 | TC-IT-TXN-042 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-204 | FR-TXN-17, BR-TXN-16, BR-TXN-25 | TC-IT-TXN-058 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-205 | FR-TXN-17, BR-TXN-16, BR-TXN-25 | TC-IT-TXN-059 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-206 | FR-TXN-17, BR-TXN-16, BR-TXN-25 | TC-IT-TXN-060 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-207 | FR-TXN-17, BR-TXN-16, BR-TXN-25 | TC-IT-TXN-062 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-208 | FR-TXN-17, BR-TXN-16, BR-TXN-25 | TC-IT-TXN-069 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-209 | FR-TXN-01, FR-TXN-02, FR-TXN-03, DC-TXN-01 | TC-IT-TXN-080 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-210 | FR-TXN-01, FR-TXN-02, FR-TXN-03, DC-TXN-01 | TC-IT-TXN-081 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-211 | FR-TXN-03, BR-TXN-08, DC-TXN-07 | TC-IT-TXN-088 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-212 | FR-TXN-03, BR-TXN-08, DC-TXN-07 | TC-IT-TXN-090 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-213 | FR-TXN-03, BR-TXN-08, DC-TXN-07 | TC-IT-TXN-091 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-214 | FR-TXN-01, FR-TXN-02, FR-TXN-03, DC-TXN-02 | TC-IT-TXN-094 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-215 | FR-TXN-01, FR-TXN-02, DC-TXN-05, DC-TXN-06 | TC-IT-TXN-100 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-216 | FR-TXN-01, FR-TXN-02, DC-TXN-05, DC-TXN-06 | TC-IT-TXN-101 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-217 | FR-TXN-10 | TC-IT-TXN-102 | Characterization | Characterization: khảo sát hành vi; không xác lập quy tắc mới. |
+| COND-TXN-218 | FR-TXN-10 | TC-IT-TXN-103 | Characterization | Characterization: khảo sát hành vi; không xác lập quy tắc mới. |
+| COND-TXN-219 | FR-TXN-10 | TC-IT-TXN-104 | Characterization | Characterization: khảo sát hành vi; không xác lập quy tắc mới. |
+| COND-TXN-220 | FR-TXN-10 | TC-IT-TXN-105 | Characterization | Characterization: khảo sát hành vi; không xác lập quy tắc mới. |
+| COND-TXN-221 | FR-TXN-10 | TC-IT-TXN-106 | Characterization | Characterization: khảo sát hành vi; không xác lập quy tắc mới. |
+| COND-TXN-222 | FR-TXN-17, BR-TXN-16, BR-TXN-25 | TC-IT-TXN-107 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-223 | FR-TXN-17, BR-TXN-16, BR-TXN-25 | TC-IT-TXN-108 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-224 | FR-TXN-12, NFR-REL-04 | TC-IT-TXN-109 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-225 | FR-TXN-01, FR-TXN-02, FR-TXN-03, DC-COM-07 | TC-IT-TXN-110 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-226 | FR-TXN-10, DC-COM-07 | TC-IT-TXN-111 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-227 | FR-TXN-01, FR-TXN-02, FR-TXN-03, DC-TXN-04 | TC-IT-TXN-124 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-228 | FR-TXN-01, FR-TXN-02, FR-TXN-03, DC-TXN-04 | TC-IT-TXN-125 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-229 | FR-TXN-05, DC-TXN-10 | TC-IT-TXN-136 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-230 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | TC-IT-TXN-137 | Chi tiết thiết kế; cần đối chiếu | Chi tiết hợp đồng API hoặc kỹ thuật theo thiết kế TC; chưa xác nhận thành BR/DC riêng. |
+| COND-TXN-231 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | TC-IT-TXN-138 | Chi tiết thiết kế; cần đối chiếu | Chi tiết hợp đồng API hoặc kỹ thuật theo thiết kế TC; chưa xác nhận thành BR/DC riêng. |
+| COND-TXN-232 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | TC-IT-TXN-139 | Chi tiết thiết kế; cần đối chiếu | Chi tiết hợp đồng API hoặc kỹ thuật theo thiết kế TC; chưa xác nhận thành BR/DC riêng. |
+| COND-TXN-233 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | TC-IT-TXN-140 | Chi tiết thiết kế; cần đối chiếu | Chi tiết hợp đồng API hoặc kỹ thuật theo thiết kế TC; chưa xác nhận thành BR/DC riêng. |
+| COND-TXN-234 | FR-TXN-01, FR-TXN-02, FR-TXN-03 | TC-IT-TXN-141 | Chi tiết thiết kế; cần đối chiếu | Chi tiết hợp đồng API hoặc kỹ thuật theo thiết kế TC; chưa xác nhận thành BR/DC riêng. |
+| COND-TXN-235 | FR-TXN-12 | TC-IT-TXN-147 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-236 | FR-TXN-13 | TC-IT-TXN-155 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-237 | FR-TXN-13 | TC-IT-TXN-156 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-238 | FR-TXN-13, NFR-SEC-02 | TC-IT-TXN-157 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-239 | FR-TXN-13, NFR-SEC-02 | TC-IT-TXN-158 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-240 | FR-TXN-13 | TC-IT-TXN-159 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-241 | FR-TXN-13 | TC-IT-TXN-160 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-242 | FR-TXN-13 | TC-IT-TXN-161 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-243 | FR-TXN-13, DC-TXN-16 | TC-IT-TXN-167 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-244 | FR-TXN-13, DC-TXN-16 | TC-IT-TXN-168 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-245 | FR-TXN-13, DC-TXN-16 | TC-IT-TXN-169 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-246 | FR-TXN-13, DC-TXN-16 | TC-IT-TXN-170 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-247 | FR-TXN-13, DC-TXN-16 | TC-IT-TXN-173 | Characterization | Characterization: khảo sát hành vi; không xác lập quy tắc mới. |
+| COND-TXN-248 | FR-TXN-14, DC-TXN-17, DC-TXN-18 | TC-IT-TXN-183 | Chi tiết thiết kế; cần đối chiếu | Chi tiết hợp đồng API hoặc kỹ thuật theo thiết kế TC; chưa xác nhận thành BR/DC riêng. |
+| COND-TXN-249 | FR-TXN-14, DC-TXN-17, DC-TXN-18 | TC-IT-TXN-184 | Chi tiết thiết kế; cần đối chiếu | Chi tiết hợp đồng API hoặc kỹ thuật theo thiết kế TC; chưa xác nhận thành BR/DC riêng. |
+| COND-TXN-250 | FR-TXN-14, DC-TXN-17, DC-TXN-18 | TC-IT-TXN-185 | Chi tiết thiết kế; cần đối chiếu | Chi tiết hợp đồng API hoặc kỹ thuật theo thiết kế TC; chưa xác nhận thành BR/DC riêng. |
+| COND-TXN-251 | FR-TXN-11, DC-COM-04, DC-COM-05 | TC-IT-TXN-202 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-252 | FR-TXN-11, DC-COM-04, DC-COM-05 | TC-IT-TXN-203 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-253 | FR-TXN-01, FR-TXN-02, FR-TXN-03, NFR-SEC-01 | TC-IT-TXN-219 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-254 | FR-TXN-10, NFR-SEC-01 | TC-IT-TXN-220 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-255 | FR-TXN-17, NFR-SEC-01 | TC-IT-TXN-221 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-256 | FR-TXN-12, NFR-SEC-01 | TC-IT-TXN-222 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-257 | FR-TXN-04, BR-TXN-25, NFR-REL-08 | TC-IT-TXN-223 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-258 | FR-TXN-04, BR-TXN-25, NFR-REL-08 | TC-IT-TXN-224 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-259 | FR-TXN-01, BR-TXN-25, NFR-REL-08 | TC-IT-TXN-225 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-260 | FR-TXN-03, BR-TXN-25, NFR-REL-08 | TC-IT-TXN-228 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-261 | FR-TXN-04, BR-TXN-25, NFR-REL-08 | TC-IT-TXN-229 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-262 | FR-TXN-17, BR-TXN-25, NFR-REL-08 | TC-IT-TXN-230 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-263 | FR-TXN-10, FR-TXN-17, BR-TXN-25, NFR-REL-08 | TC-IT-TXN-231 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-264 | FR-TXN-10, BR-TXN-25, NFR-REL-08 | TC-IT-TXN-232 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-265 | FR-TXN-04, BR-TXN-25, NFR-REL-08 | TC-IT-TXN-233 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-266 | FR-TXN-04, BR-TXN-25, NFR-REL-08 | TC-IT-TXN-234 | Chi tiết thiết kế; cần đối chiếu | Chi tiết hợp đồng API hoặc kỹ thuật theo thiết kế TC; chưa xác nhận thành BR/DC riêng. |
+| COND-TXN-267 | FR-TXN-04, BR-TXN-25, NFR-REL-08 | TC-IT-TXN-235 | Chi tiết thiết kế; cần đối chiếu | Chi tiết hợp đồng API hoặc kỹ thuật theo thiết kế TC; chưa xác nhận thành BR/DC riêng. |
+| COND-TXN-268 | FR-TXN-04, BR-TXN-25, NFR-REL-08 | TC-IT-TXN-236 | Chi tiết thiết kế; cần đối chiếu | Chi tiết hợp đồng API hoặc kỹ thuật theo thiết kế TC; chưa xác nhận thành BR/DC riêng. |
+| COND-TXN-269 | FR-TXN-04, BR-TXN-25, NFR-REL-08 | TC-IT-TXN-237 | Characterization | Characterization: khảo sát hành vi; không xác lập quy tắc mới. |
+| COND-TXN-270 | FR-TXN-04, BR-TXN-25, NFR-REL-08 | TC-IT-TXN-238 | Characterization | Characterization: khảo sát hành vi; không xác lập quy tắc mới. |
+| COND-TXN-271 | FR-TXN-02, FR-ACC-04, BR-ACC-12, BR-SAV-33 | TC-IT-TXN-239 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-272 | FR-TXN-02, FR-ACC-04, BR-ACC-12, BR-SAV-33 | TC-IT-TXN-240 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-273 | FR-TXN-02, FR-ACC-04, BR-ACC-12, BR-SAV-33 | TC-IT-TXN-241 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-274 | FR-TXN-02, FR-ACC-04, BR-ACC-12, BR-SAV-33 | TC-IT-TXN-242 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-275 | FR-TXN-02, FR-ACC-04, BR-ACC-12, BR-SAV-33 | TC-IT-TXN-243 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-276 | FR-TXN-03, FR-ACC-04, BR-ACC-12, BR-SAV-33 | TC-IT-TXN-244 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-277 | FR-TXN-10, FR-ACC-04, BR-ACC-12, BR-SAV-33 | TC-IT-TXN-245 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-278 | FR-TXN-17, FR-ACC-04, BR-ACC-12, BR-SAV-33 | TC-IT-TXN-246 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-279 | FR-TXN-01, FR-ACC-04, BR-ACC-12, BR-SAV-33 | TC-IT-TXN-247 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-TXN-280 | FR-TXN-15, FR-TXN-16, FR-ACC-04, BR-ACC-12, BR-SAV-33 | TC-IT-TXN-248 | Đã ánh xạ thiết kế | Liên kết theo thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
 
 ### Bổ sung truy vết AUT-074 (23/12/2026)
 
