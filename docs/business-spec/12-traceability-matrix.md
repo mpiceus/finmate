@@ -3265,3 +3265,28 @@ Nguồn: 11-sec-test-cases.md và 14-performance-v2-design.md. Không thêm cặ
 | COND-PER-007 | UNCOVERED | TXN-001 chỉ API danh sách |
 | COND-PER-008 | UNCOVERED | TXN-002 chỉ API ghi |
 | COND-PER-009 | UNCOVERED | RPT-002 chỉ API cash-flow |
+
+### Rà soát 15 khoảng trống ST chức năng
+
+Nguồn 11b-system-test-cases.md, danh mục và bảng BP. Các liên kết PARTIAL chỉ đóng góp thiết kế. 10 khoảng trống còn lại UNVERIFIED vì chưa đối chiếu hết oracle chi tiết/script; không kết luận không có TC.
+
+| Condition | TC | Mức | Thiết kế | Căn cứ |
+|---|---|---|---|---|
+| COND-BUD-150 | TC-ST-BUD-011 | ST | PARTIAL | Giữ lịch sử nhưng chưa nêu thao tác tra cứu tổng hợp |
+| COND-SAV-078 | TC-ST-SAV-013 | ST | PARTIAL | Tổng giải phóng đúng gốc, chưa nêu assertion tích lũy |
+| COND-SAV-103 | TC-ST-SAV-010 | ST | PARTIAL | 100% vẫn ACTIVE, chưa xác minh ưu tiên TARGET_REACHED |
+| COND-SAV-105 | TC-ST-SAV-029 | ST | PARTIAL | Expected AT_RISK nếu không NOT_FEASIBLE, chưa cô lập vượt phân bổ |
+| COND-RPT-101 | TC-ST-RPT-002 | ST | PARTIAL | Snapshot hiện tại không đổi, chưa nêu riêng báo cáo theo nguồn |
+
+| Condition | Lý do chưa liên kết |
+|---|---|
+| COND-CAT-025 | Cây ba cấp không nêu oracle parent=null |
+| COND-BUD-110 | Đúng chủ không chứng minh đúng ngân sách cùng chủ |
+| COND-BUD-144 | Đóng góp giảm khả dụng nguồn, không đo phần phân bổ thiếu |
+| COND-BUD-145 | Giải phóng tăng khả dụng nguồn, không đo phần phân bổ thiếu |
+| COND-RPT-025 | Fixture cha và con cùng có chi, không cô lập chỉ cha |
+| COND-RPT-026 | Không cô lập chỉ con |
+| COND-RPT-028 | Không xác định nhiều con cùng cha |
+| COND-RPT-062 | Không đối chiếu trực tiếp màn hình ngân sách |
+| COND-RPT-103 | Không đo số kỳ đến hạn/quá hạn trước sau đổi kỳ |
+| COND-RPT-104 | Không đối chiếu forecast trước sau đổi kỳ |
