@@ -99,6 +99,8 @@ Không đánh dấu bao phủ khi chưa có ca kiểm thử tương ứng.
 | COND-AUT-086 | FR-AUT-01, DC-AUT-02 | TC-IT-AUT-081 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
 | COND-AUT-087 | FR-AUT-01, DC-AUT-02 | TC-IT-AUT-082 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
 | COND-AUT-088 | FR-AUT-01, DC-AUT-02 | TC-IT-AUT-083 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-089 | FR-AUT-01 | TC-IT-AUT-010 | Bao phủ một phần | Assertion 500, không còn user/account; chưa assert category/token. NFR-REL-02 không áp dụng; giữ kết quả lịch sử. Điều kiện mở rộng độ tin cậy của đăng ký. |
+| COND-AUT-090 | FR-AUT-12, BR-AUT-05, DC-AUT-08 | TC-IT-AUT-059 | Đã ánh xạ thiết kế | UserProfileApiTest::test_password_capability_reflects_the_account_even_when_google_is_linked; giữ kết quả lịch sử. |
 
 FR-AUT-03, FR-AUT-04, FR-AUT-07, FR-AUT-08: chưa bao phủ (NC-03, chưa triển khai). 48/53 đầy đủ, 5/53 một phần ở phạm vi thiết kế backend; kết quả thực thi theo dõi riêng bên dưới. System Test theo dõi riêng.
 
