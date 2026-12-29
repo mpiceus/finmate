@@ -3299,3 +3299,38 @@ Giữ loại SEC và ID lịch sử. SEC-043 là kiểm tra source + UT mock (kh
 |---|---|---|---|---|---|
 | COND-SEC-017 | ST | TC-SEC-044 | FULL | Thiết kế logout trên thiết bị, xóa token, mở lại app, API phiên cũ 401; thực thi PARTIAL |
 | COND-SEC-018 | IT | TC-SEC-045 | FULL | Stub/API ISO, 401 phiên hiện tại và phản hồi muộn; thực thi FAIL |
+
+### Rà ngược Frontend ACC — 40 TC
+
+Nguồn 11c-frontend-acc-risk-cases.md và 10a-test-conditions.md. Chỉ đóng góp PARTIAL FE, không xác nhận server. Chưa liên kết UT013/014/015/017 và IT169/176/177/178/181/182/186/187/190/191: oracle về race, retry, no-op, transport hoặc trạng thái UI chưa tương ứng điều kiện nghiệp vụ cụ thể; cần rà yêu cầu/rủi ro riêng. Không suy một request thành chống trùng DB.
+
+| Condition | TC | Mức | Thiết kế | Căn cứ |
+|---|---|---|---|---|
+| COND-ACC-106 | TC-IT-ACC-158 | IT | PARTIAL | Form chấp nhận số dư trống, chưa xác minh 201/DB |
+| COND-ACC-007 | TC-IT-ACC-159 | IT | PARTIAL | Tên rỗng không request |
+| COND-ACC-018 | TC-IT-ACC-160 | IT | PARTIAL | Ngân hàng rỗng không request |
+| COND-ACC-023 | TC-IT-ACC-161 | IT | PARTIAL | Số tài khoản rỗng không request |
+| COND-ACC-030 | TC-IT-ACC-162 | IT | PARTIAL | Payload 0 |
+| COND-ACC-031 | TC-IT-ACC-163 | IT | PARTIAL | Payload 0.01 |
+| COND-ACC-032 | TC-IT-ACC-164 | IT | PARTIAL | Payload biên trên |
+| COND-ACC-033 | TC-IT-ACC-165 | IT | PARTIAL | Không request với -0.01 |
+| COND-ACC-034 | TC-IT-ACC-166 | IT | PARTIAL | Không request vượt biên |
+| COND-ACC-035 | TC-IT-ACC-167 | IT | PARTIAL | Không request 0.001 |
+| COND-ACC-036 | TC-IT-ACC-168 | IT | PARTIAL | Không request abc |
+| COND-ACC-008 | TC-IT-ACC-170 | IT | PARTIAL | Fake 422 đúng trường |
+| COND-ACC-019 | TC-IT-ACC-171 | IT | PARTIAL | Fake 422 đúng trường |
+| COND-ACC-024 | TC-IT-ACC-172 | IT | PARTIAL | Fake 422 đúng trường |
+| COND-ACC-143 | TC-IT-ACC-173 | IT | PARTIAL | Query ACTIVE, chưa kiểm tra lọc server |
+| COND-ACC-144 | TC-IT-ACC-174 | IT | PARTIAL | Query INACTIVE page 1 |
+| COND-ACC-064 | TC-IT-ACC-174 | IT | PARTIAL | Query INACTIVE page 1 |
+| COND-ACC-072 | TC-IT-ACC-175 | IT | PARTIAL | Query per_page 100 page 1 |
+| COND-ACC-064 | TC-IT-ACC-175 | IT | PARTIAL | Query per_page 100 page 1 |
+| COND-ACC-049 | TC-IT-ACC-179 | IT | PARTIAL | PATCH chỉ tên |
+| COND-ACC-058 | TC-IT-ACC-180 | IT | PARTIAL | PATCH ACTIVE và refresh |
+| COND-ACC-053 | TC-IT-ACC-183 | IT | PARTIAL | PATCH INACTIVE, chưa kiểm tra lịch sử |
+| COND-ACC-058 | TC-IT-ACC-184 | IT | PARTIAL | PATCH ACTIVE, chưa thử sử dụng |
+| COND-ACC-054 | TC-IT-ACC-185 | IT | PARTIAL | Ẩn nút CASH |
+| COND-ACC-144 | TC-IT-ACC-188 | IT | PARTIAL | UI chỉ id INACTIVE |
+| COND-ACC-147 | TC-IT-ACC-189 | IT | PARTIAL | Empty state khi filter INACTIVE rỗng |
+| COND-ACC-072 | TC-IT-ACC-192 | IT | PARTIAL | Lookup per_page 100 |
+| COND-ACC-087 | TC-UT-ACC-016 | UT | PARTIAL | Giữ chuỗi 00123, chưa thử trim |
