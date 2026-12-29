@@ -3155,3 +3155,78 @@ Nguồn: 11b-system-test-cases.md. Đánh giá oracle thiết kế, không suy P
 | COND-SAV-076 | TC-ST-SAV-034 | ST | FULL | Hai user xem danh sách chi tiết lịch sử đúng chủ |
 | COND-SAV-083 | TC-ST-SAV-034 | ST | FULL | Hai user xem danh sách chi tiết lịch sử đúng chủ |
 | COND-SAV-084 | TC-ST-SAV-034 | ST | PARTIAL | Đúng chủ chưa chứng minh đúng mục tiêu cùng chủ |
+
+### Rà soát ST RPT
+
+Nguồn: 11b-system-test-cases.md. FULL/PARTIAL về thiết kế, không suy PASS. RPT-003/009 catalog ghi PARTIAL dù script PASS; giữ nguyên. RPT-025 cần đối chiếu điều kiện thời điểm T ngoài danh sách ST hiện tại. RPT-025/026/028 (Condition) chưa có fixture riêng cha/con/nhiều con; RPT-062/101/103/104 chưa có oracle cụ thể.
+
+| Condition | TC | Mức | Thiết kế | Căn cứ |
+|---|---|---|---|---|
+| COND-RPT-001 | TC-ST-RPT-001 | ST | FULL | Tổng ACTIVE đúng số dư, dành riêng, khả dụng |
+| COND-RPT-002 | TC-ST-RPT-001 | ST | FULL | Tổng ACTIVE đúng số dư, dành riêng, khả dụng |
+| COND-RPT-003 | TC-ST-RPT-001 | ST | FULL | Tổng ACTIVE đúng số dư, dành riêng, khả dụng |
+| COND-RPT-004 | TC-ST-RPT-002 | ST | FULL | Đổi kỳ snapshot không đổi |
+| COND-RPT-006 | TC-ST-RPT-003 | ST | FULL | Fixture thu 8 triệu chi 2 triệu chuyển 2 triệu, ngoài kỳ, hủy, tương lai; net 6 triệu |
+| COND-RPT-007 | TC-ST-RPT-003 | ST | FULL | Fixture thu 8 triệu chi 2 triệu chuyển 2 triệu, ngoài kỳ, hủy, tương lai; net 6 triệu |
+| COND-RPT-008 | TC-ST-RPT-003 | ST | FULL | Fixture thu 8 triệu chi 2 triệu chuyển 2 triệu, ngoài kỳ, hủy, tương lai; net 6 triệu |
+| COND-RPT-009 | TC-ST-RPT-003 | ST | FULL | Fixture thu 8 triệu chi 2 triệu chuyển 2 triệu, ngoài kỳ, hủy, tương lai; net 6 triệu |
+| COND-RPT-010 | TC-ST-RPT-003 | ST | FULL | Fixture thu 8 triệu chi 2 triệu chuyển 2 triệu, ngoài kỳ, hủy, tương lai; net 6 triệu |
+| COND-RPT-011 | TC-ST-RPT-003 | ST | FULL | Fixture thu 8 triệu chi 2 triệu chuyển 2 triệu, ngoài kỳ, hủy, tương lai; net 6 triệu |
+| COND-RPT-012 | TC-ST-RPT-003 | ST | FULL | Fixture thu 8 triệu chi 2 triệu chuyển 2 triệu, ngoài kỳ, hủy, tương lai; net 6 triệu |
+| COND-RPT-016 | TC-ST-RPT-003 | ST | FULL | Fixture thu 8 triệu chi 2 triệu chuyển 2 triệu, ngoài kỳ, hủy, tương lai; net 6 triệu |
+| COND-RPT-017 | TC-ST-RPT-004 | ST | FULL | Net âm |
+| COND-RPT-018 | TC-ST-RPT-005 | ST | FULL | Net 0 |
+| COND-RPT-019 | TC-ST-RPT-006 | ST | FULL | Ngày tuần tháng nhóm theo ngày |
+| COND-RPT-020 | TC-ST-RPT-006 | ST | FULL | Ngày tuần tháng nhóm theo ngày |
+| COND-RPT-021 | TC-ST-RPT-006 | ST | FULL | Ngày tuần tháng nhóm theo ngày |
+| COND-RPT-022 | TC-ST-RPT-007 | ST | FULL | Năm nhóm theo tháng |
+| COND-RPT-023 | TC-ST-RPT-008 | ST | FULL | Ngày trống điểm 0 |
+| COND-RPT-024 | TC-ST-RPT-009 | ST | FULL | Kỳ rỗng chuỗi 0 tỷ trọng 0 |
+| COND-RPT-031 | TC-ST-RPT-009 | ST | FULL | Kỳ rỗng chuỗi 0 tỷ trọng 0 |
+| COND-RPT-027 | TC-ST-RPT-010 | ST | FULL | Cha con không trùng, trực tiếp tổng hợp, tỷ trọng cắt hai chữ số |
+| COND-RPT-029 | TC-ST-RPT-010 | ST | FULL | Cha con không trùng, trực tiếp tổng hợp, tỷ trọng cắt hai chữ số |
+| COND-RPT-030 | TC-ST-RPT-010 | ST | FULL | Cha con không trùng, trực tiếp tổng hợp, tỷ trọng cắt hai chữ số |
+| COND-RPT-076 | TC-ST-RPT-011 | ST | FULL | Theo nguồn thu chi chuyển vào ra đúng |
+| COND-RPT-077 | TC-ST-RPT-011 | ST | FULL | Theo nguồn thu chi chuyển vào ra đúng |
+| COND-RPT-078 | TC-ST-RPT-011 | ST | FULL | Theo nguồn thu chi chuyển vào ra đúng |
+| COND-RPT-079 | TC-ST-RPT-011 | ST | FULL | Theo nguồn thu chi chuyển vào ra đúng |
+| COND-RPT-080 | TC-ST-RPT-011 | ST | PARTIAL | Chưa nêu tách chuyển khỏi tổng thu chi |
+| COND-RPT-013 | TC-ST-RPT-012 | ST | FULL | Nguồn ngừng lịch sử vẫn tính |
+| COND-RPT-100 | TC-ST-RPT-012 | ST | PARTIAL | Chưa nêu báo cáo theo nguồn riêng |
+| COND-RPT-014 | TC-ST-RPT-013 | ST | FULL | Danh mục ngừng lịch sử vẫn tính |
+| COND-RPT-059 | TC-ST-RPT-014 | ST | FULL | Giao kỳ ngoài kỳ ACTIVE INACTIVE, chọn đúng, tính kỳ riêng |
+| COND-RPT-060 | TC-ST-RPT-014 | ST | FULL | Giao kỳ ngoài kỳ ACTIVE INACTIVE, chọn đúng, tính kỳ riêng |
+| COND-RPT-061 | TC-ST-RPT-014 | ST | FULL | Giao kỳ ngoài kỳ ACTIVE INACTIVE, chọn đúng, tính kỳ riêng |
+| COND-RPT-102 | TC-ST-RPT-014 | ST | FULL | Giao kỳ ngoài kỳ ACTIVE INACTIVE, chọn đúng, tính kỳ riêng |
+| COND-RPT-063 | TC-ST-RPT-015 | ST | FULL | Khớp chi tiết, hoàn thành 100% tích lũy 0 |
+| COND-RPT-064 | TC-ST-RPT-015 | ST | FULL | Khớp chi tiết, hoàn thành 100% tích lũy 0 |
+| COND-RPT-114 | TC-ST-RPT-015 | ST | FULL | Khớp chi tiết, hoàn thành 100% tích lũy 0 |
+| COND-RPT-065 | TC-ST-RPT-015 | ST | PARTIAL | Chưa nêu đối chiếu trạng thái ngoài hoàn thành |
+| COND-RPT-066 | TC-ST-RPT-016 | ST | PARTIAL | Fixture 0,1 và phân trang nhưng expected chỉ tối đa 5 hợp lệ |
+| COND-RPT-067 | TC-ST-RPT-016 | ST | PARTIAL | Fixture 0,1 và phân trang nhưng expected chỉ tối đa 5 hợp lệ |
+| COND-RPT-108 | TC-ST-RPT-016 | ST | PARTIAL | Fixture 0,1 và phân trang nhưng expected chỉ tối đa 5 hợp lệ |
+| COND-RPT-068 | TC-ST-RPT-016 | ST | FULL | Hơn 5 chỉ tối đa 5 |
+| COND-RPT-069 | TC-ST-RPT-016 | ST | PARTIAL | Hợp lệ chưa nêu riêng tương lai và hủy |
+| COND-RPT-070 | TC-ST-RPT-016 | ST | PARTIAL | Hợp lệ chưa nêu riêng tương lai và hủy |
+| COND-RPT-071 | TC-ST-RPT-017 | ST | PARTIAL | Fixture có các trạng thái và fallback nhưng expected chỉ tối đa 3 phù hợp |
+| COND-RPT-072 | TC-ST-RPT-017 | ST | PARTIAL | Fixture có các trạng thái và fallback nhưng expected chỉ tối đa 3 phù hợp |
+| COND-RPT-073 | TC-ST-RPT-017 | ST | PARTIAL | Fixture có các trạng thái và fallback nhưng expected chỉ tối đa 3 phù hợp |
+| COND-RPT-075 | TC-ST-RPT-017 | ST | PARTIAL | Fixture có các trạng thái và fallback nhưng expected chỉ tối đa 3 phù hợp |
+| COND-RPT-109 | TC-ST-RPT-017 | ST | PARTIAL | Fixture có các trạng thái và fallback nhưng expected chỉ tối đa 3 phù hợp |
+| COND-RPT-074 | TC-ST-RPT-017 | ST | FULL | Hơn 3 chỉ tối đa 3 |
+| COND-RPT-081 | TC-ST-RPT-018 | ST | PARTIAL | Không trộn trùng, chưa nêu riêng trạng thái xác nhận và chưa thực hiện |
+| COND-RPT-082 | TC-ST-RPT-018 | ST | PARTIAL | Không trộn trùng, chưa nêu riêng trạng thái xác nhận và chưa thực hiện |
+| COND-RPT-083 | TC-ST-RPT-018 | ST | FULL | Thực tế và forecast không trộn |
+| COND-RPT-084 | TC-ST-RPT-019 | ST | FULL | Đúng đầu kỳ, tăng giảm và ngày trống |
+| COND-RPT-085 | TC-ST-RPT-019 | ST | FULL | Đúng đầu kỳ, tăng giảm và ngày trống |
+| COND-RPT-086 | TC-ST-RPT-019 | ST | FULL | Đúng đầu kỳ, tăng giảm và ngày trống |
+| COND-RPT-087 | TC-ST-RPT-019 | ST | FULL | Đúng đầu kỳ, tăng giảm và ngày trống |
+| COND-RPT-105 | TC-ST-RPT-020 | ST | FULL | Đóng góp tương lai tăng tích lũy hiện tại, biểu đồ đúng ngày |
+| COND-RPT-088 | TC-ST-RPT-021 | ST | FULL | Fixture đủ nhóm cảnh báo, không đếm trùng |
+| COND-RPT-089 | TC-ST-RPT-021 | ST | FULL | Fixture đủ nhóm cảnh báo, không đếm trùng |
+| COND-RPT-090 | TC-ST-RPT-021 | ST | FULL | Fixture đủ nhóm cảnh báo, không đếm trùng |
+| COND-RPT-091 | TC-ST-RPT-021 | ST | FULL | Fixture đủ nhóm cảnh báo, không đếm trùng |
+| COND-RPT-110 | TC-ST-RPT-021 | ST | PARTIAL | Chỉ kiểm tra 85%, chưa đủ các ngưỡng |
+| COND-RPT-092 | TC-ST-RPT-022 | ST | FULL | Từng nhóm 0 |
+| COND-RPT-106 | TC-ST-RPT-023 | ST | FULL | Response cũ không ghi đè |
+| COND-RPT-005 | TC-ST-RPT-024 | ST | FULL | Không nguồn phù hợp tổng 0 |
