@@ -2240,3 +2240,30 @@ Các liên kết dưới đây được trích từ dòng TC có trường đi�
 | COND-TXN-188 | TC-SEC-052 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-052](11-sec-test-cases.md#L135) |
 | COND-SEC-034 | TC-SEC-054 | Có liên kết khai báo; cần xác minh coverage | [TC-SEC-054](11-sec-test-cases.md#L137) |
 | COND-CAT-034 | TC-IT-CAT-187 | Có liên kết khai báo; cần xác minh coverage | [TC-IT-CAT-187](11d-frontend-cat-risk-cases.md#L22) |
+
+
+## Đối soát điều kiện hiệu năng — 29/12/2026
+
+Căn cứ [thiết kế hiệu năng V2](14-performance-v2-design.md), bảng expected và điều kiện chung. FULL/PARTIAL/UNCOVERED ở đây chỉ là thiết kế cho phạm vi phép đo ghi rõ, không phải PASS hay xác nhận toàn bộ mức UT/IT/ST. Không suy từ API sang UI; không đổi verdict lịch sử. Các khoảng trống giữ trong mẫu số.
+
+| Condition | TC | Bao phủ thiết kế | Lý do / giới hạn |
+|---|---|---|---|
+| COND-PER-001 | — | UNCOVERED | Chưa đo đầu cuối Flutter |
+| COND-PER-002 | TC-PER-AUT-001, TC-PER-RPT-001, TC-PER-TXN-001, TC-PER-TXN-002, TC-PER-RPT-002, TC-PER-SYS-001 | PARTIAL | Chỉ các API đã chọn; chưa có ngân sách, định kỳ, tiết kiệm |
+| COND-PER-003 | — | UNCOVERED | API overview không chứng minh thời gian từ xác thực tới UI đầy đủ |
+| COND-PER-004 | — | UNCOVERED | Chưa đo thời gian cập nhật số dư trên UI |
+| COND-PER-005 | TC-PER-SYS-001, TC-PER-TXN-002 | PARTIAL | Có tải 10 user/300s và đối soát; chưa thấy oracle tường minh lỗi ≤1% trong expected |
+| COND-PER-006 | TC-PER-AIQ-001 | FULL | Oracle p95 ≤60s; verdict lịch sử độc lập |
+| COND-PER-007 | — | UNCOVERED | Chỉ đo API danh sách, không đo UI |
+| COND-PER-008 | — | UNCOVERED | Chỉ đo API ghi, không đo UI |
+| COND-PER-009 | — | UNCOVERED | Chỉ đo API báo cáo, không đo UI |
+| COND-PER-010 | TC-PER-TXN-001 | FULL | GET transactions; p95 ≤2000ms |
+| COND-PER-011 | TC-PER-TXN-002 | FULL | POST transactions; p95 ≤2000ms |
+| COND-PER-012 | TC-PER-RPT-001, TC-PER-RPT-002 | FULL | Overview và cash-flow; p95 ≤2000ms |
+| COND-PER-013 | — | UNCOVERED | Chưa có TC latency API ngân sách |
+| COND-PER-014 | — | UNCOVERED | Chưa có TC latency API định kỳ |
+| COND-PER-015 | — | UNCOVERED | Chưa có TC latency API mục tiêu |
+| COND-PER-016 | TC-PER-SYS-001 | PARTIAL | Ghi lỗi nhưng expected chưa nêu ngưỡng 1% |
+| COND-PER-017 | TC-PER-TXN-002, TC-PER-SYS-001 | FULL | Đối soát số lượng giao dịch thành công |
+| COND-PER-018 | TC-PER-TXN-002 | FULL | ID duy nhất và số lượng khớp |
+| COND-PER-019 | TC-PER-TXN-002 | FULL | Expected số dư tăng đúng tổng ghi thành công; chưa đủ evidence thực thi |
