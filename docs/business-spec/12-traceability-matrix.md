@@ -3230,3 +3230,21 @@ Nguồn: 11b-system-test-cases.md. FULL/PARTIAL về thiết kế, không suy PA
 | COND-RPT-092 | TC-ST-RPT-022 | ST | FULL | Từng nhóm 0 |
 | COND-RPT-106 | TC-ST-RPT-023 | ST | FULL | Response cũ không ghi đè |
 | COND-RPT-005 | TC-ST-RPT-024 | ST | FULL | Không nguồn phù hợp tổng 0 |
+
+### Rà soát khoảng trống ST liên chức năng
+
+Nguồn: 11b-system-test-cases.md, gồm bảng thiết kế chi tiết AUT. Không suy PASS từ thiết kế. AUT-001/008 thực thi PARTIAL; RPT-025 NOT RUN. Các khoảng trống còn lại giữ UNVERIFIED cho đến khi rà đủ nguồn SEC/PER và oracle chi tiết.
+
+| Condition | TC | Mức | Thiết kế | Căn cứ |
+|---|---|---|---|---|
+| COND-ACC-002 | TC-ST-AUT-008 | ST | FULL | Đếm CASH trước sau đăng nhập lại |
+| COND-CAT-001 | TC-ST-AUT-001 | ST | FULL | DB bộ danh mục mặc định theo seed |
+| COND-CAT-002 | TC-ST-AUT-008 | ST | FULL | Số danh mục không tăng |
+| COND-ACC-046 | TC-ST-RPT-001 | ST | PARTIAL | Tổng ACTIVE; catalog không nêu fixture nhiều nguồn |
+| COND-CAT-043 | TC-ST-CAT-001 | ST | PARTIAL | Đúng cha loại và cây; chưa nêu màn chi tiết |
+| COND-TXN-055 | TC-ST-RPT-025 | ST | FULL | Thu tại clock T thuộc thực tế, future count 0 |
+| COND-SAV-086 | TC-ST-SAV-003 | ST | FULL | Sửa tăng mục tiêu cập nhật thiếu và phân bổ |
+| COND-SAV-079 | TC-ST-SAV-004 | ST | PARTIAL | Biên mục tiêu bằng tích lũy, thiếu 0 |
+| COND-SAV-123 | TC-ST-SAV-017 | ST | FULL | Hoàn thành chi đúng 3 triệu |
+| COND-SAV-074 | TC-ST-SAV-012 | ST | PARTIAL | Giữ gốc và liên kết, chưa nêu hiển thị |
+| COND-SAV-115 | TC-ST-SAV-029 | ST | PARTIAL | AT_RISK, chưa nêu hiển thị cảnh báo |
