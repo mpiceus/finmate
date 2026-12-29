@@ -3364,3 +3364,22 @@ Nguồn 11g-frontend-bud-test-cases.md. Chỉ đóng góp FE; không suy stub th
 | COND-BUD-061 | TC-IT-BUD-178 | IT | PARTIAL | Refresh sau sửa chi, stub summary |
 | COND-BUD-146 | TC-IT-BUD-181 | IT | PARTIAL | Refresh sau sửa goal, stub allocation |
 | COND-BUD-110 | TC-IT-BUD-186 | IT | PARTIAL | Route đúng ID |
+
+### Rà ngược AUT, REC, SAV Frontend
+
+Nguồn 11b-frontend-test-cases.md, 11c-rec-frontend-test-cases.md, 11h-frontend-sav-test-cases.md. Chỉ đóng góp PARTIAL; characterization REC không xác nhận oracle từ chối. CAT/TXN còn lại chưa đủ Condition tương ứng; không suy hủy dialog thành hủy giao dịch, refresh thành tính toán nghiệp vụ.
+
+| Condition | TC | Mức | Thiết kế | Căn cứ |
+|---|---|---|---|---|
+| COND-AUT-068 | TC-UT-AUT-035 | UT | PARTIAL | Confirmation khác password, không mutation |
+| COND-SEC-016 | TC-UT-AUT-017 | UT | PARTIAL | Restore từ storage mock, không chứng minh secure storage vật lý |
+| COND-SEC-018 | TC-IT-AUT-095 | IT | PARTIAL | 401 rồi login B, kiểm tra cache A và token B |
+| COND-REC-005 | TC-UT-REC-036 | UT | PARTIAL | 101 ký tự, characterization không oracle chặn |
+| COND-REC-013 | TC-UT-REC-037 | UT | PARTIAL | Âm, characterization |
+| COND-REC-012 | TC-UT-REC-038 | UT | PARTIAL | Zero, characterization |
+| COND-REC-074 | TC-IT-REC-789 | IT | PARTIAL | Hiển thị fixture chi tiết, không chứng minh đúng chủ |
+| COND-SAV-082 | TC-IT-SAV-133 | IT | PARTIAL | POST không saved_amount |
+| COND-SAV-092 | TC-IT-SAV-144 | IT | PARTIAL | Cancel đúng ID và UI, chưa xác minh giải phóng |
+| COND-SAV-084 | TC-IT-SAV-149 | IT | PARTIAL | Detail fixture đúng tên |
+| COND-SAV-171 | TC-IT-SAV-152 | IT | PARTIAL | Deduplicate goal IDs trên FE |
+| COND-SAV-025 | TC-IT-SAV-154 | IT | PARTIAL | Join nguồn và giá trị fixture |
