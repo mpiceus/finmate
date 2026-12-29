@@ -1907,3 +1907,284 @@ Mã viết tắt trong từng nhóm có cùng tiền tố TC-IT-AUT-/TC-IT-BUD-.
 ## Truy vết quy trình nghiệp vụ ST — 28/12/2026
 
 [RTM bổ sung BP ↔ TC-ST](11b-system-test-cases.md#rtm-bổ-sung--bp--tc-st-28122026) là bảng truy vết hai chiều cho 194 TC danh mục ST và BP01–BP23. 167 TC chức năng có BP; 6 TC phi chức năng có BP cụ thể, 21 TC phi chức năng còn lại truy vết theo NFR. Đây là ánh xạ thiết kế theo thao tác/expected, không thay thế RTM FR/BR/DC/NFR/condition hiện hành hoặc xác nhận bao phủ thực thi. Không đổi verdict hay số lượng TC.
+
+
+## Đồng bộ liên kết từ RTM riêng SAV/RPT — 29/12/2026
+
+Các dòng dưới đây đồng bộ tham chiếu thiết kế đã ghi tại RTM riêng, không phải đánh giá độc lập về độ bao phủ. Trạng thái nguồn được giữ nguyên để đối chiếu; không suy ra FULL theo từng mức hoặc kết quả thực thi. Xem bảng nguồn để biết lý do và verdict lịch sử.
+
+| Condition | TC | Trạng thái thiết kế tại nguồn | Nguồn |
+|---|---|---|---|
+| COND-SAV-001 | TC-IT-SAV-063 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-002 | TC-IT-SAV-064 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-003 | TC-IT-SAV-065 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-004 | TC-IT-SAV-066 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-005 | TC-IT-SAV-067 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-006 | TC-IT-SAV-068 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-007 | TC-IT-SAV-069 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-008 | TC-IT-SAV-070 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-009 | TC-IT-SAV-071 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-010 | TC-IT-SAV-072 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-011 | TC-IT-SAV-073 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-012 | TC-IT-SAV-074 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-013 | TC-IT-SAV-075 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-014 | TC-IT-SAV-076 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-015 | TC-IT-SAV-077 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-016 | TC-IT-SAV-004 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-017 | TC-IT-SAV-002 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-018 | TC-IT-SAV-078 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-019 | TC-IT-SAV-079 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-020 | TC-IT-SAV-080 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-021 | TC-IT-SAV-004 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-022 | TC-IT-SAV-081 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-023 | TC-IT-SAV-082 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-025 | TC-IT-SAV-007 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-026 | TC-IT-SAV-083 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-027 | TC-IT-SAV-084 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-028 | TC-IT-SAV-011 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-029 | TC-IT-SAV-012 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-030 | TC-IT-SAV-085 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-031 | TC-IT-SAV-086 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-032 | TC-IT-SAV-087 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-033 | TC-IT-SAV-088 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-034 | TC-IT-SAV-089 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-035 | TC-IT-SAV-090 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-036 | TC-IT-SAV-091 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-037 | TC-IT-SAV-008 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-038 | TC-IT-SAV-009 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-039 | TC-IT-SAV-006 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-040 | TC-IT-SAV-010 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-041 | TC-IT-SAV-055 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-042 | TC-IT-SAV-056 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-043 | TC-IT-SAV-007, TC-IT-SAV-062 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-044 | TC-IT-SAV-006 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-045 | TC-IT-SAV-013, TC-IT-SAV-014 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-046 | TC-IT-SAV-007 | Một phần | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-047 | TC-IT-SAV-022 | Một phần | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-048 | TC-IT-SAV-092 | Một phần | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-049 | TC-IT-SAV-007 | Một phần | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-050 | TC-IT-SAV-022 | Một phần | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-051 | TC-IT-SAV-093 | Một phần | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-053 | TC-IT-SAV-007, TC-IT-SAV-016 | Một phần | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-054 | TC-IT-SAV-022 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-055 | TC-IT-SAV-022 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-056 | TC-IT-SAV-094 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-057 | TC-IT-SAV-095 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-058 | TC-IT-SAV-096 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-059 | TC-IT-SAV-097 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-060 | TC-IT-SAV-098 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-061 | TC-IT-SAV-099 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-062 | TC-IT-SAV-100 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-063 | TC-IT-SAV-016 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-064 | TC-IT-SAV-016 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-065 | TC-IT-SAV-017 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-066 | TC-IT-SAV-016 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-067 | TC-IT-SAV-017 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-068 | TC-IT-SAV-016, TC-IT-SAV-019 | Một phần | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-069 | TC-IT-SAV-057 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-070 | TC-IT-SAV-058 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-071 | TC-IT-SAV-016 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-072 | TC-IT-SAV-016 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-073 | TC-IT-SAV-018 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-074 | TC-IT-SAV-023 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-075 | TC-IT-SAV-023 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-076 | TC-IT-SAV-054 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-077 | TC-IT-SAV-002 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-078 | TC-IT-SAV-003 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-079 | TC-IT-SAV-003 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-080 | TC-IT-SAV-003 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-081 | TC-IT-SAV-025 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-082 | TC-IT-SAV-129 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-083 | TC-IT-SAV-050 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-084 | TC-IT-SAV-052 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-085 | TC-IT-SAV-053 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-086 | TC-IT-SAV-037 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-087 | TC-IT-SAV-037 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-088 | TC-IT-SAV-038 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-089 | TC-IT-SAV-039 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-090 | TC-IT-SAV-040 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-091 | TC-IT-SAV-041 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-092 | TC-IT-SAV-035 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-093 | TC-IT-SAV-035 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-094 | TC-IT-SAV-035 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-095 | TC-IT-SAV-036 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-096 | TC-IT-SAV-035 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-097 | TC-IT-SAV-001, TC-IT-SAV-003 | Một phần | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-098 | TC-IT-SAV-002 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-099 | TC-IT-SAV-004 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-100 | TC-IT-SAV-005 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-101 | TC-IT-SAV-025, TC-IT-SAV-035 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-102 | TC-IT-SAV-003 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-103 | TC-IT-SAV-006 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-104 | TC-IT-SAV-005 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-105 | TC-IT-SAV-042 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-106 | TC-IT-SAV-043 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-107 | TC-IT-SAV-044 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-108 | TC-IT-SAV-045 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-109 | TC-IT-SAV-046 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-110 | TC-IT-SAV-047 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-113 | TC-IT-SAV-005 | Một phần | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-114 | TC-IT-SAV-042 | Một phần | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-115 | TC-IT-SAV-043 | Một phần | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-119 | TC-IT-SAV-024 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-120 | TC-IT-SAV-025 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-121 | TC-IT-SAV-101 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-122 | TC-IT-SAV-102 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-123 | TC-IT-SAV-025 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-124 | TC-IT-SAV-027 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-125 | TC-IT-SAV-025 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-126 | TC-IT-SAV-026 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-127 | TC-IT-SAV-028 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-128 | TC-IT-SAV-027 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-129 | TC-IT-SAV-029 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-130 | TC-IT-SAV-030 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-131 | TC-IT-SAV-031 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-132 | TC-IT-SAV-032 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-133 | TC-IT-SAV-025 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-134 | TC-IT-SAV-103 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-135 | TC-IT-SAV-104 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-136 | TC-IT-SAV-105 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-137 | TC-IT-SAV-025 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-138 | TC-IT-SAV-106 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-139 | TC-IT-SAV-107 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-140 | TC-IT-SAV-108 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-141 | TC-IT-SAV-109 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-142 | TC-IT-SAV-110 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-143 | TC-IT-SAV-111 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-144 | TC-IT-SAV-112 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-145 | TC-IT-SAV-113 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-146 | TC-IT-SAV-114 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-147 | TC-IT-SAV-115 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-148 | TC-IT-SAV-116 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-149 | TC-IT-SAV-025 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-150 | TC-IT-SAV-033 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-151 | TC-IT-SAV-117 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-152 | TC-IT-SAV-025 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-153 | TC-IT-SAV-033 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-154 | TC-IT-SAV-118 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-156 | TC-IT-SAV-050 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-157 | TC-IT-SAV-051 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-158 | TC-IT-SAV-119 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-160 | TC-IT-SAV-120 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-162 | TC-IT-SAV-050 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-163 | TC-IT-SAV-121 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-165 | TC-IT-SAV-122 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-166 | TC-IT-SAV-123 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-168 | TC-IT-SAV-124 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-169 | TC-IT-SAV-125 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-171 | TC-IT-SAV-051 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-172 | TC-IT-SAV-051 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-173 | TC-IT-SAV-126 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-174 | TC-IT-SAV-127 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-175 | TC-IT-SAV-128 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-176 | TC-IT-SAV-129 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-177 | TC-IT-SAV-130 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-178 | TC-IT-SAV-131 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-179 | TC-IT-SAV-132 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-180 | TC-IT-SAV-059 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-181 | TC-IT-SAV-060 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-182 | TC-IT-SAV-061 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-183 | TC-IT-SAV-015 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-184 | TC-IT-SAV-015 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-185 | TC-IT-SAV-042 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-186 | TC-IT-SAV-048 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-187 | TC-IT-SAV-029 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-188 | TC-IT-SAV-020 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-189 | TC-IT-SAV-021 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-190 | TC-IT-SAV-049 | Một phần | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-191 | TC-IT-SAV-023 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-192 | TC-IT-SAV-034 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-193 | TC-IT-SAV-033 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-SAV-194 | TC-IT-SAV-001 | Đầy đủ thiết kế | [RTM riêng](11-sav-test-cases.md) |
+| COND-RPT-001 | TC-IT-RPT-006 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-002 | TC-IT-RPT-006 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-003 | TC-IT-RPT-006 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-005 | TC-IT-RPT-008 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-006 | TC-IT-RPT-009 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-007 | TC-IT-RPT-009 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-008 | TC-IT-RPT-010 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-009 | TC-IT-RPT-010 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-010 | TC-IT-RPT-009 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-011 | TC-UT-RPT-003, TC-UT-RPT-004, TC-IT-RPT-009 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-012 | TC-IT-RPT-009 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-014 | TC-IT-RPT-011 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-015 | TC-IT-RPT-009, TC-IT-RPT-059 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-016 | TC-IT-RPT-009 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-018 | TC-IT-RPT-013 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-019 | TC-IT-RPT-025 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-020 | TC-IT-RPT-060 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-021 | TC-IT-RPT-061 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-022 | TC-IT-RPT-023 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-023 | TC-IT-RPT-009 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-025 | TC-IT-RPT-017 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-026 | TC-IT-RPT-018 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-027 | TC-IT-RPT-015 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-028 | TC-IT-RPT-016 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-029 | TC-IT-RPT-015 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-030 | TC-IT-RPT-019 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-031 | TC-IT-RPT-020 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-032 | TC-IT-RPT-021 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-033 | TC-IT-RPT-015 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-034 | TC-IT-RPT-022 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-037 | TC-IT-RPT-038 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-040 | TC-IT-RPT-024 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-041 | TC-UT-RPT-002, TC-IT-RPT-022 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-042 | TC-UT-RPT-002, TC-IT-RPT-022 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-043 | TC-UT-RPT-001, TC-UT-RPT-006, TC-IT-RPT-037 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-044 | TC-UT-RPT-001, TC-UT-RPT-005, TC-IT-RPT-037 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-045 | TC-IT-RPT-026 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-046 | TC-IT-RPT-025 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-047 | TC-IT-RPT-023 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-048 | TC-IT-RPT-024 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-049 | TC-IT-RPT-030 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-050 | TC-IT-RPT-029 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-051 | TC-IT-RPT-021 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-052 | TC-IT-RPT-015 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-053 | TC-IT-RPT-033 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-054 | TC-IT-RPT-031 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-055 | TC-IT-RPT-032 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-056 | TC-IT-RPT-034 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-057 | TC-IT-RPT-035 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-058 | TC-IT-RPT-036 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-059 | TC-IT-RPT-042 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-060 | TC-IT-RPT-043 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-061 | TC-IT-RPT-045 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-062 | TC-IT-RPT-045 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-063 | TC-IT-RPT-046 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-065 | TC-IT-RPT-046 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-076 | TC-IT-RPT-039 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-077 | TC-IT-RPT-039 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-078 | TC-IT-RPT-039 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-079 | TC-IT-RPT-039 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-080 | TC-IT-RPT-039 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-081 | TC-IT-RPT-050 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-082 | TC-IT-RPT-050 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-083 | TC-IT-RPT-050 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-084 | TC-IT-RPT-047 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-085 | TC-IT-RPT-047 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-086 | TC-IT-RPT-047 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-087 | TC-IT-RPT-047 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-088 | TC-IT-RPT-005 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-089 | TC-IT-RPT-052 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-090 | TC-IT-RPT-053 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-091 | TC-IT-RPT-054 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-092 | TC-IT-RPT-055 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-093 | TC-IT-RPT-056 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-094 | TC-IT-RPT-057 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-095 | TC-IT-RPT-058 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-96 | TC-IT-RPT-016 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-97 | TC-IT-RPT-020 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-98 | TC-IT-RPT-014 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-99 | TC-IT-RPT-004, TC-IT-RPT-009 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-100 | TC-IT-RPT-040 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-101 | TC-IT-RPT-041 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-102 | TC-IT-RPT-044 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-103 | TC-IT-RPT-051 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-104 | TC-IT-RPT-051 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-105 | TC-IT-RPT-048 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-107 | TC-IT-RPT-027, TC-IT-RPT-028 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-110 | TC-IT-RPT-005 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-111 | TC-IT-RPT-002 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-112 | TC-IT-RPT-001 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-113 | TC-IT-RPT-003 | Đầy đủ (thiết kế) | [RTM riêng](11-rpt-test-cases.md) |
+| COND-RPT-114 | TC-IT-RPT-049 | Một phần | [RTM riêng](11-rpt-test-cases.md) |
