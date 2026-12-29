@@ -323,7 +323,7 @@ Run [51252386506-1](https://github.com/mpiceus/finmate/actions/runs/51252386506)
 | COND-CAT-004 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | TC-IT-CAT-004, TC-IT-CAT-071 | Đã ánh xạ | — |
 | COND-CAT-005 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | TC-IT-CAT-005, TC-IT-CAT-072 | Đã ánh xạ | — |
 | COND-CAT-006 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | TC-IT-CAT-006 | Đã ánh xạ | — |
-| COND-CAT-007 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | TC-IT-CAT-007, TC-IT-CAT-074 | Đã ánh xạ | — |
+| COND-CAT-007 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | TC-IT-CAT-007, TC-IT-CAT-074, TC-IT-CAT-010 | Đã ánh xạ | — |
 | COND-CAT-008 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | TC-IT-CAT-008, TC-IT-CAT-073 | Đã ánh xạ | — |
 | COND-CAT-009 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | TC-IT-CAT-009, TC-IT-CAT-075 | Đã ánh xạ | — |
 | COND-CAT-010 | FR-CAT-02, FR-CAT-03, BR-CAT-02, DC-CAT-02 | TC-IT-CAT-012 | Đã ánh xạ | — |
@@ -338,7 +338,7 @@ Run [51252386506-1](https://github.com/mpiceus/finmate/actions/runs/51252386506)
 | COND-CAT-019 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | TC-IT-CAT-022, TC-IT-CAT-080 | Đã ánh xạ | — |
 | COND-CAT-020 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | TC-IT-CAT-023, TC-IT-CAT-081 | Đã ánh xạ | — |
 | COND-CAT-021 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | TC-IT-CAT-024, TC-IT-CAT-082 | Đã ánh xạ | — |
-| COND-CAT-022 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | TC-IT-CAT-025, TC-IT-CAT-083 | Đã ánh xạ | — |
+| COND-CAT-022 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | TC-IT-CAT-025, TC-IT-CAT-083, TC-IT-CAT-026 | Đã ánh xạ | — |
 | COND-CAT-023 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | TC-IT-CAT-027, TC-IT-CAT-084 | Đã ánh xạ | — |
 | COND-CAT-024 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-05, DC-CAT-04 | TC-IT-CAT-028, TC-IT-CAT-085 | Đã ánh xạ | — |
 | COND-CAT-025 | FR-CAT-02, FR-CAT-03, FR-CAT-04, BR-CAT-03, BR-CAT-04, BR-CAT-09, DC-CAT-05, DC-CAT-06 | TC-IT-CAT-013 | Đã ánh xạ | — |
@@ -384,6 +384,103 @@ Run [51252386506-1](https://github.com/mpiceus/finmate/actions/runs/51252386506)
 | COND-CAT-065 | FR-CAT-06, NFR-SEC-01, NFR-SEC-05 | TC-IT-CAT-175 | Đã ánh xạ | — |
 | COND-CAT-066 | FR-CAT-06, NFR-SEC-01, NFR-SEC-05 | TC-IT-CAT-176 | Đã ánh xạ | — |
 | COND-CAT-067 | FR-CAT-06, NFR-SEC-01, NFR-SEC-05 | TC-IT-CAT-177 | Đã ánh xạ | — |
+| COND-CAT-068 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-001 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-069 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-002 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-070 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-003 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-071 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-004 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-072 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-005 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-073 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-006 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-074 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-007 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-075 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-008 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-076 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-009 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-077 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-010 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-078 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-011 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-079 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-012 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-080 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-013 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-081 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-014 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-082 | FR-CAT-06, FR-CAT-05, BR-CAT-06 | TC-UT-CAT-015 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-083 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | TC-UT-CAT-016 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-084 | FR-CAT-02, FR-CAT-03, DC-CAT-03 | TC-UT-CAT-017 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-085 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | TC-UT-CAT-018 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-086 | FR-CAT-02, FR-CAT-03, DC-CAT-03 | TC-UT-CAT-019 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-087 | FR-CAT-02, FR-CAT-03, DC-CAT-03 | TC-UT-CAT-020 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-088 | FR-CAT-04, DC-CAT-01 | TC-UT-CAT-021 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-089 | FR-CAT-04, DC-CAT-03 | TC-UT-CAT-022 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-090 | FR-CAT-04, DC-CAT-01 | TC-UT-CAT-023 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-091 | FR-CAT-04, DC-CAT-03 | TC-UT-CAT-024 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-092 | FR-CAT-04, DC-CAT-03 | TC-UT-CAT-025 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-093 | FR-CAT-06 | TC-UT-CAT-026 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-094 | FR-CAT-06 | TC-UT-CAT-027 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-095 | FR-CAT-06 | TC-UT-CAT-028 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-096 | FR-CAT-06 | TC-UT-CAT-029 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-097 | FR-CAT-06 | TC-UT-CAT-030 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-098 | FR-CAT-06 | TC-UT-CAT-031 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-099 | FR-CAT-06 | TC-UT-CAT-032 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-100 | FR-CAT-06 | TC-UT-CAT-033 | Đã ánh xạ thiết kế | Thiết kế Unit; chưa xác minh assertion riêng, không suy ra bao phủ API. |
+| COND-CAT-101 | FR-CAT-01, FR-CAT-05, BR-CAT-01 | TC-IT-CAT-003 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-102 | FR-CAT-02, FR-CAT-03, DC-CAT-01 | TC-IT-CAT-011 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-103 | FR-CAT-03, DC-CAT-05 | TC-IT-CAT-036 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-104 | FR-CAT-03, DC-CAT-05 | TC-IT-CAT-037 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-105 | FR-CAT-03, DC-CAT-05 | TC-IT-CAT-038 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-106 | FR-CAT-03, DC-CAT-05 | TC-IT-CAT-039 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-107 | FR-CAT-04, BR-CAT-09 | TC-IT-CAT-047 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-108 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | TC-IT-CAT-049 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-01; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-109 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | TC-IT-CAT-050 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-01; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-110 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | TC-IT-CAT-051 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-01; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-111 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | TC-IT-CAT-052 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-01; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-112 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | TC-IT-CAT-053 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-01; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-113 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | TC-IT-CAT-054 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-01; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-114 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | TC-IT-CAT-055 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-01; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-115 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | TC-IT-CAT-056 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-01; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-116 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | TC-IT-CAT-057 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-01; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-117 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | TC-IT-CAT-058 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-01; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-118 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | TC-IT-CAT-059 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-01; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-119 | FR-CAT-02, FR-CAT-03, FR-CAT-04 | TC-IT-CAT-060 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-01; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-120 | FR-CAT-03, FR-CAT-04 | TC-IT-CAT-061 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-02; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-121 | FR-CAT-03, FR-CAT-04 | TC-IT-CAT-062 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-02; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-122 | FR-CAT-03, FR-CAT-04 | TC-IT-CAT-063 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-02; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-123 | FR-CAT-03, FR-CAT-04 | TC-IT-CAT-064 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-02; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-124 | FR-CAT-03, FR-CAT-04 | TC-IT-CAT-065 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-02; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-125 | FR-CAT-03, FR-CAT-04 | TC-IT-CAT-066 | Chờ duyệt nghiệp vụ | Nghi vấn CAT-02; điều kiện thiết kế chờ duyệt, không tính bao phủ BR/DC đã duyệt. |
+| COND-CAT-126 | FR-CAT-03, FR-CAT-04 | TC-IT-CAT-067 | Characterization | Characterization; không xác lập quy tắc nghiệp vụ mới. |
+| COND-CAT-127 | FR-CAT-03, FR-CAT-04 | TC-IT-CAT-068 | Characterization | Characterization; không xác lập quy tắc nghiệp vụ mới. |
+| COND-CAT-128 | FR-CAT-05, BR-CAT-06, NFR-REL-04 | TC-IT-CAT-070 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-129 | FR-CAT-04, DC-CAT-09 | TC-IT-CAT-089 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-130 | FR-CAT-04, NFR-SEC-06 | TC-IT-CAT-090 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-131 | FR-CAT-04, NFR-SEC-06 | TC-IT-CAT-091 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-132 | FR-CAT-05, BR-CAT-07 | TC-IT-CAT-101 | Characterization | Characterization; không xác lập quy tắc nghiệp vụ mới. |
+| COND-CAT-133 | FR-CAT-05, DC-CAT-09 | TC-IT-CAT-102 | Characterization | Characterization; không xác lập quy tắc nghiệp vụ mới. |
+| COND-CAT-134 | FR-CAT-06 | TC-IT-CAT-127 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-135 | FR-CAT-06 | TC-IT-CAT-128 | Characterization | Characterization; không xác lập quy tắc nghiệp vụ mới. |
+| COND-CAT-136 | FR-CAT-06 | TC-IT-CAT-129 | Characterization | Characterization; không xác lập quy tắc nghiệp vụ mới. |
+| COND-CAT-137 | FR-CAT-06 | TC-IT-CAT-130 | Characterization | Characterization; không xác lập quy tắc nghiệp vụ mới. |
+| COND-CAT-138 | FR-CAT-06, DC-COM-05 | TC-IT-CAT-147 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-139 | FR-CAT-06, DC-COM-04 | TC-IT-CAT-148 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-140 | FR-CAT-06 | TC-IT-CAT-149 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-141 | FR-CAT-06 | TC-IT-CAT-150 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-142 | FR-CAT-06 | TC-IT-CAT-151 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-143 | FR-CAT-06 | TC-IT-CAT-152 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-144 | FR-CAT-06 | TC-IT-CAT-153 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-145 | FR-CAT-06 | TC-IT-CAT-154 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-146 | FR-CAT-06 | TC-IT-CAT-155 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-147 | FR-CAT-06 | TC-IT-CAT-156 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-148 | FR-CAT-06 | TC-IT-CAT-157 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-149 | FR-CAT-06 | TC-IT-CAT-158 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-150 | FR-CAT-06 | TC-IT-CAT-159 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-151 | FR-CAT-06 | TC-IT-CAT-160 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-152 | FR-CAT-06 | TC-IT-CAT-161 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-153 | FR-CAT-06 | TC-IT-CAT-162 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-154 | FR-CAT-06 | TC-IT-CAT-163 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-155 | FR-CAT-06 | TC-IT-CAT-164 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-156 | FR-CAT-06 | TC-IT-CAT-165 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-157 | FR-CAT-06 | TC-IT-CAT-166 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-158 | FR-CAT-06 | TC-IT-CAT-167 | Đã ánh xạ thiết kế | Chi tiết lọc/sort theo thiết kế TC; chưa xác minh assertion riêng. |
+| COND-CAT-159 | FR-CAT-04, NFR-SEC-02 | TC-IT-CAT-170 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-160 | FR-CAT-05, NFR-SEC-02 | TC-IT-CAT-171 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-161 | FR-CAT-02, FR-CAT-03, NFR-SEC-01 | TC-IT-CAT-178 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-162 | FR-CAT-04, NFR-SEC-01 | TC-IT-CAT-179 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-163 | FR-CAT-05, NFR-SEC-01 | TC-IT-CAT-180 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-CAT-164 | FR-CAT-07, NFR-SEC-01 | TC-IT-CAT-181 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
 
 66/67 ánh xạ backend, 1 chờ System Test. Chưa thực thi. Các quy tắc CAT-01/02 chưa đồng bộ BR/DC không tính thêm vào mẫu số 67.
 
