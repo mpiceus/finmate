@@ -178,6 +178,8 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-ACC-084 | ACC | Xác thực API | Không token bị từ chối | FR-ACC-03 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-ACC-085 | ACC | Xác thực API | Token không hợp lệ bị từ chối | FR-ACC-03 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-ACC-086 | ACC | Xác thực API | Token thu hồi bị từ chối | FR-ACC-03 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
+| COND-ACC-087 | ACC | Chuẩn hóa số tài khoản khi tạo | Bỏ khoảng trắng hai đầu, giữ nguyên số 0 đầu và kiểu chuỗi trước validation | FR-ACC-02 | — | DC-ACC-04 | — | RSK-SEC-03 | P2 | U | FUN |
+| COND-ACC-088 | ACC | Chuẩn hóa số tài khoản khi cập nhật | Bỏ khoảng trắng hai đầu, giữ nguyên số 0 đầu và kiểu chuỗi trước validation | FR-ACC-06 | — | DC-ACC-04 | — | RSK-SEC-03 | P2 | U | FUN |
 
 ### CAT
 
