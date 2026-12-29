@@ -3091,3 +3091,67 @@ Nguồn: 11b-system-test-cases.md. FULL/PARTIAL về thiết kế; BUD-001/004 F
 | COND-BUD-089 | TC-ST-BUD-015 | ST | FULL | Còn âm 1 triệu, cảnh báo |
 | COND-BUD-104 | TC-ST-BUD-015 | ST | FULL | Còn âm 1 triệu, cảnh báo |
 | COND-BUD-109 | TC-ST-BUD-016 | ST | PARTIAL | Hai user tra cứu đúng chủ, chưa nêu tập danh sách cụ thể |
+
+### Rà soát ST SAV
+
+Nguồn: 11b-system-test-cases.md. Đánh giá oracle thiết kế, không suy PASS; SAV-016/017 FAIL. Không suy BUD-144/145 từ thay đổi khả dụng nguồn tiền; SAV-033 chưa nêu trạng thái cụ thể. SAV-080 không đủ phân biệt truncate và round.
+
+| Condition | TC | Mức | Thiết kế | Căn cứ |
+|---|---|---|---|---|
+| COND-SAV-077 | TC-ST-SAV-001 | ST | FULL | Tích lũy 0 |
+| COND-SAV-185 | TC-ST-SAV-002 | ST | FULL | Tạo không khả thi thành công và cảnh báo |
+| COND-SAV-114 | TC-ST-SAV-002 | ST | FULL | Tạo không khả thi thành công và cảnh báo |
+| COND-SAV-087 | TC-ST-SAV-003 | ST | FULL | Tăng mục tiêu cập nhật thiếu và phân bổ |
+| COND-BUD-146 | TC-ST-SAV-003 | ST | FULL | Tăng mục tiêu cập nhật thiếu và phân bổ |
+| COND-SAV-088 | TC-ST-SAV-004 | ST | FULL | Giảm bằng tích lũy, thiếu 0 |
+| COND-SAV-089 | TC-ST-SAV-005 | ST | FULL | Giảm dưới tích lũy bị từ chối |
+| COND-SAV-194 | TC-ST-SAV-006 | ST | FULL | Ngày bắt đầu tương lai đến hạn inclusive |
+| COND-SAV-097 | TC-ST-SAV-006 | ST | PARTIAL | Chỉ kiểm tra số ngày, không kiểm tra phép chia |
+| COND-SAV-043 | TC-ST-SAV-007 | ST | FULL | Bank không đổi, khả dụng giảm |
+| COND-ACC-060 | TC-ST-SAV-007 | ST | FULL | Bank không đổi, khả dụng giảm |
+| COND-SAV-080 | TC-ST-SAV-007 | ST | PARTIAL | 33.33% không phân biệt cắt và làm tròn |
+| COND-SAV-037 | TC-ST-SAV-008 | ST | FULL | Đóng góp bằng khả dụng, còn 0 |
+| COND-SAV-038 | TC-ST-SAV-009 | ST | FULL | Vượt 0.01 bị từ chối, dữ liệu không đổi |
+| COND-SAV-039 | TC-ST-SAV-010 | ST | FULL | Đúng phần thiếu, 100% vẫn ACTIVE |
+| COND-SAV-044 | TC-ST-SAV-010 | ST | FULL | Đúng phần thiếu, 100% vẫn ACTIVE |
+| COND-SAV-040 | TC-ST-SAV-011 | ST | FULL | Vượt mục tiêu 0.01 bị từ chối |
+| COND-SAV-063 | TC-ST-SAV-012 | ST | FULL | Giải phóng một phần, tăng khả dụng, không thu nhập, giữ gốc |
+| COND-SAV-071 | TC-ST-SAV-012 | ST | FULL | Giải phóng một phần, tăng khả dụng, không thu nhập, giữ gốc |
+| COND-SAV-072 | TC-ST-SAV-012 | ST | FULL | Giải phóng một phần, tăng khả dụng, không thu nhập, giữ gốc |
+| COND-ACC-061 | TC-ST-SAV-012 | ST | FULL | Giải phóng một phần, tăng khả dụng, không thu nhập, giữ gốc |
+| COND-SAV-075 | TC-ST-SAV-012 | ST | PARTIAL | Giữ liên kết nhưng chưa nêu hiển thị từng khoản |
+| COND-SAV-064 | TC-ST-SAV-013 | ST | FULL | Giải phóng nhiều lần đến hết, tổng đúng gốc |
+| COND-SAV-066 | TC-ST-SAV-013 | ST | FULL | Giải phóng nhiều lần đến hết, tổng đúng gốc |
+| COND-SAV-065 | TC-ST-SAV-014 | ST | FULL | Vượt phần còn lại 0.01 sau lần trước bị từ chối |
+| COND-SAV-067 | TC-ST-SAV-014 | ST | FULL | Vượt phần còn lại 0.01 sau lần trước bị từ chối |
+| COND-ACC-062 | TC-ST-SAV-015 | ST | FULL | Hai mục tiêu cùng nguồn, tổng dành riêng đúng |
+| COND-SAV-119 | TC-ST-SAV-016 | ST | FULL | Chưa đủ bị từ chối |
+| COND-SAV-120 | TC-ST-SAV-017 | ST | FULL | Hoàn thành chi đúng 3 triệu, COMPLETED |
+| COND-SAV-125 | TC-ST-SAV-017 | ST | FULL | Hoàn thành chi đúng 3 triệu, COMPLETED |
+| COND-SAV-081 | TC-ST-SAV-017 | ST | PARTIAL | Tích lũy 0, tiến độ 100%, chưa nêu remaining_amount |
+| COND-SAV-126 | TC-ST-SAV-018 | ST | FULL | Chi 2.5 triệu, dành riêng 0 |
+| COND-SAV-124 | TC-ST-SAV-019 | ST | FULL | Nhiều khoản nhiều nguồn, đúng từng nguồn |
+| COND-SAV-128 | TC-ST-SAV-019 | ST | FULL | Nhiều khoản nhiều nguồn, đúng từng nguồn |
+| COND-SAV-127 | TC-ST-SAV-020 | ST | FULL | Vượt dành riêng một nguồn, rollback |
+| COND-SAV-129 | TC-ST-SAV-021 | ST | FULL | Xác nhận lại không trùng |
+| COND-SAV-193 | TC-ST-SAV-022 | ST | FULL | COMPLETED, giải phóng ngay, chi hiệu lực đúng ngày |
+| COND-SAV-092 | TC-ST-SAV-023 | ST | FULL | Hủy nhiều nguồn giải phóng hết, không thu nhập |
+| COND-SAV-096 | TC-ST-SAV-023 | ST | FULL | Hủy nhiều nguồn giải phóng hết, không thu nhập |
+| COND-SAV-093 | TC-ST-SAV-023 | ST | PARTIAL | Chưa nêu số tiền từng nguồn |
+| COND-SAV-094 | TC-ST-SAV-024 | ST | FULL | Hủy lại không trùng |
+| COND-SAV-041 | TC-ST-SAV-025 | ST | FULL | COMPLETED không đóng góp sửa hủy |
+| COND-SAV-090 | TC-ST-SAV-025 | ST | FULL | COMPLETED không đóng góp sửa hủy |
+| COND-SAV-095 | TC-ST-SAV-025 | ST | FULL | COMPLETED không đóng góp sửa hủy |
+| COND-SAV-042 | TC-ST-SAV-026 | ST | FULL | CANCELLED không đóng góp sửa |
+| COND-SAV-091 | TC-ST-SAV-026 | ST | FULL | CANCELLED không đóng góp sửa |
+| COND-TXN-075 | TC-ST-SAV-027 | ST | FULL | Không sửa hủy TXN hoàn thành |
+| COND-TXN-081 | TC-ST-SAV-027 | ST | FULL | Không sửa hủy TXN hoàn thành |
+| COND-SAV-104 | TC-ST-SAV-028 | ST | FULL | Quá hạn chưa đủ, OVERDUE cảnh báo |
+| COND-SAV-113 | TC-ST-SAV-028 | ST | FULL | Quá hạn chưa đủ, OVERDUE cảnh báo |
+| COND-SAV-106 | TC-ST-SAV-029 | ST | FULL | Khả dụng ngân sách âm, AT_RISK nếu không NOT_FEASIBLE |
+| COND-SAV-107 | TC-ST-SAV-030 | ST | PARTIAL | Không cảnh báo chỉ vì 0, chưa nêu hai trạng thái cụ thể |
+| COND-SAV-186 | TC-ST-SAV-031 | ST | FULL | Sửa không khả thi vẫn thành công nếu hợp lệ |
+| COND-SAV-098 | TC-ST-SAV-032 | ST | FULL | Hạn hôm nay một ngày |
+| COND-SAV-076 | TC-ST-SAV-034 | ST | FULL | Hai user xem danh sách chi tiết lịch sử đúng chủ |
+| COND-SAV-083 | TC-ST-SAV-034 | ST | FULL | Hai user xem danh sách chi tiết lịch sử đúng chủ |
+| COND-SAV-084 | TC-ST-SAV-034 | ST | PARTIAL | Đúng chủ chưa chứng minh đúng mục tiêu cùng chủ |
