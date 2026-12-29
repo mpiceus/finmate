@@ -1856,3 +1856,95 @@ BUD FE V1 — chốt bổ sung: [run 51880669151](https://github.com/mpiceus/fin
 
 ### Quy tắc lưu kết quả thực thi và minh chứng chung
 Áp dụng [10d-execution-log-rules.md](10d-execution-log-rules.md): XML gốc theo Run ID là minh chứng tự động chính; bảng TC lưu verdict chính thức, metadata dùng chung theo run. Không bắt buộc bảng Execution Log riêng; giữ lịch sử cũ, không ghi đè minh chứng, không suy PASS từ thiếu đối chứng.
+
+
+### Bổ sung truy vết REC cho các bảng chuyên biệt
+
+Các bảng gốc có cấu trúc khác nhau; bảng này bổ sung liên kết hai chiều, không thay đổi dữ liệu hoặc kết quả thực thi gốc.
+
+| Test case | Test condition | Ghi chú |
+|---|---|---|
+| TC-UT-REC-029 | COND-REC-140 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-UT-REC-030 | COND-REC-141 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-415 | COND-REC-063 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-416 | COND-REC-065 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-417 | COND-REC-142 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-418 | COND-REC-143 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-419 | COND-REC-064 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-420 | COND-REC-144 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-146 | COND-REC-145 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-147 | COND-REC-146 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-148 | COND-REC-147 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-149 | COND-REC-148 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-150 | COND-REC-149 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-260 | COND-REC-055 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-261 | COND-REC-054 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-262 | COND-REC-055 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-263 | COND-REC-054 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-264 | COND-REC-135 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-265 | COND-REC-135 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-421 | COND-REC-150 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-422 | COND-REC-151 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-423 | COND-REC-152 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-424 | COND-REC-153 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-425 | COND-REC-154 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-426 | COND-REC-155 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-492 | COND-REC-061 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-493 | COND-REC-069 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-494 | COND-REC-156 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-495 | COND-REC-157 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-496 | COND-REC-133 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-497 | COND-REC-133 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-498 | COND-REC-133 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-499 | COND-REC-133 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-500 | COND-REC-158 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-501 | COND-REC-159 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-502 | COND-REC-160 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-503 | COND-REC-161 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-593 | COND-REC-162 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-655 | COND-REC-163 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-656 | COND-REC-130 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-657 | COND-REC-164 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-751 | COND-REC-165 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-752 | COND-REC-166 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-753 | COND-REC-167 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-754 | COND-REC-168 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-755 | COND-REC-169 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-756 | COND-REC-170 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-757 | COND-REC-171 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-758 | COND-REC-172 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-759 | COND-REC-173 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-760 | COND-REC-174 | Khảo sát; không suy ra bao phủ đầy đủ |
+| TC-IT-REC-761 | COND-REC-082 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-762 | COND-REC-082 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-763 | COND-REC-082 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-764 | COND-REC-082 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-122 | COND-REC-050 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-123 | COND-REC-130 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-228 | COND-REC-051 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-240 | COND-REC-053 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-255 | COND-REC-175 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-302 | COND-REC-059 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-407 | COND-REC-063 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-482 | COND-REC-132 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-489 | COND-REC-133 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-188 | COND-REC-176 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-189 | COND-REC-177 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-190 | COND-REC-178 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-192 | COND-REC-179 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-274 | COND-REC-180 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-315 | COND-REC-061 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-316 | COND-REC-061 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-317 | COND-REC-181 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-318 | COND-REC-182 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-429 | COND-REC-068, COND-REC-131 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-455 | COND-REC-070, COND-REC-133 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-332 | COND-REC-183, COND-REC-134 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-333 | COND-REC-063 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-349 | COND-REC-064 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-350 | COND-REC-063 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-351 | COND-REC-064 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-157 | COND-REC-051 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-695 | COND-REC-081 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-698 | COND-REC-082 | Liên kết thiết kế; giữ kết quả lịch sử |
+| TC-IT-REC-114 | COND-REC-049 | Liên kết thiết kế; giữ kết quả lịch sử |
