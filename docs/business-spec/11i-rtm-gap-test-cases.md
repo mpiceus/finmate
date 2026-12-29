@@ -30,3 +30,32 @@ Các ca mới dành cho biến thể phân trang chưa có liên kết. Không t
 | TC-IT-RPT-1136 | COND-RPT-036 | FR-RPT-08, BR-RPT-12, DC-RPT-01, DC-RPT-02 | Kỳ 01–28/02/2026; không giao dịch; clock trong kỳ; Asia/Ho_Chi_Minh | GET /reports/cash-flow với kỳ trên; group_by=day | 200; 28 điểm ngày liên tiếp đúng ranh giới; tất cả 0; DB không đổi | NOT RUN — chưa có script |
 | TC-IT-RPT-1138 | COND-RPT-038 | FR-RPT-08, BR-RPT-12, DC-RPT-01, DC-RPT-02 | Kỳ 01–30/04/2026; không giao dịch; clock trong kỳ; Asia/Ho_Chi_Minh | GET /reports/cash-flow với kỳ trên; group_by=day | 200; 30 điểm ngày liên tiếp đúng ranh giới; tất cả 0; DB không đổi | NOT RUN — chưa có script |
 | TC-IT-RPT-1139 | COND-RPT-039 | FR-RPT-08, BR-RPT-12, DC-RPT-01, DC-RPT-02 | Kỳ 01–31/01/2026; không giao dịch; clock trong kỳ; Asia/Ho_Chi_Minh | GET /reports/cash-flow với kỳ trên; group_by=day | 200; 31 điểm ngày liên tiếp đúng ranh giới; tất cả 0; DB không đổi | NOT RUN — chưa có script |
+
+## TXN — ảnh và AI
+
+Mỗi ca độc lập, tài khoản A, không lưu giao dịch trong bước phân tích. Fixture OCR/mock dùng cho kiểm tra quy tắc xác định; không thay thế đánh giá chất lượng AI thật. Ca chọn ảnh thực hiện qua tích hợp FE; các ca OCR/Gemini kiểm tra tích hợp pipeline. Chưa xác minh tên trường response và khả năng inject mock trên baseline.
+
+| TC ID | Condition | Requirement | Tiền điều kiện | Thao tác | Expected | Execution |
+|---|---|---|---|---|---|---|
+| TC-IT-TXN-1307 | COND-TXN-107 | FR-TXN-06, DC-TXN-11 | JPEG hợp lệ dưới giới hạn | Chọn ảnh từ thư viện | Ảnh được chấp nhận để phân tích | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1308 | COND-TXN-108 | FR-TXN-06, DC-TXN-11 | PNG hợp lệ dưới giới hạn | Chọn ảnh từ thư viện | Ảnh được chấp nhận để phân tích | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1311 | COND-TXN-111 | FR-TXN-06, DC-TXN-12 | Ảnh sau xử lý đúng 999999 byte, pixel hợp lệ | Gửi phân tích | Không từ chối vì kích thước | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1312 | COND-TXN-112 | FR-TXN-06, DC-TXN-12 | Ảnh sau xử lý đúng 1000000 byte, pixel hợp lệ | Gửi phân tích | Không từ chối vì kích thước | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1314 | COND-TXN-114 | FR-TXN-06, DC-TXN-13 | Ảnh 4000×3000 pixel, byte hợp lệ | Gửi phân tích | Không từ chối vì số pixel | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1323 | COND-TXN-123 | FR-TXN-07, FR-TXN-08, BR-TXN-18, BR-TXN-19, NFR-USA-04 | Snapshot giao dịch, số dư; giả lập AI lỗi | Gửi phân tích | Không tạo/sửa giao dịch; số dư giữ nguyên | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1366 | COND-TXN-166 | FR-TXN-07, BR-TXN-26 | OCR: chuyển 100000; phí 2000; số dư 900000; giảm giá 5000 | Phân tích OCR fixture | Số tiền giao dịch 100000 | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1367 | COND-TXN-167 | FR-TXN-07, BR-TXN-26 | OCR có hai số tiền giao dịch mâu thuẫn, không có căn cứ ưu tiên | Phân tích | Không tự chọn số tiền | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1368 | COND-TXN-168 | FR-TXN-07, BR-TXN-26 | OCR chỉ có tên người nhận, không có số tiền | Phân tích | Không điền số tiền | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1369 | COND-TXN-169 | FR-TXN-07, BR-TXN-27 | OCR chuyển 10 USD, không có giá trị VND | Phân tích | Không tự quy đổi thành VND | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1370 | COND-TXN-170 | FR-TXN-07, BR-TXN-28 | OCR ngày 31/02/2026 | Phân tích | Không tự sửa thành ngày khác | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1371 | COND-TXN-171 | FR-TXN-07, BR-TXN-28 | OCR chỉ ngày 15/12/2026 | Phân tích | Không tự tạo giờ | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1373 | COND-TXN-173 | FR-TXN-07, BR-TXN-29 | OCR không xác định chiều tiền | Phân tích | Hướng UNKNOWN | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1375 | COND-TXN-175 | FR-TXN-08, BR-TXN-31 | Hai danh mục cùng tên nhưng key/ID khác nhau; fixture xác định rõ danh mục đích | Phân tích | Key và ID đúng danh mục đích, không chọn theo tên đơn thuần | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1376 | COND-TXN-176 | FR-TXN-08, BR-TXN-31 | Giao dịch chi; chỉ có danh mục thu phù hợp tên | Phân tích | Không đề xuất danh mục thu | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1377 | COND-TXN-177 | FR-TXN-08, BR-TXN-31 | Danh mục con ACTIVE có cha INACTIVE | Phân tích | Không đề xuất danh mục con | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1378 | COND-TXN-178 | FR-TXN-08, BR-TXN-31 | Danh mục hợp lệ lúc bắt đầu; xóa hoặc vô hiệu trước khi AI trả kết quả | Hoàn tất phân tích | Kiểm tra lại; không trả ID đã mất hiệu lực | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1379 | COND-TXN-179 | FR-TXN-08, BR-TXN-32 | Danh sách danh mục rỗng; OCR có số tiền rõ 100000 | Phân tích | Trả số tiền 100000; không bịa danh mục | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1380 | COND-TXN-180 | FR-TXN-08, BR-TXN-30 | Danh mục Ăn uống; OCR mua bữa trưa không chứa tên danh mục | Phân tích | Đề xuất đúng ID Ăn uống | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1384 | COND-TXN-184 | FR-TXN-07, BR-TXN-32, NFR-REL-11 | Mock OCR thất bại; spy Gemini | Phân tích | Gemini được gọi 0 lần | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1385 | COND-TXN-185 | FR-TXN-07, BR-TXN-32, NFR-REL-11 | OCR có số tiền rõ 100000; Gemini lỗi tạm thời | Phân tích | Trả trường đáng tin cậy 100000; không bịa trường khác | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
+| TC-IT-TXN-1386 | COND-TXN-186 | FR-TXN-07, BR-TXN-32, NFR-REL-11 | Mock Gemini trả cấu trúc không hợp lệ | Phân tích | Từ chối phản hồi sai cấu trúc; không dùng dữ liệu sai | NOT RUN — chưa có script; cần fixture/mock theo baseline AI |
