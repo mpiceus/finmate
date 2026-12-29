@@ -1141,7 +1141,7 @@ Evidence: [log](https://github.com/mpiceus/finmate/actions/runs/51271139690/job/
 | COND-BUD-028 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | TC-IT-BUD-032 | Đầy đủ (thiết kế) | — |
 | COND-BUD-029 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | TC-IT-BUD-033 | Đầy đủ (thiết kế) | — |
 | COND-BUD-030 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | TC-IT-BUD-035 | Đầy đủ (thiết kế) | — |
-| COND-BUD-031 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | TC-IT-BUD-108 | Đầy đủ (thiết kế) | — |
+| COND-BUD-031 | FR-BUD-01, FR-BUD-10, BR-BUD-03 | TC-IT-BUD-108, TC-IT-BUD-034 | Đầy đủ (thiết kế) | — |
 | COND-BUD-032 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | TC-IT-BUD-020 | Đầy đủ (thiết kế) | — |
 | COND-BUD-033 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | TC-IT-BUD-038 | Đầy đủ (thiết kế) | — |
 | COND-BUD-034 | FR-BUD-01, FR-BUD-10, DC-BUD-05 | TC-IT-BUD-021 | Đầy đủ (thiết kế) | — |
@@ -1265,6 +1265,23 @@ Evidence: [log](https://github.com/mpiceus/finmate/actions/runs/51271139690/job/
 | COND-BUD-152 | FR-BUD-10, FR-BUD-12, BR-BUD-20 | TC-IT-BUD-110 | Một phần | Chưa có oracle số tiền cho kỳ quá khứ |
 | COND-BUD-153 | FR-BUD-12, BR-BUD-20 | TC-IT-BUD-111 | Đầy đủ (thiết kế) | PASS theo log tổng hợp run 51510772373 |
 | COND-BUD-154 | FR-BUD-10, BR-BUD-21, NFR-REL-02 | TC-IT-BUD-112 | Đầy đủ (thiết kế) | PASS theo log tổng hợp run 51510772373 |
+| COND-BUD-155 | FR-BUD-13, BR-BUD-12 | TC-UT-BUD-015 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-BUD-156 | FR-BUD-10, BR-BUD-01, DC-BUD-01 | TC-IT-BUD-039 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-BUD-157 | FR-BUD-10, BR-BUD-01, DC-BUD-02 | TC-IT-BUD-040 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-BUD-158 | FR-BUD-10, BR-BUD-02, DC-BUD-04 | TC-IT-BUD-041 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-BUD-159 | FR-BUD-10, BR-BUD-02, DC-BUD-04 | TC-IT-BUD-042 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-BUD-160 | FR-BUD-12 | TC-IT-BUD-079 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-BUD-161 | FR-BUD-12, BR-BUD-10 | TC-IT-BUD-082 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-BUD-162 | FR-BUD-12, BR-BUD-18 | TC-IT-BUD-088 | Characterization | Characterization; giữ trạng thái nghi vấn và kết quả OBSERVED; không xác lập oracle mới. |
+| COND-BUD-163 | FR-BUD-10, FR-BUD-12 | TC-IT-BUD-089 | Characterization | Characterization; giữ trạng thái nghi vấn và kết quả OBSERVED; không xác lập oracle mới. |
+| COND-BUD-164 | FR-BUD-10, FR-BUD-12, BR-BUD-20 | TC-IT-BUD-090 | Characterization | Characterization; giữ trạng thái nghi vấn và kết quả OBSERVED; không xác lập oracle mới. |
+| COND-BUD-165 | FR-BUD-07 | TC-IT-BUD-101 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-BUD-166 | FR-BUD-07 | TC-IT-BUD-102 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-BUD-167 | FR-BUD-07 | TC-IT-BUD-103 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-BUD-168 | FR-BUD-01 | TC-IT-BUD-104 | Characterization | Characterization; giữ trạng thái nghi vấn và kết quả OBSERVED; không xác lập oracle mới. |
+| COND-BUD-169 | FR-BUD-10 | TC-IT-BUD-105 | Characterization | Characterization; giữ trạng thái nghi vấn và kết quả OBSERVED; không xác lập oracle mới. |
+| COND-BUD-170 | FR-BUD-06, FR-BUD-13, BR-BUD-12 | TC-IT-BUD-106 | Đã ánh xạ thiết kế | Liên kết thiết kế; chưa xác minh assertion riêng; giữ kết quả lịch sử. |
+| COND-BUD-171 | FR-BUD-12, BR-BUD-18 | TC-IT-BUD-109 | Một phần | PASS assertion ổn định sau phục hồi; Q-BUD-01 OPEN, không chứng minh khôi phục đúng giá trị gốc. |
 
 123 TC (15 UT, 108 IT), 150 điều kiện: 91 đầy đủ, 46 một phần, 13 chưa bao phủ; 5 characterization ngoài coverage. NOT RUN toàn bộ.
 
