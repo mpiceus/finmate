@@ -13,8 +13,8 @@ Không đánh dấu bao phủ khi chưa có ca kiểm thử tương ứng.
 |---|---|---|---|---|
 | COND-AUT-001 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04 | TC-IT-AUT-001 | Đầy đủ (backend) | — |
 | COND-AUT-002 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04 | TC-IT-AUT-002 | Đầy đủ (backend) | — |
-| COND-AUT-003 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04 | TC-IT-AUT-060, TC-UT-AUT-009 | Đầy đủ (backend) | — |
-| COND-AUT-004 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04 | TC-IT-AUT-003, TC-UT-AUT-009 | Đầy đủ (backend) | — |
+| COND-AUT-003 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04 | TC-IT-AUT-060, TC-UT-AUT-009 | Đầy đủ (backend) | TC-UT-AUT-009 chỉ kiểm tra chuẩn hóa; bao phủ từ chối trùng phụ thuộc TC Integration. |
+| COND-AUT-004 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04 | TC-IT-AUT-003, TC-UT-AUT-009 | Đầy đủ (backend) | TC-UT-AUT-009 chỉ kiểm tra chuẩn hóa; bao phủ từ chối trùng phụ thuộc TC Integration. |
 | COND-AUT-005 | FR-AUT-01, BR-AUT-01, DC-AUT-03, DC-AUT-04 | TC-IT-AUT-004 | Đầy đủ (backend) | — |
 | COND-AUT-006 | FR-AUT-01, DC-AUT-01 | TC-IT-AUT-031 | Đầy đủ (backend) | — |
 | COND-AUT-007 | FR-AUT-01, DC-AUT-01 | TC-IT-AUT-032 | Đầy đủ (backend) | — |
@@ -193,6 +193,8 @@ Run [51252386506-1](https://github.com/mpiceus/finmate/actions/runs/51252386506)
 | COND-ACC-084 | FR-ACC-03, NFR-SEC-01, NFR-SEC-05 | TC-IT-ACC-148 | Đã ánh xạ | — |
 | COND-ACC-085 | FR-ACC-03, NFR-SEC-01, NFR-SEC-05 | TC-IT-ACC-149 | Đã ánh xạ | — |
 | COND-ACC-086 | FR-ACC-03, NFR-SEC-01, NFR-SEC-05 | TC-IT-ACC-150 | Đã ánh xạ | — |
+| COND-ACC-087 | FR-ACC-02, DC-ACC-04 | TC-UT-ACC-003 | Đầy đủ ở mức Unit | Assertion assertSame chuỗi 00123; không chứng minh lưu DB; kết quả thực thi chưa tổng hợp |
+| COND-ACC-088 | FR-ACC-06, DC-ACC-04 | TC-UT-ACC-009 | Đầy đủ ở mức Unit | Assertion assertSame chuỗi 00123; không chứng minh lưu DB; kết quả thực thi chưa tổng hợp |
 
 82/86 đã ánh xạ, 4/86 chờ SAV. Chưa thực thi. Không coi ánh xạ là PASS. System Test theo dõi riêng.
 
