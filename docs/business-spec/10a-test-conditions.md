@@ -217,7 +217,84 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-ACC-086 | ACC | Xác thực API | Token thu hồi bị từ chối | FR-ACC-03 | — | — | NFR-SEC-01, NFR-SEC-05 | RSK-SEC-01 | P1 | I | SEC |
 | COND-ACC-087 | ACC | Chuẩn hóa số tài khoản khi tạo | Bỏ khoảng trắng hai đầu, giữ nguyên số 0 đầu và kiểu chuỗi trước validation | FR-ACC-02 | — | DC-ACC-04 | — | RSK-SEC-03 | P2 | U | FUN |
 | COND-ACC-088 | ACC | Chuẩn hóa số tài khoản khi cập nhật | Bỏ khoảng trắng hai đầu, giữ nguyên số 0 đầu và kiểu chuỗi trước validation | FR-ACC-06 | — | DC-ACC-04 | — | RSK-SEC-03 | P2 | U | FUN |
-
+| COND-ACC-089 | ACC | Chuẩn hóa trước validation | account_name:  BIDV — BIDV | FR-ACC-02 | — | DC-ACC-01 | — | — | P2 | U | FUN |
+| COND-ACC-090 | ACC | Chuẩn hóa trước validation | bank_name:  VCB — VCB | FR-ACC-02 | — | DC-ACC-03 | — | — | P2 | U | FUN |
+| COND-ACC-091 | ACC | Chuẩn hóa trước validation | account_name: số 123 — giữ kiểu số | FR-ACC-02 | — | DC-ACC-01 | — | — | P2 | U | FUN |
+| COND-ACC-092 | ACC | Chuẩn hóa trước validation | bank_name: số 123 — giữ kiểu số | FR-ACC-02 | — | DC-ACC-03 | — | — | P2 | U | FUN |
+| COND-ACC-093 | ACC | Chuẩn hóa trước validation | bank_account_number: số 123 — giữ kiểu số | FR-ACC-02 | — | DC-ACC-04 | — | — | P2 | U | FUN |
+| COND-ACC-094 | ACC | Chuẩn hóa trước validation | account_name:  BIDV — BIDV | FR-ACC-06 | — | DC-ACC-01 | — | — | P2 | U | FUN |
+| COND-ACC-095 | ACC | Chuẩn hóa trước validation | bank_name:  VCB — VCB | FR-ACC-06 | — | DC-ACC-03 | — | — | P2 | U | FUN |
+| COND-ACC-096 | ACC | Chuẩn hóa trước validation | account_name: số 123 — giữ kiểu số | FR-ACC-06 | — | DC-ACC-01 | — | — | P2 | U | FUN |
+| COND-ACC-097 | ACC | Chuẩn hóa trước validation | bank_name: số 123 — giữ kiểu số | FR-ACC-06 | — | DC-ACC-03 | — | — | P2 | U | FUN |
+| COND-ACC-098 | ACC | Chuẩn hóa trước validation | bank_account_number: số 123 — giữ kiểu số | FR-ACC-06 | — | DC-ACC-04 | — | — | P2 | U | FUN |
+| COND-ACC-099 | ACC | Tạo nguồn | bank_name = số 123 — 422 | FR-ACC-02 | — | DC-ACC-03 | — | — | P2 | I | FUN |
+| COND-ACC-100 | ACC | Tạo nguồn | bank_account_number = số 123 — 422 | FR-ACC-02 | — | DC-ACC-04 | — | — | P2 | I | FUN |
+| COND-ACC-101 | ACC | Tạo nguồn | bank_account_number = 001234 — 201; giữ số 0 đầu | FR-ACC-02 | — | DC-ACC-04 | — | — | P2 | I | FUN |
+| COND-ACC-102 | ACC | Tạo nguồn | bank bidv cùng số — 409 | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | — | P2 | I | FUN |
+| COND-ACC-103 | ACC | Tạo nguồn | bank có khoảng trắng cùng số — 409 | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | — | P2 | I | FUN |
+| COND-ACC-104 | ACC | Tạo nguồn | cặp cũ INACTIVE — 409 | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | — | P2 | I | FUN |
+| COND-ACC-105 | ACC | Tạo nguồn | SAVINGS trùng REGULAR — 409 | FR-ACC-02 | BR-ACC-04 | DC-ACC-05 | — | — | P2 | I | FUN |
+| COND-ACC-106 | ACC | Tạo nguồn | initial_balance = thiếu — 201; 0.00 | FR-ACC-02 | — | DC-ACC-06 | — | — | P2 | I | FUN |
+| COND-ACC-107 | ACC | Tính số dư | A đầu 0.30, chi 0.10 và 0.20 — A=0.00; timeline không exception | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | — | P2 | I | FUN |
+| COND-ACC-108 | ACC | Tính số dư | A đầu 100, chi 0.01 x100 — A=99.00; timeline không exception | FR-ACC-03, FR-ACC-04 | BR-ACC-05 | — | NFR-REL-02 | — | P2 | I | FUN |
+| COND-ACC-109 | ACC | Cập nhật nguồn | gửi lại initial_balance cũ khi đã giao dịch — 200; không đổi (characterization) | FR-ACC-06 | BR-ACC-07 | — | — | — | P2 | I | FUN |
+| COND-ACC-110 | ACC | Cập nhật nguồn | đổi bank và số sang cặp mới — 200 | FR-ACC-06 | BR-ACC-04 | — | — | — | P2 | I | FUN |
+| COND-ACC-111 | ACC | Cập nhật nguồn | đổi sang cặp nguồn khác — 409 | FR-ACC-06 | BR-ACC-04 | — | — | — | P2 | I | FUN |
+| COND-ACC-112 | ACC | Cập nhật nguồn | giữ cặp chính nguồn — 200 | FR-ACC-06 | BR-ACC-04 | — | — | — | P2 | I | FUN |
+| COND-ACC-113 | ACC | Cập nhật nguồn | CASH thêm bank_name — 422 | FR-ACC-06 | BR-ACC-03 | — | — | — | P2 | I | FUN |
+| COND-ACC-114 | ACC | Cập nhật nguồn | CASH thêm bank_account_number — 422 | FR-ACC-06 | BR-ACC-03 | — | — | — | P2 | I | FUN |
+| COND-ACC-115 | ACC | Cập nhật nguồn | account_name = A — 200 | FR-ACC-06 | — | DC-ACC-01 | — | — | P2 | I | FUN |
+| COND-ACC-116 | ACC | Cập nhật nguồn | account_name = A x100 — 200 | FR-ACC-06 | — | DC-ACC-01 | — | — | P2 | I | FUN |
+| COND-ACC-117 | ACC | Cập nhật nguồn | account_name = A x101 — 422 | FR-ACC-06 | — | DC-ACC-01 | — | — | P2 | I | FUN |
+| COND-ACC-118 | ACC | Cập nhật nguồn | account_name = rỗng — 422 | FR-ACC-06 | — | DC-ACC-01 | — | — | P2 | I | FUN |
+| COND-ACC-119 | ACC | Cập nhật nguồn | account_name = số 123 — 422 | FR-ACC-06 | — | DC-ACC-01 | — | — | P2 | I | FUN |
+| COND-ACC-120 | ACC | Cập nhật nguồn | bank_name = rỗng — 422 | FR-ACC-06 | — | DC-ACC-03 | — | — | P2 | I | FUN |
+| COND-ACC-121 | ACC | Cập nhật nguồn | bank_name = A x101 — 422 | FR-ACC-06 | — | DC-ACC-03 | — | — | P2 | I | FUN |
+| COND-ACC-122 | ACC | Cập nhật nguồn | bank_name = số 123 — 422 | FR-ACC-06 | — | DC-ACC-03 | — | — | P2 | I | FUN |
+| COND-ACC-123 | ACC | Cập nhật nguồn | bank_account_number = rỗng — 422 | FR-ACC-06 | — | DC-ACC-04 | — | — | P2 | I | FUN |
+| COND-ACC-124 | ACC | Cập nhật nguồn | bank_account_number = 1 x51 — 422 | FR-ACC-06 | — | DC-ACC-04 | — | — | P2 | I | FUN |
+| COND-ACC-125 | ACC | Cập nhật nguồn | bank_account_number = số 123 — 422 | FR-ACC-06 | — | DC-ACC-04 | — | — | P2 | I | FUN |
+| COND-ACC-126 | ACC | Cập nhật nguồn | initial_balance = 0 — 200 | FR-ACC-06 | — | DC-ACC-06 | — | — | P2 | I | FUN |
+| COND-ACC-127 | ACC | Cập nhật nguồn | initial_balance = 0.01 — 200 | FR-ACC-06 | — | DC-ACC-06 | — | — | P2 | I | FUN |
+| COND-ACC-128 | ACC | Cập nhật nguồn | initial_balance = 9999999999999.99 — 200 | FR-ACC-06 | — | DC-ACC-06 | — | — | P2 | I | FUN |
+| COND-ACC-129 | ACC | Cập nhật nguồn | initial_balance = -0.01 — 422 | FR-ACC-06 | — | DC-ACC-06 | — | — | P2 | I | FUN |
+| COND-ACC-130 | ACC | Cập nhật nguồn | initial_balance = 10000000000000 — 422 | FR-ACC-06 | — | DC-ACC-06 | — | — | P2 | I | FUN |
+| COND-ACC-131 | ACC | Cập nhật nguồn | initial_balance = 0.001 — 422 | FR-ACC-06 | — | DC-ACC-06 | — | — | P2 | I | FUN |
+| COND-ACC-132 | ACC | Cập nhật nguồn | initial_balance = abc — 422 | FR-ACC-06 | — | DC-ACC-06 | — | — | P2 | I | FUN |
+| COND-ACC-133 | ACC | Cập nhật nguồn | status=DELETED — 422 | FR-ACC-06 | — | DC-ACC-09 | — | — | P2 | I | FUN |
+| COND-ACC-134 | ACC | Cập nhật nguồn | user_id=B — 422 | FR-ACC-06 | — | — | NFR-SEC-06 | — | P2 | I | FUN |
+| COND-ACC-135 | ACC | Cập nhật nguồn | account_id=ID khác — 422 | FR-ACC-06 | — | — | NFR-SEC-06 | — | P2 | I | FUN |
+| COND-ACC-136 | ACC | Phân trang | page=3 per_page=50 — 5 records; total=105 | FR-ACC-03 | — | DC-COM-04, DC-COM-05 | — | — | P2 | I | FUN |
+| COND-ACC-137 | ACC | Phân trang | fixture không nguồn — rỗng; total=0 | FR-ACC-03 | — | DC-COM-04, DC-COM-05 | — | — | P2 | I | FUN |
+| COND-ACC-138 | ACC | Phân trang | cùng giá trị sort, đọc nhiều trang — ổn định, không trùng/mất ID | FR-ACC-03 | — | DC-COM-04, DC-COM-05 | — | — | P2 | I | FUN |
+| COND-ACC-139 | ACC | Lọc danh sách | type=CASH — chỉ CASH | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-140 | ACC | Lọc danh sách | type=REGULAR — chỉ REGULAR | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-141 | ACC | Lọc danh sách | type=SAVINGS — chỉ SAVINGS | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-142 | ACC | Lọc danh sách | type=INVALID — 422 | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-143 | ACC | Lọc danh sách | status=ACTIVE — chỉ ACTIVE | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-144 | ACC | Lọc danh sách | status=INACTIVE — chỉ INACTIVE | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-145 | ACC | Lọc danh sách | status=INVALID — 422 | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-146 | ACC | Lọc danh sách | type=REGULAR&status=ACTIVE — thỏa cả hai | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-147 | ACC | Lọc danh sách | filter không khớp — rỗng | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-148 | ACC | Sắp xếp | sort=account_name&direction=asc — tên tăng | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-149 | ACC | Sắp xếp | sort=account_name&direction=desc — tên giảm | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-150 | ACC | Sắp xếp | sort=initial_balance&direction=asc — số tăng | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-151 | ACC | Sắp xếp | sort=initial_balance&direction=desc — số giảm | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-152 | ACC | Sắp xếp | sort=INVALID — 422 | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-153 | ACC | Sắp xếp | direction=INVALID — 422 | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-154 | ACC | Sắp xếp | không sort/direction — created_at giảm | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-155 | ACC | Sắp xếp | sort=account_type — loại giảm | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-156 | ACC | Sắp xếp | sort=status — status giảm | FR-ACC-03 | — | — | — | — | P2 | I | FUN |
+| COND-ACC-157 | ACC | Cô lập dữ liệu | A list — không có B | FR-ACC-03 | — | — | NFR-SEC-02 | — | P2 | I | SEC |
+| COND-ACC-158 | ACC | Cô lập dữ liệu | A GET ID B — 404 | FR-ACC-04 | — | — | NFR-SEC-02 | — | P2 | I | SEC |
+| COND-ACC-159 | ACC | Cô lập dữ liệu | A PATCH ID B — 404; B không đổi | FR-ACC-06 | — | — | NFR-SEC-02 | — | P2 | I | SEC |
+| COND-ACC-160 | ACC | Xác thực API | POST không token — 401 | FR-ACC-02 | — | — | NFR-SEC-01 | — | P2 | I | SEC |
+| COND-ACC-161 | ACC | Xác thực API | PATCH không token — 401 | FR-ACC-06 | — | — | NFR-SEC-01 | — | P2 | I | SEC |
+| COND-ACC-162 | ACC | Xác thực API | GET detail không token — 401 | FR-ACC-04 | — | — | NFR-SEC-01 | — | P2 | I | SEC |
+| COND-ACC-163 | ACC | Xác thực API | GET summary không token — 401 | FR-ACC-05 | — | — | NFR-SEC-01 | — | P2 | I | SEC |
+| COND-ACC-164 | ACC | Biên nghiệp vụ | initial 1000, reserved 800, không txn; patch initial 500 — characterization: nếu thành công available=-300 shortfall=300 | FR-ACC-04, FR-ACC-06 | BR-ACC-12 | — | — | — | P1 | I | FUN |
+| COND-ACC-165 | ACC | Biên nghiệp vụ | A=1000; thu 10 trước t, 20 tại t, 40 sau t; đồng bộ PHP/DB — tại t current=1030, summary nhất quán | FR-ACC-04, FR-ACC-05 | BR-ACC-05 | — | — | — | P1 | I | FUN |
+| COND-ACC-166 | ACC | Biên nghiệp vụ | hai nguồn 6000000000000 mỗi nguồn — characterization: ghi response và khả năng biểu diễn tổng 12000000000000; không mất dữ liệu | FR-ACC-05 | BR-ACC-06 | — | — | — | P1 | I | FUN |
 
 ### CAT
 
