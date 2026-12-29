@@ -87,6 +87,41 @@ Giới hạn: mẫu AI 10 ảnh, mẫu số danh mục chỉ gồm ảnh đủ c
 | COND-AUT-051 | AUT | Đăng xuất | Đăng xuất thu hồi token | FR-AUT-11 | BR-AUT-06 | — | NFR-SEC-05 | RSK-AUT-02, RSK-SEC-05 | P1 | I,S | FUN |
 | COND-AUT-052 | AUT | Đăng xuất | Token đã thu hồi không truy cập tài nguyên bảo vệ | FR-AUT-11 | BR-AUT-06 | — | NFR-SEC-05 | RSK-AUT-02, RSK-SEC-05 | P1 | I | FUN |
 | COND-AUT-053 | AUT | Đăng xuất | Đăng nhập lại tạo phiên hợp lệ | FR-AUT-11 | BR-AUT-06 | — | NFR-SEC-05 | RSK-AUT-02 | P2 | I,S | FUN |
+| COND-AUT-054 | AUT | Chuẩn hóa tên đăng ký | Bỏ khoảng trắng đầu cuối của họ tên trước validation | FR-AUT-01 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | U | FUN |
+| COND-AUT-055 | AUT | Kiểu dữ liệu tên | Không ép kiểu số thành chuỗi trước validation | FR-AUT-09 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | U | FUN |
+| COND-AUT-056 | AUT | Xung đột Google | Email đã tồn tại với subject mới bị từ chối, không tự liên kết hoặc tạo token | FR-AUT-02 | BR-AUT-01 | — | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-057 | AUT | Đổi mật khẩu | Thu hồi phiên khác của cùng người dùng, giữ phiên hiện tại và phiên người khác | FR-AUT-12 | — | — | NFR-SEC-12 | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-058 | AUT | Đăng xuất | Đăng xuất phiên hiện tại không làm mất phiên khác | FR-AUT-11 | BR-AUT-06 | — | NFR-SEC-05 | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-059 | AUT | Google token | Thiếu token bị từ chối | FR-AUT-02, FR-AUT-06 | — | DC-AUT-11 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-060 | AUT | Google token | Token rỗng bị từ chối | FR-AUT-02, FR-AUT-06 | — | DC-AUT-11 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-061 | AUT | Google token | Token kiểu số bị từ chối | FR-AUT-02, FR-AUT-06 | — | DC-AUT-11 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-062 | AUT | Cập nhật hồ sơ | Tên 1 ký tự được lưu | FR-AUT-09 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-063 | AUT | Cập nhật hồ sơ | Tên 100 ký tự được lưu | FR-AUT-09 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-064 | AUT | Cập nhật hồ sơ | Tên 101 ký tự bị từ chối | FR-AUT-09 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-065 | AUT | Cập nhật hồ sơ | Tên rỗng bị từ chối | FR-AUT-09 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-066 | AUT | Cập nhật hồ sơ | Tên kiểu số bị từ chối | FR-AUT-09 | — | DC-AUT-01 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-067 | AUT | Đổi mật khẩu | Thiếu xác nhận mật khẩu mới bị từ chối | FR-AUT-12 | — | DC-AUT-06 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-068 | AUT | Đổi mật khẩu | Xác nhận mật khẩu mới không khớp bị từ chối | FR-AUT-12 | — | DC-AUT-06 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-069 | AUT | Đăng nhập email | Tài khoản Google không có mật khẩu không đăng nhập được bằng mật khẩu | FR-AUT-05 | BR-AUT-02 | — | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-070 | AUT | Biên email | Email ASCII 254 octet hợp lệ được chấp nhận | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-071 | AUT | Biên email | Email ASCII 253 octet hợp lệ được chấp nhận | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-072 | AUT | Biên email | Email ASCII 255 octet bị từ chối | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-073 | AUT | Đăng ký | Mật khẩu rỗng bị từ chối | FR-AUT-01 | — | DC-AUT-05 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-074 | AUT | Đăng nhập email | Email thiếu bị từ chối | FR-AUT-05 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-075 | AUT | Đăng nhập email | Email rỗng bị từ chối | FR-AUT-05 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-076 | AUT | Đăng nhập email | Email sai định dạng bị từ chối | FR-AUT-05 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-077 | AUT | Đăng nhập email | Email 256 octet bị từ chối | FR-AUT-05 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-078 | AUT | Đăng nhập | Mật khẩu rỗng bị từ chối | FR-AUT-05 | — | DC-AUT-07 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-079 | AUT | Đổi mật khẩu | Mật khẩu hiện tại rỗng bị từ chối | FR-AUT-12 | BR-AUT-05 | DC-AUT-08 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-080 | AUT | Đổi mật khẩu | Mật khẩu mới rỗng bị từ chối | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-081 | AUT | Đổi mật khẩu | Mật khẩu mới kiểu số bị từ chối | FR-AUT-12 | — | DC-AUT-09 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-082 | AUT | Google token | Token 8192 ký tự được chuyển tới verifier; identity hợp lệ giả lập được chấp nhận | FR-AUT-02, FR-AUT-06 | — | DC-AUT-11 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-083 | AUT | Biên email | Nhãn miền 62 octet hợp lệ được chấp nhận | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-084 | AUT | Biên email | Nhãn miền 63 octet hợp lệ được chấp nhận | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-085 | AUT | Biên email | Nhãn miền 64 octet bị từ chối | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-086 | AUT | Biên email | Local-part 63 octet hợp lệ được chấp nhận | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-087 | AUT | Biên email | Local-part 64 octet hợp lệ được chấp nhận | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
+| COND-AUT-088 | AUT | Biên email | Local-part 65 octet bị từ chối | FR-AUT-01 | — | DC-AUT-02 | — | RSK-AUT-01 | P2 | I | FUN |
 
 ### ACC
 
