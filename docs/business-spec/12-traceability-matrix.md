@@ -2463,3 +2463,109 @@ Nguồn [RTM ST riêng](11b-system-test-cases.md). Giữ nguyên trạng thái d
 | COND-COM-025 | — | REVIEW_REQUIRED | Payload tạo mới không chứa trường bị cấm | Cần kiểm tra TC FE hoặc cấu hình APK tương ứng; chưa xác định oracle đầy đủ |
 | COND-COM-026 | TC-UT-TXN-001, TC-IT-AUT-104, TC-IT-TXN-262 | PARTIAL | Payload cập nhật chỉ chứa trường được phép thay đổi | Kiểm tra payload cập nhật TXN/profile; chưa bao quát mọi endpoint |
 | COND-COM-027 | — | REVIEW_REQUIRED | Xác định chính xác ranh giới ngày, tuần, tháng, năm của kỳ báo cáo | Cần kiểm tra TC FE hoặc cấu hình APK tương ứng; chưa xác định oracle đầy đủ |
+
+## Đồng bộ thiết kế bổ sung 29/12/2026
+
+Các liên kết dưới đây là thiết kế mới, NOT RUN, chưa có script; chưa xác nhận FULL theo từng mức. Thay thế trạng thái REVIEW_REQUIRED về thiếu liên kết, không thay đổi kết quả lịch sử.
+
+| Condition | TC | Design | Execution | Source |
+|---|---|---|---|---|
+| COND-BUD-122 | TC-IT-BUD-1022 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-BUD-123 | TC-IT-BUD-1023 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-BUD-124 | TC-IT-BUD-1024 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-BUD-126 | TC-IT-BUD-1026 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-BUD-127 | TC-IT-BUD-1027 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-BUD-129 | TC-IT-BUD-1029 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-BUD-130 | TC-IT-BUD-1030 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-BUD-132 | TC-IT-BUD-1032 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-BUD-133 | TC-IT-BUD-1033 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-SAV-159 | TC-IT-SAV-1059 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-SAV-161 | TC-IT-SAV-1061 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-SAV-164 | TC-IT-SAV-1064 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-SAV-167 | TC-IT-SAV-1067 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-SAV-170 | TC-IT-SAV-1070 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-BUD-023 | TC-IT-BUD-1123 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-BUD-025 | TC-IT-BUD-1125 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-BUD-096 | TC-IT-BUD-1196 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-BUD-103 | TC-IT-BUD-1203 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-SAV-024 | TC-IT-SAV-1124 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-SAV-052 | TC-IT-SAV-1152 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-SAV-155 | TC-IT-SAV-1255 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-RPT-035 | TC-IT-RPT-1135 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-RPT-036 | TC-IT-RPT-1136 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-RPT-038 | TC-IT-RPT-1138 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-RPT-039 | TC-IT-RPT-1139 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-107 | TC-IT-TXN-1307 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-108 | TC-IT-TXN-1308 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-111 | TC-IT-TXN-1311 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-112 | TC-IT-TXN-1312 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-114 | TC-IT-TXN-1314 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-123 | TC-IT-TXN-1323 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-166 | TC-IT-TXN-1366 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-167 | TC-IT-TXN-1367 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-168 | TC-IT-TXN-1368 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-169 | TC-IT-TXN-1369 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-170 | TC-IT-TXN-1370 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-171 | TC-IT-TXN-1371 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-173 | TC-IT-TXN-1373 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-175 | TC-IT-TXN-1375 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-176 | TC-IT-TXN-1376 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-177 | TC-IT-TXN-1377 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-178 | TC-IT-TXN-1378 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-179 | TC-IT-TXN-1379 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-180 | TC-IT-TXN-1380 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-184 | TC-IT-TXN-1384 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-185 | TC-IT-TXN-1385 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-TXN-186 | TC-IT-TXN-1386 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-PER-001 | TC-ST-PER-1401 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-PER-003 | TC-ST-PER-1403 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-PER-004 | TC-ST-PER-1404 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-PER-007 | TC-ST-PER-1407 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-PER-008 | TC-ST-PER-1408 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-PER-009 | TC-ST-PER-1409 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-PER-013 | TC-IT-PER-1413 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-PER-014 | TC-IT-PER-1414 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-PER-015 | TC-IT-PER-1415 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-REL-005 | TC-IT-REL-1505 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-REL-006 | TC-IT-REL-1506 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-REL-007 | TC-IT-REL-1507 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-REL-008 | TC-IT-REL-1508 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-REL-009 | TC-IT-REL-1509 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-REL-010 | TC-IT-REL-1510 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-REL-017 | TC-IT-REL-1517 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-REL-018 | TC-IT-REL-1518 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-REL-019 | TC-IT-REL-1519 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-COM-008 | TC-IT-COM-1508 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-COM-010 | TC-IT-COM-1510 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-COM-011 | TC-IT-COM-1511 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-COM-012 | TC-STATIC-COM-1512 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-COM-013 | TC-STATIC-COM-1513 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-COM-019 | TC-IT-COM-1519 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-COM-020 | TC-IT-COM-1520 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-COM-021 | TC-IT-COM-1521 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-COM-022 | TC-IT-COM-1522 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-COM-023 | TC-UT-COM-1523 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-COM-025 | TC-IT-COM-1525 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-COM-027 | TC-UT-COM-1527 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-001 | TC-STATIC-MAI-1601 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-002 | TC-STATIC-MAI-1602 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-003 | TC-STATIC-MAI-1603 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-004 | TC-STATIC-MAI-1604 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-005 | TC-STATIC-MAI-1605 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-006 | TC-STATIC-MAI-1606 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-007 | TC-IT-MAI-1607 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-008 | TC-IT-MAI-1608 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-009 | TC-IT-MAI-1609 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-010 | TC-IT-MAI-1610 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-011 | TC-STATIC-MAI-1611 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-012 | TC-STATIC-MAI-1612 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-013 | TC-IT-MAI-1613 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-014 | TC-STATIC-MAI-1614 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-015 | TC-STATIC-MAI-1615 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-016 | TC-STATIC-MAI-1616 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-017 | TC-IT-MAI-1617 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-018 | TC-IT-MAI-1618 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-019 | TC-STATIC-MAI-1619 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-MAI-020 | TC-STATIC-MAI-1620 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
+| COND-SAV-111 | — | UNCOVERED | NOT RUN | NOT_IMPLEMENTED: BR-SAV-19 chưa xét thu nhập dự kiến |
+| COND-SAV-112 | — | UNCOVERED | NOT RUN | NOT_IMPLEMENTED: BR-SAV-19 chưa xét chi phí định kỳ |
