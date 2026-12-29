@@ -2996,3 +2996,25 @@ Nguồn 11b-system-test-cases.md, TC-ST-TXN-001–025. Chỉ đánh giá expecte
 | COND-BUD-063 | TC-ST-TXN-024 | ST | FULL | Đổi ngày ra tương lai ngoài kỳ, hoàn hiệu lực |
 | COND-TXN-072 | TC-ST-TXN-025 | ST | FULL | Đổi ngày vào hiện tại trong kỳ, áp dụng hiệu lực |
 | COND-BUD-064 | TC-ST-TXN-025 | ST | FULL | Đổi ngày vào hiện tại trong kỳ, áp dụng hiệu lực |
+
+### Rà soát ST TXN 026–039
+
+| Condition | TC | Mức | Thiết kế | Căn cứ |
+|---|---|---|---|---|
+| COND-TXN-079 | TC-ST-TXN-026 | ST | FULL | Hủy chi tương lai, số dư không đổi |
+| COND-TXN-083 | TC-ST-TXN-028 | ST | FULL | Hai user chỉ thấy dữ liệu bản thân |
+| COND-TXN-084 | TC-ST-TXN-029 | ST | PARTIAL | Đúng dữ liệu nhưng chưa nêu trường và giá trị đối chiếu |
+| COND-TXN-095 | TC-ST-TXN-030 | ST | PARTIAL | Lọc cùng ngày, chưa nêu tập bản ghi kỳ vọng |
+| COND-TXN-096 | TC-ST-TXN-031 | ST | PARTIAL | Lọc nhiều ngày kết hợp loại, chưa cô lập khoảng ngày |
+| COND-TXN-097 | TC-ST-TXN-032 | ST | FULL | Ngày cuối trước ngày đầu bị từ chối |
+| COND-TXN-098 | TC-ST-TXN-031 | ST | PARTIAL | Kết hợp loại và ngày, chưa nêu tập kỳ vọng |
+| COND-TXN-099 | TC-ST-TXN-033 | ST | FULL | Không kết quả, danh sách rỗng |
+| COND-TXN-124 | TC-ST-TXN-034 | ST | FULL | Đề xuất chưa tạo TXN |
+| COND-TXN-125 | TC-ST-TXN-035 | ST | FULL | Lưu số tiền đã sửa |
+| COND-TXN-126 | TC-ST-TXN-036 | ST | FULL | Lưu ngày đã sửa |
+| COND-TXN-127 | TC-ST-TXN-036 | ST | FULL | Lưu danh mục đã sửa |
+| COND-TXN-128 | TC-ST-TXN-037 | ST | FULL | Hủy đề xuất không tạo TXN |
+| COND-TXN-129 | TC-ST-TXN-038 | ST | FULL | Xác nhận tạo một TXN, cập nhật số dư báo cáo |
+| COND-TXN-187 | TC-ST-TXN-039 | ST | FULL | Timeout báo lỗi, không tạo TXN |
+
+TC 027 chưa kết luận truy vết bổ sung; cần đối chiếu điều kiện khả dụng. Các ca 026, 028–039 chưa chạy theo catalog; không suy diễn PASS từ thiết kế.
