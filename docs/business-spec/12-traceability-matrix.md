@@ -2892,3 +2892,25 @@ Nguồn 11g-frontend-bud-test-cases.md và 11c-rec-frontend-test-cases.md. Chỉ
 | COND-REC-059 | TC-IT-REC-788 | IT | PARTIAL | CONFIRMED không skip/reopen |
 | COND-REC-062 | TC-IT-REC-788 | IT | PARTIAL | CONFIRMED không skip/reopen |
 | COND-REC-118 | TC-IT-REC-790 | IT | PARTIAL | Hai trang trùng ID được dedup |
+
+## Đối soát ST liên chức năng — AUT (thiết kế)
+
+Nguồn 11b-system-test-cases.md, bảng danh mục ST. FULL ở đây là oracle thiết kế, không phải PASS. AUT-001/002/008 có kết quả PARTIAL chờ DB; AUT-005/011/012 NOT RUN. Không suy ACC-002 từ mô tả chung không nhân bản dữ liệu.
+
+| Condition | TC | Mức | Thiết kế | Căn cứ |
+|---|---|---|---|---|
+| COND-AUT-001 | TC-ST-AUT-001 | ST | FULL | Một user và CASH mặc định |
+| COND-ACC-001 | TC-ST-AUT-001 | ST | FULL | Một user và CASH mặc định |
+| COND-AUT-002 | TC-ST-AUT-002 | ST | FULL | Từ chối email trùng, không nhân bản |
+| COND-AUT-031 | TC-ST-AUT-003 | ST | FULL | Phiên hợp lệ và hồ sơ đúng |
+| COND-AUT-036 | TC-ST-AUT-003 | ST | FULL | Phiên hợp lệ và hồ sơ đúng |
+| COND-AUT-032 | TC-ST-AUT-004 | ST | FULL | Sai mật khẩu không phiên |
+| COND-AUT-033 | TC-ST-AUT-005 | ST | FULL | Email chưa đăng ký không phiên |
+| COND-AUT-037 | TC-ST-AUT-006 | ST | FULL | Tên mới và email giữ nguyên |
+| COND-AUT-038 | TC-ST-AUT-006 | ST | FULL | Tên mới và email giữ nguyên |
+| COND-AUT-049 | TC-ST-AUT-007 | ST | FULL | Đăng nhập lại bằng mật khẩu mới, cũ không dùng được |
+| COND-AUT-050 | TC-ST-AUT-007 | ST | FULL | Đăng nhập lại bằng mật khẩu mới, cũ không dùng được |
+| COND-AUT-051 | TC-ST-AUT-008 | ST | FULL | Thu hồi phiên cũ, đăng nhập lại |
+| COND-AUT-053 | TC-ST-AUT-008 | ST | FULL | Thu hồi phiên cũ, đăng nhập lại |
+| COND-AUT-025 | TC-ST-AUT-011 | ST | FULL | Google đăng ký đúng một user |
+| COND-AUT-026 | TC-ST-AUT-012 | ST | FULL | Google login đúng user |
