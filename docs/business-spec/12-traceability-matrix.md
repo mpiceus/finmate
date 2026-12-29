@@ -64,6 +64,41 @@ Không đánh dấu bao phủ khi chưa có ca kiểm thử tương ứng.
 | COND-AUT-051 | FR-AUT-11, BR-AUT-06, NFR-SEC-05 | TC-IT-AUT-028 | Đầy đủ (backend) | — |
 | COND-AUT-052 | FR-AUT-11, BR-AUT-06, NFR-SEC-05 | TC-IT-AUT-028 | Đầy đủ (backend) | — |
 | COND-AUT-053 | FR-AUT-11, BR-AUT-06, NFR-SEC-05 | TC-IT-AUT-030 | Đầy đủ (backend) | — |
+| COND-AUT-054 | FR-AUT-01, DC-AUT-01 | TC-UT-AUT-010 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-055 | FR-AUT-09, DC-AUT-01 | TC-UT-AUT-012 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-056 | FR-AUT-02, BR-AUT-01 | TC-IT-AUT-014 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-057 | FR-AUT-12, NFR-SEC-12 | TC-IT-AUT-027 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-058 | FR-AUT-11, BR-AUT-06, NFR-SEC-05 | TC-IT-AUT-029 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-059 | FR-AUT-02, FR-AUT-06, DC-AUT-11 | TC-IT-AUT-048 | Đã ánh xạ thiết kế | Phương thức test_google_login_requires_an_id_token kiểm tra 422; chưa đối soát lịch sử. |
+| COND-AUT-060 | FR-AUT-02, FR-AUT-06, DC-AUT-11 | TC-IT-AUT-049 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-061 | FR-AUT-02, FR-AUT-06, DC-AUT-11 | TC-IT-AUT-050 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-062 | FR-AUT-09, DC-AUT-01 | TC-IT-AUT-051 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-063 | FR-AUT-09, DC-AUT-01 | TC-IT-AUT-052 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-064 | FR-AUT-09, DC-AUT-01 | TC-IT-AUT-053 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-065 | FR-AUT-09, DC-AUT-01 | TC-IT-AUT-054 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-066 | FR-AUT-09, DC-AUT-01 | TC-IT-AUT-055 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-067 | FR-AUT-12, DC-AUT-06 | TC-IT-AUT-056 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-068 | FR-AUT-12, DC-AUT-06 | TC-IT-AUT-057 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-069 | FR-AUT-05, BR-AUT-02 | TC-IT-AUT-058 | Chỉ thiết kế; script lệch | Script mang mã này kiểm tra Google token 8192, không chứng minh đăng nhập mật khẩu. |
+| COND-AUT-070 | FR-AUT-01, DC-AUT-02 | TC-IT-AUT-061 | Chỉ thiết kế; script lệch | Script hiện dùng 255 octet và kỳ vọng 201; không chứng minh biên 254. |
+| COND-AUT-071 | FR-AUT-01, DC-AUT-02 | TC-IT-AUT-072 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-072 | FR-AUT-01, DC-AUT-02 | TC-IT-AUT-073 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-073 | FR-AUT-01, DC-AUT-05 | TC-IT-AUT-062 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-074 | FR-AUT-05, DC-AUT-02 | TC-IT-AUT-063 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-075 | FR-AUT-05, DC-AUT-02 | TC-IT-AUT-064 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-076 | FR-AUT-05, DC-AUT-02 | TC-IT-AUT-065 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-077 | FR-AUT-05, DC-AUT-02 | TC-IT-AUT-066 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-078 | FR-AUT-05, DC-AUT-07 | TC-IT-AUT-067 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-079 | FR-AUT-12, BR-AUT-05, DC-AUT-08 | TC-IT-AUT-068 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-080 | FR-AUT-12, DC-AUT-09 | TC-IT-AUT-069 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-081 | FR-AUT-12, DC-AUT-09 | TC-IT-AUT-070 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-082 | FR-AUT-02, FR-AUT-06, DC-AUT-11 | TC-IT-AUT-071 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-083 | FR-AUT-01, DC-AUT-02 | TC-IT-AUT-075, TC-IT-AUT-078 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-084 | FR-AUT-01, DC-AUT-02 | TC-IT-AUT-076, TC-IT-AUT-079 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-085 | FR-AUT-01, DC-AUT-02 | TC-IT-AUT-077, TC-IT-AUT-080 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-086 | FR-AUT-01, DC-AUT-02 | TC-IT-AUT-081 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-087 | FR-AUT-01, DC-AUT-02 | TC-IT-AUT-082 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
+| COND-AUT-088 | FR-AUT-01, DC-AUT-02 | TC-IT-AUT-083 | Đã ánh xạ thiết kế | Ánh xạ theo thiết kế; giữ nguyên kết quả lịch sử; không suy ra PASS. |
 
 FR-AUT-03, FR-AUT-04, FR-AUT-07, FR-AUT-08: chưa bao phủ (NC-03, chưa triển khai). 48/53 đầy đủ, 5/53 một phần ở phạm vi thiết kế backend; kết quả thực thi theo dõi riêng bên dưới. System Test theo dõi riêng.
 
