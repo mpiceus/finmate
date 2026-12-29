@@ -2569,3 +2569,24 @@ Các liên kết dưới đây là thiết kế mới, NOT RUN, chưa có script
 | COND-MAI-020 | TC-STATIC-MAI-1620 | REVIEW_REQUIRED | NOT RUN | 11i-rtm-gap-test-cases.md |
 | COND-SAV-111 | — | UNCOVERED | NOT RUN | NOT_IMPLEMENTED: BR-SAV-19 chưa xét thu nhập dự kiến |
 | COND-SAV-112 | — | UNCOVERED | NOT RUN | NOT_IMPLEMENTED: BR-SAV-19 chưa xét chi phí định kỳ |
+
+## Đối soát yêu cầu chưa có Condition — 29/12/2026
+
+11 FR được 05-requirements.md ghi Chưa thực hiện; 3 BR mở rộng phụ thuộc trực tiếp các FR ngân hàng tương ứng. Không tạo Condition giả, giữ trong mẫu số toàn bộ yêu cầu; không tính vào mẫu số phạm vi đã triển khai nếu phạm vi được xác nhận. Không có rủi ro riêng thiếu Condition trong danh sách 14 mục này.
+
+| Requirement | Condition | Design | Scope | Lý do |
+|---|---|---|---|---|
+| BR-ACC-13 | — | UNCOVERED | NOT_IMPLEMENTED | Đồng bộ ngân hàng chưa triển khai; FR-ACC-09/10 |
+| BR-TXN-21 | — | UNCOVERED | NOT_IMPLEMENTED | Đồng bộ và nhận diện giao dịch ngân hàng chưa triển khai; FR-TXN-18/19 |
+| BR-TXN-22 | — | UNCOVERED | NOT_IMPLEMENTED | Bổ sung thông tin giao dịch đồng bộ chưa triển khai; FR-TXN-20 |
+| FR-AUT-03 | — | UNCOVERED | NOT_IMPLEMENTED | Đăng ký Facebook |
+| FR-AUT-04 | — | UNCOVERED | NOT_IMPLEMENTED | Đăng ký Apple ID |
+| FR-AUT-07 | — | UNCOVERED | NOT_IMPLEMENTED | Đăng nhập Facebook |
+| FR-AUT-08 | — | UNCOVERED | NOT_IMPLEMENTED | Đăng nhập Apple ID |
+| FR-ACC-09 | — | UNCOVERED | NOT_IMPLEMENTED | Kết nối ngân hàng |
+| FR-ACC-10 | — | UNCOVERED | NOT_IMPLEMENTED | Đồng bộ số dư ngân hàng |
+| FR-TXN-18 | — | UNCOVERED | NOT_IMPLEMENTED | Đồng bộ giao dịch ngân hàng |
+| FR-TXN-19 | — | UNCOVERED | NOT_IMPLEMENTED | Nhận diện giao dịch đồng bộ |
+| FR-TXN-20 | — | UNCOVERED | NOT_IMPLEMENTED | Bổ sung thông tin giao dịch đồng bộ |
+| FR-BUD-02 | — | UNCOVERED | NOT_IMPLEMENTED | Ngân sách theo danh mục |
+| FR-RPT-07 | — | UNCOVERED | NOT_IMPLEMENTED | Biểu đồ biến động số dư theo thời gian |
