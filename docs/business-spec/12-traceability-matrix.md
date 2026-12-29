@@ -2674,3 +2674,40 @@ Mức IT tại biên API/DB; SEC giữ loại bảo mật. FULL chỉ áp dụng
 | COND-AUT-027 | TC-SEC-041 | IT | PARTIAL | Mock verifier hoặc endpoint có điều kiện; chưa đủ phạm vi | 11-sec-test-cases.md:124 |
 | COND-SEC-021 | TC-SEC-046 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:129 |
 | COND-SEC-022 | TC-SEC-047 | IT | FULL | Dữ liệu, thao tác và expected khớp điều kiện | 11-sec-test-cases.md:130 |
+
+## Đối soát Frontend AUT — truy vết ngược
+
+Các liên kết dưới đây xác nhận phần FE; PARTIAL là đánh giá đóng góp của TC, không hạ trạng thái tổng hợp của bộ TC. TC-UT-AUT-031 không liên kết COND-AUT-037 vì dữ liệu tên rỗng; TC-IT-AUT-100 không liên kết COND-AUT-049 vì không đăng nhập lại.
+
+| Condition | TC | Mức | Đóng góp | Căn cứ (11b-frontend-test-cases.md) |
+|---|---|---|---|---|
+| COND-AUT-031 | TC-UT-AUT-013 | UT | PARTIAL | Payload chuẩn hóa, chưa tạo phiên |
+| COND-AUT-001 | TC-UT-AUT-014 | UT | PARTIAL | Payload chuẩn hóa, chưa kiểm tra DB hoặc email trùng |
+| COND-AUT-004 | TC-UT-AUT-014 | UT | PARTIAL | Payload chuẩn hóa, chưa kiểm tra DB hoặc email trùng |
+| COND-AUT-002 | TC-UT-AUT-021 | UT | PARTIAL | Mapping lỗi email từ repository giả lập |
+| COND-AUT-009 | TC-UT-AUT-023 | UT | PARTIAL | Chặn submit tên rỗng |
+| COND-AUT-015 | TC-UT-AUT-024 | UT | PARTIAL | Chặn submit email sai |
+| COND-AUT-020 | TC-UT-AUT-025 | UT | PARTIAL | Chặn submit mật khẩu 7 ký tự |
+| COND-AUT-017 | TC-UT-AUT-026 | UT | PARTIAL | Chấp nhận biên 8 ký tự tại form |
+| COND-AUT-023 | TC-UT-AUT-027 | UT | PARTIAL | Chặn submit confirmation sai |
+| COND-AUT-034 | TC-UT-AUT-029 | UT | PARTIAL | Chặn submit mật khẩu thiếu |
+| COND-AUT-038 | TC-UT-AUT-032 | UT | PARTIAL | Email không chỉnh sửa trên UI |
+| COND-AUT-042 | TC-UT-AUT-033 | UT | PARTIAL | Chặn mutation khi thiếu mật khẩu hiện tại |
+| COND-AUT-046 | TC-UT-AUT-034 | UT | PARTIAL | Chặn mật khẩu mới 7 ký tự |
+| COND-AUT-036 | TC-UT-AUT-037 | UT | PARTIAL | Hiển thị hồ sơ từ provider giả lập |
+| COND-AUT-002 | TC-IT-AUT-085 | IT | PARTIAL | Mapping HTTP 422, không tạo phiên |
+| COND-AUT-031 | TC-IT-AUT-086 | IT | PARTIAL | Lưu token và điều hướng với HTTP giả lập |
+| COND-AUT-032 | TC-IT-AUT-087 | IT | PARTIAL | HTTP 401 giả lập, không tạo phiên |
+| COND-AUT-052 | TC-IT-AUT-093 | IT | PARTIAL | Xử lý 401 và xóa token, không xác minh thu hồi server |
+| COND-AUT-051 | TC-IT-AUT-094 | IT | PARTIAL | Logout/login giả lập, kiểm tra cache và token |
+| COND-AUT-053 | TC-IT-AUT-094 | IT | PARTIAL | Logout/login giả lập, kiểm tra cache và token |
+| COND-AUT-025 | TC-IT-AUT-097 | IT | PARTIAL | Chỉ wiring, không xác minh Google thật |
+| COND-AUT-026 | TC-IT-AUT-097 | IT | PARTIAL | Chỉ wiring, không xác minh Google thật |
+| COND-AUT-037 | TC-IT-AUT-098 | IT | PARTIAL | PATCH/GET giả lập, tên mới và email giữ nguyên |
+| COND-AUT-038 | TC-IT-AUT-098 | IT | PARTIAL | PATCH/GET giả lập, tên mới và email giữ nguyên |
+| COND-AUT-041 | TC-IT-AUT-100 | IT | PARTIAL | PATCH giả lập, payload và phiên |
+| COND-AUT-045 | TC-IT-AUT-100 | IT | PARTIAL | PATCH giả lập, payload và phiên |
+| COND-AUT-043 | TC-IT-AUT-101 | IT | PARTIAL | Mapping 422, phiên giữ nguyên |
+| COND-AUT-036 | TC-IT-AUT-102 | IT | PARTIAL | Parse hồ sơ từ envelope |
+| COND-AUT-041 | TC-IT-AUT-105 | IT | PARTIAL | Chỉ payload đổi mật khẩu |
+| COND-AUT-045 | TC-IT-AUT-105 | IT | PARTIAL | Chỉ payload đổi mật khẩu |
