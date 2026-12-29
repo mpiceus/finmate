@@ -2847,3 +2847,48 @@ Nguồn 11g-frontend-bud-test-cases.md và 11h-frontend-sav-test-cases.md. Đón
 | COND-SAV-043 | TC-IT-SAV-145 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
 | COND-SAV-045 | TC-IT-SAV-146 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
 | COND-SAV-045 | TC-IT-SAV-147 | IT | PARTIAL | Payload/state hoặc fixture FE; chưa xác minh nghiệp vụ DB |
+
+## Đối soát Frontend BUD/REC — lô 2
+
+Nguồn 11g-frontend-bud-test-cases.md và 11c-rec-frontend-test-cases.md. Chỉ xác nhận đóng góp FE. Không dùng BUD-138/141/146 để xác nhận biến thể chồng kỳ cụ thể vì fixture chỉ có 409; BUD-149/151 không nêu tên 101 ký tự; BUD-152 không nêu page 1; BUD-168 chỉ hiển thị hai goal, không cộng; BUD-176 chỉ quan sát response; REC-780/784 là SUPPRESSED, không phải PENDING; REC-789 không kiểm tra owner. BUD-161/175/178 và REC-786 chưa đủ oracle cụ thể. Không thay đổi kết quả lịch sử.
+
+| Condition | TC | Mức | Đóng góp | Căn cứ |
+|---|---|---|---|---|
+| COND-BUD-035 | TC-IT-BUD-132 | IT | PARTIAL | Chấp nhận 80.01 |
+| COND-BUD-036 | TC-IT-BUD-133 | IT | PARTIAL | Chặn -0.01 |
+| COND-BUD-037 | TC-IT-BUD-134 | IT | PARTIAL | Chặn 100.01 |
+| COND-BUD-038 | TC-IT-BUD-135 | IT | PARTIAL | Lỗi 80.001 |
+| COND-BUD-039 | TC-IT-BUD-137 | IT | PARTIAL | Response giả lập 80% |
+| COND-BUD-113 | TC-IT-BUD-139 | IT | PARTIAL | PATCH hạn mức và refresh |
+| COND-BUD-151 | TC-IT-BUD-140 | IT | PARTIAL | Sửa kỳ hợp lệ |
+| COND-BUD-115 | TC-IT-BUD-143 | IT | PARTIAL | DELETE và refresh trạng thái |
+| COND-BUD-115 | TC-IT-BUD-145 | IT | PARTIAL | PATCH ACTIVE |
+| COND-BUD-068 | TC-IT-BUD-162 | IT | PARTIAL | Render NORMAL 40% |
+| COND-BUD-069 | TC-IT-BUD-163 | IT | PARTIAL | Render WARNING 80% |
+| COND-BUD-071 | TC-IT-BUD-164 | IT | PARTIAL | Render EXCEEDED 100% |
+| COND-BUD-058 | TC-IT-BUD-165 | IT | PARTIAL | Render 125% và số âm |
+| COND-BUD-072 | TC-IT-BUD-165 | IT | PARTIAL | Render 125% và số âm |
+| COND-BUD-085 | TC-IT-BUD-166 | IT | PARTIAL | Render allocation vượt và daily âm |
+| COND-BUD-089 | TC-IT-BUD-166 | IT | PARTIAL | Render allocation vượt và daily âm |
+| COND-BUD-100 | TC-IT-BUD-166 | IT | PARTIAL | Render allocation vượt và daily âm |
+| COND-BUD-102 | TC-IT-BUD-166 | IT | PARTIAL | Render allocation vượt và daily âm |
+| COND-BUD-104 | TC-IT-BUD-166 | IT | PARTIAL | Render allocation vượt và daily âm |
+| COND-BUD-106 | TC-IT-BUD-166 | IT | PARTIAL | Render allocation vượt và daily âm |
+| COND-BUD-094 | TC-IT-BUD-167 | IT | PARTIAL | Render null kỳ hết |
+| COND-BUD-081 | TC-IT-BUD-169 | IT | PARTIAL | Hiển thị snapshot giả lập |
+| COND-BUD-060 | TC-IT-BUD-177 | IT | PARTIAL | Refresh summary sau expense |
+| COND-BUD-060 | TC-IT-BUD-179 | IT | PARTIAL | Kiểm tra cache sau expense |
+| COND-REC-037 | TC-IT-REC-773 | IT | PARTIAL | PATCH end_date null |
+| COND-REC-068 | TC-IT-REC-774 | IT | PARTIAL | Pause và refresh PAUSED |
+| COND-REC-070 | TC-IT-REC-775 | IT | PARTIAL | Resume và refresh ACTIVE |
+| COND-REC-071 | TC-IT-REC-776 | IT | PARTIAL | Không pause/resume COMPLETED |
+| COND-REC-072 | TC-IT-REC-776 | IT | PARTIAL | Không pause/resume COMPLETED |
+| COND-REC-058 | TC-IT-REC-777 | IT | PARTIAL | Skip và không financial refresh |
+| COND-REC-061 | TC-IT-REC-778 | IT | PARTIAL | Reopen và refresh PENDING |
+| COND-REC-060 | TC-IT-REC-779 | IT | PARTIAL | SUPPRESSED read-only |
+| COND-REC-052 | TC-IT-REC-782 | IT | PARTIAL | Khóa confirm sau lỗi mạng |
+| COND-REC-052 | TC-IT-REC-783 | IT | PARTIAL | Refresh CONFIRMED không POST lại |
+| COND-REC-084 | TC-IT-REC-787 | IT | PARTIAL | Hiển thị thiếu hụt đúng fixture |
+| COND-REC-059 | TC-IT-REC-788 | IT | PARTIAL | CONFIRMED không skip/reopen |
+| COND-REC-062 | TC-IT-REC-788 | IT | PARTIAL | CONFIRMED không skip/reopen |
+| COND-REC-118 | TC-IT-REC-790 | IT | PARTIAL | Hai trang trùng ID được dedup |
