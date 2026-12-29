@@ -2620,3 +2620,9 @@ Danh mục lịch sử: 1.878 mã duy nhất (182 UT, 1.440 IT, 194 ST theo mã;
 | DC | 97 | 97 | 97 |
 
 Tổng Condition: 1512; có liên kết: 1423; chưa có: 89. Các số liệu trên là độ truy vết cấu trúc, không phải FULL thiết kế hay PASS thực thi. Chưa đủ dữ liệu chuẩn hóa để xác nhận tỷ lệ FULL hoặc thực thi theo mức; không suy diễn từ mã TC hay kết quả tổng hợp.
+
+## Quy ước chốt mẫu số và giới hạn báo cáo 2.8
+
+Đếm mã duy nhất ở bảng danh mục chi tiết 05-requirements, 03-business-rules, 04-data-constraints: 105 FR + 50 NFR + 158 BR + 97 DC = 410. Số 347 trong đoạn tổng hợp 05 là số cũ, không dùng làm mẫu số RTM. Không thay đổi yêu cầu gốc. 383/410 mã có ít nhất một liên kết TC (93,41%); 27 chưa có liên kết. Đây là tỷ lệ truy vết, không phải bao phủ đầy đủ. Các yêu cầu chưa triển khai vẫn nằm trong mẫu số.
+
+Không công bố tỷ lệ FULL/PARTIAL hoặc thực thi theo mức khi chưa có đối soát oracle và minh chứng từng cặp. Các kết quả V1/V2/V2.1 lịch sử giữ nguyên. Không suy PASS từ liên kết. Số liệu cấu trúc ở mục ngay trên là số liệu chính thức cho phạm vi rà soát liên kết; 97 đề xuất 11i không thuộc phạm vi.
